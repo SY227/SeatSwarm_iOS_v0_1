@@ -1,0 +1,20 @@
+# First iPhone playtest
+
+Allow one uninterrupted ride for each of five to eight players. Leave the controls unexplained during their first attempt. Include people who regularly play mobile puzzles and people who play occasionally.
+
+1. Hand over a muted phone in landscape. Note the first intentional drag and the first helpful swap. Record where the player expected a rejected move to land.
+2. Ask what the owl is reacting to, which passengers belong together, and why the cat changes its mind. Record each answer before explaining. Aim for at least three correct answers out of four sampled situations per player.
+3. After a stop, ask how the player recognized the reserved cushion. Check the cat's reaction to both windows while a passenger is away.
+4. Turn sound on. Have the player drag, cancel, redirect, move two separate pairs quickly and undo. Note which feedback felt delayed or surprising. On a physical device, check the silent switch and the vibration at pickup and landing.
+5. Ask whether the ride felt calm, boring or stressful and which moment caused that feeling. Then ask whether the player would start another ride. Compare V1 with a second timing profile in alternating order.
+6. Check backgrounding, an audio interruption, landscape rotation, larger accessibility settings, VoiceOver and Reduce Motion. Record whether selections remain usable and whether the simulation pauses while inactive.
+
+| Measure | What to write down |
+| --- | --- |
+| Reading the room | Correct explanations divided by sampled moments |
+| Pacing | How long the room stays solved and how often the player looks for something to do |
+| Friction | Cancelled, retargeted and guard-rejected swaps per queued move, plus rejected preview attempts observed by hand |
+| Recovery | Time to the first happy cabin after each change, keeping unresolved intervals separate |
+| Repeat play | Which changes the player noticed and why they wanted another ride |
+
+Use the [glossary](glossary.md) when reporting issues. Save the local input log and its metrics file before starting the next playtest. Check sustained frame rate with Instruments on a physical phone. The local slow-frame counter flags frame gaps above 25 ms and cannot certify sustained 60 fps.

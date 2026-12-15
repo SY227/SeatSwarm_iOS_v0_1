@@ -1,0 +1,162 @@
+{
+  "commitGuard" : true,
+  "inputs" : [
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 1,
+          "_1" : {
+            "raw" : 6
+          }
+        }
+      },
+      "tick" : 60
+    },
+    {
+      "event" : {
+        "cancel" : {
+          "_0" : 1
+        }
+      },
+      "tick" : 72
+    },
+    {
+      "event" : {
+        "outside" : {
+
+        }
+      },
+      "tick" : 108
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 1,
+          "_1" : {
+            "raw" : 5
+          }
+        }
+      },
+      "tick" : 240
+    },
+    {
+      "event" : {
+        "undo" : {
+
+        }
+      },
+      "tick" : 330
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 1,
+          "_1" : {
+            "raw" : 5
+          }
+        }
+      },
+      "tick" : 480
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 0,
+          "_1" : {
+            "raw" : 6
+          }
+        }
+      },
+      "tick" : 1590
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 1,
+          "_1" : {
+            "raw" : 6
+          }
+        }
+      },
+      "tick" : 1770
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 3,
+          "_1" : {
+            "raw" : 5
+          }
+        }
+      },
+      "tick" : 4230
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 2,
+          "_1" : {
+            "raw" : 6
+          }
+        }
+      },
+      "tick" : 8190
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 0,
+          "_1" : {
+            "raw" : 5
+          }
+        }
+      },
+      "tick" : 9510
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 1,
+          "_1" : {
+            "raw" : 6
+          }
+        }
+      },
+      "tick" : 13470
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 3,
+          "_1" : {
+            "raw" : 5
+          }
+        }
+      },
+      "tick" : 14790
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 2,
+          "_1" : {
+            "raw" : 6
+          }
+        }
+      },
+      "tick" : 16110
+    }
+  ],
+  "seed" : 227,
+  "ticks" : 18600,
+  "tuning" : {
+    "animTicks" : 24,
+    "append" : false,
+    "bufferTicks" : 9,
+    "cancelTicks" : 15,
+    "confirmTicks" : 12,
+    "seatGraceTicks" : 7
+  },
+  "venueId" : "bus",
+  "version" : 1
+}

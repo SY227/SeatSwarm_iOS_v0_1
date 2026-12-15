@@ -1,0 +1,7 @@
+*.swift text eol=lf
+*.sh text eol=lf
+*.hashes text eol=lf
+*.json text eol=lf
+*.wav binary
+*.png binary
+*.jpg binary

@@ -1,0 +1,98 @@
+name: Ride verification
+"on":
+  push:
+  pull_request:
+  schedule:
+    - cron: '17 8 * * *'
+  workflow_dispatch:
+    inputs:
+      milestone:
+        description: Run the full milestone swarm after nightly checks
+        type: boolean
+        default: false
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    name: G0–G5 and E1 · Swift 6.0.3
+    runs-on: ubuntu-24.04
+    container: swift:6.0.3-jammy@sha256:ae8eacc602559b7060d5aabdfcdf69f79a9fcaac778162ec1be291b71c018331
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: swift --version | grep -F "Swift version $(cat .swift-version)"
+      - run: make verify
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: smoke
+          path: |
+            swarm/reports/smoke.md
+            replays/seeds/*.json
+          if-no-files-found: warn
+
+  simulator:
+    name: G1 and G5 · simulator builds, replay checks and captures
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: make ios-qa
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: simulator-review
+          path: .ios-build/qa-*/
+          include-hidden-files: true
+          if-no-files-found: warn
+
+  nightly:
+    name: Nightly · ${{ matrix.gate }}
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: portable
+    runs-on: ubuntu-24.04
+    container: swift:6.0.3-jammy@sha256:ae8eacc602559b7060d5aabdfcdf69f79a9fcaac778162ec1be291b71c018331
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        gate: [deep, mutate, full-swarm]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: make "${{ matrix.gate }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: nightly-${{ matrix.gate }}
+          path: |
+            swarm/reports/nightly.md
+            replays/seeds/*.json
+          if-no-files-found: ignore
+
+  milestone:
+    name: M · 10,000 sessions per guard setting
+    if: github.event_name == 'workflow_dispatch' && inputs.milestone
+    needs: [nightly, simulator]
+    runs-on: ubuntu-24.04
+    container: swift:6.0.3-jammy@sha256:ae8eacc602559b7060d5aabdfcdf69f79a9fcaac778162ec1be291b71c018331
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: make milestone
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: milestone
+          path: |
+            swarm/reports/milestone.md
+            replays/seeds/*.json
+          if-no-files-found: warn

@@ -1,0 +1,50 @@
+{
+  "commitGuard" : true,
+  "inputs" : [
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 5,
+          "_1" : {
+            "raw" : 6
+          }
+        }
+      },
+      "tick" : 5602
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 3,
+          "_1" : {
+            "raw" : 6
+          }
+        }
+      },
+      "tick" : 5747
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 3,
+          "_1" : {
+            "raw" : 5
+          }
+        }
+      },
+      "tick" : 5835
+    }
+  ],
+  "seed" : 227,
+  "ticks" : 5859,
+  "tuning" : {
+    "animTicks" : 24,
+    "append" : false,
+    "bufferTicks" : 9,
+    "cancelTicks" : 15,
+    "confirmTicks" : 12,
+    "seatGraceTicks" : 7
+  },
+  "venueId" : "bus",
+  "version" : 1
+}

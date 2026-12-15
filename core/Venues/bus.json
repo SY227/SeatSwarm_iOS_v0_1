@@ -1,0 +1,11 @@
+{
+  "id":"bus","rows":2,"columns":5, "windows":[0,4,5,9],"door":[1760,433],
+  "seats":[[405,420],[660,420],[925,420],[1190,420],[1445,420],[282,741],[590,741],[923,741],[1256,741],[1564,741]],
+  "initial":["owl","parentDuck","parrot","dog","cat","duckling","skunk",null,"bunny",null],
+  "events":[
+    [1440,"sunLeft"],[2760,"frontNoise"],[4080,"sunRight"],
+    [5400,"dogOff"],[6720,"dogOn"],[8040,"rearNoise"],
+    [9360,"sunLeft"],[10680,"skunkOff"],[12000,"skunkOn"],
+    [13320,"frontNoise"],[14640,"sunRight"],[15960,"rearNoise"],[17280,"openSky"]
+  ]
+}

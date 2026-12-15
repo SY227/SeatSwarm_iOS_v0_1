@@ -1,0 +1,25 @@
+# Supplemental IDE diagnostics. The offline build enforces these rules in lint/check.py.
+only_rules:
+  - custom_rules
+custom_rules:
+  seat_core_imports:
+    included: '(^|/)core/.*\.swift$'
+    regex: '\bimport\s+(?!Swift\b)\w+'
+    message: 'Keep SeatCore standard-library only.'
+    severity: error
+  seat_determinism:
+    included: '(^|/)core/.*\.swift$'
+    regex: '\b(Date|DispatchTime|ContinuousClock|ProcessInfo|SystemRandomNumberGenerator|UUID|random|rand|arc4random|randomElement|shuffled|shuffle|Hasher|hashValue)\b'
+    message: 'Use simulation ticks, seeded RNG and a stable replay hash.'
+    severity: error
+  seat_text_free:
+    included: '(^|/)app/Render/Gameplay/.*\.swift$'
+    regex: '\b(SKLabelNode|UILabel|Text|TextField|TextEditor|Label|UITextView|UITextField|CATextLayer|UIProgressView|ProgressView|Gauge|UISlider)\b'
+    message: 'INV-19 reserves the bus for in-world cues.'
+    severity: error
+  seat_tuning:
+    included: '(^|/)(core|app)/.*\.swift$'
+    excluded: '(^|/)core/Ride\.swift$'
+    regex: '\b(bufferTicks|confirmTicks|cancelTicks|seatGraceTicks|animTicks|maxLatencyTicks|telegraphTicks|perCharTicks|venueTicks|liftPoints|minTargetPoints|happyPercent|duckDb|maxCues)\b(\s*:\s*\w+)?\s*(=|:)\s*[+-]?\d'
+    message: 'Move this default into tuning/default.json and rerun tools/bake.py.'
+    severity: error

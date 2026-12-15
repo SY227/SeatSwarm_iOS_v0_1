@@ -1,0 +1,79 @@
+# Linux and Mac, no package resolution beyond the toolchain.
+SEED ?= 227
+SESSIONS ?= 100
+TICKS ?= 7200
+GUARD ?= on
+REPORT ?= swarm/reports/latest.md
+
+.PHONY: verify format format-check build lint evals test golden smoke swarm variants replay deep mutate full-swarm nightly milestone ios-qa run
+
+# Use a recipe so that even "make -j verify" stops on the first failed gate.
+verify:
+	$(MAKE) format-check
+	$(MAKE) build
+	$(MAKE) lint evals
+	$(MAKE) test
+	$(MAKE) golden
+	$(MAKE) smoke
+
+format:
+	python3 ci/format.py --write
+
+format-check:
+	python3 ci/format.py
+
+build:
+	python3 tools/bake.py --check
+	python3 tools/make_project.py --check
+	python3 ci/check-package.py
+	swift build -c release --target SeatCore -Xswiftc -warnings-as-errors
+	swift build -c release
+	find app core -name '*.swift' -print0 | xargs -0 swiftc -frontend -parse
+
+lint:
+	bash lint/check-boundaries.sh
+
+evals:
+	python3 ci/evals.py
+
+test:
+	swift test -c release
+
+golden:
+	swift run -c release SeatReplay --check
+	swift run -c release SeatReplay --check
+
+smoke:
+	$(MAKE) swarm SESSIONS=100 TICKS=7200 GUARD=on REPORT=swarm/reports/smoke.md
+
+swarm:
+	swift run -c release SeatSwarm --seed "$(SEED)" --sessions "$(SESSIONS)" --ticks "$(TICKS)" --guard "$(GUARD)" --report "$(REPORT)"
+
+variants:
+	swift run -c release SeatSwarm --seed "$(SEED)" --sessions "$(SESSIONS)" --ticks 18600 --guard both --variants --probe --strict --report swarm/reports/variants.md
+
+replay:
+	swift run -c release SeatReplay --seed "$(SEED)"
+
+deep:
+	DEEP=1 swift test -c release
+
+mutate:
+	python3 tools/mutate.py
+
+full-swarm:
+	swift run -c release SeatSwarm --seed "$(SEED)" --sessions 5000 --ticks 18000 --guard both --probe --strict --report swarm/reports/nightly.md
+
+nightly:
+	$(MAKE) deep
+	$(MAKE) mutate
+	$(MAKE) full-swarm
+
+milestone:
+	swift run -c release SeatSwarm --seed "$(SEED)" --sessions 10000 --ticks 18600 --guard both --probe --strict --report swarm/reports/milestone.md
+
+ios-qa:
+	bash ci/mac-qa.sh
+
+run:
+	bash Run_Seat_Swarm.sh

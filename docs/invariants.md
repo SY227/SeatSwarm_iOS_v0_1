@@ -1,0 +1,25 @@
+# Invariant register
+
+The links open the corresponding Swift tests. The application also checks its live scene for labels under the QA launch flag. The solver and swarm exercise reachable samples. Only tested positions carry a result.
+
+| ID | Contract | Test |
+| --- | --- | --- |
+| INV-01 | One occupant per cushion | [INV-01.swift](../tests/properties/INV-01.swift) |
+| INV-02 | Occupant and location agree | [INV-02.swift](../tests/properties/INV-02.swift) |
+| INV-03 | Every passenger accounted for | [INV-03.swift](../tests/properties/INV-03.swift) |
+| INV-04 | Reserved cushions stay empty | [INV-04.swift](../tests/properties/INV-04.swift) |
+| INV-05 | No pending overlap | [INV-05.swift](../tests/properties/INV-05.swift) |
+| INV-06 | Exchange changes only its two seats | [INV-06.swift](../tests/properties/INV-06.swift) |
+| INV-07 | Cancellation keeps the original seating | [INV-07.swift](../tests/properties/INV-07.swift) |
+| INV-08 | Invalid requests cannot enter the queue | [INV-08.swift](../tests/properties/INV-08.swift) |
+| INV-09 | Grace boundaries and maximum latency | [INV-09.swift](../tests/properties/INV-09.swift) |
+| INV-10 | Busy input expiration and seat grace | [INV-10.swift](../tests/properties/INV-10.swift) |
+| INV-11 | Only the system interrupts a commit | [INV-11.swift](../tests/properties/INV-11.swift) |
+| INV-12 | Replay hash equality | [INV-12.swift](../tests/properties/INV-12.swift) |
+| INV-13 | Total bounded preference scores | [INV-13.swift](../tests/properties/INV-13.swift) |
+| INV-14 | Spatial locality | [INV-14.swift](../tests/properties/INV-14.swift) |
+| INV-15 | Advance warning and update rate limits | [INV-15.swift](../tests/properties/INV-15.swift) |
+| INV-16 | Undo restores seating and recomputes mood | [INV-16.swift](../tests/properties/INV-16.swift) |
+| INV-17 | Bounded recovery on the scripted route | [INV-17.swift](../tests/properties/INV-17.swift) |
+| INV-18 | Guard protects moved riders and sum | [INV-18.swift](../tests/properties/INV-18.swift) |
+| INV-19 | No labels or meters in play | [INV-19.swift](../tests/properties/INV-19.swift) |

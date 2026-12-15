@@ -1,0 +1,408 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		17B07CEC8051EEBFB2B69B70 /* Air.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83BAD5CA5865D50E28943064 /* Air.swift */; };
+		1A1B11A054BFA0578509B6D3 /* bus.json in Resources */ = {isa = PBXBuildFile; fileRef = C31B1C4E51E586E36F8901C4 /* bus.json */; };
+		20B418349037F02D61C05BB4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C10EAD526D37DCA82BF87880 /* Assets.xcassets */; };
+		256C324E0BF7FC80E7F1F557 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 16BF3C6BB443783924D96803 /* PrivacyInfo.xcprivacy */; };
+		2DE99D9E9FB47A6BC60B286E /* ride.hashes in Resources */ = {isa = PBXBuildFile; fileRef = 78D4BAC3E22323100359758A /* ride.hashes */; };
+		4FBD4FB5E1C4A8537A295B09 /* Buffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAC030C0E520F3187FC0628E /* Buffer.swift */; };
+		61C4A23DB9F13FC7ACF1A1C7 /* Commit.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3901C300DBFCAF3733A208C /* Commit.swift */; };
+		759BE854CAB75EF7852F26AC /* Cabin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A7414ABF514D97C5397FC08 /* Cabin.swift */; };
+		7A3F4D265812D676B1CFD239 /* Ride.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12565F676B09B8EE8626BBD4 /* Ride.swift */; };
+		7A5029B423C253C060FB3831 /* Evaluate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A578DD20E393B7F2716716CE /* Evaluate.swift */; };
+		7B260558C6C35482E1F129E9 /* SeatAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78E5845B74D40D1C73D0F629 /* SeatAccess.swift */; };
+		7FA8E9A0D8D4CF0EFA3148A3 /* default.json in Resources */ = {isa = PBXBuildFile; fileRef = 99B2E6CE75021DCB33D830E8 /* default.json */; };
+		8955166FB7162788EA6B3CFB /* ride.json in Resources */ = {isa = PBXBuildFile; fileRef = A98F0CB2BE4259BC8B622234 /* ride.json */; };
+		9246D10FA897994EC692D7AF /* TuningPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4BC17EA5EC7A2CCFA3992CA /* TuningPanel.swift */; };
+		A4702260FE36F0E8A8CC3255 /* RideLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33D338EFE154B2B61F3DA023 /* RideLog.swift */; };
+		AC85FFDC71506346A14E4681 /* Solver.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFFFE687140FA066BC60A115 /* Solver.swift */; };
+		B59F52D6B023A030C93D0A8E /* Step.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5FA2DC844D319CB0E6A506E /* Step.swift */; };
+		BDA4D7CDDA39636BB12BDC2B /* Replay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57DB0B68974F76B8D3B0BC25 /* Replay.swift */; };
+		C6847ED42A366CB23C664AF6 /* Art.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB816AC07AD3B04BAE5EAE9E /* Art.swift */; };
+		CCE411874E04B9B0BFED89FD /* Types.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21E2D31F3FC40D5B2D212487 /* Types.swift */; };
+		CD7C7FD6D0ECFD78FCB868A0 /* Assets in Resources */ = {isa = PBXBuildFile; fileRef = 21BCE135AB00EB28D363AE29 /* Assets */; };
+		D17172C5642FAF3318BEDF78 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 831BCD02219753A5E0AAC323 /* AppDelegate.swift */; };
+		F2812A664E363524A001987D /* BusAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51C98691AA7968BBA78207B9 /* BusAudio.swift */; };
+		FA5180A0E5E0323C13DAF057 /* RideScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC593DE2EAAA7E087CF89980 /* RideScene.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		12565F676B09B8EE8626BBD4 /* Ride.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ride.swift; sourceTree = "<group>"; };
+		16BF3C6BB443783924D96803 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		21BCE135AB00EB28D363AE29 /* Assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Assets; sourceTree = "<group>"; };
+		21E2D31F3FC40D5B2D212487 /* Types.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Types.swift; sourceTree = "<group>"; };
+		33D338EFE154B2B61F3DA023 /* RideLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideLog.swift; sourceTree = "<group>"; };
+		51C98691AA7968BBA78207B9 /* BusAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BusAudio.swift; sourceTree = "<group>"; };
+		57DB0B68974F76B8D3B0BC25 /* Replay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Replay.swift; sourceTree = "<group>"; };
+		78D4BAC3E22323100359758A /* ride.hashes */ = {isa = PBXFileReference; lastKnownFileType = text; path = ride.hashes; sourceTree = "<group>"; };
+		78E5845B74D40D1C73D0F629 /* SeatAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeatAccess.swift; sourceTree = "<group>"; };
+		808710093D495256B00097CC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		831BCD02219753A5E0AAC323 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		83BAD5CA5865D50E28943064 /* Air.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Air.swift; sourceTree = "<group>"; };
+		99B2E6CE75021DCB33D830E8 /* default.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = default.json; sourceTree = "<group>"; };
+		9A7414ABF514D97C5397FC08 /* Cabin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Cabin.swift; sourceTree = "<group>"; };
+		A578DD20E393B7F2716716CE /* Evaluate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Evaluate.swift; sourceTree = "<group>"; };
+		A5FA2DC844D319CB0E6A506E /* Step.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Step.swift; sourceTree = "<group>"; };
+		A8792157CB4F27FB949C035F /* SeatSwarm.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SeatSwarm.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A98F0CB2BE4259BC8B622234 /* ride.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = ride.json; sourceTree = "<group>"; };
+		AB816AC07AD3B04BAE5EAE9E /* Art.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Art.swift; sourceTree = "<group>"; };
+		AFFFE687140FA066BC60A115 /* Solver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Solver.swift; sourceTree = "<group>"; };
+		C10EAD526D37DCA82BF87880 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		C31B1C4E51E586E36F8901C4 /* bus.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = bus.json; sourceTree = "<group>"; };
+		DC593DE2EAAA7E087CF89980 /* RideScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideScene.swift; sourceTree = "<group>"; };
+		E3901C300DBFCAF3733A208C /* Commit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Commit.swift; sourceTree = "<group>"; };
+		E4BC17EA5EC7A2CCFA3992CA /* TuningPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuningPanel.swift; sourceTree = "<group>"; };
+		EAC030C0E520F3187FC0628E /* Buffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Buffer.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		55F39A99D7A5D0DBCEFE28FC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0A3E27B8CA818264D75C8D81 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A8792157CB4F27FB949C035F /* SeatSwarm.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		0D6E4079E36703EBD37C0072 = {
+			isa = PBXGroup;
+			children = (
+				4658E38DFFDE4378535F39B4 /* app */,
+				6816255D7B4147933BD72E6C /* core */,
+				4D368492F783CA598C0B1EA5 /* replays */,
+				149F2168DB2E5594F6552998 /* tuning */,
+				0A3E27B8CA818264D75C8D81 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		149F2168DB2E5594F6552998 /* tuning */ = {
+			isa = PBXGroup;
+			children = (
+				99B2E6CE75021DCB33D830E8 /* default.json */,
+			);
+			path = tuning;
+			sourceTree = "<group>";
+		};
+		223F6F528C00F3048AD8B5E8 /* Debug */ = {
+			isa = PBXGroup;
+			children = (
+				E4BC17EA5EC7A2CCFA3992CA /* TuningPanel.swift */,
+			);
+			path = Debug;
+			sourceTree = "<group>";
+		};
+		3E862045B04E426F2A0E37EC /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				51C98691AA7968BBA78207B9 /* BusAudio.swift */,
+			);
+			path = Audio;
+			sourceTree = "<group>";
+		};
+		4658E38DFFDE4378535F39B4 /* app */ = {
+			isa = PBXGroup;
+			children = (
+				831BCD02219753A5E0AAC323 /* AppDelegate.swift */,
+				33D338EFE154B2B61F3DA023 /* RideLog.swift */,
+				21BCE135AB00EB28D363AE29 /* Assets */,
+				C10EAD526D37DCA82BF87880 /* Assets.xcassets */,
+				808710093D495256B00097CC /* Info.plist */,
+				16BF3C6BB443783924D96803 /* PrivacyInfo.xcprivacy */,
+				3E862045B04E426F2A0E37EC /* Audio */,
+				223F6F528C00F3048AD8B5E8 /* Debug */,
+				942BED25288D795659381437 /* Input */,
+				C05611983B825D5554FAE809 /* Render */,
+			);
+			path = app;
+			sourceTree = "<group>";
+		};
+		4D368492F783CA598C0B1EA5 /* replays */ = {
+			isa = PBXGroup;
+			children = (
+				B394043B97076F4D0882317D /* golden */,
+			);
+			path = replays;
+			sourceTree = "<group>";
+		};
+		51DE853821874EB5B6EEA1AF /* Gameplay */ = {
+			isa = PBXGroup;
+			children = (
+				83BAD5CA5865D50E28943064 /* Air.swift */,
+				AB816AC07AD3B04BAE5EAE9E /* Art.swift */,
+				9A7414ABF514D97C5397FC08 /* Cabin.swift */,
+				DC593DE2EAAA7E087CF89980 /* RideScene.swift */,
+			);
+			path = Gameplay;
+			sourceTree = "<group>";
+		};
+		6816255D7B4147933BD72E6C /* core */ = {
+			isa = PBXGroup;
+			children = (
+				EAC030C0E520F3187FC0628E /* Buffer.swift */,
+				E3901C300DBFCAF3733A208C /* Commit.swift */,
+				A578DD20E393B7F2716716CE /* Evaluate.swift */,
+				57DB0B68974F76B8D3B0BC25 /* Replay.swift */,
+				12565F676B09B8EE8626BBD4 /* Ride.swift */,
+				AFFFE687140FA066BC60A115 /* Solver.swift */,
+				A5FA2DC844D319CB0E6A506E /* Step.swift */,
+				21E2D31F3FC40D5B2D212487 /* Types.swift */,
+				9A553608BF46B7044BB480E3 /* Venues */,
+			);
+			path = core;
+			sourceTree = "<group>";
+		};
+		942BED25288D795659381437 /* Input */ = {
+			isa = PBXGroup;
+			children = (
+				78E5845B74D40D1C73D0F629 /* SeatAccess.swift */,
+			);
+			path = Input;
+			sourceTree = "<group>";
+		};
+		9A553608BF46B7044BB480E3 /* Venues */ = {
+			isa = PBXGroup;
+			children = (
+				C31B1C4E51E586E36F8901C4 /* bus.json */,
+			);
+			path = Venues;
+			sourceTree = "<group>";
+		};
+		B394043B97076F4D0882317D /* golden */ = {
+			isa = PBXGroup;
+			children = (
+				A98F0CB2BE4259BC8B622234 /* ride.json */,
+				78D4BAC3E22323100359758A /* ride.hashes */,
+			);
+			path = golden;
+			sourceTree = "<group>";
+		};
+		C05611983B825D5554FAE809 /* Render */ = {
+			isa = PBXGroup;
+			children = (
+				51DE853821874EB5B6EEA1AF /* Gameplay */,
+			);
+			path = Render;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		34A04005BCAF206EEC990BD9 /* SeatSwarm */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6ED3F51C06D82728505F4355 /* Build configuration list for PBXNativeTarget "SeatSwarm" */;
+			buildPhases = (
+				A873906F9BD0E76527CB0827 /* Sources */,
+				55F39A99D7A5D0DBCEFE28FC /* Frameworks */,
+				66DC4BA3B80095C5C71946C2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SeatSwarm;
+			productName = SeatSwarm;
+			productReference = A8792157CB4F27FB949C035F /* SeatSwarm.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		244210E48437B6556980A702 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 1530;
+				LastUpgradeCheck = 1530;
+				TargetAttributes = {
+					34A04005BCAF206EEC990BD9 = {
+						CreatedOnToolsVersion = 15.3;
+					};
+				};
+			};
+			buildConfigurationList = 4F9780D05AFB226691EE6E8A /* Build configuration list for PBXProject "SeatSwarm" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 0D6E4079E36703EBD37C0072;
+			productRefGroup = 0A3E27B8CA818264D75C8D81 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				34A04005BCAF206EEC990BD9 /* SeatSwarm */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		66DC4BA3B80095C5C71946C2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CD7C7FD6D0ECFD78FCB868A0 /* Assets in Resources */,
+				20B418349037F02D61C05BB4 /* Assets.xcassets in Resources */,
+				256C324E0BF7FC80E7F1F557 /* PrivacyInfo.xcprivacy in Resources */,
+				1A1B11A054BFA0578509B6D3 /* bus.json in Resources */,
+				7FA8E9A0D8D4CF0EFA3148A3 /* default.json in Resources */,
+				8955166FB7162788EA6B3CFB /* ride.json in Resources */,
+				2DE99D9E9FB47A6BC60B286E /* ride.hashes in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A873906F9BD0E76527CB0827 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D17172C5642FAF3318BEDF78 /* AppDelegate.swift in Sources */,
+				F2812A664E363524A001987D /* BusAudio.swift in Sources */,
+				9246D10FA897994EC692D7AF /* TuningPanel.swift in Sources */,
+				7B260558C6C35482E1F129E9 /* SeatAccess.swift in Sources */,
+				17B07CEC8051EEBFB2B69B70 /* Air.swift in Sources */,
+				C6847ED42A366CB23C664AF6 /* Art.swift in Sources */,
+				759BE854CAB75EF7852F26AC /* Cabin.swift in Sources */,
+				FA5180A0E5E0323C13DAF057 /* RideScene.swift in Sources */,
+				A4702260FE36F0E8A8CC3255 /* RideLog.swift in Sources */,
+				4FBD4FB5E1C4A8537A295B09 /* Buffer.swift in Sources */,
+				61C4A23DB9F13FC7ACF1A1C7 /* Commit.swift in Sources */,
+				7A5029B423C253C060FB3831 /* Evaluate.swift in Sources */,
+				BDA4D7CDDA39636BB12BDC2B /* Replay.swift in Sources */,
+				7A3F4D265812D676B1CFD239 /* Ride.swift in Sources */,
+				AC85FFDC71506346A14E4681 /* Solver.swift in Sources */,
+				B59F52D6B023A030C93D0A8E /* Step.swift in Sources */,
+				CCE411874E04B9B0BFED89FD /* Types.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		09AA38CEF3EA53936A20C858 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		2C51B24F1BD0E37CCD3A85CD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		466D20FBCECD50304EB1AEB7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = G6LPGF3534;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = app/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ai.foxforgestudio.SeatSwarmPrototype;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		702A057C813F700DC90695F1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = G6LPGF3534;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = app/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ai.foxforgestudio.SeatSwarmPrototype;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4F9780D05AFB226691EE6E8A /* Build configuration list for PBXProject "SeatSwarm" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				09AA38CEF3EA53936A20C858 /* Debug */,
+				2C51B24F1BD0E37CCD3A85CD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6ED3F51C06D82728505F4355 /* Build configuration list for PBXNativeTarget "SeatSwarm" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				702A057C813F700DC90695F1 /* Debug */,
+				466D20FBCECD50304EB1AEB7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 244210E48437B6556980A702 /* Project object */;
+}

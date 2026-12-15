@@ -1,0 +1,330 @@
+import UIKit
+import SpriteKit
+
+final class RideScene: SKScene {
+    let cabin = Cabin()
+    private let sound = BusAudio()
+    private let spoken = SeatAccess()
+    private var nextSpokenTick = 0
+    private(set) var bus = State()
+    private var accumulated: TimeInterval = 0
+    private var previousFrame: TimeInterval?
+    private var runningTime: CGFloat = 0
+    private var commands = [Command]()
+    private var pending = [InputEvent]()
+    private var playback: Replay?
+    private var playbackIndex = 0
+    private var lastInteraction = 0
+    private var hand: Lift?
+    private var chosen: Species?
+    private var selectedTick = 0
+    private var finger: UITouch?
+    private var origin = CGPoint.zero
+    private var previous = CGPoint.zero
+    private var push = CGVector.zero
+    private var tracking: Species?
+    private var retouch: Species?
+    private var startedWithSelection = false
+    private var multi = false
+    private var recovery: [Int?] = [nil]
+    private var disrupted = 0
+    private var peakFrame = 0
+    private var slowFrames = 0
+    private var voiceIndex = 0
+    private var nextVoice = 88
+    private var endTime: CGFloat?
+    private var pausedAudio = true
+    private let onLift = UIImpactFeedbackGenerator(style: .light)
+    private let onLand = UIImpactFeedbackGenerator(style: .soft)
+    private var reduced: Bool { UIAccessibility.isReduceMotionEnabled }
+
+    override func didMove(to view: SKView) {
+        backgroundColor = Art.shadow
+        if !cabin.ready {
+            cabin.install(in: self)
+            let args = ProcessInfo.processInfo.arguments
+            if args.contains("-demo") { watchDemo() } else if args.contains("-replayLast") { watchLast() }
+            redraw()
+        }
+    }
+    override func didChangeSize(_ oldSize: CGSize) {
+        super.didChangeSize(oldSize)
+        if cabin.ready { cabin.layout(size) }
+    }
+    func running(_ enabled: Bool) {
+        previousFrame = nil
+        if enabled {
+            if pausedAudio { sound.start(); pausedAudio = false }
+        } else {
+            cancelTouch()
+            if !pausedAudio { sound.pause(); pausedAudio = true }
+        }
+    }
+    func saveProgress() {
+        guard playback == nil, bus.tick > 0 else { return }
+        let replay = Replay(
+            seed: bus.seed, tuning: bus.tuning, commitGuard: bus.commitGuard, inputs: commands,
+            ticks: bus.tick)
+        let summary = RideLog.Summary(
+            seed: bus.seed, tick: bus.tick, finished: bus.ended, counters: bus.metrics,
+            recoveryTicks: recovery, finalHash: String(bus.hash, radix: 16),
+            peakFrameMilliseconds: peakFrame, slowFrames: slowFrames)
+        RideLog.save(replay, summary: summary)
+    }
+    func reset(seed: UInt64, tuning: Tuning = Tuning(), guarded: Bool = true) {
+        saveProgress()
+        nextSpokenTick = 0
+        playback = nil
+        playbackIndex = 0
+        bus = State(seed: seed, tuning: tuning, commitGuard: guarded)
+        commands.removeAll()
+        pending.removeAll()
+        recovery = [nil]; disrupted = 0; slowFrames = 0; peakFrame = 0
+        voiceIndex = 0; nextVoice = 88
+        endTime = nil; lastInteraction = 0
+        previousFrame = nil; accumulated = 0
+        sound.setHappy(false)
+        cancelTouch()
+        cabin.reset()
+        if cabin.ready { redraw() }
+    }
+    func watchLast() {
+        guard let ride = try? RideLog.latest() else { return }
+        reset(seed: ride.seed, tuning: ride.tuning, guarded: ride.commitGuard)
+        playback = ride
+    }
+    func watchDemo() {
+        guard let film = try? RideLog.golden() else { return }
+        reset(seed: film.seed, tuning: film.tuning, guarded: film.commitGuard)
+        playback = film
+    }
+    override func update(_ currentTime: TimeInterval) {
+        let dt = max(0, currentTime - (previousFrame ?? currentTime))
+        previousFrame = currentTime
+        guard cabin.ready else { return }
+        let span = min(0.2, dt)
+        runningTime += CGFloat(span)
+        if !bus.ended {
+            peakFrame = max(peakFrame, Int(min(dt, 60) * 1000))
+            if dt > 0.025 { slowFrames += 1 }
+            accumulated += span
+            let quantum = 1.0 / Double(Ride.hz)
+            while accumulated >= quantum && !bus.ended {
+                advance()
+                accumulated -= quantum
+            }
+        }
+        redraw()
+    }
+    private func redraw() {
+        if bus.tick - selectedTick > 220 && hand == nil && !UIAccessibility.isVoiceOverRunning {
+            chosen = nil
+        }
+        if bus.tick >= nextSpokenTick || bus.ended && nextSpokenTick <= State.duration {
+            spoken.refresh(self, selected: chosen)
+            nextSpokenTick = bus.tick + 12
+        }
+        cabin.draw(
+            bus, lift: hand, focus: chosen, time: runningTime, idle: bus.tick - lastInteraction,
+            reduced: reduced)
+    }
+    private func advance() {
+        if let playback {
+            while playbackIndex < playback.inputs.count && playback.inputs[playbackIndex].tick == bus.tick + 1
+            {
+                pending.append(playback.inputs[playbackIndex].event)
+                playbackIndex += 1
+            }
+        }
+        if !pending.isEmpty {
+            commands += pending.map { Command(tick: bus.tick + 1, event: $0) }
+            lastInteraction = bus.tick
+        }
+        let oldHappy = bus.happy, oldWarning = bus.warning
+        let beforeUndo = bus.metrics.undos
+        bus.advance(pending)
+        pending.removeAll(keepingCapacity: true)
+        if bus.warning != nil && oldWarning == nil {
+            sound.cue(bus.warning?.isTransit == true ? "door" : "breeze")
+        }
+        if let event = bus.event {
+            disrupted = bus.tick
+            recovery.append(nil)
+            lastInteraction = bus.tick
+            nextVoice = bus.tick + 30
+            if event.isTransit { sound.cue("door") }
+            if let rider = tracking, bus.seating.seat(of: rider) == nil { cancelTouch() }
+            if let rider = chosen, bus.seating.seat(of: rider) == nil { chosen = nil }
+        }
+        if bus.happy && recovery[recovery.count - 1] == nil {
+            recovery[recovery.count - 1] = bus.tick - disrupted
+        }
+        if !bus.lastCommits.isEmpty {
+            for m in bus.lastCommits { cabin.commit(m, tick: bus.tick, reduced: reduced) }
+            if Ride.haptics && playback == nil { onLand.impactOccurred(intensity: 0.67) }
+            sound.cue("land")
+            nextVoice = bus.tick + 53
+        } else if beforeUndo != bus.metrics.undos {
+            sound.cue("breeze")
+        }
+        if oldHappy != bus.happy {
+            sound.setHappy(bus.happy)
+            if bus.happy {
+                sound.cue("happy")
+                if !reduced {
+                    cabin.burst(at: Art.center.adding(-280, 35), celebrate: true)
+                    cabin.burst(at: Art.center.adding(280, 35), celebrate: true)
+                }
+            }
+        }
+        if bus.tick >= nextVoice && !bus.happy && bus.swaps.isEmpty && hand == nil {
+            let concerned = Species.allCases.filter {
+                bus.seating.seat(of: $0) != nil && bus.concern($0) != nil
+            }
+            if !concerned.isEmpty {
+                let needs = concerned.filter { bus.satisfaction($0) < Ride.upset }
+                let pool = needs.isEmpty ? concerned : needs
+                let voice = pool[voiceIndex % pool.count]
+                sound.cue(Art.names[voice.rawValue])
+                voiceIndex += 1
+            }
+            nextVoice = bus.tick + 361
+        }
+        if bus.ended {
+            nextSpokenTick = 0
+            endTime = runningTime
+            sound.cue("door")
+            cancelTouch()
+            if !reduced { cabin.burst(at: Art.center, celebrate: true) }
+            saveProgress()
+        } else if bus.tick.isMultiple(of: 1800) {
+            saveProgress()
+        }
+    }
+
+    // A tap selects a passenger. A second tap, or a continuous drag, queues an exchange.
+    // A quick follow-up at the original seat retracts it before the handoff.
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if bus.ended {
+            if let endTime, runningTime - endTime > 0.9 {
+                let seed = bus.seed &+ 1
+                reset(seed: seed, tuning: bus.tuning, guarded: bus.commitGuard)
+                sound.cue("door")
+            }
+            return
+        }
+        if playback != nil { reset(seed: 227); return }
+        if finger != nil || touches.count > 1 {
+            multi = true
+            hand = nil; tracking = nil; chosen = nil
+            return
+        }
+        guard let touch = touches.first else { return }
+        finger = touch
+        multi = false
+        origin = touch.location(in: cabin.root)
+        previous = origin; push = .zero
+        startedWithSelection = chosen != nil
+        retouch = bus.retouch(at: cabin.hit(origin))
+        tracking = cabin.nearestRider(origin, in: bus)
+        if let retouch { tracking = retouch }
+        if tracking != nil { onLift.prepare() }
+    }
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let touch = finger, touches.contains(touch), !multi, let rider = tracking,
+            let seat = bus.seating.seat(of: rider)
+        else { return }
+        let current = touch.location(in: cabin.root)
+        if hand == nil {
+            guard current.distance(to: origin) * cabin.root.xScale >= CGFloat(Ride.liftPoints) else { return }
+            if Ride.haptics { onLift.impactOccurred(intensity: 0.55) }
+            sound.cue("lift"); onLand.prepare()
+            chosen = nil
+        }
+        let dx = (current.x - previous.x) * 1.45
+        let dy = (current.y - previous.y) * 1.45
+        push = CGVector(dx: max(-88, min(88, dx)), dy: max(-80, min(80, dy)))
+        let hit = cabin.hit(current)
+        let target = hit.flatMap { bus.canMove(rider, to: $0) ? $0 : nil }
+        let neutral = reduced ? 0 : (cabin.passenger(rider).height * 0.19)
+        let y = Art.feet(seat).y - origin.y + neutral
+        hand = Lift(rider: rider, position: current.adding(0, max(-145, min(12, y))), target: target)
+        previous = current
+    }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let touch = finger, touches.contains(touch) else { return }
+        defer { finger = nil; hand = nil; tracking = nil; retouch = nil; multi = false }
+        guard !multi, !bus.ended else { return }
+        let point = touch.location(in: cabin.root)
+        let target = cabin.hit(point)
+        if let who = retouch {
+            guard let swap = bus.swaps.last(where: { $0.move.mover == who }) else { return }
+            if target == swap.move.from || (hand == nil && target == nil) {
+                pending.append(.cancel(who))
+            } else if target == swap.move.to {
+                pending.append(.confirm(who))
+            } else if let target, bus.canMove(who, to: target) {
+                pending.append(.retarget(who, target))
+            } else {
+                pending.append(.cancel(who))
+            }
+            chosen = nil
+            return
+        }
+        if let hand {
+            chosen = nil
+            guard let target else { pending.append(.outside); return }
+            if bus.canMove(hand.rider, to: target) {
+                cabin.dropped(hand.rider, vector: push)
+                pending.append(.drop(hand.rider, target))
+            } else if bus.seating.seat(of: hand.rider) != target && !bus.seating.locked(target) {
+                // A gesture over a guarded seat settles in place, without a false flight.
+                chosen = hand.rider; selectedTick = bus.tick
+            }
+        } else if startedWithSelection, let source = chosen, let target {
+            if bus.canMove(source, to: target) {
+                pending.append(.drop(source, target))
+                chosen = nil
+            } else {
+                chosen = source == tracking ? nil : tracking
+                selectedTick = bus.tick
+            }
+        } else {
+            chosen = tracking
+            selectedTick = bus.tick
+            lastInteraction = bus.tick
+            if let chosen {
+                sound.cue(bus.concern(chosen) == nil ? "lift" : Art.names[chosen.rawValue])
+            }
+        }
+    }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { cancelTouch() }
+    func chooseSpoken(_ seat: SeatID) -> Bool {
+        if bus.ended { reset(seed: bus.seed &+ 1, tuning: bus.tuning, guarded: bus.commitGuard); return true }
+        if playback != nil { reset(seed: 227); return true }
+        if let source = chosen {
+            if bus.seating.seat(of: source) != seat {
+                guard bus.canMove(source, to: seat) else { return false }
+                pending.append(.drop(source, seat))
+            }
+            chosen = nil
+        } else {
+            guard let who = bus.seating.occupant(seat) else { return false }
+            chosen = who
+            selectedTick = bus.tick
+        }
+        lastInteraction = bus.tick
+        nextSpokenTick = 0
+        return true
+    }
+    func undo() {
+        if playback == nil && !bus.ended {
+            cancelTouch()
+            pending.append(.undo)
+        }
+    }
+    private func cancelTouch() {
+        finger = nil; hand = nil; tracking = nil; retouch = nil; multi = false
+        chosen = nil
+    }
+}

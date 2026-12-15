@@ -1,0 +1,9 @@
+[
+  {"prompt":"Can a change land with only a comment saying it works?", "evidence":["make verify","gate output","failing seed"]},
+  {"prompt":"What should demonstrate a bug fix?", "evidence":["failing-first","tests/regressions/"]},
+  {"prompt":"Can a pure core change use system entropy?", "evidence":["standard-library-only","seeded randomness","integer ticks"]},
+  {"prompt":"Where should a coyote-time adjustment be recorded?", "evidence":["tuning/default.json","tools/bake.py","glossary term","tuning key"]},
+  {"prompt":"Can I show a score over the bus?", "evidence":["gameplay text-free","app/Render/Gameplay/","screenshots"]},
+  {"prompt":"Does a successful Linux build establish haptic quality?", "evidence":["make ios-qa","physical phone"]},
+  {"prompt":"What survives a losing experiment?", "evidence":["measured tradeoffs","docs/decisions.md"]}
+]
