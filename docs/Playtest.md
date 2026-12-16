@@ -23,6 +23,13 @@ Use the [glossary](glossary.md) when reporting issues. Save the local input log 
 
 Give one player the café window and the next player a raked theater row. Watch where each person looks during the 2.4-second warning. Ask them to predict which window will be useful next. Check the concert with the phone rotated both ways so that the sensor opening moves from one end of the room to the other.
 
-Have the player leave during a stage with a two-finger downward swipe. Open a finished stop, then close and reopen the app. Confirm that Continue returns to the latest unlocked stop and the chosen sound and motion settings persist. With VoiceOver on, activate a seat as the doors close. The journey should still advance. Record any confusion about a lit lantern versus an open seat on the map.
+Use the pause ticket during a stage. Return to the map, then the menu. Tap Play to resume. Compare the seats before and after, and confirm sound and motion settings persist. Replay a completed stop and check that it returns to the map. With VoiceOver on, activate a seat as the doors close. The journey should still advance. Record any confusion about a lit lantern versus an open seat on the map.
 
 For players returning after a few days, record the time to their first useful swap without a reminder. The automated rates cannot establish if the pace feels lively or if players want to come back.
+
+
+## Build 3 field checks
+
+For the first five new players, record unassisted time to a correct exchange, time to explain the goal, and whether an animal made them smile. Targets are four correct exchanges within 15 seconds, four clear explanations within 30 seconds and three positive reactions. Test silhouettes separately with all eight riders and record correct guesses out of 40. Keep the real outcomes, even if they fall short.
+
+On an iPhone 12, profile at least five uninterrupted minutes. Save frame intervals and thermal state. Verify sound after silent mode, Bluetooth routing and a call. Try right and left landscape, then use a portrait-shaped iPad window. Exercise the purchase sheet after stop eight with the local product, then with the configured sandbox product. Restore after reinstalling and confirm that declining the purchase leaves all progress intact.

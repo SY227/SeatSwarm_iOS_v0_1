@@ -6,7 +6,7 @@ Run commands from the project root. The portable suite uses Swift 6.0.3, Python 
 | --- | --- |
 | `make verify` | G0 formatting check, G1 core build with warnings as errors, all portable targets and iOS Swift syntax, G2 source boundaries, E1 contributor checks, G3 release tests, G4 two independent runs against the golden files, all 48 stages, both campaign paths and G5 100 two-minute bot sessions |
 | `make format` | Apply the pinned Swift formatter to all handwritten project Swift sources. The generator owns `core/Ride.swift`. |
-| `make ios-qa` | On macOS, build and launch Debug and Release, check replay markers and capture 13 screens per configuration and profile a concert. Review images under `.ios-build/qa-*/`. |
+| `make ios-qa` | On macOS, build and launch Debug and Release, check replay markers and capture 27 screens per configuration and profile a concert. Review images under `.ios-build/qa-*/`. |
 | `make replay SEED=227` | Reproduce a deterministic run from a seed. A particular player trace also needs its input log. |
 | `make swarm SESSIONS=100 TICKS=18000 GUARD=both` | Compare matching bot seeds across both guard settings. `REPORT` overrides the report destination. |
 | `make variants` | Compare the four input profiles using identical seeds. |

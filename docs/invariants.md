@@ -32,7 +32,18 @@ The links open the corresponding Swift tests. The application also checks its li
 | INV-26 | Ordered unlocks and monotone completed prefix | [INV-26.swift](../tests/properties/INV-26.swift) |
 | INV-27 | Legal flow edges, all screens reachable and equivalent skips | [INV-27.swift](../tests/properties/INV-27.swift) |
 | INV-28 | Save round trips and safe rejection of corrupt or future files | [INV-28.swift](../tests/properties/INV-28.swift) |
-| INV-29 | Deterministic ending based on weighted happy ticks | [INV-29.swift](../tests/properties/INV-29.swift) |
+| INV-29 | Legacy campaign ending based on weighted happy ticks | [INV-29.swift](../tests/properties/INV-29.swift) |
 | INV-30 | No text or meters during play across all venues | [INV-30.swift](../tests/properties/INV-30.swift) |
 | INV-31 | The original bus traces preserve every v1 hash | [INV-31.swift](../tests/properties/INV-31.swift) |
 | INV-32 | VIEW changes give at least 144 ticks of warning | [INV-32.swift](../tests/properties/INV-32.swift) |
+| INV-33 | Stage signatures remain distinct when seats are relabeled | [Regression](../tests/regressions/StageUniquenessTests.swift) |
+| INV-34 | A reachable pause ticket at least 44 points square in playable scenes | [Simulator tour](../app/Debug/Tour.swift) |
+| INV-35 | Completed stage replays return to the map with best lanterns intact | [Journey](../tests/regressions/DioramaJourneyTests.swift) |
+| INV-36 | One invalid file leaves the other 47 stages playable | [Isolation](../tests/regressions/StageIsolationTests.swift) |
+| INV-37 | Changing the camera does not change the simulation hash | [Live camera checks](../app/Debug/Tour.swift) |
+| INV-38 | Cues resolve to art and audio | [Curve and binding checks](../tools/check_curve.py) |
+| INV-39 | Settling requires the last wave and continuous comfort, with a hard cap | [Room rules](../tests/regressions/RideRulesTests.swift) |
+| INV-40 | Calls obey room and rider cooldowns | [Call tests](../tools/audio/CallTests.swift) |
+| INV-41 | Access to later stages is independent of saved progress | [Progress tests](../tests/regressions/PassProgressTests.swift) |
+| INV-42 | Resumed and uninterrupted rides converge on the same hash | [Snapshot tests](../tests/regressions/RideSnapshotTests.swift) |
+| INV-43 | Hints leave the simulation and scoring untouched | [Room rules](../tests/regressions/RideRulesTests.swift) |

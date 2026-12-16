@@ -72,7 +72,7 @@
     "prompt": "Is one screenshot enough to review the app?",
     "evidence": [
       "make ios-qa",
-      "13 screenshots in each build"
+      "27 screenshots in each build"
     ]
   }
 ]

@@ -1,23 +1,26 @@
 # Preference Seat Swarm
 
-**The Long Way to the Lantern Festival** · iOS prototype 0.2.0 · Build 2
+**Diorama Drive** · iOS 0.3.0 · Build 3
 
-![The lantern-lit harbor and the game's animal family](docs/Captures/Release-menu.jpg)
+![The countryside bus in the iPhone simulator](docs/Diorama/bus.jpg)
 
-Help eight friends find good seats on their way to a waterfront festival. The scenery affects which seats feel comfortable. Keep an eye on a changing window, an owl’s ears and the two ducks. The 48 stops run for about two hours and six minutes in all. Stages last 2 minutes 12 seconds to 3 minutes 20 seconds. You can play offline and leave after any stop.
+Help eight animal friends find seats on their way to the Lantern Festival. A bend in the road can put the sun on the wrong side of the bus. The bakery smells delicious to one rider and overwhelms another. Keep the ducks together, watch the scenery and let the passengers tell you what they need.
+
+There are six venues and 48 stops. Each room ends when the last change has passed and the riders settle, or at its time limit. Everyone gets to the festival. Your best lanterns at each stop count toward the ending.
 
 ## Start on a Mac
 
-Install full Xcode and open it once to finish setup, including an iOS Simulator runtime. This project supports iOS 16 and later. Download `SeatSwarm_iOS_v0.2.zip` to Downloads. Paste this block into Terminal at a normal shell prompt. Press Control-C first if zsh is waiting at `dquote>`.
+Install full Xcode and open it once to finish setup, including an iOS Simulator runtime. This project supports iOS 16 and later. Download `SeatSwarm_iOS_v0.3.zip` to Downloads. Paste this block into Terminal at a normal shell prompt. Press Control-C first if zsh is waiting at `dquote>`.
 
 ```bash
-ditto -x -k "$HOME/Downloads/SeatSwarm_iOS_v0.2.zip" "$HOME/Desktop" &&
-cd "$HOME/Desktop/SeatSwarm_iOS_v0.2" &&
+dest="$(mktemp -d "$HOME/Desktop/SeatSwarm-Build3.XXXXXX")" &&
+ditto -x -k "$HOME/Downloads/SeatSwarm_iOS_v0.3.zip" "$dest" &&
+cd "$dest/SeatSwarm_iOS_v0.3" &&
 shasum -a 256 --quiet -c SHA256SUMS &&
-bash Run_Seat_Swarm.sh
+make run-sim
 ```
 
-Inside an extracted folder or a checkout of the `v0.2` branch, use `make run-sim`. The launcher looks for full Xcode even when the selected developer directory points at Command Line Tools. It picks a compatible iPhone, preferring a booted one, and builds, installs and opens the game. It does not change your system-wide developer directory. To choose another installed simulator, use its name or UDID.
+Inside an extracted folder or a checkout of the `v0.3` branch, use `make run-sim`. The launcher looks for full Xcode even when the selected developer directory points at Command Line Tools. It picks a compatible iPhone, preferring a booted one, and builds, installs and opens the game. It does not change your system-wide developer directory. To choose another installed simulator, use its name or UDID.
 
 ```bash
 xcrun simctl list devices available
@@ -28,21 +31,19 @@ For a renamed Xcode installation outside the usual locations, set `DEVELOPER_DIR
 
 ## First ride
 
-1. Tap to skip the opening or watch the dog find the paper lantern. Open **Journey map**. Tap the bright numbered stop to begin. Select a venue icon to inspect its eight stages.
-2. Try dragging the duckling from the lower left onto the purple owl. The ducks get seats together and the owl gets a quieter spot. Tapping an animal and then a cushion makes the same request.
-3. A glow previews a helpful seat. A golden leaf marks a reservation. Look for a hint of the next landmark before the scenery changes. The default guard protects both moving passengers and the room’s overall comfort.
-4. Tap back at the original cushion immediately to cancel a move. Tap with two fingers to undo. Swipe down with two fingers to return to the map. VoiceOver users can also use the escape gesture. On Simulator, hold Option to simulate two touches.
-5. Every stage advances automatically. Tap to skip a crossing or leave an ending. **Continue** restarts the latest unlocked stage. A lit lantern marks a completed stop. Replaying a stage preserves your best happy time.
+1. On the first launch, watch the short opening or tap to skip. Tap the wide arrival shot to skip the camera move. Drag the duckling to the owl, or tap the two seats. Four seconds of comfort complete the first room.
+2. Hold a rider for 0.3 seconds to see a preference. Watch for the paw trail. A two-finger tap undoes an exchange. Pinch to zoom. A quick tap on the original cushion can retract a pending swap.
+3. Tap the yellow ticket at the top left to pause. Resume, ask for a hint, open Settings or return to the map. VoiceOver Escape opens this same menu. The fast-forward ticket appears while the riders are comfortable and another change is coming. Hold it to travel at triple speed.
+4. A stop always awards a lantern. Earn a second by keeping the room happy, and a third by reaching the higher comfort goal within two swaps of the solver. A replay can improve your record and takes you back to the map. Collect 100 of the 144 lanterns for Lantern Night. The other ending is Quiet Ride Home.
+5. The pause ticket and backgrounding save a checkpoint. From the map, go back to the title screen and tap **Play** to continue. Picking the room directly from the map starts a fresh attempt. The latest checkpoint replaces the preceding one. Existing v0.2 saves retain one lantern per completed stop and keep the player's settings.
 
-| Countryside bus | Harborside café | Movie theater |
-| --- | --- | --- |
-| ![Bus](docs/Captures/Release-bus.jpg) | ![Café](docs/Captures/Release-cafe.jpg) | ![Theater](docs/Captures/Release-theater.jpg) |
-| **Garden wedding** | **Evening ferry** | **Lantern concert** |
-| ![Wedding](docs/Captures/Release-wedding.jpg) | ![Ferry](docs/Captures/Release-ferry.jpg) | ![Concert](docs/Captures/Release-concert.jpg) |
+## Test purchases
+
+The default Debug scheme lets you play all six venues in order without paying. To try the purchase sheet, select the **LocalStore** scheme in Xcode. It uses an isolated $5.99 non-consumable product. Try cancelling, restoring and buying, including while offline. Release lets players finish stops 1–8 free. Stop 9 and the later venues require the verified full journey purchase. Restore is also in Settings. The App Store Connect product must match `ai.foxforgestudio.SeatSwarm.fullJourney`. Storefront prices come from StoreKit.
 
 ## Playtest options
 
-Use `bash Run_Seat_Swarm.sh` followed by one or more arguments. Direct runs bypass campaign unlocks and leave the journey save alone.
+Use `bash Run_Seat_Swarm.sh` followed by one or more arguments. Use the default Debug build for these shortcuts. Direct room launches bypass campaign progression.
 
 | Argument | Effect |
 | --- | --- |
@@ -53,14 +54,14 @@ Use `bash Run_Seat_Swarm.sh` followed by one or more arguments. Direct runs bypa
 | `-demo` or `-replayLast` | Watch the original recorded solution or the most recent completed local ride. |
 | `-free` | Disable the commit guard for a comparison. |
 | `-visualOnly` | Disable the systemic scenery preference while keeping the painted view. |
-| `-endingThreshold 70` | Set the inclusive Lantern Night threshold for the session. Zero gives a single ending. |
+| `-store` | Enable StoreKit in Debug. Use the LocalStore scheme for the local product. |
 | `-tools` | In a Debug build, hold three fingers to open the tuning panel during play. |
 
 ## Physical iPhone and saved files
 
 Open `SeatSwarm.xcodeproj`, select the SeatSwarm target, choose your team in **Signing & Capabilities**, select the paired iPhone and press Run. The shipped bundle ID is `ai.foxforgestudio.SeatSwarmPrototype`. A different signing ID uses a separate app container.
 
-In **Files → On My iPhone → Preference Seat Swarm**, copy `Journey.json` to retain unlocks, best stage results and settings. The app periodically writes `CurrentRide.json` and saves `LastRide.json` when a ride finishes. Each trace has a matching metrics file. Copy the files before further testing because they roll over. Truncated, corrupt or future journey saves fall back to a fresh start. Use the following commands to locate the simulator container and check a copied trace against its final hash.
+In **Files → On My iPhone → Preference Seat Swarm**, copy `Journey.json` and `PausedRide.json` (when present) to retain unlocks, best stage results and settings. The app periodically writes `CurrentRide.json` and saves `LastRide.json` when a ride finishes. Each trace has a matching metrics file. Copy the files before further testing because they roll over. Truncated, corrupt or future journey saves fall back to a fresh start. Use the following commands to locate the simulator container and check a copied trace against its final hash.
 
 ```bash
 xcrun simctl get_app_container booted ai.foxforgestudio.SeatSwarmPrototype data
@@ -79,11 +80,12 @@ From the project directory use Make, Python 3.9 or later and Swift 6.0.3 for the
 | `make swarm STAGES=all BOTS=500` | Run 24,000 complete sessions. Write `swarm/reports/stages.md` and counterexamples under `replays/seeds/`. |
 | `make campaign` | Replay both campaigns and compare their 80 flow events per route. |
 | `make deep` | Extend the property, replay, transaction and fuzz checks. |
-| `make mutate` | Introduce 42 targeted defects in isolated source copies and check detection. |
+| `make mutate` | Introduce 47 targeted defects in isolated source copies and check detection. |
 | `make nightly` | Run deep checks, mutation tests, the 10,000-session classic swarm and the stage swarm. |
 | `make run-sim` | Build and start the game in the iOS Simulator. |
-| `make ios-qa` | Build Debug and Release, check the live scene and replay, capture 13 screens per build, and sample concert frame intervals. See `.ios-build/qa-*/`. |
-| `make zip` | Write and recheck `dist/SeatSwarm_iOS_v0.2.zip` and `.zip.sha256`. Git checkouts include tracked paths. Extracted copies use the embedded file list. |
+| `make ios-qa` | Build Debug and Release, check the live scene and replay, capture 27 screens per build, and sample concert frame intervals. See `.ios-build/qa-*/`. |
+| `make store-captures` | Record an isolated tutorial exchange and a venue tour at native resolution. Select a device with `SIMULATOR_DEVICE`. Captures go in `.ios-build/showcase-*/`. |
+| `make zip` | Write and recheck `dist/SeatSwarm_iOS_v0.3.zip` and `.zip.sha256`. Git checkouts include tracked paths. Extracted copies use the embedded file list. |
 
 Direct portable equivalents follow. Adding `--strict` makes the swarm return a failure status for an unmet acceptance threshold.
 
@@ -121,6 +123,6 @@ xcrun simctl launch --terminate-running-process "$UDID" ai.foxforgestudio.SeatSw
 | `production/` | Blender scene and scripts, GLB and FBX props, optional Unity and Unreal import helpers. |
 | `tools/`, `tests/`, `ci/` | Generation, test harnesses, content checks and packaging. |
 | `replays/`, `swarm/reports/` | Golden recordings, diagnostic seeds and measured bot results. |
-| `docs/` | [Verification](docs/Verification-v0.2.md), [gallery](docs/Captures/), [design decisions](docs/decisions.md), [invariants](docs/invariants.md) and [phone playtest](docs/Playtest.md). |
+| `docs/` | [Verification](docs/Verification-v0.3.md), [Build 3 gallery](docs/Diorama/), [design decisions](docs/decisions.md), [invariants](docs/invariants.md) and [phone playtest](docs/Playtest.md). |
 
 Regenerate the project after adding Swift sources with `python3 tools/make_project.py`. After intentional stage edits, inspect the solver results before using `swift run -c release SeatReplay --record-stages all` and `swift run -c release SeatCampaign --record`. For classic tuning, edit `tuning/default.json` and run `python3 tools/bake.py`. See the [changelog](CHANGELOG.md) for compatibility and [production notes](production/README.md) for editable assets.

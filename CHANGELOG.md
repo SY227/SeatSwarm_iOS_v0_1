@@ -1,5 +1,14 @@
 # Change history
 
+## 0.3.0 · Build 3 · December 15, 2026
+
+- Pull back to see the moving scenery, zoom during a drag and pinch to inspect the seats at all six venues.
+- Start directly with the duckling and owl. Hold a passenger for a preference bubble. The hint ladder can show a cause, paw trail or ghost target.
+- Pause, return to the map or restore a mid-ride checkpoint. Enable Relax to slow the world clock. Hold the fast-forward ticket to reach the next change while the room is settled.
+- Replay the 48 revised stops to earn up to 144 lanterns. Replays preserve the best result. The map tracks the 100 needed for Lantern Night.
+- Hear a new opening, layered scores, six crossing stings, two endings and 128 rider calls. Test the full-journey purchase with the LocalStore scheme.
+- Recover around unreadable stage files. Keep version-one bus replays and older campaign saves usable. The new stage recordings correspond to the updated 48 layouts and schedules.
+
 ## 0.2.0 · Build 2 · December 15, 2026
 
 - Take the family from the morning bus to a lantern concert in 48 stages. Five new venues add table partners, aisle breaks, tall guests, drafts, speakers and pillars.

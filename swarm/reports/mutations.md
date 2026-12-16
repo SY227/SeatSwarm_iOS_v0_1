@@ -1,10 +1,10 @@
 # Targeted mutation results
 
-**N2 passed.** 42 of 42 changes detected (100.0%). 0 survived. 0 errors. The minimum is 90% with no errors.
+**N2 passed.** 47 of 47 changes detected (100.0%). 0 survived. 0 errors. The minimum is 95% with no errors.
 
 Toolchain · Swift version 6.0.3 (swift-6.0.3-RELEASE) · Target: x86_64-unknown-linux-gnu
 
-The unmodified baseline passed all 22 selected XCTest methods. Each trial changes one expression in a temporary package. A kill requires a successful build followed by a failure of the named test. Tool failures and timeouts receive no credit.
+The unmodified baseline passed all 25 selected XCTest methods. Each trial changes one expression in a temporary package. A kill requires a successful build followed by a failure of the named test. Tool failures and timeouts receive no credit.
 
 This measures detection of the listed hand-selected edits. It does not measure all possible mutations, line coverage, rendering or device behavior. Run `make mutate` to repeat.
 
@@ -52,3 +52,8 @@ This measures detection of the listed hand-selected edits. It does not measure a
 | `flow/Journey.swift` | Forget accessibility or sound options on load | `testSaveIntegrity` | Killed |
 | `flow/Journey.swift` | Replace a completed stage's best result with a worse replay | `testEndingThreshold` | Killed |
 | `flow/Journey.swift` | Move the lantern ending past the exact threshold | `testEndingThreshold` | Killed |
+| `flow/Journey.swift` | Replay mistakenly proceeds to another room | `testReplaysReturnToMap` | Killed |
+| `flow/Journey.swift` | A replay replaces a better lantern result | `testReplaysReturnToMap` | Killed |
+| `flow/Journey.swift` | Exclude the hundredth lantern | `testLanternCutoffAndReplayEnding` | Killed |
+| `flow/Journey.swift` | Deny the last par swap | `testLanternBandsAndPauseOptions` | Killed |
+| `flow/Journey.swift` | Exclude exact silver thresholds | `testLanternBandsAndPauseOptions` | Killed |
