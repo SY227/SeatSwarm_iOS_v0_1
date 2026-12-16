@@ -14,23 +14,23 @@ Confirm 12, cancel 15, animation 24, buffer 9 ticks. Replace on retouch.
 
 | Persona | Happy | Recovery | Timely returns | Swaps/min | Friction | Outside | Undo | Longest commit | CPU p50 / p99 (µs) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| random | 24.40% | 0.00 s | 34.48% | 6.00 | 0.00% | 0.00% | 0.00% | 24 ticks | 0.71 / 2.85 |
-| greedy | 82.09% | 1.57 s | 78.95% | 1.75 | 0.00% | 0.00% | 0.00% | 24 ticks | 0.73 / 2.87 |
-| min-swap | 91.91% | 0.00 s | 100.00% | 2.00 | 0.00% | 0.00% | 0.00% | 24 ticks | 0.71 / 2.85 |
-| idle | 0.00% | — | 0.00% | 0.00 | — | — | — | — | 0.70 / 2.80 |
-| griefer | 24.62% | 4.28 s | 50.59% | 16.00 | 82.25% | 23.04% | 40.70% | 24 ticks | 0.78 / 13.84 |
+| random | 0.00% | 3.10 s | 2.50% | 6.00 | 0.00% | 0.00% | 0.00% | 24 ticks | 0.66 / 2.53 |
+| greedy | 82.51% | 2.03 s | 79.38% | 2.00 | 0.00% | 0.00% | 0.00% | 24 ticks | 0.65 / 1.30 |
+| min-swap | 90.44% | 1.90 s | 100.00% | 2.00 | 0.00% | 0.00% | 0.00% | 24 ticks | 0.66 / 2.58 |
+| idle | 0.00% | — | 0.00% | 0.00 | — | — | — | — | 0.66 / 2.56 |
+| griefer | 0.00% | 10.70 s | 6.25% | 57.75 | 19.44% | 23.04% | 16.81% | 24 ticks | 0.69 / 16.50 |
 
 ### S2 observations
 
 - Pass · 0 sessions with invariant or latency failures, 0 stall or no-move findings, unmeasured unresolved searches
 - Pass · Idle happiness 0.00% (ceiling 30%)
-- Pass · Greedy advantage over random 57.69 percentage points (floor 20)
+- Pass · Greedy advantage over random 82.51 percentage points (floor 20)
 - Pass · Minimum-swap timely returns 100/100 (floor 95%)
-- Pass · Griefer happiness 24.62% versus the lower informed median of 82.09%
+- Pass · Griefer happiness 0.00% versus the lower informed median of 82.51%
 - Pass · Greedy sessions with a repeated pair 0.00% (ceiling 1%)
-- Pass · Worst persona p99 13.84 µs (ceiling 1,000 µs)
+- Pass · Worst persona p99 16.50 µs (ceiling 1,000 µs)
 
-2 sessions across all personas repeated a pair three times within 10 s. 53 shortened windows were excluded.
+5 sessions across all personas repeated a pair three times within 10 s. 63 shortened windows were excluded.
 
 Each run saves reduced traces in `replays/seeds/` by persona, seed, configuration and finding.
 

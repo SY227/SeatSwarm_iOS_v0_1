@@ -8,7 +8,7 @@ The portable verification suite passed from a clean directory containing spaces.
 
 | Evidence | Result |
 | --- | --- |
-| [Clean build and test output](../swarm/reports/portable.log) | SwiftPM build, source formatting, standard library boundaries, resource checks, 20 lint controls and 7 guide references |
+| [Clean build and test output](evidence/portable-v01.log) | SwiftPM build, source formatting, standard library boundaries, resource checks, 20 lint controls and 7 guide references |
 | [Tests for INV-01 through INV-19](invariants.md) | 31 XCTest cases passed in the release suite and again with deep checks. INV-19 is a source audit here. The app also has a live node check for the Mac simulator job. |
 | [Input generation and reference checks](../tests/) | The deep run audited 223,200 transitions plus 200,000 transaction scenarios across both guard settings. Replay fuzzing included 10,000 single-byte mutations and malformed input cases. Individual edge tests have separate trial counts. |
 | [Register regressions](../tests/regressions/) | Fixed retouches starving scheduled changes, loss of a waiting passenger on undo, reservation collisions, stop lighting and independent rapid drags. A separate boundary test covers undo at the first committing tick. |

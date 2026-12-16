@@ -19,3 +19,5 @@ make trace DEVICE="iPhone 12" FRAMES=frames.csv SIGNPOSTS=signposts.csv
 The checker ignores two seconds of warm-up, then measures five complete minutes. It writes `hitches.csv` even when a threshold is exceeded. It checks every interval over 33 ms, p95 ≤16.7 ms, peak ≤50 ms and at most one interval over 33 ms in each minute. A signpost overlap establishes timing only. Inspect the stacks, blocked threads, GPU track and system-wide work before assigning a cause.
 
 The v0.5 data contains only callback timestamps. It cannot identify the source of the 1,082 ms interval. Never substitute the synthetic validator fixtures or hosted simulator telemetry for a device run.
+
+For the CI import, place the reviewed, anonymized CSV exports under `docs/evidence/v0.6/device/` as `frames.csv` and `signposts.csv`. Add `model.txt` with the phone model on one line. Do not commit device identifiers or a raw Instruments archive. The tag check requires all three files. Document the recording date, OS, source revision and attribution separately.

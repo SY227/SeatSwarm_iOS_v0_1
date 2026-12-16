@@ -16,7 +16,12 @@ def check(directory,keys):
                 raise ValueError(f'Invalid revision in {f}')
             if (key,variant) in seen or len({base,branch,removal})!=3 or branch in revisions or removal in revisions:
                 raise ValueError(f'Duplicate evidence in {f}')
-            if not result or result.startswith('FAIL'):
+            if variant not in ('A','B','C') or key not in 'EFGHIJK':
+                raise ValueError(f'Unexpected key or variant in {f}')
+            label = {'G':f'S-G {variant} ',
+                     'H':'S-H '+('four','six','composer')['ABC'.index(variant)]+' ',
+                     'J':'story '+('card','vignette','diorama')['ABC'.index(variant)]+' '}.get(key, f'S-{key}={variant}')
+            if not result or result.startswith('FAIL') or label not in result:
                 raise ValueError(f'Unmeasured candidate S-{key} {variant}')
             seen.add((key,variant))
             revisions.update([branch,removal])

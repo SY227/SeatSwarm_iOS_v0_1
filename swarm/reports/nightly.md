@@ -14,23 +14,23 @@ Confirm 12, cancel 15, animation 24, buffer 9 ticks. Replace on retouch.
 
 | Persona | Happy | Recovery | Timely returns | Swaps/min | Friction | Outside | Undo | Longest commit | CPU p50 / p99 (µs) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| random | 16.00% | 0.00 s | 24.24% | 6.00 | 0.20% | 0.00% | 0.00% | 24 ticks | 0.89 / 2.93 |
-| greedy | 61.83% | 0.00 s | 72.84% | 1.60 | 0.00% | 0.00% | 0.00% | 24 ticks | 0.88 / 2.85 |
-| min-swap | 92.58% | 1.57 s | 100.00% | 1.80 | 0.00% | 0.00% | 0.00% | 24 ticks | 0.87 / 2.85 |
-| idle | 0.00% | — | 0.00% | 0.00 | — | — | — | — | 0.88 / 2.84 |
-| griefer | 24.88% | 3.53 s | 44.57% | 17.80 | 80.70% | 23.05% | 41.67% | 24 ticks | 0.94 / 12.18 |
+| random | 0.00% | 3.07 s | 0.81% | 6.00 | 0.11% | 0.00% | 0.00% | 24 ticks | 1.22 / 3.99 |
+| greedy | 71.89% | 1.70 s | 76.19% | 1.80 | 0.00% | 0.00% | 0.00% | 24 ticks | 1.22 / 3.94 |
+| min-swap | 91.47% | 1.93 s | 100.00% | 2.00 | 0.00% | 0.00% | 0.00% | 24 ticks | 1.22 / 3.96 |
+| idle | 0.00% | — | 0.00% | 0.00 | — | — | — | — | 1.22 / 3.91 |
+| griefer | 0.00% | 6.54 s | 3.69% | 58.00 | 19.12% | 23.05% | 17.65% | 24 ticks | 1.29 / 21.68 |
 
 ### S2 observations
 
 - Pass · 0 sessions with invariant or latency failures, 0 stall or no-move findings, 0 unresolved searches
 - Pass · Idle happiness 0.00% (ceiling 30%)
-- Pass · Greedy advantage over random 45.83 percentage points (floor 20)
+- Pass · Greedy advantage over random 71.89 percentage points (floor 20)
 - Pass · Minimum-swap timely returns 13000/13000 (floor 95%)
-- Pass · Griefer happiness 24.88% versus the lower informed median of 61.83%
+- Pass · Griefer happiness 0.00% versus the lower informed median of 71.89%
 - Pass · Greedy sessions with a repeated pair 0.00% (ceiling 1%)
-- Pass · Worst persona p99 12.18 µs (ceiling 1,000 µs)
+- Pass · Worst persona p99 21.68 µs (ceiling 1,000 µs)
 
-554 sessions across all personas repeated a pair three times within 10 s. 1895 shortened windows were excluded.
+384 sessions across all personas repeated a pair three times within 10 s. 2931 shortened windows were excluded.
 
 The solver found 0 unhappy positions where legal moves could never improve the score before the next environment change.
 
@@ -42,23 +42,23 @@ Confirm 12, cancel 15, animation 24, buffer 9 ticks. Replace on retouch.
 
 | Persona | Happy | Recovery | Timely returns | Swaps/min | Friction | Outside | Undo | Longest commit | CPU p50 / p99 (µs) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| random | 0.00% | 3.02 s | 0.87% | 6.00 | 0.16% | 0.00% | 0.00% | 24 ticks | 0.90 / 2.96 |
-| greedy | 61.83% | 0.00 s | 73.11% | 1.60 | 0.00% | 0.00% | 0.00% | 24 ticks | 0.89 / 2.92 |
-| min-swap | 92.58% | 1.57 s | 100.00% | 1.80 | 0.00% | 0.00% | 0.00% | 24 ticks | 0.89 / 2.93 |
-| idle | 0.00% | — | 0.00% | 0.00 | — | — | — | — | 0.89 / 2.89 |
-| griefer | 0.00% | 5.95 s | 3.62% | 57.40 | 18.91% | 23.05% | 17.85% | 24 ticks | 0.95 / 14.73 |
+| random | 0.00% | 3.07 s | 0.81% | 6.00 | 0.11% | 0.00% | 0.00% | 24 ticks | 1.23 / 4.00 |
+| greedy | 71.89% | 1.70 s | 76.19% | 1.80 | 0.00% | 0.00% | 0.00% | 24 ticks | 1.22 / 3.94 |
+| min-swap | 91.47% | 1.93 s | 100.00% | 2.00 | 0.00% | 0.00% | 0.00% | 24 ticks | 1.22 / 3.96 |
+| idle | 0.00% | — | 0.00% | 0.00 | — | — | — | — | 1.22 / 3.93 |
+| griefer | 0.00% | 6.54 s | 3.69% | 58.00 | 19.12% | 23.05% | 17.65% | 24 ticks | 1.29 / 21.83 |
 
 ### S2 observations
 
 - Pass · 0 sessions with invariant or latency failures, 0 stall or no-move findings, 0 unresolved searches
 - Pass · Idle happiness 0.00% (ceiling 30%)
-- Pass · Greedy advantage over random 61.83 percentage points (floor 20)
+- Pass · Greedy advantage over random 71.89 percentage points (floor 20)
 - Pass · Minimum-swap timely returns 13000/13000 (floor 95%)
-- Pass · Griefer happiness 0.00% versus the lower informed median of 61.83%
+- Pass · Griefer happiness 0.00% versus the lower informed median of 71.89%
 - Pass · Greedy sessions with a repeated pair 0.00% (ceiling 1%)
-- Pass · Worst persona p99 14.73 µs (ceiling 1,000 µs)
+- Pass · Worst persona p99 21.83 µs (ceiling 1,000 µs)
 
-393 sessions across all personas repeated a pair three times within 10 s. 2934 shortened windows were excluded.
+384 sessions across all personas repeated a pair three times within 10 s. 2931 shortened windows were excluded.
 
 The solver found 0 unhappy positions where legal moves could never improve the score before the next environment change.
 

@@ -1,6 +1,6 @@
-# Build 5 production rules
+# Build 6 production rules
 
-This project guide records the operating decisions in the December 16 v0.5 report, sections 4–6 and 9. The separate prior operating manual was unavailable.
+This guide carries the December 16 operating decisions through Build 6. The decision log records the changes in D22–D36.
 
 ## A1 · Visible rules
 
@@ -12,4 +12,12 @@ Define admissible states in the deterministic core or flow layer. Enforce bounda
 
 ## D21 · Scope
 
-Keep six venues, 48 campaign stops, the existing preferences and 144 possible lanterns. Daily Seat and the local album require an explicit launch flag. Defer the unhurried mode and any campaign expansion. Measured simulator results and the human checks in [Playtest](../docs/Playtest.md) are separate requirements. Refer to the [verification ledger](../docs/Verification-v0.5.md) for the status of this build.
+Keep six venues, 48 campaign stops, the existing preferences and 144 possible lanterns. Defer the unhurried mode and any campaign expansion. Measured simulator results and the human checks in [Playtest](../docs/Playtest.md) are separate requirements. Refer to the [verification ledger](../docs/Verification-v0.6.md) for the status of this build.
+
+## D22–D36 · Every Seat Counts
+
+Use Seat Swarm on screen and preserve the existing app identity. Every visible seat accepts a rider, including a seat just vacated. A warning describes a worsening move and undo reverses it. Only an archived recording may reproduce blocking behavior.
+
+Use measured first-solve times for lanterns. Keep the journal and album visible unless hidden in Settings. Provide markers in narrow windows, a safe restart confirmation and a route back from each crossing. Award permanent story stamps from seating outcomes. Keep chains cosmetic. Maintain three short story arcs without dialogue boxes. See the [decision log](../docs/decisions.md).
+
+Profile on a physical phone before choosing a performance remedy. Preserve the measured candidate and removal revisions for each comparison. Tagging requires the release checks. TestFlight also requires H1–H5.

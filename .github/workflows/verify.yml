@@ -45,6 +45,8 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         run: |
           make evidence
+          trace=docs/evidence/v0.6/device
+          python3 ci/device_trace.py --device "$(cat "$trace/model.txt")" --frames "$trace/frames.csv" --signposts "$trace/signposts.csv" --out "$RUNNER_TEMP/hitches.csv"
           python3 ci/study_evidence.py
           test -s docs/Verification-v0.6.md
           shasum -a 256 --quiet -c SHA256SUMS
@@ -150,6 +152,15 @@ jobs:
         with:
           persist-credentials: false
       - run: make "${{ matrix.test }}"
+      - name: Validate any recorded hardware trace
+        if: always() && matrix.test == 'performance'
+        run: |
+          trace=docs/evidence/v0.6/device
+          if test -f "$trace/frames.csv"; then
+            python3 ci/device_trace.py --device "$(cat "$trace/model.txt")" --frames "$trace/frames.csv" --signposts "$trace/signposts.csv" --out "$RUNNER_TEMP/hitches.csv"
+          else
+            echo "::warning::Physical iPhone trace outstanding. This run covers simulator performance only."
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -171,8 +182,12 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - run: cp ci/compare-native.sh "$RUNNER_TEMP/compare-native.sh"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
           ref: 9287b9bd577d4797957c5fd73e444d84d63c60ee
-      - run: bash ci/compare-native.sh "${{ matrix.variant }}"
+      - run: STUDY_ROOT="$PWD" bash "$RUNNER_TEMP/compare-native.sh" "${{ matrix.variant }}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
