@@ -101,3 +101,40 @@ Test Case 'SignContextTests.testRetargetingDuringTheConfirmWindowUsesTheNewForec
 Executed 97 tests, with 0 failures (0 unexpected) in 35.544 (35.544) seconds
 Each configuration uses 100 sessions of 7200 ticks (120.00 s) at 60 Hz. Every persona uses seeds 227 through 246.
 - Pass · 0 sessions with invariant or latency failures, 0 stall or no-move findings, unmeasured unresolved searches
+
+Job 153263477704
+Xcode 26.6
+Xcode 26.6
+Using iPhone 17 Pro (iOS 26.5)
+SEAT_QA_PASS 18600 20ec41eedc13b23c
+Debug replay passed. Captured 27 screens.
+SEAT_QA_PASS 18600 20ec41eedc13b23c
+Release replay passed. Captured 27 screens.
+iPhone: 874×402pt. INV-57 54/54 frames. Minimum gap 8.00pt. INV-59 18/18 entry releases.
+SE: 667×375pt. INV-57 54/54 frames. Minimum gap 8.00pt. INV-59 18/18 entry releases.
+INV-51 Debug-bus.jpg saturation ratio 0.302 Sobel density ratio 0.277
+INV-51 Debug-cafe.jpg saturation ratio 0.324 Sobel density ratio 0.179
+INV-51 Debug-theater.jpg saturation ratio 0.163 Sobel density ratio 0.057
+INV-51 Debug-wedding.jpg saturation ratio 0.290 Sobel density ratio 0.054
+INV-51 Debug-ferry.jpg saturation ratio 0.344 Sobel density ratio 0.129
+INV-51 Debug-concert.jpg saturation ratio 0.266 Sobel density ratio 0.074
+INV-51 Release-bus.jpg saturation ratio 0.303 Sobel density ratio 0.299
+INV-51 Release-cafe.jpg saturation ratio 0.324 Sobel density ratio 0.183
+INV-51 Release-theater.jpg saturation ratio 0.165 Sobel density ratio 0.057
+INV-51 Release-wedding.jpg saturation ratio 0.290 Sobel density ratio 0.054
+INV-51 Release-ferry.jpg saturation ratio 0.344 Sobel density ratio 0.132
+INV-51 Release-concert.jpg saturation ratio 0.266 Sobel density ratio 0.072
+
+Job 153263477370
+Xcode 26.6
+Using iPad Pro 13-inch (M5) (iOS 26.5)
+iPad: 1376×1032pt. INV-57 54/54 frames. Minimum gap 8.00pt. INV-59 18/18 entry releases.
+
+Job 153269229579
+G0 checked 120 Swift files. Updated 0.
+Verified shared readout, input bounds, 3 accents and mandatory signs for all 48 stops.
+G2 passed 59 boundary controls.
+Executed 97 tests, with 0 failures (0 unexpected) in 25.539 (25.539) seconds
+Executed 97 tests, with 0 failures (0 unexpected) in 25.539 (25.539) seconds
+Stage replay count 48
+Campaign golden matched both routes.

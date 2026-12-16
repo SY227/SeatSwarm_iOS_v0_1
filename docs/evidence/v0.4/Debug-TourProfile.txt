@@ -1,0 +1,4 @@
+Simulator concert stage 48, 12 seats and 8 riders
+224 frame intervals over 4178.27 ms
+p50 16.67 ms, p95 16.67 ms, peak 414.80 ms
+3 intervals above 25 ms

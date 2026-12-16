@@ -1,0 +1,55 @@
+profile,width_pt,height_pt,venue,zoom,moment,stage,tick,ticket,UI_controls,minimum_gap_pt,overlap_pt2,banner_release_ms
+iPhone,874,402,bus,1,entry,1,10,7/8,journey.entry journey.pause journey.radio ride.completion ride.note,8,0.0,1130
+iPhone,874,402,bus,1,drag,1,53,7/8 → 8/8,journey.pause journey.radio ride.completion ride.note,8,0.0,1130
+iPhone,874,402,bus,1,happy,1,387,8/8,journey.pause journey.radio ride.completion ride.note,8,0.0,1130
+iPhone,874,402,bus,1.55,entry,1,8,7/8,journey.entry journey.pause journey.radio ride.completion ride.note,8,0.0,6
+iPhone,874,402,bus,1.55,drag,1,16,7/8 → 8/8,journey.pause journey.radio ride.completion ride.note,8,0.0,6
+iPhone,874,402,bus,1.55,happy,1,49,8/8,journey.pause journey.radio ride.completion ride.note,8,0.0,6
+iPhone,874,402,bus,1.8,entry,1,7,7/8,journey.entry journey.pause journey.radio ride.completion ride.note,8,0.0,7
+iPhone,874,402,bus,1.8,drag,1,16,7/8 → 8/8,journey.pause journey.radio ride.completion ride.note,8,0.0,7
+iPhone,874,402,bus,1.8,happy,1,51,8/8,journey.pause journey.radio ride.completion ride.note,8,0.0,7
+iPhone,874,402,cafe,1,entry,9,3,4/8,journey.entry journey.pause ride.completion ride.note,8,0.0,1127
+iPhone,874,402,cafe,1,drag,9,11,4/8 → 6/8,journey.pause ride.completion ride.note,8,0.0,1127
+iPhone,874,402,cafe,1,happy,9,95,8/8,journey.fast journey.pause ride.completion ride.note,8,0.0,1127
+iPhone,874,402,cafe,1.55,entry,9,7,4/8,journey.entry journey.pause ride.completion ride.note,8,0.0,5
+iPhone,874,402,cafe,1.55,drag,9,15,4/8 → 6/8,journey.pause ride.completion ride.note,8,0.0,5
+iPhone,874,402,cafe,1.55,happy,9,99,8/8,journey.fast journey.pause ride.completion ride.note,8,0.0,5
+iPhone,874,402,cafe,1.8,entry,9,7,4/8,journey.entry journey.pause ride.completion ride.note,8,0.0,6
+iPhone,874,402,cafe,1.8,drag,9,16,4/8 → 6/8,journey.pause ride.completion ride.note,8,0.0,6
+iPhone,874,402,cafe,1.8,happy,9,100,8/8,journey.fast journey.pause ride.completion ride.note,8,0.0,6
+iPhone,874,402,theater,1,entry,17,0,4/8,journey.entry journey.pause ride.completion ride.note,8,0.0,1132
+iPhone,874,402,theater,1,drag,17,8,4/8 → 6/8,journey.pause ride.completion ride.note,8,0.0,1132
+iPhone,874,402,theater,1,happy,17,93,8/8,journey.fast journey.pause ride.completion ride.note,8,0.0,1132
+iPhone,874,402,theater,1.55,entry,17,8,4/8,journey.entry journey.pause ride.completion ride.note,8,0.0,6
+iPhone,874,402,theater,1.55,drag,17,15,4/8 → 6/8,journey.pause ride.completion ride.note,8,0.0,6
+iPhone,874,402,theater,1.55,happy,17,100,8/8,journey.fast journey.pause ride.completion ride.note,8,0.0,6
+iPhone,874,402,theater,1.8,entry,17,7,4/8,journey.entry journey.pause ride.completion ride.note,8,0.0,5
+iPhone,874,402,theater,1.8,drag,17,15,4/8 → 6/8,journey.pause ride.completion ride.note,8,0.0,5
+iPhone,874,402,theater,1.8,happy,17,100,8/8,journey.fast journey.pause ride.completion ride.note,8,0.0,5
+iPhone,874,402,wedding,1,entry,25,15,3/8,journey.entry journey.pause ride.completion ride.note,8,0.0,1136
+iPhone,874,402,wedding,1,drag,25,23,3/8 → 6/8,journey.pause ride.completion ride.note,8,0.0,1136
+iPhone,874,402,wedding,1,happy,25,107,8/8,journey.fast journey.pause ride.completion ride.note,8,0.0,1136
+iPhone,874,402,wedding,1.55,entry,25,7,3/8,journey.entry journey.pause ride.completion ride.note,8,0.0,7
+iPhone,874,402,wedding,1.55,drag,25,16,3/8 → 6/8,journey.pause ride.completion ride.note,8,0.0,7
+iPhone,874,402,wedding,1.55,happy,25,100,8/8,journey.fast journey.pause ride.completion ride.note,8,0.0,7
+iPhone,874,402,wedding,1.8,entry,25,8,3/8,journey.entry journey.pause ride.completion ride.note,8,0.0,2
+iPhone,874,402,wedding,1.8,drag,25,15,3/8 → 6/8,journey.pause ride.completion ride.note,8,0.0,2
+iPhone,874,402,wedding,1.8,happy,25,103,8/8,journey.fast journey.pause ride.completion ride.note,8,0.0,2
+iPhone,874,402,ferry,1,entry,33,6,4/8,journey.entry journey.pause ride.completion ride.note,8,0.0,1129
+iPhone,874,402,ferry,1,drag,33,14,4/8 → 6/8,journey.pause ride.completion ride.note,8,0.0,1129
+iPhone,874,402,ferry,1,happy,33,100,8/8,journey.fast journey.pause ride.completion ride.note,8,0.0,1129
+iPhone,874,402,ferry,1.55,entry,33,6,4/8,journey.entry journey.pause ride.completion ride.note,8,0.0,10
+iPhone,874,402,ferry,1.55,drag,33,14,4/8 → 6/8,journey.pause ride.completion ride.note,8,0.0,10
+iPhone,874,402,ferry,1.55,happy,33,98,8/8,journey.fast journey.pause ride.completion ride.note,8,0.0,10
+iPhone,874,402,ferry,1.8,entry,33,5,4/8,journey.entry journey.pause ride.completion ride.note,8,0.0,40
+iPhone,874,402,ferry,1.8,drag,33,16,4/8 → 6/8,journey.pause ride.completion ride.note,8,0.0,40
+iPhone,874,402,ferry,1.8,happy,33,102,8/8,journey.fast journey.pause ride.completion ride.note,8,0.0,40
+iPhone,874,402,concert,1,entry,41,13,2/8,journey.entry journey.pause ride.completion ride.note,8,0.0,1136
+iPhone,874,402,concert,1,drag,41,22,2/8 → 4/8,journey.pause ride.completion ride.note,8,0.0,1136
+iPhone,874,402,concert,1,happy,41,132,8/8,journey.fast journey.pause ride.completion ride.note,8,0.0,1136
+iPhone,874,402,concert,1.55,entry,41,7,2/8,journey.entry journey.pause ride.completion ride.note,8,0.0,5
+iPhone,874,402,concert,1.55,drag,41,15,2/8 → 4/8,journey.pause ride.completion ride.note,8,0.0,5
+iPhone,874,402,concert,1.55,happy,41,125,8/8,journey.fast journey.pause ride.completion ride.note,8,0.0,5
+iPhone,874,402,concert,1.8,entry,41,8,2/8,journey.entry journey.pause ride.completion ride.note,8,0.0,2
+iPhone,874,402,concert,1.8,drag,41,15,2/8 → 4/8,journey.pause ride.completion ride.note,8,0.0,2
+iPhone,874,402,concert,1.8,happy,41,125,8/8,journey.fast journey.pause ride.completion ride.note,8,0.0,2
