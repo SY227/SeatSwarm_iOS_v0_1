@@ -1,4 +1,5 @@
 """INV-51 guards the visual hierarchy of the roof-off playfield."""
+import json
 import runpy
 import unittest
 from pathlib import Path
@@ -12,6 +13,18 @@ class CalmBackdrop(unittest.TestCase):
         exports = ''.join(p.read_text() for p in (root / 'app').rglob('*.swift'))
         self.assertIn('Palette-', exports)
         self.assertIn('ci/calm.py', (root / 'ci' / 'mac-qa.sh').read_text())
+
+    def test_legacy_driver_and_panes_leave_the_classic_graph_clear(self):
+        legacy = json.loads((root / 'core/Venues/bus.json').read_text())
+        furniture = (root / 'app/Render/Gameplay/RoomFurniture.swift').read_text()
+        shell = (root / 'app/Render/Gameplay/Cutaway.swift').read_text()
+        self.assertTrue('if stage.layout == nil' in furniture and 'legacyCab' in furniture)
+        self.assertTrue('stage.graph.seats where seat.side != .none' in shell)
+        for index, (x, y) in enumerate(legacy['seats']):
+            self.assertGreaterEqual(y - 118, 292)
+            if index in legacy['windows']:
+                self.assertGreater(x - 118, 78)
+                self.assertLess(x + 118, 1771)
 
     def test_can_reject_colour_and_edges_independently(self):
         def layer(a, b):

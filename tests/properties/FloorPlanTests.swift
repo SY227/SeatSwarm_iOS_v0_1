@@ -24,8 +24,11 @@ final class FloorPlanTests: XCTestCase {
                     }
                 }
                 if let ahead = p.front {
-                    if plan.travel { XCTAssertGreaterThan(seats[ahead].x, p.x) }
-                    else { XCTAssertLessThan(seats[ahead].y, p.y) }
+                    if plan.travel {
+                        XCTAssertGreaterThan(seats[ahead].x, p.x)
+                    } else {
+                        XCTAssertLessThan(seats[ahead].y, p.y)
+                    }
                 }
                 if let other = p.across {
                     let q = seats[other]
@@ -68,6 +71,19 @@ final class FloorPlanTests: XCTestCase {
                     XCTAssertLessThanOrEqual(dw * dh * 20, plan.pitch * plan.pitch)
                 }
             }
+        }
+    }
+
+    func testMalformedDimensionsThrowWithoutBuildingAnInvertedRange() throws {
+        let url = try XCTUnwrap(StageFixtures.files.first)
+        var file = try StageFixtures.object(Data(contentsOf: url))
+        var graph = try XCTUnwrap(file["graph"] as? [String: Any])
+        var plan = try XCTUnwrap(graph["layout"] as? [String: Any])
+        for height in [-1, 0, 120, Int.max] {
+            plan["height"] = height
+            graph["layout"] = plan
+            file["graph"] = graph
+            XCTAssertThrowsError(try StageCatalog.decode(StageFixtures.bytes(file)))
         }
     }
 

@@ -79,7 +79,9 @@ struct Cutaway {
         ).cgColor
     }
 
-    func rect(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ r: CGFloat, _ n: Int, _ a: CGFloat = 1) {
+    func rect(
+        _ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ r: CGFloat, _ n: Int, _ a: CGFloat = 1
+    ) {
         box(CGRect(x: x, y: y, width: w, height: h), r, n, a)
     }
 
@@ -91,7 +93,9 @@ struct Cutaway {
 
     func wash(_ bounds: CGRect, _ r: CGFloat, _ top: Int, _ bottom: Int, alpha: CGFloat = 1) {
         let colors = [color(top, alpha), color(bottom, alpha)] as CFArray
-        guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: nil)
+        guard
+            let gradient = CGGradient(
+                colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: nil)
         else { return }
         c.saveGState()
         UIBezierPath(roundedRect: bounds, cornerRadius: r).addClip()

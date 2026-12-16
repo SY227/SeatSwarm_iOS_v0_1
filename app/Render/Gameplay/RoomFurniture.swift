@@ -92,7 +92,8 @@ extension Cutaway {
     }
 
     func driverCab() {
-        let cab = stage.layout?.focus.first?.paintingBounds ?? CGRect(x: 1412, y: 274, width: 370, height: 680)
+        let cab =
+            stage.layout?.focus.first?.paintingBounds ?? CGRect(x: 1412, y: 274, width: 370, height: 680)
         let x = min(1580, max(1520, cab.midX - 35))
         let y = min(830, max(310, cab.midY))
         for cy: CGFloat in [178, 956] {
@@ -216,7 +217,8 @@ extension Cutaway {
             for x in [b.minX, b.maxX] {
                 for i in -1...1 {
                     let left = x - 23 + CGFloat(i) * 26
-                    let panel = CGRect(x: left, y: b.minY, width: 42, height: b.height + 23 - CGFloat(i * i) * 27)
+                    let panel = CGRect(
+                        x: left, y: b.minY, width: 42, height: b.height + 23 - CGFloat(i * i) * 27)
                     box(panel, 19, 0x541B36)
                     wash(panel.insetBy(dx: 4, dy: 4), 15, 0xF24440, trim)
                 }

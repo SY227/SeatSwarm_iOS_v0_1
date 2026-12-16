@@ -10,8 +10,10 @@ final class LiveReadoutTests: XCTestCase {
         guard FileManager.default.fileExists(atPath: root.appendingPathComponent("app").path) else {
             throw XCTSkip("The mutation-only fixture has no app target.")
         }
-        let scene = try String(contentsOf: root.appendingPathComponent("app/Render/Gameplay/RideScene.swift"), encoding: .utf8)
-        let controller = try String(contentsOf: root.appendingPathComponent("app/RideController.swift"), encoding: .utf8)
+        let scene = try String(
+            contentsOf: root.appendingPathComponent("app/Render/Gameplay/RideScene.swift"), encoding: .utf8)
+        let controller = try String(
+            contentsOf: root.appendingPathComponent("app/RideController.swift"), encoding: .utf8)
         XCTAssertFalse(scene.contains("bus.tick - selectedTick"))
         for route in ["touchesBegan(", "func pinch(", "func chooseSpoken(", "func undo()"] {
             let start = try XCTUnwrap(scene.range(of: route))

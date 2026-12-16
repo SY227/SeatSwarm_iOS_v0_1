@@ -69,7 +69,9 @@ public struct FloorPlan: Decodable, Equatable {
                 for table in tables where table.contains(x: (p.x + q.x) / 2, y: (p.y + q.y) / 2) {
                     let centeredX = 2 * table.x + table.width == p.x + q.x
                     let centeredY = 2 * table.y + table.height == p.y + q.y
-                    if (centeredX && (dy == 0 || (centeredY && table.width == table.height))) || (centeredY && dx == 0) {
+                    if (centeredX && (dy == 0 || (centeredY && table.width == table.height)))
+                        || (centeredY && dx == 0)
+                    {
                         guard across[i] == nil else { throw StageError.links }
                         across[i] = j
                     }

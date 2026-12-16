@@ -254,7 +254,8 @@ final class VenueLayers {
             }
         }
         let stop = bus.warning?.isTransit == true
-        marker.texture = stop ? ScenicArt.shelter : ScenicArt.binding(bus.exterior.cue, for: bus.exterior.scenery)
+        marker.texture =
+            stop ? ScenicArt.shelter : ScenicArt.binding(bus.exterior.cue, for: bus.exterior.scenery)
         let far = bus.exterior.side != .right && !stop
         let driftX = moving ? (ride * 103).truncatingRemainder(dividingBy: 2560) : 0
         marker.position = CGPoint(x: stop ? 1614 - braking : 1839 - driftX, y: far ? 1337 : -108)
@@ -275,7 +276,8 @@ final class VenueLayers {
         }
         for (seat, beam) in lines {
             let tall = seat.front.flatMap { bus.seating.occupant(SeatID($0)) }
-            let blocked = tall == .dog || (tall == .parentDuck && stage.twists.contains("tall"))
+            let blocked =
+                tall == .dog || (tall == .parentDuck && stage.twists.contains("tall"))
                 || seat.tags.contains("pillar")
             beam.color = blocked ? Art.coral : Art.cream
             beam.alpha = blocked ? 0.48 : 0.085

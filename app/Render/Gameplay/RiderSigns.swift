@@ -37,8 +37,10 @@ final class RiderSigns {
         let display = override ?? mode
         guard display != .off, let scene = root.scene, scene.view != nil, play.width > 54, play.height > 22
         else { return }
-        let current = reading ?? RuleReadout(
-            bus, selected: lift?.rider ?? focus, target: lift?.target, inFlight: lift != nil)
+        let current =
+            reading
+            ?? RuleReadout(
+                bus, selected: lift?.rider ?? focus, target: lift?.target, inFlight: lift != nil)
         let scale = root.xScale * cabin.zoom
         let size = min(34, max(22, Int((scale * 94).rounded())))
         var visible: [(RiderBubble, [RuleLine])] = []

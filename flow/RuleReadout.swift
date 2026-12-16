@@ -6,7 +6,7 @@
 /// a forecast can reach the input queue or become part of a replay.
 public enum SignMode: String, Codable, CaseIterable { case always, unhappy, tap, off }
 
-public enum RuleStatus: Equatable {
+public enum RuleStatus: Hashable {
     case pending, satisfied, violated
     var spoken: String {
         switch self {
@@ -123,7 +123,7 @@ public struct RuleReadout: Equatable {
         let must = rows[who.rawValue].filter(\.need)
         switch mode {
         case .always: return must
-        case .unhappy: return must.contains { $0.status != .satisfied } ? must : []
+        case .unhappy: return must.contains { $0.status != .satisfied || $0.preview } ? must : []
         case .tap: return selected == who ? must : []
         case .off: return []
         }
@@ -215,41 +215,62 @@ private struct Today {
     let glyph: RuleGlyph
     let active: String
     let symbol: RuleGlyph
-    let family: Family
     let cueFamily: Family
     init(_ room: State) {
         let stage = room.stage
+        func wants(_ aim: Preference) -> Bool {
+            stage.cast.contains { who in
+                room.rules(who).contains { $0.need && $0.preference == aim }
+            }
+        }
+        func avoidPair() -> (Species, Species)? {
+            for rider in stage.cast {
+                for rule in room.rules(rider) where rule.need {
+                    if case .avoid(let other) = rule.preference { return (rider, other) }
+                }
+            }
+            return nil
+        }
         switch stage.venue {
         case .bus:
-            venue = "the bus"
+            venue = "the bus stop"
             if stage.isTutorial {
-                (twist, glyph, family) = ("Sit Duckling with Mum", .near(.parentDuck), .proximity)
-            } else if stage.cast.contains(where: { who in
-                room.rules(who).contains { if case .avoid = $0.preference { return true }; return false }
-            }) {
-                (twist, glyph, family) = ("Keep rivals apart", .alone, .proximity)
+                (twist, glyph) = ("Sit Duckling with Mum", .near(.parentDuck))
+            } else if let (first, second) = avoidPair(), room.litWindow == nil {
+                twist = "Keep " + first.riderName + " and " + second.riderName + " apart"
+                glyph = .avoid(second)
             } else {
-                (twist, glyph, family) = ("Find the window seats", .window, .view)
+                (twist, glyph) = ("Find the window seats", .window)
             }
         case .cafe:
             venue = "the café"
-            (twist, glyph, family) = ("Match the bakery seats", .bakery, .smell)
+            if wants(.bakery) {
+                (twist, glyph) = ("Seat bread fans by the kitchen", .bakery)
+            } else {
+                (twist, glyph) = ("Avoid the draft", .sheltered)
+            }
         case .theater:
             venue = "the theater"
-            (twist, glyph, family) = ("Keep the screen in view", .sightline, .view)
+            (twist, glyph) = ("Keep the screen in view", .sightline)
         case .wedding:
             venue = "the wedding"
-            if stage.twists.contains("speakers") {
-                (twist, glyph, family) = ("Seat music fans by the band", .likesNoise, .noise)
+            if wants(.likesNoise) {
+                (twist, glyph) = ("Seat music fans by the band", .likesNoise)
+            } else if wants(.nearGroup) {
+                (twist, glyph) = ("Seat friends with the ducks", .nearGroup)
             } else {
-                (twist, glyph, family) = ("Seat friends together", .nearGroup, .proximity)
+                (twist, glyph) = ("Keep the family together", .near(.parentDuck))
             }
         case .ferry:
             venue = "the ferry"
-            (twist, glyph, family) = ("Find fresh air and shelter", .sheltered, .smell)
+            if wants(.sheltered) {
+                (twist, glyph) = ("Find shelter from spray", .sheltered)
+            } else {
+                (twist, glyph) = ("Find some fresh air", .freshAir)
+            }
         case .concert:
             venue = "the concert"
-            (twist, glyph, family) = ("Keep the stage in view", .sightline, .view)
+            (twist, glyph) = ("Keep the stage in view", .sightline)
         }
         let view = room.exterior
         let side: String
@@ -272,8 +293,14 @@ private struct Today {
             cueFamily = view.cue.family
             switch view.cue {
             case .landmark:
-                let place = view.scenery == .nature ? "Hills" : view.scenery.rawValue.prefix(1).uppercased()
-                    + view.scenery.rawValue.dropFirst()
+                let place: String
+                switch view.scenery {
+                case .stage, .screen: place = "Open view"
+                case .nature: place = "Hills"
+                default:
+                    let value = view.scenery.rawValue
+                    place = value.prefix(1).uppercased() + String(value.dropFirst())
+                }
                 (active, symbol) = (place + side, .scenery(view.scenery))
             case .tunnel: (active, symbol) = ("Tunnel" + side, .scenery(.tunnel))
             case .glare: (active, symbol) = ("Sunlight" + side, .openView)
@@ -288,26 +315,24 @@ private struct Today {
     }
 
     func context(_ rules: [Rule]) -> String? {
-        if rules.contains(where: { $0.preference.family == cueFamily }) { return active }
-        return rules.contains { $0.preference.family == family } ? twist : nil
+        guard rules.contains(where: { $0.preference.family == cueFamily }) else { return nil }
+        return active
     }
 
     func checklist(_ room: State) -> [RuleLine] {
-        func familyHappy(_ category: Family) -> Bool {
-            room.stage.cast.allSatisfy { who in
-                guard room.seating.seat(of: who) != nil else { return true }
-                return room.rules(who).allSatisfy { rule in
-                    !rule.need || rule.preference.family != category || room.satisfied(rule.preference, for: who)
+        func goalsMet(_ applies: (Rule) -> Bool) -> RuleStatus {
+            for who in room.stage.cast where room.seating.seat(of: who) != nil {
+                for rule in room.rules(who) where rule.need && applies(rule) {
+                    if !room.satisfied(rule.preference, for: who) { return .violated }
                 }
             }
+            return .satisfied
         }
+        let checked = goalsMet { RuleGlyph($0.preference) == glyph }
+        let current = goalsMet { $0.preference.family == cueFamily }
         return [
-            RuleLine(
-                text: twist, glyph: glyph, need: true,
-                status: familyHappy(family) ? .satisfied : .violated, preview: false),
-            RuleLine(
-                text: active, glyph: symbol, need: true,
-                status: familyHappy(cueFamily) ? .satisfied : .violated, preview: false),
+            RuleLine(text: twist, glyph: glyph, need: true, status: checked, preview: false),
+            RuleLine(text: active, glyph: symbol, need: true, status: current, preview: false),
         ]
     }
 }

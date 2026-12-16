@@ -66,7 +66,8 @@ final class CompletionTicket: UIView {
         if let preview {
             digits.append(
                 NSAttributedString(
-                    string: " → ", attributes: [.font: Stationery.font(14, .black), .foregroundColor: Stationery.teal]))
+                    string: " → ",
+                    attributes: [.font: Stationery.font(14, .black), .foregroundColor: Stationery.teal]))
             digits.append(
                 NSAttributedString(
                     string: "\(preview)/\(lights.count)",

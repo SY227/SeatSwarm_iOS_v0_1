@@ -73,9 +73,12 @@ public struct SeatGraph: Decodable, Equatable {
     enum Keys: String, CodingKey { case seats, layout }
     public init(from decoder: Decoder) throws {
         let raw = try decoder.container(keyedBy: Keys.self)
-        try self.init(seats: raw.decode([Cushion].self, forKey: .seats), layout: raw.decodeIfPresent(FloorPlan.self, forKey: .layout))
+        try self.init(
+            seats: raw.decode([Cushion].self, forKey: .seats),
+            layout: raw.decodeIfPresent(FloorPlan.self, forKey: .layout))
     }
     public init(seats: [Cushion], layout plan: FloorPlan? = nil) throws {
+        if let plan, !(195...4096).contains(plan.height) { throw StageError.invalidPlacement }
         self.layout = plan
         guard (2...16).contains(seats.count) else { throw StageError.capacity }
         var contactList = [[Int]](), coords = Set<Int>(), layout = Set<Int>()
@@ -89,7 +92,8 @@ public struct SeatGraph: Decodable, Equatable {
             guard
                 seat.tags.contains("window")
                     == (seat.side == .left || seat.side == .right || seat.side == .both),
-                plan != nil || seat.side != .left || seat.x < 925, plan != nil || seat.side != .right || seat.x > 925,
+                plan != nil || seat.side != .left || seat.x < 925,
+                plan != nil || seat.side != .right || seat.x > 925,
                 seat.side != .front || seat.tags.contains("screen") || seat.tags.contains("stage")
             else { throw StageError.unreachableWindow }
             guard Set(seat.neighbors).count == seat.neighbors.count else { throw StageError.links }

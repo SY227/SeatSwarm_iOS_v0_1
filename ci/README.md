@@ -19,3 +19,18 @@ G2 uses a small offline checker. It catches imports, clocks, unseeded randomness
 G5 includes source checks and screenshot capture. Check overlays and player feedback visually. A clean syntax parse on Linux leaves the simulator build, physical iPhone performance, accessibility, audio, haptics and human playtests open. The manual milestone workflow covers the automated portion only.
 
 GitHub Actions runs the portable and simulator jobs on pushes and pull requests. The Mac job builds from an extracted ZIP after checking every member against SHA256SUMS. The scheduled run adds four independent nightly jobs. For milestone evidence, select the milestone input on a manual run. Configure required checks and branch protection in the hosting repository if desired.
+
+## Checking the v0.4 margins
+
+On a Mac with Xcode, run `make ios-qa` for both build configurations and the phone matrix. Run `SIMULATOR_DEVICE='iPad Pro 13-inch' SEAT_FRAMES_ONLY=1 make ios-qa` for the tablet matrix. The tablet-only test product requests a landscape launch. The release product still supports resizable iPad windows.
+
+The phone job samples the full simulator and a 667 × 375 pt SE-sized child view with zero safe insets. The child uses the same SpriteKit and UIKit code on the host phone. It cannot measure frame rates, touch accuracy or memory use on SE hardware.
+
+Each device JSON under `.ios-build/qa-*/` has 72 samples. The matching CSV has one row per venue, zoom and moment, with release timing from a fourth sample. The checks include these cases.
+
+- **Entry** shows the real banner with simulation input held. At 1× it expires on the production timer. The 1.55× and 1.8× cases invoke the same skip callback as a first touch. The entry still reuses the panel in a separate paused shot after the timer check so slow screenshot hosts cannot affect the measurement.
+- **Drag** holds the first legal move in a solution and compares the displayed forecast with a fresh projection of the move.
+- **Happy** applies the full solution through the ordinary simulation input path. The frame check requires the resulting room to be happy.
+- **Clearance** uses the entire SpriteKit clipping aperture, expanded by 8 pt. This contains the seats, riders, signs, path and venue at every sampled zoom. Raw frames use UIKit points measured from the upper left.
+
+For manual inspection, run `bash Run_Seat_Swarm.sh -stage 1 -showUIFrames`. The Debug overlay draws the padded gameplay bounds in cyan and the controls in pink. To repeat the checks on existing dumps, run `python3 ci/frames.py --self-test` with one or more paths to `iPhone.json`, `SE.json` or `iPad.json` as additional arguments.

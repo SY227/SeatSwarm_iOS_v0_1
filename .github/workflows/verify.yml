@@ -135,6 +135,11 @@ jobs:
         with:
           persist-credentials: false
       - run: apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=15 update -qq && apt-get install -y --no-install-recommends make python3
+      - name: Prepare fresh witnesses for the recording pass
+        if: contains(github.event.head_commit.message, '[record]')
+        run: |
+          swift run -c release SeatReplay --record-stages all
+          swift run -c release SeatCampaign --record
       - run: make "${{ matrix.gate }}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

@@ -183,7 +183,9 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         presentPage(journey.screen)
     }
     private var windowPlan: PlayWindow {
-        PlayWindow(safe: view.bounds.inset(by: view.safeAreaInsets), tablet: traitCollection.userInterfaceIdiom == .pad)
+        PlayWindow(
+            safe: view.bounds.inset(by: view.safeAreaInsets),
+            tablet: traitCollection.userInterfaceIdiom == .pad)
     }
 
     private var entryRect: CGRect {
@@ -344,11 +346,12 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         showingNotice = true
         setRunning(active)
         let alert = UIAlertController(title: "The full journey", message: text, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "OK", style: .default) { [weak self] _ in
-            guard let self else { return }
-            self.showingNotice = false
-            self.setRunning(self.active)
-        })
+        alert.addAction(
+            UIAlertAction(title: "OK", style: .default) { [weak self] _ in
+                guard let self else { return }
+                self.showingNotice = false
+                self.setRunning(self.active)
+            })
         present(alert, animated: true)
     }
     private func finish(id: Int, happy: Int) {
@@ -472,7 +475,9 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
     private var interactive: Bool { inRoom && !paused && !showingResult && !settingsOpen && rotate == nil }
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
         guard let target = touch.view else { return false }
-        return ![note, completionTicket, ticket, hurry, radio].contains { target === $0 || target.isDescendant(of: $0) }
+        return ![note, completionTicket, ticket, hurry, radio].contains {
+            target === $0 || target.isDescendant(of: $0)
+        }
     }
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         if game.entryHeld { dismissEntry() }
@@ -491,7 +496,9 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
     }
     func setRunning(_ enabled: Bool) {
         active = enabled
-        let playing = enabled && !settingsOpen && !paused && !showingResult && !storeGate && !showingNotice && rotate == nil
+        let playing =
+            enabled && !settingsOpen && !paused && !showingResult && !storeGate && !showingNotice
+            && rotate == nil
         (viewIfLoaded as? SKView)?.isPaused = !playing
         guard launched else { return }
         game.running(playing && inRoom)

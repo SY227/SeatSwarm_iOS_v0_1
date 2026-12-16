@@ -204,10 +204,11 @@ extension RideController {
         let region = (host === note || host === completionTicket || host === banner) ? host : textIn
         if let label = host as? UILabel {
             guard let region else { return false }
-            if region !== completionTicket && region !== banner,
-                label.text?.contains(where: { $0.isNumber }) == true
-            {
-                return false
+            let text = label.attributedText?.string ?? label.text ?? ""
+            if text.contains(where: { $0.isNumber }) {
+                guard region === completionTicket, label.accessibilityIdentifier == "ride.count",
+                    text.range(of: #"^[0-8]/[0-8]( → [0-8]/[0-8])?$"#, options: .regularExpression) != nil
+                else { return false }
             }
         }
         if host is UITextView || host is UITextField || host is UIProgressView || host is UISlider {

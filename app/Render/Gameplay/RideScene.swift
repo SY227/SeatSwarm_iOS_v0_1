@@ -235,7 +235,10 @@ final class RideScene: SKScene {
             || sample?.happy != reading.happy || sample?.preview != reading.previewHappy
         {
             if signTrace.count >= 1024 { signTrace.removeFirst(256) }
-            signTrace.append(.init(tick: bus.tick, selected: focus?.rawValue, satisfiedMask: reading.satisfiedMask, happy: reading.happy, preview: reading.previewHappy))
+            signTrace.append(
+                .init(
+                    tick: bus.tick, selected: focus?.rawValue, satisfiedMask: reading.satisfiedMask,
+                    happy: reading.happy, preview: reading.previewHappy))
         }
         cabin.signs.mode = preferences.signs
         cabin.signs.reading = reading

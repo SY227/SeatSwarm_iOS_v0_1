@@ -78,8 +78,10 @@ enum RuleArt {
         }
         func heart() {
             c.move(to: CGPoint(x: 48, y: 29))
-            c.addCurve(to: CGPoint(x: 48, y: 8), control1: CGPoint(x: 20, y: 9), control2: CGPoint(x: 38, y: -1))
-            c.addCurve(to: CGPoint(x: 48, y: 29), control1: CGPoint(x: 58, y: -1), control2: CGPoint(x: 75, y: 10))
+            c.addCurve(
+                to: CGPoint(x: 48, y: 8), control1: CGPoint(x: 20, y: 9), control2: CGPoint(x: 38, y: -1))
+            c.addCurve(
+                to: CGPoint(x: 48, y: 29), control1: CGPoint(x: 58, y: -1), control2: CGPoint(x: 75, y: 10))
             finish(red)
         }
         func seat(_ x: CGFloat, filled: Bool) {
@@ -160,11 +162,13 @@ enum RuleArt {
             c.setLineWidth(5)
             c.move(to: CGPoint(x: 32, y: 5))
             c.addLine(to: CGPoint(x: 32, y: 49))
-            c.addCurve(to: CGPoint(x: 47, y: 46), control1: CGPoint(x: 32, y: 61), control2: CGPoint(x: 47, y: 61))
+            c.addCurve(
+                to: CGPoint(x: 47, y: 46), control1: CGPoint(x: 32, y: 61), control2: CGPoint(x: 47, y: 61))
             c.strokePath()
             c.setLineWidth(3)
             c.move(to: CGPoint(x: 4, y: 34))
-            c.addCurve(to: CGPoint(x: 60, y: 34), control1: CGPoint(x: 6, y: 0), control2: CGPoint(x: 58, y: 0))
+            c.addCurve(
+                to: CGPoint(x: 60, y: 34), control1: CGPoint(x: 6, y: 0), control2: CGPoint(x: 58, y: 0))
             for x: CGFloat in [42, 22, 4] {
                 c.addQuadCurve(to: CGPoint(x: x, y: 34), control: CGPoint(x: x + 10, y: 26))
             }
@@ -176,14 +180,17 @@ enum RuleArt {
             path([(12, 26), (21, 26)])
             c.setStrokeColor(ink.cgColor)
             c.move(to: CGPoint(x: 57, y: 7))
-            c.addCurve(to: CGPoint(x: 17, y: 48), control1: CGPoint(x: 34, y: 19), control2: CGPoint(x: 13, y: 19))
+            c.addCurve(
+                to: CGPoint(x: 17, y: 48), control1: CGPoint(x: 34, y: 19), control2: CGPoint(x: 13, y: 19))
             c.addQuadCurve(to: CGPoint(x: 57, y: 7), control: CGPoint(x: 59, y: 60))
             finish(mint)
             path([(8, 56), (43, 29)])
         case .bakery:
             c.move(to: CGPoint(x: 4, y: 39))
-            c.addCurve(to: CGPoint(x: 60, y: 39), control1: CGPoint(x: 0, y: 6), control2: CGPoint(x: 64, y: 6))
-            c.addCurve(to: CGPoint(x: 4, y: 39), control1: CGPoint(x: 60, y: 55), control2: CGPoint(x: 4, y: 55))
+            c.addCurve(
+                to: CGPoint(x: 60, y: 39), control1: CGPoint(x: 0, y: 6), control2: CGPoint(x: 64, y: 6))
+            c.addCurve(
+                to: CGPoint(x: 4, y: 39), control1: CGPoint(x: 60, y: 55), control2: CGPoint(x: 4, y: 55))
             finish(peach)
             path([(17, 18), (24, 30)])
             path([(29, 15), (36, 27)])
@@ -272,9 +279,10 @@ enum RuleArt {
             var bytes = [UInt8](repeating: 255, count: 64 * 64)
             guard let master = badge(status, preview: false).cgImage else { return [] }
             bytes.withUnsafeMutableBytes { buffer in
-                guard let context = CGContext(
-                    data: buffer.baseAddress, width: 64, height: 64, bitsPerComponent: 8, bytesPerRow: 64,
-                    space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)
+                guard
+                    let context = CGContext(
+                        data: buffer.baseAddress, width: 64, height: 64, bitsPerComponent: 8, bytesPerRow: 64,
+                        space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)
                 else { return }
                 context.draw(master, in: CGRect(x: 0, y: 0, width: 64, height: 64))
             }

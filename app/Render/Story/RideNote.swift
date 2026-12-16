@@ -134,8 +134,8 @@ private final class WishRow: UIView {
         copy.font = Stationery.font(size, .medium)
         copy.isHidden = compact
         let paired = compact || width >= 119
-        let left: CGFloat = paired ? 42 : 29
-        let room = max(1, width - left - 3)
+        let left: CGFloat = paired ? 42 : 26
+        let room = max(1, width - left - 1)
         let lines = compact ? 0 : ceil(copy.sizeThatFits(CGSize(width: room, height: 1000)).height)
         let h = max(lines + 10, paired ? 31 : 44)
         frame = CGRect(x: 0, y: y, width: width, height: h)
@@ -214,7 +214,9 @@ final class RideNote: UIView {
     func update(_ next: RuleReadout, reduced: Bool) {
         if let old = reading, old.selected == next.selected, old.lines == next.lines, old.name == next.name,
             old.cue == next.cue, old.role == next.role
-        { return }
+        {
+            return
+        }
         let changed = reading?.selected != next.selected || reading?.name != next.name
         if changed {
             expanded = false
@@ -265,7 +267,7 @@ final class RideNote: UIView {
         role.font = Stationery.font(size, .semibold)
         let gap: CGFloat = 4
         let remaining = available - face - gap
-        let stackFace = !today && name.intrinsicContentSize.width > remaining + 2
+        let stackFace = !today && name.intrinsicContentSize.width > remaining
         let titleX: CGFloat = today || stackFace ? 6 : face + gap + 6
         let titleW = max(1, w - titleX - 6)
         let limit = CGSize(width: titleW, height: 200)
@@ -334,7 +336,8 @@ final class RideNote: UIView {
         g.fill(CGRect(x: 0, y: headerEnd - 1, width: w, height: 1.5))
         g.restoreGState()
         let pin = CGRect(x: bounds.midX - 5.5, y: 1, width: 11, height: 11)
-        Stationery.fill(UIBezierPath(ovalIn: pin.offsetBy(dx: 0, dy: 2)), Stationery.ink.withAlphaComponent(0.48))
+        Stationery.fill(
+            UIBezierPath(ovalIn: pin.offsetBy(dx: 0, dy: 2)), Stationery.ink.withAlphaComponent(0.48))
         Stationery.fill(UIBezierPath(ovalIn: pin), Art.coral, rim: Stationery.red)
         let glint = CGRect(x: pin.minX + 2, y: pin.minY + 2, width: 4, height: 3)
         Stationery.fill(UIBezierPath(ovalIn: glint), Art.ivory)

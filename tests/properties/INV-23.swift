@@ -13,6 +13,17 @@ final class StageValidationTests: XCTestCase {
     func testMalformedStageValidation() throws {
         let files = try StageFixtures.files
         XCTAssertEqual(files.count, StageFixtures.expectedCount)
+        // Check reciprocal links even in the legacy topology-only decoder,
+        // where an independent floor-plan check cannot mask a broken edge.
+        let asymmetric = [
+            Cushion(
+                x: 300, y: 260, row: 0, column: 0, group: 0, side: .left, neighbors: [1],
+                front: nil, across: nil, tags: ["window"]),
+            Cushion(
+                x: 550, y: 260, row: 0, column: 1, group: 0, side: .none, neighbors: [],
+                front: nil, across: nil, tags: []),
+        ]
+        XCTAssertThrowsError(try SeatGraph(seats: asymmetric))
         var noWindowCheck = false
         for file in files {
             let bytes = try Data(contentsOf: file)
