@@ -18,3 +18,11 @@ Allow one uninterrupted ride for each of five to eight players. Leave the contro
 | Repeat play | Which changes the player noticed and why they wanted another ride |
 
 Use the [glossary](glossary.md) when reporting issues. Save the local input log and its metrics file before starting the next playtest. Check sustained frame rate with Instruments on a physical phone. The local slow-frame counter flags frame gaps above 25 ms and cannot certify sustained 60 fps.
+
+## Festival follow-up
+
+Give one player the café window and the next player a raked theater row. Watch where each person looks during the 2.4-second warning. Ask them to predict which window will be useful next. Check the concert with the phone rotated both ways so that the sensor opening moves from one end of the room to the other.
+
+Have the player leave during a stage with a two-finger downward swipe. Open a finished stop, then close and reopen the app. Confirm that Continue returns to the latest unlocked stop and the chosen sound and motion settings persist. With VoiceOver on, activate a seat as the doors close. The journey should still advance. Record any confusion about a lit lantern versus an open seat on the map.
+
+For players returning after a few days, record the time to their first useful swap without a reminder. The automated rates cannot establish if the pace feels lively or if players want to come back.

@@ -1,51 +1,126 @@
 # Preference Seat Swarm
 
-**iOS prototype 0.1 · A five-minute ride through the countryside**
+**The Long Way to the Lantern Festival** · iOS prototype 0.2.0 · Build 2
 
-![Opening scene rendered from the game geometry](docs/Opening.jpg)
+![The lantern-lit harbor and the game's animal family](docs/Captures/Release-menu.jpg)
 
-The opening illustration above is an offline rendering of the scene. The playable project uses Swift, UIKit and SpriteKit. It starts directly on the bus, works offline and keeps its playtest files on the device.
+Help eight friends find good seats on their way to a waterfront festival. The scenery affects which seats feel comfortable. Keep an eye on a changing window, an owl’s ears and the two ducks. The 48 stops run for about two hours and six minutes in all. Stages last 2 minutes 12 seconds to 3 minutes 20 seconds. You can play offline and leave after any stop.
 
-## Run on a Mac
+## Start on a Mac
 
-Install full Xcode, open it once to complete setup and install an iOS Simulator runtime for iOS 16 or later. Use Xcode 16 or later for the combined app and Swift 6 developer tools. From this extracted folder, run the following in Terminal.
+Install full Xcode and open it once to finish setup, including an iOS Simulator runtime. This project supports iOS 16 and later. Download `SeatSwarm_iOS_v0.2.zip` to Downloads. Paste this block into Terminal at a normal shell prompt. Press Control-C first if zsh is waiting at `dquote>`.
 
 ```bash
+ditto -x -k "$HOME/Downloads/SeatSwarm_iOS_v0.2.zip" "$HOME/Desktop" &&
+cd "$HOME/Desktop/SeatSwarm_iOS_v0.2" &&
+shasum -a 256 --quiet -c SHA256SUMS &&
 bash Run_Seat_Swarm.sh
 ```
 
-The launcher uses an already booted iPhone if possible, otherwise chooses a recent installed iPhone, then builds, installs and launches the app. It leaves the app's saved rides intact. No Homebrew, CocoaPods, API key, developer team or package download is needed for Simulator. Logs go to `.ios-build/`. To choose a device, use a name from `xcrun simctl list devices available` or a UDID.
+Inside an extracted folder or a checkout of the `v0.2` branch, use `make run-sim`. The launcher looks for full Xcode even when the selected developer directory points at Command Line Tools. It picks a compatible iPhone, preferring a booted one, and builds, installs and opens the game. It does not change your system-wide developer directory. To choose another installed simulator, use its name or UDID.
 
 ```bash
-SIMULATOR_DEVICE="iPhone 18 Pro" bash Run_Seat_Swarm.sh
+xcrun simctl list devices available
+SIMULATOR_DEVICE="iPhone 17 Pro" bash Run_Seat_Swarm.sh
 ```
 
-To test on a physical phone, open `SeatSwarm.xcodeproj`, select the SeatSwarm target, set your team in Signing & Capabilities, then pick the connected iPhone and run. Use a unique bundle ID if Xcode asks. The app supports landscape in either direction.
+For a renamed Xcode installation outside the usual locations, set `DEVELOPER_DIR` to that app’s `Contents/Developer` folder in your shell. The launcher needs Python 3. No package manager, external services or paid developer membership are required to use the simulator.
 
 ## First ride
 
-- Listen for the parrot and look for the two ducks. Try dragging the duckling from the lower left onto the upset purple owl. The ducks snuggle together and the owl finds a quiet spot.
-- Tap a rider and then a destination if you prefer. Illuminated cushions accept moves. The strongest glow suggests a useful swap. Held drags preview expressions.
-- A quick tap back on the original cushion cancels. To change destination, start on the moving pair and release on a different seat within the grace period. A two-finger tap undoes the previous exchange. On Simulator, hold Option to show two touches and click.
-- Watch for a moving sunbeam, a row growing noisy or a passenger heading toward the door. A gold leaf marks a temporarily reserved cushion. An empty space can be just what the bunny wants.
-- The ride lasts 5 minutes 10 seconds of active simulation. At the final door chime the cabin fills with warm light. Tap after the light settles for another arrangement. No score, countdown or loss screen appears.
+1. Tap to skip the opening or watch the dog find the paper lantern. Open **Journey map**. Tap the bright numbered stop to begin. Select a venue icon to inspect its eight stages.
+2. Try dragging the duckling from the lower left onto the purple owl. The ducks get seats together and the owl gets a quieter spot. Tapping an animal and then a cushion makes the same request.
+3. A glow previews a helpful seat. A golden leaf marks a reservation. Look for a hint of the next landmark before the scenery changes. The default guard protects both moving passengers and the room’s overall comfort.
+4. Tap back at the original cushion immediately to cancel a move. Tap with two fingers to undo. Swipe down with two fingers to return to the map. VoiceOver users can also use the escape gesture. On Simulator, hold Option to simulate two touches.
+5. Every stage advances automatically. Tap to skip a crossing or leave an ending. **Continue** restarts the latest unlocked stage. A lit lantern marks a completed stop. Replaying a stage preserves your best happy time.
 
-## Playtest tools
+| Countryside bus | Harborside café | Movie theater |
+| --- | --- | --- |
+| ![Bus](docs/Captures/Release-bus.jpg) | ![Café](docs/Captures/Release-cafe.jpg) | ![Theater](docs/Captures/Release-theater.jpg) |
+| **Garden wedding** | **Evening ferry** | **Lantern concert** |
+| ![Wedding](docs/Captures/Release-wedding.jpg) | ![Ferry](docs/Captures/Release-ferry.jpg) | ![Concert](docs/Captures/Release-concert.jpg) |
 
-| Command from the project folder | Result |
+## Playtest options
+
+Use `bash Run_Seat_Swarm.sh` followed by one or more arguments. Direct runs bypass campaign unlocks and leave the journey save alone.
+
+| Argument | Effect |
 | --- | --- |
-| `bash Run_Seat_Swarm.sh -demo` | Play a recorded solver ride. Tap to take over from a fresh start. |
-| `bash Run_Seat_Swarm.sh -tools` | In Debug, hold with three fingers for the paused tuning panel. |
-| `bash Run_Seat_Swarm.sh -replayLast` | Play the last completed local ride, or start normally if none exists. |
-| `bash ci/mac-qa.sh` | Build Debug and Release, launch both, verify reference replay hashes and check for text nodes. Keep both screenshots and logs in the QA folder. |
-| `make verify` | Run the portable checks with Swift 6.0.3 and Python 3.9 or later. |
-| `make deep` | Run longer property checks, transaction scenarios and replay corruption tests. |
-| `make milestone` | Run the full 20,000-session comparison. Each configuration uses the same seeds. |
+| `-opening` | Show the introduction again even with saved progress. |
+| `-stage 48` | Enter any stage by its number from 1 to 48. |
+| `-noStory` | Turn story flow off and enter the first room. |
+| `-classic` | Play the original 310-second v0.1 bus. |
+| `-demo` or `-replayLast` | Watch the original recorded solution or the most recent completed local ride. |
+| `-free` | Disable the commit guard for a comparison. |
+| `-visualOnly` | Disable the systemic scenery preference while keeping the painted view. |
+| `-endingThreshold 70` | Set the inclusive Lantern Night threshold for the session. Zero gives a single ending. |
+| `-tools` | In a Debug build, hold three fingers to open the tuning panel during play. |
 
-Local saves are available from Files under On My iPhone → Preference Seat Swarm. The app writes `CurrentRide.json` periodically and on backgrounding. At the end it writes `LastRide.json`. Each has a matching metrics file. These are rolling files and a later session can replace them. To reproduce a copied trace, use `swift run -c release SeatReplay --file /path/to/LastRide.json` and compare its last hash with the metrics file. To find the Simulator data folder, run `xcrun simctl get_app_container booted ai.foxforgestudio.SeatSwarmPrototype data`.
+## Physical iPhone and saved files
 
-## Evidence and tuning
+Open `SeatSwarm.xcodeproj`, select the SeatSwarm target, choose your team in **Signing & Capabilities**, select the paired iPhone and press Run. The shipped bundle ID is `ai.foxforgestudio.SeatSwarmPrototype`. A different signing ID uses a separate app container.
 
-Read the [verification report](docs/Verification.md), [decisions](docs/decisions.md), [invariant register](docs/invariants.md), [test protocol](docs/Playtest.md) and [automation notes](ci/README.md). The game uses the manifest's provisional defaults. Leave the guard on for the first playtest.
+In **Files → On My iPhone → Preference Seat Swarm**, copy `Journey.json` to retain unlocks, best stage results and settings. The app periodically writes `CurrentRide.json` and saves `LastRide.json` when a ride finishes. Each trace has a matching metrics file. Copy the files before further testing because they roll over. Truncated, corrupt or future journey saves fall back to a fresh start. Use the following commands to locate the simulator container and check a copied trace against its final hash.
 
-Edit `core/Venues/bus.json` and `tuning/default.json`, then run `python3 tools/bake.py` to regenerate the pure Swift constants. Run `python3 tools/make_project.py` if adding or removing app or core Swift files. Changes to the simulation can alter replay hashes. Review the behavior before intentionally updating those fixtures with `swift run -c release SeatReplay --record`.
+```bash
+xcrun simctl get_app_container booted ai.foxforgestudio.SeatSwarmPrototype data
+swift run -c release SeatReplay --file "$HOME/Downloads/LastRide.json"
+```
+
+## Verification and packaging
+
+From the project directory use Make, Python 3.9 or later and Swift 6.0.3 for the pinned portable checks. The iOS build uses Xcode’s compiler. The app and portable targets have no external Swift packages.
+
+| Command | What it does |
+| --- | --- |
+| `make verify` | Check formatting, compilation, resources, imports, guide references, tests, reference hashes, all stages, both campaign paths and smoke sessions. |
+| `make test` | Run release XCTest. |
+| `make stages` | Check the 48 stage definitions, timed solutions, sampled recovery paths and replay witnesses. |
+| `make swarm STAGES=all BOTS=500` | Run 24,000 complete sessions. Write `swarm/reports/stages.md` and counterexamples under `replays/seeds/`. |
+| `make campaign` | Replay both campaigns and compare their 80 flow events per route. |
+| `make deep` | Extend the property, replay, transaction and fuzz checks. |
+| `make mutate` | Introduce 42 targeted defects in isolated source copies and check detection. |
+| `make nightly` | Run deep checks, mutation tests, the 10,000-session classic swarm and the stage swarm. |
+| `make run-sim` | Build and start the game in the iOS Simulator. |
+| `make ios-qa` | Build Debug and Release, check the live scene and replay, capture 13 screens per build, and sample concert frame intervals. See `.ios-build/qa-*/`. |
+| `make zip` | Write and recheck `dist/SeatSwarm_iOS_v0.2.zip` and `.zip.sha256`. Git checkouts include tracked paths. Extracted copies use the embedded file list. |
+
+Direct portable equivalents follow. Adding `--strict` makes the swarm return a failure status for an unmet acceptance threshold.
+
+```bash
+swift build -c release
+swift test -c release
+swift run -c release SeatReplay --check-stages all
+swift run -c release SeatCampaign --check
+swift run -c release SeatSwarm --stages all --sessions 500 --strict --report swarm/reports/stages.md
+```
+
+### Direct Xcode commands
+
+Pick an installed iPhone from `xcrun simctl list devices available`. Set `PHONE` to a matching name or UDID. The example uses iPhone 16. The Python selector resolves that name to a single device, even with multiple runtimes installed.
+
+```bash
+PHONE="iPhone 16"
+mkdir -p .ios-build
+xcrun simctl list devices available --json > .ios-build/phones.json
+UDID=$(SIMULATOR_DEVICE="$PHONE" python3 ci/simulator.py .ios-build/phones.json "$(xcrun --sdk iphonesimulator --show-sdk-version)") &&
+xcrun simctl bootstatus "$UDID" -b &&
+xcodebuild -project SeatSwarm.xcodeproj -scheme SeatSwarm -configuration Debug -sdk iphonesimulator -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$PWD/.ios-build/DerivedData" CODE_SIGNING_ALLOWED=NO build &&
+xcrun simctl install "$UDID" "$PWD/.ios-build/DerivedData/Build/Products/Debug-iphonesimulator/SeatSwarm.app" &&
+open -a Simulator &&
+xcrun simctl launch --terminate-running-process "$UDID" ai.foxforgestudio.SeatSwarmPrototype
+```
+
+## Project guide
+
+| Folder | Contents |
+| --- | --- |
+| `app/` | Native Swift, SpriteKit, UIKit, AVFoundation, artwork, sound and simulator tour. |
+| `content/stages/` | One editable JSON document per stage, organized by venue. |
+| `core/`, `stageio/`, `flow/` | Deterministic seating rules, validated loading and campaign progression. |
+| `production/` | Blender scene and scripts, GLB and FBX props, optional Unity and Unreal import helpers. |
+| `tools/`, `tests/`, `ci/` | Generation, test harnesses, content checks and packaging. |
+| `replays/`, `swarm/reports/` | Golden recordings, diagnostic seeds and measured bot results. |
+| `docs/` | [Verification](docs/Verification-v0.2.md), [gallery](docs/Captures/), [design decisions](docs/decisions.md), [invariants](docs/invariants.md) and [phone playtest](docs/Playtest.md). |
+
+Regenerate the project after adding Swift sources with `python3 tools/make_project.py`. After intentional stage edits, inspect the solver results before using `swift run -c release SeatReplay --record-stages all` and `swift run -c release SeatCampaign --record`. For classic tuning, edit `tuning/default.json` and run `python3 tools/bake.py`. See the [changelog](CHANGELOG.md) for compatibility and [production notes](production/README.md) for editable assets.

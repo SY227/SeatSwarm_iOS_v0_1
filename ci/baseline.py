@@ -55,3 +55,38 @@ with tempfile.TemporaryDirectory(prefix="device inventory ") as directory:
         assert selection.returncode == 0, selection.stderr
         assert selection.stdout.strip() == expected, selection.stdout
 print("Device-only inventory and SDK preference passed, no macOS tools required.")
+
+# Reproduce a hosted install deadline without Xcode. The fake runner records
+# install attempts and rejects retries after unrelated failures.
+with tempfile.TemporaryDirectory(prefix="cold seat ") as root_dir:
+    trial = Path(root_dir)
+    app = trial / '.ios-build/DerivedData/Build/Products/Debug-iphonesimulator/SeatSwarm.app'
+    app.mkdir(parents=True)
+    binary = app / 'SeatSwarm'
+    binary.touch(mode=0o755)
+    check = r'''
+set -euo pipefail
+ROOT="$1"
+source "$2"
+LOGS="$ROOT"
+SIM_ID="fixture"
+GITHUB_ACTIONS=true
+count=0
+seat_limit() {
+    if [[ "$4" == install ]]; then
+        ((count += 1))
+        if (( count == 1 )); then return "$failure"; fi
+    fi
+    return 0
+}
+failure=124
+seat_install Debug
+test "$count" = 2
+failure=1
+count=0
+if seat_install Debug; then exit 7; fi
+test "$count" = 1
+'''
+    subprocess.run(["bash","-c",check,"cold-install",str(trial),str(root / "ci/xcode-common.sh")],
+                   capture_output=True, text=True, check=True, timeout=10)
+print("Hosted simulator install retries once on timeout and propagates other errors.")

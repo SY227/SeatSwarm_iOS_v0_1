@@ -125,9 +125,17 @@ seat_install() {
     fi
     # Preserve the app container and previous local playtest files.
     seat_limit 12 xcrun simctl terminate "$SIM_ID" "$BUNDLE_ID" >/dev/null 2>&1 || true
-    seat_limit 90 xcrun simctl install "$SIM_ID" "$app"
+    if seat_limit 210 xcrun simctl install "$SIM_ID" "$app"; then
+        return 0
+    else
+        local result="$?"
+        if [[ "$result" != 124 || "${GITHUB_ACTIONS:-}" != true ]]; then return "$result"; fi
+        echo "A cold simulator install exceeded its deadline. Waiting for boot and retrying once." >&2
+        seat_limit 120 xcrun simctl bootstatus "$SIM_ID" -b || return 1
+        seat_limit 210 xcrun simctl install "$SIM_ID" "$app"
+    fi
 }
 
 seat_launch() {
-    seat_limit 90 xcrun simctl launch --terminate-running-process "$SIM_ID" "$BUNDLE_ID" "$@"
+    seat_limit 150 xcrun simctl launch --terminate-running-process "$SIM_ID" "$BUNDLE_ID" "$@"
 }

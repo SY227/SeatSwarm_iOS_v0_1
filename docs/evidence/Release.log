@@ -1,0 +1,96 @@
+Clean extraction of 6a1221a · Linux x86_64
+Swift version 6.0.3 (swift-6.0.3-RELEASE)
+Target: x86_64-unknown-linux-gnu
+Python 3.12.16
+$ make zip
+Checked 402 payloads and SHA256SUMS in dist/SeatSwarm_iOS_v0.2.zip
+Exit 0
+$ unzip -q dist/SeatSwarm_iOS_v0.2.zip -d <clean directory>
+$ sha256sum --check SHA256SUMS
+402
+tools/package.py: OK
+tuning/default.json: OK
+Exit 0
+$ make verify
+G0 checked 84 Swift files. Updated 0.
+Checked 28 app sources, 48 stage files, 6 venues, 22 PNGs, 15 JPEGs, 15 PCM files and 11 AAC tracks.
+G2 passed 59 boundary controls.
+G2 inspected 80 files.
+E1 passed 7 contributor guide reference checks.
+Rejected 395 truncated saves and 512 seeded save mutations
+INV-30 inspected 7 gameplay sources and 6 venue capture bindings
+Cross-checked 54100 one-move projections independently
+Checked 315 scenery cues for 144 ticks each
+Proved improving paths for 2028 sampled unhappy arrangements
+Completed 363 timed solution windows across 48 stages, guard=true
+Completed 363 timed solution windows across 48 stages, guard=false
+Audited 172800 campaign transitions with replay and independent scoring
+Observed 225 active VIEW changes at shipped segment boundaries
+	 Executed 61 tests, with 0 failures (0 unexpected) in 13.913 (13.913) seconds
+Stage replay count 48
+Proved improving paths for 2028 sampled unhappy arrangements
+Completed 363 timed solution windows across 48 stages, guard=true
+Completed 363 timed solution windows across 48 stages, guard=false
+solver • 48 stages • 5 transitions • 80 flow events • 412068/454740 happy ticks (90.62%) • lanternNight
+idle • 48 stages • 5 transitions • 80 flow events • 0/454740 happy ticks (0.00%) • quietRideHome
+Campaign golden matched both routes.
+Exit 0
+$ make deep
+Rejected 395 truncated saves and 10000 seeded save mutations
+INV-30 inspected 7 gameplay sources and 6 venue capture bindings
+Cross-checked 54100 one-move projections independently
+Checked 315 scenery cues for 144 ticks each
+Proved improving paths for 7118 sampled unhappy arrangements
+Completed 363 timed solution windows across 48 stages, guard=true
+Completed 363 timed solution windows across 48 stages, guard=false
+Audited 909480 campaign transitions with replay and independent scoring
+Observed 225 active VIEW changes at shipped segment boundaries
+	 Executed 61 tests, with 0 failures (0 unexpected) in 62.095 (62.095) seconds
+Exit 0
+$ make mutate
+42 of 42 changes detected (100.0%). 0 survived. 0 errors.
+Exit 0
+$ make swarm STAGES=all BOTS=500
+Stage count 48 × 500 complete sessions = 24000 simulations. Each stage uses 2 guard configurations × 5 personas × 50 seeds (227–276).
+S2 result · All sampled stages met the checks.
+Exit 0
+On stages 48 faults 0 block 0 probes 275230 certs 18150 / 18150
+reviews [] p99 (12.38, 15)
+median stage medians 0.0 71.99 77.73 0.0 20.38
+G middle and late 3-8 28 / 36 mean 4.86 range (2.33, 6.43) below 4 [3, 4, 6, 7, 8, 19, 21, 47]
+M middle and late 3-8 28 / 36 mean 4.99 range (2.98, 6.43) below 4 [3, 6, 8, 19, 22, 24, 31, 43]
+venue, early/late mean swaps and min-swap happy pct
+bus [(6.5, 88.98), (12, 79.16)]
+cafe [(7, 86.75), (15, 76.67)]
+theater [(8, 84.09), (13.5, 79.17)]
+wedding [(6, 89.55), (16, 76.48)]
+ferry [(7, 86.94), (18.5, 71.13)]
+concert [(8, 84.09), (19, 70.19)]
+Off stages 48 faults 0 block 0 probes 403122 certs 18150 / 18150
+reviews [] p99 (13.14, 15)
+median stage medians 0.0 72.42 78.84 0.0 0.54
+G middle and late 3-8 29 / 36 mean 4.97 range (2.33, 6.43) below 4 [3, 4, 6, 7, 8, 19, 21]
+M middle and late 3-8 26 / 36 mean 4.89 range (2.98, 6.43) below 4 [3, 6, 8, 13, 14, 15, 19, 24, 32, 43]
+venue, early/late mean swaps and min-swap happy pct
+bus [(6.5, 88.98), (12, 79.16)]
+cafe [(7, 86.75), (13, 80.59)]
+theater [(8, 84.09), (12.5, 80.86)]
+wedding [(6, 89.55), (15, 77.22)]
+ferry [(7, 86.94), (18.5, 71.13)]
+concert [(8, 84.09), (19, 70.19)]
+$ SeatSwarm --seed 227 --sessions 5000 --ticks 18000 --guard both --probe --strict --report swarm/reports/nightly.md
+- Pass · 0 sessions with invariant or latency failures, 0 stall or no-move findings, 0 unresolved searches
+- Pass · 0 sessions with invariant or latency failures, 0 stall or no-move findings, 0 unresolved searches
+Exit 0
+Updated guide checks after adding archive instructions
+E1 passed 10 contributor guide reference checks.
+
+Installer regression and guide update on an extracted copy
+$ shasum -a 256 --quiet -c SHA256SUMS && make verify
+Hosted simulator install retries once on timeout and propagates other errors.
+G2 passed 59 boundary controls.
+E1 passed 10 contributor guide reference checks.
+	 Executed 61 tests, with 0 failures (0 unexpected) in 11.235 (11.235) seconds
+Stage replay count 48
+Campaign golden matched both routes.
+Exit 0

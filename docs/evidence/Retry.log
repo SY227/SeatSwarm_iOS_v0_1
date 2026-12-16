@@ -1,0 +1,16 @@
+CI clean install diagnostic · Xcode 26.6 · 6a1221a
+https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/49693636971/job/153073330210
+01:35:11 xcrun xcodebuild Debug
+01:39:59 xcrun simctl install
+01:41:29 QA timed out after 90s
+Exit 124
+
+python3 ci/baseline.py with the new cold install fixture, old timeout policy
+Original trial stopped at the first simulated deadline. Exit 1.
+python3 ci/baseline.py after adding one hosted retry on status 124
+SeatSwarm.xcodeproj is in sync.
+Baseline regressions checked: reproducible project, CI prerequisites and unique cancellation edit
+Device-only inventory and SDK preference passed, no macOS tools required.
+Hosted simulator install retries once on timeout and propagates other errors.
+Exit 0
+The user launcher runs without the QA timeout. The retry path only runs on hosted workers.

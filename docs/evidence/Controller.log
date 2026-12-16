@@ -1,0 +1,15 @@
+Controller tests with temporary UIKit, SpriteKit and audio stand-ins on Linux.
+Original activation while the camera holds on the completed room
+Opening skip, menu, four settings, map venue selection, stage lock and room entry passed
+Real input queue handled drag, undo and second drag 0 5
+FAILED a VoiceOver selection replaced completed room. Tick 0
+Exit 3
+Post-fix spoken control, all gestures and both endings
+Spoken activation at completion 9000 true false
+Stage after 120 updates stage(2) 2 23
+VoiceOver, touch, Escape guarded before one automatic transition
+End state ending(Patched.EndingKind.lanternNight) after 454821 frames 5 crossings 576 drag requests 576 committed 48 stage hashes matched
+Completed save restored with all stages available
+End state ending(Patched.EndingKind.quietRideHome) after 454821 frames 5 crossings 0 drag requests 0 committed 0 stage hashes matched
+Completed save restored with all stages available
+Exit 0

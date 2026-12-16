@@ -1,0 +1,24 @@
+https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/49693636971/job/153078354679
+$ make zip, ditto extraction, shasum and make ios-qa
+2026-12-16T01:42:50.4333170Z Xcode 26.6
+2026-12-16T01:42:52.7772470Z Checked 402 payloads and SHA256SUMS in dist/SeatSwarm_iOS_v0.2.zip
+2026-12-16T01:42:54.2909220Z Xcode 26.6
+2026-12-16T01:42:59.1096110Z Using iPhone 17 Pro (iOS 26.5)
+2026-12-16T01:46:52.3931780Z Checked 28 app sources, 48 stage files, 6 venues, 22 PNGs, 15 JPEGs, 15 PCM files and 11 AAC tracks.
+2026-12-16T01:47:45.5541420Z SEAT_QA_PASS 18600 20ec41eedc13b23c
+2026-12-16T01:47:45.5541970Z Debug replay passed. Captured 13 screens.
+2026-12-16T01:48:45.6712400Z Checked 28 app sources, 48 stage files, 6 venues, 22 PNGs, 15 JPEGs, 15 PCM files and 11 AAC tracks.
+2026-12-16T01:49:29.8448820Z SEAT_QA_PASS 18600 20ec41eedc13b23c
+2026-12-16T01:49:29.8449200Z Release replay passed. Captured 13 screens.
+Exit 0
+Debug
+Simulator concert stage 48, 12 seats and 8 riders
+218 frame intervals over 4172.59 ms
+p50 16.67 ms, p95 16.67 ms, peak 328.15 ms
+4 intervals above 25 ms
+
+Release
+Simulator concert stage 48, 12 seats and 8 riders
+240 frame intervals over 4011.78 ms
+p50 16.67 ms, p95 16.67 ms, peak 28.44 ms
+1 intervals above 25 ms
