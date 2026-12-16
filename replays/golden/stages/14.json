@@ -1,0 +1,141 @@
+{
+  "commitGuard" : true,
+  "exteriorSystemic" : true,
+  "inputs" : [
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 1,
+          "_1" : {
+            "raw" : 8
+          }
+        }
+      },
+      "tick" : 60
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 0,
+          "_1" : {
+            "raw" : 11
+          }
+        }
+      },
+      "tick" : 1260
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 1,
+          "_1" : {
+            "raw" : 4
+          }
+        }
+      },
+      "tick" : 2460
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 0,
+          "_1" : {
+            "raw" : 10
+          }
+        }
+      },
+      "tick" : 2520
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 4,
+          "_1" : {
+            "raw" : 10
+          }
+        }
+      },
+      "tick" : 2580
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 1,
+          "_1" : {
+            "raw" : 8
+          }
+        }
+      },
+      "tick" : 6060
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 0,
+          "_1" : {
+            "raw" : 10
+          }
+        }
+      },
+      "tick" : 6120
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 1,
+          "_1" : {
+            "raw" : 4
+          }
+        }
+      },
+      "tick" : 7260
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 4,
+          "_1" : {
+            "raw" : 10
+          }
+        }
+      },
+      "tick" : 7320
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 1,
+          "_1" : {
+            "raw" : 8
+          }
+        }
+      },
+      "tick" : 8460
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 0,
+          "_1" : {
+            "raw" : 10
+          }
+        }
+      },
+      "tick" : 8520
+    }
+  ],
+  "seed" : 227,
+  "stageHash" : 11188232156666825072,
+  "stageId" : 14,
+  "ticks" : 9600,
+  "tuning" : {
+    "animTicks" : 24,
+    "append" : false,
+    "bufferTicks" : 9,
+    "cancelTicks" : 15,
+    "confirmTicks" : 12,
+    "seatGraceTicks" : 7
+  },
+  "venueId" : "cafe",
+  "version" : 2
+}

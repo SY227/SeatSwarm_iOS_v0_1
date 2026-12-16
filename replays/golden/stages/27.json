@@ -1,0 +1,163 @@
+{
+  "commitGuard" : true,
+  "exteriorSystemic" : true,
+  "inputs" : [
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 1,
+          "_1" : {
+            "raw" : 2
+          }
+        }
+      },
+      "tick" : 60
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 0,
+          "_1" : {
+            "raw" : 3
+          }
+        }
+      },
+      "tick" : 120
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 0,
+          "_1" : {
+            "raw" : 6
+          }
+        }
+      },
+      "tick" : 1320
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 1,
+          "_1" : {
+            "raw" : 8
+          }
+        }
+      },
+      "tick" : 2580
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 0,
+          "_1" : {
+            "raw" : 3
+          }
+        }
+      },
+      "tick" : 2640
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 0,
+          "_1" : {
+            "raw" : 8
+          }
+        }
+      },
+      "tick" : 3840
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 0,
+          "_1" : {
+            "raw" : 6
+          }
+        }
+      },
+      "tick" : 3900
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 1,
+          "_1" : {
+            "raw" : 8
+          }
+        }
+      },
+      "tick" : 5100
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 0,
+          "_1" : {
+            "raw" : 3
+          }
+        }
+      },
+      "tick" : 5160
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 0,
+          "_1" : {
+            "raw" : 8
+          }
+        }
+      },
+      "tick" : 6360
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 0,
+          "_1" : {
+            "raw" : 6
+          }
+        }
+      },
+      "tick" : 6420
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 1,
+          "_1" : {
+            "raw" : 8
+          }
+        }
+      },
+      "tick" : 7620
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 0,
+          "_1" : {
+            "raw" : 3
+          }
+        }
+      },
+      "tick" : 7680
+    }
+  ],
+  "seed" : 227,
+  "stageHash" : 1664528676227630247,
+  "stageId" : 27,
+  "ticks" : 8820,
+  "tuning" : {
+    "animTicks" : 24,
+    "append" : false,
+    "bufferTicks" : 9,
+    "cancelTicks" : 15,
+    "confirmTicks" : 12,
+    "seatGraceTicks" : 7
+  },
+  "venueId" : "wedding",
+  "version" : 2
+}

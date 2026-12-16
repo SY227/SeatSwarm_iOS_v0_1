@@ -33,6 +33,14 @@ final class StageValidationTests: XCTestCase {
             try replacing("reserved", [stage.graph.count], "unknown reserved seat")
             try replacing("initial", [], "wrong initial length")
             try replacing("timeline", [], "no initial scenery")
+            var profiles = try XCTUnwrap(raw["rules"] as? [[String]])
+            profiles[0] = ["invalid!"]
+            try replacing("rules", profiles, "unrecognized rule")
+            profiles[0] = ["window", "company", "sightline", "likesNoise"]
+            try replacing("rules", profiles, "too many active preferences")
+            try replacing(
+                "events", [["at": Ride.perCharTicks, "change": Change.dogOn.rawValue]],
+                "boarding before departure")
             var initial = try XCTUnwrap(raw["initial"] as? [Any])
             let riders = initial.indices.filter { !(initial[$0] is NSNull) }
             guard riders.count >= 2 else { return XCTFail("Need at least two riders") }
@@ -64,6 +72,10 @@ final class StageValidationTests: XCTestCase {
             try brokenGraph("unknown seat") { $0[0]["neighbors"] = [stage.graph.count] }
             try brokenGraph("self-neighbor") { $0[0]["neighbors"] = [0] }
             try brokenGraph("neighbor overflow") { $0[0]["neighbors"] = [Int.max] }
+            try brokenGraph("self sightline") { $0[0]["front"] = 0 }
+            try brokenGraph("bad opposite") { $0[0]["across"] = stage.graph.count }
+            try brokenGraph("duplicate location") { $0[1] = $0[0] }
+            try brokenGraph("invalid row") { $0[0]["row"] = Int.max }
             try brokenGraph("invalid sightline") { $0[0]["front"] = -1 }
             try brokenGraph("too many seats for key") { $0 = Array(repeating: places[0], count: 17) }
             if let contact = stage.graph.ids.first(where: { !stage.graph[$0].neighbors.isEmpty }) {

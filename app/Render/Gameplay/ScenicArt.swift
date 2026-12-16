@@ -161,6 +161,25 @@ enum ScenicArt {
         b.oval(0x8EAD57, 3, 208, 313, 29)
     }
 
+    static let pillar = Art.make(CGSize(width: 102, height: 540)) { c in
+        let b = Brush(c: c)
+        b.box(0x532C44, 20, 76, 62, 396)
+        b.box(0x7D4C50, 24, 76, 33, 396)
+        b.box(0xDB9252, 29, 76, 7, 396)
+        b.box(0xF7C777, 31, 76, 3, 396)
+        b.box(0xAC6540, 67, 76, 6, 396)
+        for y in [12, 455] {
+            b.box(0x673446, 6, y, 90, 72)
+            b.box(0x965335, 8, y + 5, 86, 63)
+            b.box(0xAC6A39, 11, y + 10, 56, 51)
+            b.box(0xFFD687, 6, y + 5, 90, 6)
+            b.box(0xF1B950, 10, y + 58, 82, 5)
+            b.shape(0xF7C777, [(51, y + 16), (68, y + 35), (51, y + 53), (34, y + 35)])
+            b.shape(0xFFEDA1, [(51, y + 16), (51, y + 53), (34, y + 35)])
+            b.oval(0x753747, 44, y + 28, 14, 14)
+        }
+    }
+
     static let viaduct = masonry(arch: false)
     static let tunnel = masonry(arch: true)
 

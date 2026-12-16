@@ -7,6 +7,7 @@ final class Air {
     private var perfume: [SKSpriteNode] = []
     private var notes: [SKSpriteNode] = []
     private var hearts: [SKSpriteNode] = []
+    private var invitation: [SKSpriteNode] = []
     private var sideLight: [SKSpriteNode] = []
     private var vibration: [SKSpriteNode] = []
     private var sunshine: SKSpriteNode!
@@ -25,6 +26,7 @@ final class Air {
         }
         for _ in 0..<4 { notes.append(world.sprite(Art.note, Art.teal, 46, 54, 24)) }
         for _ in 0..<5 { hearts.append(world.sprite(Art.heart, Art.coral, 37, 34, 24)) }
+        for _ in 0..<3 { invitation.append(world.sprite(Art.heart, Art.rose, 33, 31, 24)) }
         for _ in 0..<2 {
             let beam = world.sprite(Art.light, Art.cream, 535, 1160, 0)
             beam.blendMode = .add
@@ -46,7 +48,7 @@ final class Air {
         shade.position = CGPoint(
             x: reduced ? -400 : -650 + 3200 * (travel * 0.086).truncatingRemainder(dividingBy: 1), y: 450)
         shade.zRotation = 0.54
-        shade.alpha = reduced ? 0 : 0.085
+        shade.alpha = (!reduced && (bus.stage.venue == .bus || bus.stage.venue == .ferry)) ? 0.085 : 0
         for (n, m) in motes.enumerated() {
             let id = CGFloat(n)
             let cycle = (t * 0.115 + id * 0.37).truncatingRemainder(dividingBy: 1)
@@ -63,12 +65,17 @@ final class Air {
         let parent = cast[Species.parentDuck.rawValue]
         let owl = cast[Species.owl.rawValue]
         let troubled = bus.seating.seat(of: .owl) != nil && bus.concern(.owl) != nil
-        let fumes = bus.seating.seat(of: .cat) != nil && bus.concern(.cat) == .freshAir
+        let affected = bus.stage.cast.first { who in
+            guard let seat = bus.seating.seat(of: who), bus.concern(who) == .freshAir else { return false }
+            return bus.graph.links(seat).contains { bus.seating.occupant(SeatID($0)) == .skunk }
+        }
+        let fumes = affected != nil
+        let nose = affected.map { cast[$0.rawValue] } ?? cat
         for (i, swirl) in perfume.enumerated() {
             let f = CGFloat(i) / CGFloat(perfume.count)
             let a = sin(8.7 * f - t * 2.1)
             let closest = scent.body.position
-            let side: CGFloat = cat.body.position.x > closest.x ? 1 : -1
+            let side: CGFloat = nose.body.position.x > closest.x ? 1 : -1
             let spread: CGFloat = fumes ? 194 : 38
             let x = (90 + spread * f + a * (13 + 28 * f)) * side
             let y = 102 + (fumes ? 104 : 225) * f
@@ -86,7 +93,7 @@ final class Air {
             note.alpha = parrot.body.isHidden ? 0 : sin(f * .pi) * (troubled ? 1 : 0.79)
             note.setScale(0.68 + f * 0.52)
         }
-        let united = bus.concern(.duckling) == nil
+        let united = bus.satisfied(.near(.parentDuck), for: .duckling)
         for (i, heart) in hearts.enumerated() {
             heart.isHidden = duck.body.isHidden || parent.body.isHidden
             if heart.isHidden { continue }
@@ -104,17 +111,30 @@ final class Air {
                 heart.setScale(0.61 + f * 0.48)
             }
         }
+        let dog = cast[Species.dog.rawValue]
+        let looking = !dog.body.isHidden && bus.concern(.dog) == .nearGroup
+        for (i, heart) in invitation.enumerated() {
+            heart.isHidden = !looking
+            if !looking { continue }
+            let f = (CGFloat(i) / 3 + t * 0.36).truncatingRemainder(dividingBy: 1)
+            let side: CGFloat = duck.body.position.x < dog.body.position.x ? -1 : 1
+            heart.position = dog.body.position.adding(side * (64 + f * 93), dog.height * 0.70 + 55 * f)
+            heart.zRotation = -side * 0.2
+            heart.alpha = 0.87 * sin(f * .pi)
+        }
         let wantsLight = bus.seating.seat(of: .cat) != nil && bus.concern(.cat)?.family == .view
         let preferred = bus.preferredView
         for (i, beam) in sideLight.enumerated() {
             beam.position = CGPoint(x: i == 0 ? 207 : 1642, y: 503)
-            beam.zRotation = i == 0 ? 0.45 : -0.45
+            let inAudience = bus.stage.venue == .theater || bus.stage.venue == .concert
+            beam.zRotation = (i == 0 ? 1 : -1) * (inAudience ? 0.08 : 0.45)
             let bright = preferred == .both || (i == 0 ? preferred == .left : preferred == .right)
             let attention =
                 wantsLight || blocked || bus.warning?.rider == .cat || bus.warning?.isTransit == true
                 || bus.warning == .openSky || (bus.upcoming != nil && bus.exteriorSystemic)
             beam.color = light.tint
-            beam.alpha = bright ? (attention ? 0.42 + 0.08 * pulse : 0.16) : 0.02
+            let strength: CGFloat = inAudience ? 0.54 : 1
+            beam.alpha = bright ? strength * (attention ? 0.42 + 0.08 * pulse : 0.16) : 0.02
         }
         let noise =
             bus.warning == .openSky

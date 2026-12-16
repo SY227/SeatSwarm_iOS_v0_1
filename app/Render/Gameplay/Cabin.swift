@@ -13,13 +13,17 @@ final class Cabin {
     let sky = SKNode()
     private(set) var ready = false
     let passengers = Species.allCases.map { Puppet($0) }
-    private let outside = WindowWorld()
+    private let scenery = SKNode()
+    private var outside: WindowWorld?
+    private var layers: VenueLayers?
+    private var room: Venue?
     private var plan: Int?
     private var cushions: [CGPoint] = []
     private var targets: [CGSize] = []
     private var centers: [CGPoint] = []
     private var scales: [CGFloat] = []
-    private let backdrop = SKSpriteNode(texture: Art.load("Shuttle"))
+    private let backdrop = SKSpriteNode(color: Art.shadow, size: Art.size)
+    private let image = SKSpriteNode(color: .white, size: Art.size)
     private var pools = [SKSpriteNode]()
     private var locks = [SKSpriteNode]()
     private var footfalls = [Species: CGPoint]()
@@ -40,7 +44,6 @@ final class Cabin {
     private var unit: CGFloat = 1
 
     func install(in scene: SKScene) {
-        let image = SKSpriteNode(texture: backdrop.texture, color: .white, size: Art.size)
         image.position = Art.center
         image.zPosition = -5
         root.addChild(image)
@@ -50,7 +53,7 @@ final class Cabin {
         scene.addChild(backdrop)
         scene.addChild(root)
         root.addChild(sky)
-        outside.install(in: root)
+        root.addChild(scenery)
         for p in passengers { root.addChild(p.body); root.addChild(p.base) }
         glow = root.sprite(Art.light, Art.gold, 2160, 1210, 60)
         glow.position = Art.center
@@ -69,6 +72,23 @@ final class Cabin {
         guard plan != bus.stage.id else { return }
         plan = bus.stage.id
         reset()
+        let venue = bus.stage.venue
+        if room != venue {
+            room = venue
+            let art = venue == .bus ? Art.load("Shuttle") : Art.load(venue.rawValue, "Assets/Venues", "jpg")
+            backdrop.texture = art
+            image.texture = art
+        }
+        scenery.removeAllChildren()
+        outside = nil
+        layers = nil
+        if venue == .bus {
+            let window = WindowWorld()
+            window.install(in: scenery)
+            outside = window
+        } else {
+            layers = VenueLayers(in: scenery, stage: bus.stage, painting: image.texture)
+        }
         for node in pools + locks { node.removeFromParent() }
         pools.removeAll()
         locks.removeAll()
@@ -175,7 +195,8 @@ final class Cabin {
     func draw(_ bus: State, lift: Lift?, focus: Species?, time: CGFloat, idle: Int, reduced: Bool) {
         configure(bus)
         let daylight = WindowLight(bus)
-        outside.draw(bus, light: daylight, reduced: reduced)
+        outside?.draw(bus, light: daylight, reduced: reduced)
+        layers?.draw(bus, light: daylight, reduced: reduced)
         let t = reduced ? 0 : time
         let pulse = 0.5 + 0.5 * sin(t * 4)
         let chosen = lift?.rider ?? focus
@@ -289,10 +310,15 @@ final class Cabin {
                     if !smile { foot.y += max(0, sin(phase * 2)) * 8 }
                 }
             }
-            if reason == .freshAir, let scent = bus.seating.seat(of: .skunk) {
-                rotation += seat.raw > scent.raw ? -0.115 : 0.115
+            if reason == .freshAir, let scent = bus.seating.seat(of: .skunk),
+                bus.graph.links(seat).contains(scent.raw)
+            {
+                rotation += foot.x > feet(scent).x ? -0.115 : 0.115
             }
             if reason == .sightline || reason == .clearSightline { foot.x += 16 * sin(phase) }
+            if reason == .sheltered || reason == .faceTravel {
+                rotation += foot.x > Art.center.x ? 0.09 : -0.09
+            }
             if let warning = bus.warning, warning.rider == who { foot.y += pulse * 8 }
             if !smile { height *= 0.963 }
             if let swap, !hand {

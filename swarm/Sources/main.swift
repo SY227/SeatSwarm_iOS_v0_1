@@ -183,7 +183,7 @@ private func save(_ lines: [String], to path: String) throws {
 do {
     let o = try Options()
     var report = Report(
-        first: o.first, count: o.count, ticks: o.ticks, probe: o.probe, csvRequested: o.csv != nil)
+        first: o.first, count: o.groupSize, ticks: o.ticks, probe: o.probe, csvRequested: o.csv != nil)
     var specs = [RunSpec]()
     let stages = try o.stages()
     if o.selector != nil {

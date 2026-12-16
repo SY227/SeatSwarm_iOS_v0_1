@@ -80,6 +80,9 @@ enum Art {
     }
     static let gold = UIColor(red: 1, green: 0.81, blue: 0.34, alpha: 1)
     static let cream = UIColor(red: 1, green: 0.95, blue: 0.70, alpha: 1)
+    static let ivory = UIColor(red: 1, green: 0.965, blue: 0.84, alpha: 1)
+    static let spray = UIColor(red: 0.59, green: 0.92, blue: 1, alpha: 1)
+    static let rose = UIColor(red: 1, green: 0.63, blue: 0.58, alpha: 1)
     static let coral = UIColor(red: 1, green: 0.42, blue: 0.32, alpha: 1)
     static let lilac = UIColor(red: 0.88, green: 0.64, blue: 1, alpha: 1)
     static let teal = UIColor(red: 0.08, green: 0.32, blue: 0.34, alpha: 1)

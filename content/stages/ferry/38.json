@@ -1,0 +1,332 @@
+{
+  "id": 38,
+  "venue": "ferry",
+  "title": "The Windward Rail",
+  "storyBeat": "dusk",
+  "duration": 9600,
+  "target": 80,
+  "graph": {
+    "seats": [
+      {
+        "x": 368,
+        "y": 446,
+        "row": 0,
+        "column": 0,
+        "group": 0,
+        "neighbors": [
+          1
+        ],
+        "front": null,
+        "across": 5,
+        "side": "left",
+        "tags": [
+          "window",
+          "draft",
+          "reverse"
+        ]
+      },
+      {
+        "x": 657,
+        "y": 446,
+        "row": 0,
+        "column": 1,
+        "group": 0,
+        "neighbors": [
+          0,
+          2
+        ],
+        "front": null,
+        "across": 6,
+        "side": "left",
+        "tags": [
+          "window",
+          "reverse"
+        ]
+      },
+      {
+        "x": 926,
+        "y": 446,
+        "row": 0,
+        "column": 2,
+        "group": 0,
+        "neighbors": [
+          1,
+          3
+        ],
+        "front": null,
+        "across": null,
+        "side": "none",
+        "tags": [
+          "reverse"
+        ]
+      },
+      {
+        "x": 1202,
+        "y": 446,
+        "row": 0,
+        "column": 3,
+        "group": 0,
+        "neighbors": [
+          2,
+          4
+        ],
+        "front": null,
+        "across": 9,
+        "side": "right",
+        "tags": [
+          "window",
+          "reverse"
+        ]
+      },
+      {
+        "x": 1486,
+        "y": 446,
+        "row": 0,
+        "column": 4,
+        "group": 0,
+        "neighbors": [
+          3
+        ],
+        "front": null,
+        "across": 10,
+        "side": "right",
+        "tags": [
+          "window",
+          "draft",
+          "reverse"
+        ]
+      },
+      {
+        "x": 200,
+        "y": 742,
+        "row": 1,
+        "column": 0,
+        "group": 1,
+        "neighbors": [
+          6
+        ],
+        "front": 0,
+        "across": 0,
+        "side": "left",
+        "tags": [
+          "window",
+          "draft"
+        ]
+      },
+      {
+        "x": 517,
+        "y": 742,
+        "row": 1,
+        "column": 1,
+        "group": 1,
+        "neighbors": [
+          5,
+          7
+        ],
+        "front": 1,
+        "across": 1,
+        "side": "left",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 799,
+        "y": 742,
+        "row": 1,
+        "column": 2,
+        "group": 1,
+        "neighbors": [
+          6,
+          8
+        ],
+        "front": 2,
+        "across": null,
+        "side": "none",
+        "tags": []
+      },
+      {
+        "x": 1070,
+        "y": 742,
+        "row": 1,
+        "column": 3,
+        "group": 1,
+        "neighbors": [
+          7,
+          9
+        ],
+        "front": 3,
+        "across": null,
+        "side": "none",
+        "tags": []
+      },
+      {
+        "x": 1327,
+        "y": 742,
+        "row": 1,
+        "column": 4,
+        "group": 1,
+        "neighbors": [
+          8,
+          10
+        ],
+        "front": 3,
+        "across": 3,
+        "side": "right",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 1593,
+        "y": 742,
+        "row": 1,
+        "column": 5,
+        "group": 1,
+        "neighbors": [
+          9
+        ],
+        "front": 4,
+        "across": 4,
+        "side": "right",
+        "tags": [
+          "window",
+          "draft"
+        ]
+      }
+    ]
+  },
+  "initial": [
+    4,
+    6,
+    5,
+    7,
+    null,
+    2,
+    null,
+    3,
+    1,
+    null,
+    0
+  ],
+  "events": [
+    {
+      "at": 1200,
+      "change": 2
+    },
+    {
+      "at": 2400,
+      "change": 3
+    },
+    {
+      "at": 3600,
+      "change": 2
+    },
+    {
+      "at": 4800,
+      "change": 3
+    },
+    {
+      "at": 6000,
+      "change": 2
+    },
+    {
+      "at": 7200,
+      "change": 3
+    },
+    {
+      "at": 8400,
+      "change": 2
+    }
+  ],
+  "timeline": [
+    {
+      "at": 0,
+      "scenery": "water",
+      "side": "left",
+      "light": 53
+    },
+    {
+      "at": 1200,
+      "scenery": "water",
+      "side": "right",
+      "light": 52
+    },
+    {
+      "at": 2400,
+      "scenery": "landmark",
+      "side": "left",
+      "light": 58
+    },
+    {
+      "at": 3600,
+      "scenery": "water",
+      "side": "right",
+      "light": 46
+    },
+    {
+      "at": 4800,
+      "scenery": "water",
+      "side": "left",
+      "light": 37
+    },
+    {
+      "at": 6000,
+      "scenery": "landmark",
+      "side": "right",
+      "light": 39
+    },
+    {
+      "at": 7200,
+      "scenery": "water",
+      "side": "left",
+      "light": 41
+    },
+    {
+      "at": 8400,
+      "scenery": "water",
+      "side": "right",
+      "light": 40
+    }
+  ],
+  "twists": [],
+  "reserved": [],
+  "cast": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "rules": [
+    [
+      "window!",
+      "openView!",
+      "sheltered"
+    ],
+    [
+      "quiet!"
+    ],
+    [
+      "company"
+    ],
+    [
+      "company"
+    ],
+    [
+      "sheltered!"
+    ],
+    [
+      "parent!"
+    ],
+    [
+      "child!"
+    ],
+    [
+      "faceTravel!"
+    ]
+  ]
+}

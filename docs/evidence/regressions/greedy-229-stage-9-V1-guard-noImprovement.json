@@ -1,0 +1,1 @@
+{"commitGuard":true,"exteriorSystemic":true,"inputs":[{"event":{"drop":{"_0":0,"_1":{"raw":10}}},"tick":135}],"seed":229,"stageHash":12600567142191188633,"stageId":9,"ticks":1440,"tuning":{"animTicks":24,"append":false,"bufferTicks":9,"cancelTicks":15,"confirmTicks":12,"seatGraceTicks":7},"venueId":"cafe","version":2}

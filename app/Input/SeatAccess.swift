@@ -16,16 +16,31 @@ final class SeatAccess {
         guard let concern = bus.concern(who) else { return "content" }
         switch concern {
         case .window:
+            if bus.stage.venue == .concert || bus.stage.venue == .theater {
+                return "wants a clear view from a side section"
+            }
             if let sun = bus.litWindow {
                 return sun == 0 ? "wants the left window" : "wants the right window"
             }
             return "wants a window"
         case .openView:
-            return "wants an open view" + direction(bus.preferredView)
+            let blocked = bus.exterior.scenery == .wall || bus.exterior.scenery == .tunnel
+            let side = bus.exterior.side
+            if side == .left || side == .right {
+                return "wants an open view" + direction(blocked ? (side == .left ? .right : .left) : side)
+            }
+            return "wants an open view"
         case .scenery(let scene): return "wants a view of the " + scene.rawValue
         case .freshAir: return "needs fresh air"
         case .sightline: return "the dog blocks the view"
-        case .clearSightline: return "needs a clear sightline"
+        case .clearSightline:
+            if let seat = bus.seating.seat(of: who) {
+                if bus.graph[seat].tags.contains("pillar") { return "the pillar blocks the view" }
+                if let front = bus.graph[seat].front, let other = bus.seating.occupant(SeatID(front)) {
+                    return names[other.rawValue] + " blocks the view"
+                }
+            }
+            return "needs a clear sightline"
         case .alone: return "wants an empty place beside them on each side"
         case .near(let friend): return "wants to sit beside the " + names[friend.rawValue]
         case .nearGroup: return "wants to sit with the ducks"
@@ -48,9 +63,27 @@ final class SeatAccess {
     }
     private func seatName(_ seat: Cushion, in bus: State) -> String {
         var name = "Row \(seat.row + 1), seat \(seat.column + 1)"
+        if bus.stage.venue == .cafe {
+            name += ", table \(seat.group + 1)"
+        }
+        for tag in seat.tags {
+            switch tag {
+            case "loud" where bus.stage.twists.contains("speakers"): name += ", near the speakers"
+            case "draft": name += ", in a draft"
+            case "reverse": name += ", facing backward"
+            case "pillar": name += ", behind a pillar"
+            case "kitchen": name += ", by the kitchen"
+            case "dance": name += ", by the dance floor"
+            default: break
+            }
+        }
         if seat.side != .none {
             let view = bus.exterior
-            if seat.tags.contains("window") { name += ", window" + direction(seat.side) }
+            if seat.tags.contains("window") {
+                let audience = bus.stage.venue == .theater || bus.stage.venue == .concert
+                let side = audience ? ", side section" : ", window"
+                name += side + direction(seat.side)
+            }
             if view.visible(from: seat.side) { name += ", " + view.scenery.rawValue }
             if let next = bus.upcoming {
                 name += ", approaching " + next.scenery.rawValue + direction(next.side)
@@ -74,6 +107,8 @@ final class SeatAccess {
                 item.choose = { [weak scene] in scene?.chooseSpoken(seat) ?? false }
                 return item
             }
+            canvas.accessibilityElements = elements
+        } else if canvas.accessibilityElements == nil {
             canvas.accessibilityElements = elements
         }
         for id in bus.graph.ids {

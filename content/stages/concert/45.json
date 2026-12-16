@@ -1,0 +1,359 @@
+{
+  "id": 45,
+  "venue": "concert",
+  "title": "The Sound Check",
+  "storyBeat": "night",
+  "duration": 9600,
+  "target": 80,
+  "graph": {
+    "seats": [
+      {
+        "x": 165,
+        "y": 488,
+        "row": 0,
+        "column": 0,
+        "group": 0,
+        "neighbors": [
+          1
+        ],
+        "front": null,
+        "across": null,
+        "side": "left",
+        "tags": [
+          "window",
+          "stage",
+          "loud"
+        ]
+      },
+      {
+        "x": 436,
+        "y": 488,
+        "row": 0,
+        "column": 1,
+        "group": 0,
+        "neighbors": [
+          0,
+          2
+        ],
+        "front": null,
+        "across": null,
+        "side": "left",
+        "tags": [
+          "window",
+          "stage"
+        ]
+      },
+      {
+        "x": 716,
+        "y": 488,
+        "row": 0,
+        "column": 2,
+        "group": 0,
+        "neighbors": [
+          1
+        ],
+        "front": null,
+        "across": null,
+        "side": "none",
+        "tags": [
+          "stage"
+        ]
+      },
+      {
+        "x": 1128,
+        "y": 488,
+        "row": 0,
+        "column": 3,
+        "group": 1,
+        "neighbors": [
+          4
+        ],
+        "front": null,
+        "across": null,
+        "side": "none",
+        "tags": [
+          "stage"
+        ]
+      },
+      {
+        "x": 1408,
+        "y": 488,
+        "row": 0,
+        "column": 4,
+        "group": 1,
+        "neighbors": [
+          3,
+          5
+        ],
+        "front": null,
+        "across": null,
+        "side": "right",
+        "tags": [
+          "window",
+          "stage",
+          "pillar"
+        ]
+      },
+      {
+        "x": 1684,
+        "y": 488,
+        "row": 0,
+        "column": 5,
+        "group": 1,
+        "neighbors": [
+          4
+        ],
+        "front": null,
+        "across": null,
+        "side": "right",
+        "tags": [
+          "window",
+          "stage",
+          "loud"
+        ]
+      },
+      {
+        "x": 152,
+        "y": 755,
+        "row": 1,
+        "column": 0,
+        "group": 2,
+        "neighbors": [
+          7
+        ],
+        "front": 0,
+        "across": null,
+        "side": "left",
+        "tags": [
+          "window",
+          "stage",
+          "loud"
+        ]
+      },
+      {
+        "x": 432,
+        "y": 755,
+        "row": 1,
+        "column": 1,
+        "group": 2,
+        "neighbors": [
+          6,
+          8
+        ],
+        "front": 1,
+        "across": null,
+        "side": "left",
+        "tags": [
+          "window",
+          "stage",
+          "pillar"
+        ]
+      },
+      {
+        "x": 730,
+        "y": 755,
+        "row": 1,
+        "column": 2,
+        "group": 2,
+        "neighbors": [
+          7
+        ],
+        "front": 2,
+        "across": null,
+        "side": "none",
+        "tags": [
+          "stage"
+        ]
+      },
+      {
+        "x": 1116,
+        "y": 755,
+        "row": 1,
+        "column": 3,
+        "group": 3,
+        "neighbors": [
+          10
+        ],
+        "front": 3,
+        "across": null,
+        "side": "none",
+        "tags": [
+          "stage"
+        ]
+      },
+      {
+        "x": 1403,
+        "y": 755,
+        "row": 1,
+        "column": 4,
+        "group": 3,
+        "neighbors": [
+          9,
+          11
+        ],
+        "front": 4,
+        "across": null,
+        "side": "right",
+        "tags": [
+          "window",
+          "stage"
+        ]
+      },
+      {
+        "x": 1691,
+        "y": 755,
+        "row": 1,
+        "column": 5,
+        "group": 3,
+        "neighbors": [
+          10
+        ],
+        "front": 5,
+        "across": null,
+        "side": "right",
+        "tags": [
+          "window",
+          "stage",
+          "loud"
+        ]
+      }
+    ]
+  },
+  "initial": [
+    4,
+    7,
+    null,
+    0,
+    6,
+    null,
+    1,
+    null,
+    3,
+    5,
+    null,
+    2
+  ],
+  "events": [
+    {
+      "at": 1200,
+      "change": 3
+    },
+    {
+      "at": 2400,
+      "change": 2
+    },
+    {
+      "at": 3600,
+      "change": 3
+    },
+    {
+      "at": 4800,
+      "change": 2
+    },
+    {
+      "at": 6000,
+      "change": 3
+    },
+    {
+      "at": 7200,
+      "change": 2
+    },
+    {
+      "at": 8400,
+      "change": 3
+    }
+  ],
+  "timeline": [
+    {
+      "at": 0,
+      "scenery": "stage",
+      "side": "right",
+      "light": 31
+    },
+    {
+      "at": 1200,
+      "scenery": "stage",
+      "side": "left",
+      "light": 35
+    },
+    {
+      "at": 2400,
+      "scenery": "stage",
+      "side": "right",
+      "light": 36
+    },
+    {
+      "at": 3600,
+      "scenery": "stage",
+      "side": "left",
+      "light": 44
+    },
+    {
+      "at": 4800,
+      "scenery": "stage",
+      "side": "right",
+      "light": 34
+    },
+    {
+      "at": 6000,
+      "scenery": "stage",
+      "side": "left",
+      "light": 27
+    },
+    {
+      "at": 7200,
+      "scenery": "stage",
+      "side": "right",
+      "light": 31
+    },
+    {
+      "at": 8400,
+      "scenery": "stage",
+      "side": "left",
+      "light": 35
+    }
+  ],
+  "twists": [
+    "tall",
+    "speakers"
+  ],
+  "reserved": [],
+  "cast": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "rules": [
+    [
+      "window!",
+      "openView!",
+      "clearSightline"
+    ],
+    [
+      "quiet!"
+    ],
+    [
+      "likesNoise!"
+    ],
+    [
+      "company"
+    ],
+    [
+      "clearSightline!"
+    ],
+    [
+      "parent!"
+    ],
+    [
+      "child!"
+    ],
+    [
+      "company"
+    ]
+  ]
+}

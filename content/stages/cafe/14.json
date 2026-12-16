@@ -1,0 +1,314 @@
+{
+  "id": 14,
+  "venue": "cafe",
+  "title": "The Tea Tray",
+  "storyBeat": "lateMorning",
+  "duration": 9600,
+  "target": 80,
+  "graph": {
+    "seats": [
+      {
+        "x": 291,
+        "y": 427,
+        "row": 0,
+        "column": 0,
+        "group": 0,
+        "neighbors": [],
+        "front": null,
+        "across": 1,
+        "side": "left",
+        "tags": [
+          "window",
+          "draft"
+        ]
+      },
+      {
+        "x": 571,
+        "y": 427,
+        "row": 0,
+        "column": 1,
+        "group": 0,
+        "neighbors": [],
+        "front": null,
+        "across": 0,
+        "side": "left",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 787,
+        "y": 427,
+        "row": 0,
+        "column": 2,
+        "group": 1,
+        "neighbors": [],
+        "front": null,
+        "across": 3,
+        "side": "none",
+        "tags": []
+      },
+      {
+        "x": 1065,
+        "y": 427,
+        "row": 0,
+        "column": 3,
+        "group": 1,
+        "neighbors": [],
+        "front": null,
+        "across": 2,
+        "side": "none",
+        "tags": []
+      },
+      {
+        "x": 1282,
+        "y": 427,
+        "row": 0,
+        "column": 4,
+        "group": 2,
+        "neighbors": [],
+        "front": null,
+        "across": 5,
+        "side": "right",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 1555,
+        "y": 427,
+        "row": 0,
+        "column": 5,
+        "group": 2,
+        "neighbors": [],
+        "front": null,
+        "across": 4,
+        "side": "right",
+        "tags": [
+          "window",
+          "kitchen"
+        ]
+      },
+      {
+        "x": 172,
+        "y": 731,
+        "row": 1,
+        "column": 0,
+        "group": 3,
+        "neighbors": [],
+        "front": 0,
+        "across": 7,
+        "side": "left",
+        "tags": [
+          "window",
+          "draft"
+        ]
+      },
+      {
+        "x": 506,
+        "y": 731,
+        "row": 1,
+        "column": 1,
+        "group": 3,
+        "neighbors": [],
+        "front": 1,
+        "across": 6,
+        "side": "left",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 763,
+        "y": 731,
+        "row": 1,
+        "column": 2,
+        "group": 4,
+        "neighbors": [],
+        "front": 2,
+        "across": 9,
+        "side": "none",
+        "tags": []
+      },
+      {
+        "x": 1086,
+        "y": 731,
+        "row": 1,
+        "column": 3,
+        "group": 4,
+        "neighbors": [],
+        "front": 3,
+        "across": 8,
+        "side": "none",
+        "tags": []
+      },
+      {
+        "x": 1350,
+        "y": 731,
+        "row": 1,
+        "column": 4,
+        "group": 5,
+        "neighbors": [],
+        "front": 4,
+        "across": 11,
+        "side": "right",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 1680,
+        "y": 731,
+        "row": 1,
+        "column": 5,
+        "group": 5,
+        "neighbors": [],
+        "front": 5,
+        "across": 10,
+        "side": "right",
+        "tags": [
+          "window",
+          "kitchen"
+        ]
+      }
+    ]
+  },
+  "initial": [
+    1,
+    0,
+    3,
+    2,
+    null,
+    null,
+    5,
+    6,
+    7,
+    null,
+    null,
+    4
+  ],
+  "events": [
+    {
+      "at": 1200,
+      "change": 2
+    },
+    {
+      "at": 2400,
+      "change": 3
+    },
+    {
+      "at": 3600,
+      "change": 6
+    },
+    {
+      "at": 4800,
+      "change": 7
+    },
+    {
+      "at": 6000,
+      "change": 2
+    },
+    {
+      "at": 7200,
+      "change": 3
+    },
+    {
+      "at": 8400,
+      "change": 2
+    }
+  ],
+  "timeline": [
+    {
+      "at": 0,
+      "scenery": "landmark",
+      "side": "left",
+      "light": 90
+    },
+    {
+      "at": 1200,
+      "scenery": "water",
+      "side": "right",
+      "light": 91
+    },
+    {
+      "at": 2400,
+      "scenery": "street",
+      "side": "left",
+      "light": 99
+    },
+    {
+      "at": 3600,
+      "scenery": "landmark",
+      "side": "both",
+      "light": 89
+    },
+    {
+      "at": 4800,
+      "scenery": "water",
+      "side": "left",
+      "light": 82
+    },
+    {
+      "at": 6000,
+      "scenery": "street",
+      "side": "right",
+      "light": 86
+    },
+    {
+      "at": 7200,
+      "scenery": "landmark",
+      "side": "left",
+      "light": 90
+    },
+    {
+      "at": 8400,
+      "scenery": "water",
+      "side": "right",
+      "light": 91
+    }
+  ],
+  "twists": [
+    "scent",
+    "stops"
+  ],
+  "reserved": [],
+  "cast": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "rules": [
+    [
+      "window!",
+      "openView!",
+      "freshAir"
+    ],
+    [
+      "quiet!"
+    ],
+    [
+      "sheltered"
+    ],
+    [
+      "company"
+    ],
+    [
+      "sheltered!",
+      "freshAir"
+    ],
+    [
+      "parent!"
+    ],
+    [
+      "child!"
+    ],
+    [
+      "company"
+    ]
+  ]
+}

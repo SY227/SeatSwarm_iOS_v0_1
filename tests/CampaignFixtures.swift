@@ -6,7 +6,7 @@ import XCTest
 enum StageFixtures {
     static let root = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent().deletingLastPathComponent()
-    static let expectedCount = 8
+    static let expectedCount = 48
     static var files: [URL] {
         get throws {
             let base = root.appendingPathComponent("content/stages")

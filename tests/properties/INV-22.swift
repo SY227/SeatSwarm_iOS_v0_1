@@ -27,7 +27,9 @@ final class SystemicViewTests: XCTestCase {
                         available.contains { stage.graph[$0].side == .left }
                         && available.contains { stage.graph[$0].side == .right }
                     if dark == .tunnel && !split { continue }
-                    let side: Side = split ? .left : .both
+                    let side: Side =
+                        split
+                        ? .left : (available.contains { stage.graph[$0].side == .front } ? .front : .both)
                     let target = try XCTUnwrap(
                         available.first { id in
                             split ? (stage.graph[id].side == .left) : (stage.graph[id].side != .none)
@@ -105,6 +107,7 @@ final class SystemicViewTests: XCTestCase {
                 }
             }
         }
+        XCTAssertGreaterThan(transitions, 0)
         print("Observed \(transitions) active VIEW changes at shipped segment boundaries")
     }
 }

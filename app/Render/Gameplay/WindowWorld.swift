@@ -38,7 +38,14 @@ struct WindowLight {
     init(_ bus: State) {
         let segment = bus.exterior
         let scale = CGFloat(segment.light) / 100
-        tint = scale > 0.49 ? Art.cream : Art.lilac
+        switch bus.stage.venue {
+        case .bus: tint = scale > 0.49 ? Art.cream : Art.lilac
+        case .cafe: tint = Art.ivory
+        case .theater: tint = scale > 0.58 ? Art.spray : Art.lilac
+        case .wedding: tint = Art.gold
+        case .ferry: tint = segment.side == .left ? Art.rose : Art.spray
+        case .concert: tint = scale > 0.5 ? Art.rose : Art.lilac
+        }
         strength = 0.035 + (1 - scale) * 0.115
         glow = 0.03 + scale * 0.12
         switch segment.side {

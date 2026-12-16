@@ -84,3 +84,21 @@ The command returned exit code 0.
 ```text
 Sampling plan 16744 Peak delta [0.02951351283269074, 0.39717978848523394, 1.1762632197440839] Telegraph 7200 / 7200
 ```
+
+## Campaign layout follow-up
+
+The same Linux fixture ran a second layout check at the P2 checkpoint. It loaded all 48 campaign stages and sampled each venue in five landscape viewports, in points. Sizes were 568 × 320, 667 × 375, 844 × 390, 932 × 430 and 1180 × 820. The fixture combined seed 227, no input, normal and reduced motion, and the following ticks for each scripted stop or scenery change within the ride.
+
+- The first tick of the warning and the last tick before the change
+- The change itself and 36 ticks later
+- The first and last ticks of the stage
+
+Each sampled layout refreshed the spoken seat controls. Each seat had to map back to itself at the center and at four corners offset by 21 points on each axis. Every occupied center had to select the correct passenger. The minimum reported height is the size of the sprite node including transparent padding. This fixture cannot assess physical touch comfort or VoiceOver audio.
+
+The optimized Swift fixture returned exit code 0 on the P2 stage snapshot.
+
+```text
+Stages 48 layouts 14040 seat samples 156920 rider samples 107040
+Target minimum dimension 72.78106157768678 minimum separation 70.00315846403461 minimum passenger node height 52.245107240670634
+Nearest rider mismatches 0 []
+```

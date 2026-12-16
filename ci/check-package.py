@@ -93,5 +93,5 @@ for name in sounds:
         assert clip.getnframes() > 0 and clip.getsampwidth() == 2
         if name in ("journey", "sunshine"):
             assert clip.getnframes() == clip.getframerate() * 60 and clip.getnchannels() == 2
-print(f"Checked {len(sources)} app sources, {len(stages)} stage files, {len(venues)} venue backdrops, "
+print(f"Checked {len(sources)} app sources, {len(stages)} stage files, {len(venues)} venue backdrop{'s' if len(venues) != 1 else ''}, "
       f"{len(images)+1} PNGs and {len(sounds)} PCM files.")

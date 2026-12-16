@@ -23,3 +23,11 @@ The links open the corresponding Swift tests. The application also checks its li
 | INV-17 | Bounded recovery on the scripted route | [INV-17.swift](../tests/properties/INV-17.swift) |
 | INV-18 | Guard protects moved riders and sum | [INV-18.swift](../tests/properties/INV-18.swift) |
 | INV-19 | No labels or meters in play | [INV-19.swift](../tests/properties/INV-19.swift) |
+| INV-20 | Graph capacity, topology and side tags match the seating | [INV-20.swift](../tests/properties/INV-20.swift) |
+| INV-21 | Scenery timeline and hash are deterministic | [INV-21.swift](../tests/properties/INV-21.swift) |
+| INV-22 | Systemic view follows visibility or ignores it with the flag off | [INV-22.swift](../tests/properties/INV-22.swift) |
+| INV-23 | Malformed stage data produces typed failures | [INV-23.swift](../tests/properties/INV-23.swift) |
+| INV-24 | Both guards have timed solutions at every scripted interval | [INV-24.swift](../tests/properties/INV-24.swift) |
+| INV-25 | Reachable unhappy samples have bounded improvements | [INV-25.swift](../tests/properties/INV-25.swift) |
+| INV-31 | The original bus traces preserve every v1 hash | [INV-31.swift](../tests/properties/INV-31.swift) |
+| INV-32 | VIEW changes give at least 144 ticks of warning | [INV-32.swift](../tests/properties/INV-32.swift) |

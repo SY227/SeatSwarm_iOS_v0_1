@@ -30,7 +30,7 @@ struct Report {
         lines = [
             "# Bus simulation",
             "",
-            "Each configuration uses \(count) sessions of \(ticks) ticks (\(number(Double(ticks)/60)) s) at 60 Hz. Every persona uses seeds \(first) through \(first + UInt64(count / 5 - 1)).",
+            "Each configuration uses \(count) sessions of \(ticks) ticks (\(number(Double(ticks)/60)) s) at 60 Hz. Every persona uses seeds \(first) through \(first + UInt64(count / Persona.allCases.count - 1)).",
             "",
             "Happiness and swaps per minute are session medians. Recovery is the median wait among successes from the start or after a disruption. Timely returns count scripted disruptions resolved before the next one and within 30 s. A truncated final window with no return is excluded.",
             "",

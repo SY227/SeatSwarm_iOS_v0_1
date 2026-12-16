@@ -1,0 +1,108 @@
+{
+  "commitGuard" : true,
+  "exteriorSystemic" : true,
+  "inputs" : [
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 6,
+          "_1" : {
+            "raw" : 7
+          }
+        }
+      },
+      "tick" : 60
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 0,
+          "_1" : {
+            "raw" : 1
+          }
+        }
+      },
+      "tick" : 1320
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 1,
+          "_1" : {
+            "raw" : 6
+          }
+        }
+      },
+      "tick" : 2580
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 0,
+          "_1" : {
+            "raw" : 4
+          }
+        }
+      },
+      "tick" : 2640
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 0,
+          "_1" : {
+            "raw" : 6
+          }
+        }
+      },
+      "tick" : 3840
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 1,
+          "_1" : {
+            "raw" : 6
+          }
+        }
+      },
+      "tick" : 5100
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 0,
+          "_1" : {
+            "raw" : 6
+          }
+        }
+      },
+      "tick" : 6360
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 1,
+          "_1" : {
+            "raw" : 6
+          }
+        }
+      },
+      "tick" : 7620
+    }
+  ],
+  "seed" : 227,
+  "stageHash" : 7255600474562784980,
+  "stageId" : 19,
+  "ticks" : 8820,
+  "tuning" : {
+    "animTicks" : 24,
+    "append" : false,
+    "bufferTicks" : 9,
+    "cancelTicks" : 15,
+    "confirmTicks" : 12,
+    "seatGraceTicks" : 7
+  },
+  "venueId" : "theater",
+  "version" : 2
+}
