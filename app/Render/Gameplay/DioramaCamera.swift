@@ -11,7 +11,7 @@ struct PlayWindow {
     let unit: CGFloat
 
     init(safe: CGRect, tablet: Bool) {
-        let side = min(150, max(100, floor((safe.width - 667) * 0.32 + 100)))
+        let side = min(150, max(100, floor((safe.width - 667) * 0.30 + 100)))
         let topHeight: CGFloat = 54
         let edge: CGFloat = 5
         let pad: CGFloat = 8

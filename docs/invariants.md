@@ -47,3 +47,19 @@ The links open the corresponding Swift tests. The application also checks its li
 | INV-41 | Access to later stages is independent of saved progress | [Progress tests](../tests/regressions/PassProgressTests.swift) |
 | INV-42 | Resumed and uninterrupted rides converge on the same hash | [Snapshot tests](../tests/regressions/RideSnapshotTests.swift) |
 | INV-43 | Hints leave the simulation and scoring untouched | [Room rules](../tests/regressions/RideRulesTests.swift) |
+| INV-44 | Must badges follow core satisfaction and pending motion | [Truth samples](../tests/properties/INV-44.swift) |
+| INV-45 | Every preference has a pictogram and spoken phrase | [Coverage](../tests/properties/INV-44.swift) |
+| INV-46 | SE sign bounds, sizes and face clearance | [9,600 seatings](../tests/properties/INV-46.swift) |
+| INV-47 | The readout, visibility and camera leave the replay untouched | [Visibility](../tests/properties/INV-44.swift) and [tour](../app/Debug/Tour.swift) |
+| INV-48 | Hover statuses match a commit with no intervening event | [Forecast](../tests/properties/INV-44.swift) |
+| INV-49 | The graph follows the floor plan, walls, windows and focus | [Derivation](../tests/properties/FloorPlanTests.swift) |
+| INV-50 | Paths stay open and projected hit areas remain reachable | [Paths](../tests/properties/FloorPlanTests.swift) and [target sizes](../tests/regressions/ProjectionFixture.swift) |
+| INV-51 | Background saturation and edge density stay below the room thresholds | [Raster comparison](../ci/calm.py) and [negative controls](../tests/regressions/test_calm.py) |
+| INV-52 | At least 44 rooms meet the pace goal. Integer par ratio and step checks apply to timed rooms after the single-swap tutorial | [Curve](../tools/check_curve.py) |
+| INV-53 | The persistent note lists ordered wishes or Today | [Readout](../tests/properties/INV-44.swift) and [selection](../tests/regressions/LiveReadoutTests.swift) |
+| INV-54 | The ticket and pips count riders meeting every required wish | [Pips](../tests/properties/INV-44.swift) |
+| INV-55 | Grayscale badges differ by shape and luminance | [Simulator audit](../app/Debug/Tour.swift) |
+| INV-56 | No SpriteKit numerals. Only the completion ticket has a numeric live readout | [Boundary lint](../lint/check.py) and [hierarchy](../app/Debug/Tour.swift) |
+| INV-57 | Interactive controls keep an eight-point gap from the clipped room | [Measured frames](../ci/frames.py) |
+| INV-58 | A legal preview predicts the next happy count in the absence of disruption | [Hover checks](../tests/properties/INV-44.swift) |
+| INV-59 | Entry releases input after the banner disappears. Modals pause the simulation | [Frame audit](../app/Debug/FrameAudit.swift) and [input guards](../tests/regressions/LiveReadoutTests.swift) |

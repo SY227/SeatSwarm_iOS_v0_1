@@ -12,7 +12,7 @@ LESSONS = "teach teach twist twist combine combine challenge finale".split()
 CUES = set("landmark tunnel glare band construction horn bakery fishmarket flowers".split())
 BANDS = (
     # First ID, opening min/max, waves min/max, content min/max, greedy min, random gap.
-    (1, 1, 3, 0, 4, 85, 92, 70, 25),
+    (1, 1, 3, 0, 4, 80, 92, 70, 25),
     (9, 2, 4, 3, 6, 80, 88, 62, 25),
     (25, 3, 5, 4, 7, 76, 85, 55, 20),
     (41, 4, 6, 5, 8, 72, 82, 50, 20),

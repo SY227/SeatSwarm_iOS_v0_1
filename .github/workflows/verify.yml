@@ -25,6 +25,9 @@ jobs:
           persist-credentials: false
       - run: apt-get update -qq && apt-get install -y --no-install-recommends make python3
       - run: swift --version | grep -F "Swift version $(cat .swift-version)"
+      - name: Report formatting differences before regenerating
+        if: contains(github.event.head_commit.message, '[record]')
+        run: python3 ci/format.py || echo "Resolve the reported patch before verification."
       - name: Intentionally refresh authored solution witnesses
         if: contains(github.event.head_commit.message, '[record]') && github.ref == 'refs/heads/v0.4'
         run: |
@@ -60,7 +63,7 @@ jobs:
           persist-credentials: false
       - name: Check against the simulator SDK before device boot
         run: |
-          xcrun --sdk iphonesimulator swiftc -typecheck -parse-as-library -swift-version 5 \
+          xcrun --sdk iphonesimulator swiftc -typecheck -parse-as-library -D DEBUG -swift-version 5 \
             -target "$(uname -m)-apple-ios16.0-simulator" -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
             $(find app core stageio flow -name '*.swift' -print)
 

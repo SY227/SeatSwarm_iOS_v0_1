@@ -119,9 +119,6 @@ struct Cutaway {
     private func back() {
         let border = CGRect(x: 6, y: 12, width: 1837, height: 1158)
         let radius: CGFloat = venue == .ferry ? 180 : (venue == .bus ? 112 : 52)
-        if venue == .bus {
-            for x: CGFloat in [370, 1474] { wheel(x) }
-        }
         box(border.offsetBy(dx: 0, dy: 20), radius, ink)
         wash(border, radius, trim, ink)
         let rim = border.insetBy(dx: 12, dy: 12)
@@ -142,7 +139,12 @@ struct Cutaway {
         }
         for window in stage.layout?.windows ?? [] { pane(window.paintingBounds) }
         switch venue {
-        case .bus: driverCab()
+        case .bus:
+            driverCab()
+            c.saveGState()
+            c.clip(to: CGRect(x: 0, y: 1105, width: 1849, height: 95))
+            for x: CGFloat in [454, 1474] { wheel(x) }
+            c.restoreGState()
         case .cafe: terrace()
         case .theater, .concert: auditorium()
         case .wedding: reception()

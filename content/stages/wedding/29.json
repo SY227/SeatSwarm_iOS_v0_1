@@ -3,15 +3,155 @@
   "venue": "wedding",
   "title": "To the Happy Pair",
   "storyBeat": "A toast to old friends.",
-  "duration": 9960,
+  "duration": 10800,
   "target": 80,
   "graph": {
+    "layout": {
+      "width": 1849,
+      "height": 1200,
+      "pitch": 236,
+      "travel": false,
+      "aisle": [
+        {
+          "x": 840,
+          "y": 510,
+          "width": 160,
+          "height": 690
+        }
+      ],
+      "doors": [
+        {
+          "x": 840,
+          "y": 1100,
+          "width": 160,
+          "height": 100
+        }
+      ],
+      "focus": [
+        {
+          "x": 624,
+          "y": 30,
+          "width": 556,
+          "height": 112
+        }
+      ],
+      "tables": [
+        {
+          "x": 675,
+          "y": 360,
+          "width": 496,
+          "height": 124
+        },
+        {
+          "x": 362,
+          "y": 762,
+          "width": 236,
+          "height": 236
+        },
+        {
+          "x": 1262,
+          "y": 762,
+          "width": 236,
+          "height": 236
+        }
+      ],
+      "windows": [
+        {
+          "x": 676,
+          "y": 111,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 952,
+          "y": 111,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 233,
+          "y": 1126,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 509,
+          "y": 1126,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 1133,
+          "y": 1126,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 1409,
+          "y": 1126,
+          "width": 218,
+          "height": 24
+        }
+      ],
+      "zones": [
+        {
+          "tag": "dance",
+          "bounds": {
+            "x": 1180,
+            "y": 610,
+            "width": 460,
+            "height": 550
+          }
+        },
+        {
+          "tag": "loud",
+          "bounds": {
+            "x": 1180,
+            "y": 610,
+            "width": 460,
+            "height": 550
+          }
+        }
+      ],
+      "walls": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 1849,
+          "height": 135
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "width": 58,
+          "height": 1200
+        },
+        {
+          "x": 1791,
+          "y": 0,
+          "width": 58,
+          "height": 1200
+        },
+        {
+          "x": 0,
+          "y": 1126,
+          "width": 840,
+          "height": 74
+        },
+        {
+          "x": 1000,
+          "y": 1126,
+          "width": 849,
+          "height": 74
+        }
+      ]
+    },
     "seats": [
       {
-        "x": 254,
-        "y": 441,
+        "x": 785,
+        "y": 245,
         "row": 0,
-        "column": 0,
+        "column": 2,
         "group": 0,
         "neighbors": [
           1
@@ -20,19 +160,17 @@
         "across": null,
         "side": "left",
         "tags": [
-          "window",
-          "loud"
+          "window"
         ]
       },
       {
-        "x": 571,
-        "y": 441,
+        "x": 1061,
+        "y": 245,
         "row": 0,
-        "column": 1,
+        "column": 3,
         "group": 0,
         "neighbors": [
-          0,
-          2
+          0
         ],
         "front": null,
         "across": null,
@@ -42,169 +180,175 @@
         ]
       },
       {
-        "x": 893,
-        "y": 441,
-        "row": 0,
-        "column": 2,
-        "group": 0,
+        "x": 342,
+        "y": 742,
+        "row": 1,
+        "column": 0,
+        "group": 2,
         "neighbors": [
-          1,
-          3
-        ],
-        "front": null,
-        "across": null,
-        "side": "none",
-        "tags": []
-      },
-      {
-        "x": 1220,
-        "y": 441,
-        "row": 0,
-        "column": 3,
-        "group": 0,
-        "neighbors": [
-          2,
+          3,
           4
         ],
         "front": null,
-        "across": null,
-        "side": "right",
-        "tags": [
-          "window"
-        ]
-      },
-      {
-        "x": 1558,
-        "y": 441,
-        "row": 0,
-        "column": 4,
-        "group": 0,
-        "neighbors": [
-          3
-        ],
-        "front": null,
-        "across": null,
-        "side": "right",
-        "tags": [
-          "window",
-          "dance"
-        ]
-      },
-      {
-        "x": 211,
-        "y": 733,
-        "row": 1,
-        "column": 0,
-        "group": 1,
-        "neighbors": [
-          6
-        ],
-        "front": 0,
-        "across": null,
-        "side": "left",
-        "tags": [
-          "window",
-          "loud"
-        ]
-      },
-      {
-        "x": 563,
-        "y": 733,
-        "row": 1,
-        "column": 1,
-        "group": 1,
-        "neighbors": [
-          5,
-          7
-        ],
-        "front": 1,
-        "across": null,
-        "side": "left",
-        "tags": [
-          "window"
-        ]
-      },
-      {
-        "x": 908,
-        "y": 733,
-        "row": 1,
-        "column": 2,
-        "group": 1,
-        "neighbors": [
-          6,
-          8
-        ],
-        "front": 2,
-        "across": null,
+        "across": 5,
         "side": "none",
         "tags": []
       },
       {
-        "x": 1262,
-        "y": 733,
+        "x": 618,
+        "y": 742,
         "row": 1,
-        "column": 3,
-        "group": 1,
+        "column": 1,
+        "group": 2,
         "neighbors": [
-          7,
-          9
+          2,
+          5
         ],
-        "front": 3,
-        "across": null,
+        "front": null,
+        "across": 4,
+        "side": "none",
+        "tags": []
+      },
+      {
+        "x": 342,
+        "y": 1018,
+        "row": 2,
+        "column": 0,
+        "group": 2,
+        "neighbors": [
+          2,
+          5
+        ],
+        "front": 2,
+        "across": 3,
         "side": "right",
         "tags": [
           "window"
         ]
       },
       {
-        "x": 1631,
-        "y": 733,
-        "row": 1,
-        "column": 4,
-        "group": 1,
+        "x": 618,
+        "y": 1018,
+        "row": 2,
+        "column": 1,
+        "group": 2,
         "neighbors": [
-          8
+          3,
+          4
         ],
-        "front": 4,
-        "across": null,
+        "front": 3,
+        "across": 2,
         "side": "right",
         "tags": [
-          "window",
-          "dance"
+          "window"
+        ]
+      },
+      {
+        "x": 1242,
+        "y": 742,
+        "row": 1,
+        "column": 4,
+        "group": 6,
+        "neighbors": [
+          7,
+          8
+        ],
+        "front": null,
+        "across": 9,
+        "side": "none",
+        "tags": [
+          "dance",
+          "loud"
+        ]
+      },
+      {
+        "x": 1518,
+        "y": 742,
+        "row": 1,
+        "column": 5,
+        "group": 6,
+        "neighbors": [
+          6,
+          9
+        ],
+        "front": null,
+        "across": 8,
+        "side": "none",
+        "tags": [
+          "dance",
+          "loud"
+        ]
+      },
+      {
+        "x": 1242,
+        "y": 1018,
+        "row": 2,
+        "column": 4,
+        "group": 6,
+        "neighbors": [
+          6,
+          9
+        ],
+        "front": 6,
+        "across": 7,
+        "side": "right",
+        "tags": [
+          "dance",
+          "loud",
+          "window"
+        ]
+      },
+      {
+        "x": 1518,
+        "y": 1018,
+        "row": 2,
+        "column": 5,
+        "group": 6,
+        "neighbors": [
+          7,
+          8
+        ],
+        "front": 7,
+        "across": 6,
+        "side": "right",
+        "tags": [
+          "dance",
+          "loud",
+          "window"
         ]
       }
     ]
   },
   "initial": [
-    null,
-    0,
     4,
+    6,
+    0,
+    3,
+    7,
     2,
+    null,
     1,
     5,
-    7,
-    null,
-    6,
-    3
+    null
   ],
   "events": [
     {
-      "at": 3600,
+      "at": 4217,
       "change": 2,
       "cue": "band"
     },
     {
-      "at": 6000,
+      "at": 7028,
       "change": 3,
       "cue": "band"
     },
     {
-      "at": 7200,
+      "at": 8434,
       "change": 2,
       "cue": "band"
     },
     {
-      "at": 8400,
+      "at": 9840,
       "change": 3,
       "cue": "band"
     }
@@ -218,49 +362,49 @@
       "cue": "flowers"
     },
     {
-      "at": 1200,
+      "at": 1405,
       "scenery": "landmark",
       "side": "left",
       "light": 77,
       "cue": "flowers"
     },
     {
-      "at": 2400,
+      "at": 2811,
       "scenery": "nature",
       "side": "right",
       "light": 78,
       "cue": "flowers"
     },
     {
-      "at": 3600,
+      "at": 4217,
       "scenery": "landmark",
       "side": "left",
       "light": 86,
       "cue": "flowers"
     },
     {
-      "at": 4800,
+      "at": 5622,
       "scenery": "nature",
       "side": "right",
       "light": 76,
       "cue": "flowers"
     },
     {
-      "at": 6000,
+      "at": 7028,
       "scenery": "landmark",
       "side": "left",
       "light": 69,
       "cue": "flowers"
     },
     {
-      "at": 7200,
+      "at": 8434,
       "scenery": "nature",
       "side": "right",
       "light": 73,
       "cue": "flowers"
     },
     {
-      "at": 8400,
+      "at": 9840,
       "scenery": "landmark",
       "side": "left",
       "light": 77,
@@ -283,8 +427,7 @@
   ],
   "rules": [
     [
-      "window!",
-      "openView!"
+      "window!"
     ],
     [
       "quiet!"
@@ -293,7 +436,7 @@
       "likesNoise!"
     ],
     [
-      "company"
+      "company!"
     ],
     [
       "freshAir!"
@@ -305,13 +448,35 @@
       "child!"
     ],
     [
-      "nearGroup"
+      "nearGroup!"
     ]
   ],
   "lesson": "combine",
   "lanterns": {
-    "gold": 76,
-    "silver": 71,
-    "moves": 14
-  }
+    "gold": 81,
+    "silver": 76,
+    "moves": 12
+  },
+  "roles": [
+    "Cat",
+    "Owl",
+    "Parrot",
+    "Skunk",
+    "Bunny",
+    "Duckling",
+    "Mum",
+    "Pup"
+  ],
+  "today": [
+    [
+      "openView!"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
 }

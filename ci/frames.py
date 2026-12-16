@@ -21,7 +21,8 @@ EPSILON = .001
 def self_test():
     row = dict(venue='bus', zoom=1, moment='drag', canvas=[0, 0, 667, 375],
                safe=[0, 0, 667, 375], play=[110, 62, 447, 291], held=True, happy=False,
-               locked=False, elapsed=0.04, clean=True, controls={
+               locked=False, elapsed=0.04, clean=True, count='1/2 → 2/2', expected='1/2 → 2/2',
+               voice='1 of 2 riders happy', controls={
                    'ride.note': [0, 205, 102, 170], 'ride.completion': [565, 296, 95, 57],
                    'journey.pause': [4, 3, 58, 48]})
     assert inspect(row)[:2] == (8, 0)
@@ -36,12 +37,13 @@ def self_test():
         except ValueError:
             continue
         raise ValueError(f"Unexpected acceptance of {field}: {value}")
-    entry = dict(row, moment='entry', held=False, locked=True)
+    entry = copy.deepcopy(dict(row, moment='entry', held=False, locked=True, count='1/2', expected='1/2'))
     entry['controls'][ENTRY] = [161, 6, 345, 48]
     unavailable = dict(entry, moment='active', locked=False, elapsed=2.01)
     unavailable['controls'] = {k: v for k, v in row['controls'].items() if k != ENTRY}
     assert inspect(entry)[:2] == (8, 0)
     for sample in [unavailable, dict(entry, locked=False), dict(row, clean=False),
+                   dict(row, count='1/2 → 1/2'), dict(row, voice='2 of 2 riders happy'),
                    dict(row, moment='happy', held=False)]:
         try:
             inspect(sample)
@@ -75,6 +77,11 @@ def inspect(row):
         raise ValueError("Banner and input state disagree")
     if (moment == 'drag') != row['held'] or (moment == 'happy' and not row['happy']):
         raise ValueError("Unexpected rider gesture or unresolved seating")
+    if row['count'] != row['expected'] or ('→' in row['count']) != row['held']:
+        raise ValueError(f"Ticket {row['count']} and forecast {row['expected']} disagree")
+    voice = row['count'].split(' → ')[0].replace('/', ' of ') + ' riders happy'
+    if row['voice'] != voice:
+        raise ValueError(f"Unexpected ticket readout {row['voice']!r}")
     if moment == 'active' and not 0 <= row['elapsed'] <= 2:
         raise ValueError(f"Late entry release at {row['elapsed']} s")
     gap = math.inf
@@ -108,6 +115,8 @@ def review(path):
         except ValueError as exc:
             raise ValueError(f"{path}: {key}: {exc}") from exc
         width, height = row['canvas'][2:]
+        if path.stem == 'SE' and row['safe'] != [0, 0, 667, 375]:
+            raise ValueError(f"SE viewport inherited a host inset {row['safe']}")
         if width <= height or (path.stem == 'SE' and (width, height) != (667, 375)):
             raise ValueError(f"Unexpected landscape viewport {width}×{height}")
         details[key] = (width, height, gap, overlap, row)
@@ -117,11 +126,11 @@ def review(path):
     with output.open('w', newline='', encoding='utf-8') as stream:
         csv_rows = csv.writer(stream)
         csv_rows.writerow(['profile', 'width_pt', 'height_pt', 'venue', 'zoom', 'moment', 'stage',
-                           'tick', 'UI_controls', 'minimum_gap_pt', 'overlap_pt2', 'banner_release_ms'])
+                           'tick', 'ticket', 'UI_controls', 'minimum_gap_pt', 'overlap_pt2', 'banner_release_ms'])
         for key in itertools.product(VENUES, ZOOMS, MOMENTS):
             w, h, gap, overlap, row = details[key]
             released = details[key[:2] + ('active',)][-1]['elapsed']
-            csv_rows.writerow([path.stem, w, h, *key, row['stage'], row['tick'],
+            csv_rows.writerow([path.stem, w, h, *key, row['stage'], row['tick'], row['count'],
                                ' '.join(sorted(row['controls'])), round(gap, 3), overlap, round(1000*released)])
     print(f"{path.stem}: {w}×{h}pt. INV-57 54/54 frames. Minimum gap "
           f"{min(detail[2] for detail in details.values()):.2f}pt. INV-59 18/18 entry releases.")

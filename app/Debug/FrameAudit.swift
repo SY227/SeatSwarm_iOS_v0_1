@@ -20,6 +20,10 @@ final class FrameAudit: NSObject {
         let held: Bool
         let happy: Bool
         let clean: Bool
+        let count: String
+        let expected: String
+        let voice: String
+        let signs: [[CGFloat]]
         let canvas: [CGFloat]
         let safe: [CGFloat]
         let play: [CGFloat]
@@ -34,6 +38,15 @@ final class FrameAudit: NSObject {
         #else
             return false
         #endif
+    }
+
+    func canvas() -> SKView {
+        #if DEBUG
+            if enabled && ProcessInfo.processInfo.arguments.contains("-qaSE") {
+                return SECanvas(frame: .zero)
+            }
+        #endif
+        return SKView(frame: .zero)
     }
 
     /// The banner uses a non-interactive, clear full-screen container.
@@ -65,16 +78,35 @@ final class FrameAudit: NSObject {
         return boxes
     }
 
-    func sample(_ owner: RideController, moment: String, elapsed: Double = 0) -> Sample {
+    func sample(
+        _ owner: RideController, moment: String, elapsed: Double = 0, hovering: Move? = nil
+    ) -> Sample {
         let game = owner.game
         let canvas = owner.view!
         canvas.layoutIfNeeded()
         let controls = frames(canvas)
+        let label = owner.completionTicket.subviews.first {
+            $0.accessibilityIdentifier == "ride.count"
+        } as? UILabel
+        func countText(_ room: State) -> String {
+            let cast = room.stage.cast.filter { room.seating.seat(of: $0) != nil }
+            let happy = cast.filter { who in
+                room.rules(who).allSatisfy { !$0.need || room.satisfied($0.preference, for: who) }
+            }
+            return "\(happy.count)/\(cast.count)"
+        }
+        var expected = countText(game.bus)
+        if let hovering, let state = game.bus.projected(hovering.mover, to: hovering.to) {
+            expected += " → " + countText(state)
+        }
         return Sample(
             venue: game.bus.stage.venue.rawValue, stage: game.bus.stage.id, tick: game.bus.tick,
             moment: moment, zoom: game.cabin.zoom, elapsed: elapsed, locked: game.entryHeld,
             held: game.qaDragging, happy: game.bus.happy,
             clean: game.hasNoOverlay() && owner.noHUD(in: canvas),
+            count: label?.attributedText?.string ?? "", expected: expected,
+            voice: owner.completionTicket.accessibilityLabel ?? "",
+            signs: game.cabin.signs.frames.map { $0.coordinates },
             canvas: canvas.bounds.coordinates,
             safe: canvas.bounds.inset(by: canvas.safeAreaInsets).coordinates,
             play: game.cabin.playFrame.coordinates, controls: controls.mapValues { $0.coordinates })
@@ -129,6 +161,11 @@ final class FrameAudit: NSObject {
 }
 
 #if DEBUG
+    /// Do not inherit a home-indicator inset from the larger host phone.
+    private final class SECanvas: SKView {
+        override var safeAreaInsets: UIEdgeInsets { .zero }
+    }
+
     /// The host runs the real SKView in a 667×375 pt child viewport on a
     /// standard simulator when the older SE runtime is unavailable.
     final class SEFrameHost: UIViewController {
@@ -194,17 +231,18 @@ final class FrameAudit: NSObject {
                     let still = capture && venue == .bus && zoom == 1
                     presentPage(.stage(route.id))
                     try await Task.sleep(nanoseconds: 125_000_000)
-                    guard canvas.scene === game && !canvas.isPaused else { throw FrameFailure.noCanvas }
+                    for _ in 0..<100 {
+                        if canvas.scene === game && !canvas.isPaused && game.cabin.ready { break }
+                        try await Task.sleep(nanoseconds: 100_000_000)
+                    }
+                    guard canvas.scene === game && game.cabin.ready && !canvas.isPaused else { throw FrameFailure.noCanvas }
                     game.cabin.capture(zoom: zoom)
                     game.qaFrame(nil)
                     let start = now()
                     qaEntry()
                     let entryTick = game.bus.tick
                     rows.append(frameAudit.sample(self, moment: "entry", elapsed: now() - start))
-                    if still {
-                        try await Task.sleep(nanoseconds: 100_000_000)
-                        try signal("entry")
-                    }
+                    let heldPanel = still ? banner : nil
                     // Z0 waits for normal expiration. The two larger zooms
                     // use the first-touch shortcut, including the input gate.
                     if zoom != 1 { game.onEntrySkipped?() }
@@ -216,11 +254,21 @@ final class FrameAudit: NSObject {
                     }
                     guard banner == nil, !game.entryHeld else { throw FrameFailure.banner("timeout") }
                     rows.append(frameAudit.sample(self, moment: "active", elapsed: now() - start))
-                    if still { try await waitForHost("entry") }
+                    if let heldPanel {
+                        // The timed check already saw this exact panel disappear.
+                        // Hold a separate paused still for slow simctl hosts.
+                        canvas.isPaused = true
+                        canvas.addSubview(heldPanel)
+                        try await Task.sleep(nanoseconds: 200_000_000)
+                        try signal("entry")
+                        try await waitForHost("entry")
+                        heldPanel.removeFromSuperview()
+                        canvas.isPaused = false
+                    }
                     let point = game.cabin.feet(move.from).mixed(game.cabin.feet(move.to), 0.72)
                     game.qaFrame(Lift(rider: move.mover, position: point.adding(0, 80), target: move.to))
                     try await Task.sleep(nanoseconds: 120_000_000)
-                    rows.append(frameAudit.sample(self, moment: "drag"))
+                    rows.append(frameAudit.sample(self, moment: "drag", hovering: move))
                     if still {
                         try signal("drag")
                         try await waitForHost("drag")

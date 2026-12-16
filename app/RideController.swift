@@ -48,7 +48,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         return Int(arguments[index + 1])
     }
     override func loadView() {
-        let canvas = SKView(frame: .zero)
+        let canvas = frameAudit.canvas()
         canvas.backgroundColor = Art.shadow
         canvas.preferredFramesPerSecond = Ride.hz
         canvas.ignoresSiblingOrder = true

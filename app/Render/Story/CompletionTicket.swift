@@ -1,0 +1,164 @@
+import UIKit
+
+/// The digits and lanterns describe the same committed riders. A hover only appends a forecast.
+final class CompletionTicket: UIView {
+    var onStamp: (() -> Void)?
+    private let heading = UILabel()
+    private let count = UILabel()
+    private var lights: [Bool] = []
+    private var current = 0
+    private var preview: Int?
+    private var textWidth: CGFloat = 0
+    private var stamped: Bool { !lights.isEmpty && current == lights.count }
+
+    init() {
+        super.init(frame: .zero)
+        accessibilityIdentifier = "ride.completion"
+        isAccessibilityElement = true
+        accessibilityTraits = [.staticText, .updatesFrequently]
+        isUserInteractionEnabled = false
+        backgroundColor = .clear
+        clipsToBounds = true
+        isOpaque = false
+        contentMode = .redraw
+        heading.text = "Happy now"
+        heading.font = Stationery.font(11.5, .bold)
+        heading.textColor = Stationery.toast
+        heading.textAlignment = .center
+        count.accessibilityIdentifier = "ride.count"
+        count.textAlignment = .center
+        addSubview(heading)
+        addSubview(count)
+    }
+    required init?(coder: NSCoder) { nil }
+
+    func place(in window: PlayWindow) {
+        let lane = window.right
+        let w = min(112, lane.width)
+        let h = min(74, lane.height)
+        frame = CGRect(x: lane.maxX - w, y: lane.maxY - h, width: w, height: h)
+    }
+
+    func update(_ reading: RuleReadout, reduced: Bool) {
+        guard lights != reading.pips || preview != reading.previewHappy || count.attributedText == nil else {
+            return
+        }
+        let changed = !lights.isEmpty && current != reading.happy
+        let started = !lights.isEmpty && !stamped
+        current = reading.happy
+        preview = reading.previewHappy
+        lights = reading.pips
+        accessibilityLabel = "\(current) of \(lights.count) riders happy"
+        accessibilityValue = preview.map { "Preview. \($0) of \(lights.count) riders happy" }
+        typeset()
+        setNeedsLayout()
+        setNeedsDisplay()
+        if changed && !reduced { Stationery.squash(count, beat: 0.09, follow: false) }
+        if started && stamped && superview != nil { onStamp?() }
+    }
+
+    private func typeset() {
+        textWidth = bounds.width
+        let condensed = UIFont(name: "AvenirNextCondensed-Bold", size: 22) ?? Stationery.font(22, .heavy)
+        let face = preview == nil ? Stationery.font(27, .heavy) : condensed
+        let digits = NSMutableAttributedString(
+            string: "\(current)/\(lights.count)", attributes: [.font: face, .foregroundColor: Stationery.ink])
+        if let preview {
+            digits.append(
+                NSAttributedString(
+                    string: " → ", attributes: [.font: Stationery.font(14, .black), .foregroundColor: Stationery.teal]))
+            digits.append(
+                NSAttributedString(
+                    string: "\(preview)/\(lights.count)",
+                    attributes: [
+                        .font: condensed, .strokeColor: Stationery.teal, .strokeWidth: 4.6,
+                        .foregroundColor: Stationery.teal,
+                    ]))
+            let overflow = digits.size().width - max(71, bounds.width - 15)
+            if overflow > 0 {
+                digits.addAttribute(
+                    .kern, value: -overflow / CGFloat(digits.length) - 0.1,
+                    range: NSRange(location: 0, length: digits.length))
+            }
+        }
+        count.attributedText = digits
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let compact = bounds.height < 70 || bounds.width < 96
+        heading.isHidden = compact
+        heading.frame = CGRect(x: 11, y: 5, width: bounds.width - (stamped ? 31 : 16), height: 15)
+        count.frame = CGRect(x: 11, y: compact ? 3 : 17, width: bounds.width - 15, height: 33)
+        if bounds.width != textWidth { typeset() }
+    }
+
+    override func draw(_ rect: CGRect) {
+        guard let g = UIGraphicsGetCurrentContext() else { return }
+        let w = bounds.width
+        let h = bounds.height
+        let stub = UIBezierPath()
+        stub.move(to: CGPoint(x: 2, y: 3))
+        stub.addLine(to: CGPoint(x: w - 10, y: 3))
+        stub.addQuadCurve(to: CGPoint(x: w - 2, y: 11), controlPoint: CGPoint(x: w - 2, y: 3))
+        stub.addLine(to: CGPoint(x: w - 2, y: h - 12))
+        stub.addQuadCurve(to: CGPoint(x: w - 10, y: h - 4), controlPoint: CGPoint(x: w - 2, y: h - 4))
+        stub.addLine(to: CGPoint(x: 2, y: h - 4))
+        for i in 0..<8 {
+            let step = (h - 7) / 8
+            let y = h - 4 - CGFloat(i) * step
+            stub.addLine(to: CGPoint(x: 2, y: y - step * 0.23))
+            stub.addQuadCurve(
+                to: CGPoint(x: 2, y: y - step * 0.77), controlPoint: CGPoint(x: 6, y: y - step * 0.5))
+        }
+        stub.close()
+        Stationery.parchment(stub, in: bounds, context: g)
+        let seam = UIBezierPath()
+        seam.move(to: CGPoint(x: 8.5, y: 5))
+        seam.addLine(to: CGPoint(x: 8.5, y: h - 6))
+        seam.setLineDash([2.5, 2.5], count: 2, phase: 0)
+        Stationery.toast.withAlphaComponent(0.55).setStroke()
+        seam.stroke()
+        if stamped { stamp(at: CGPoint(x: w - 12, y: 13)) }
+        guard !lights.isEmpty else { return }
+        let pitch = min(13, (w - 17) / CGFloat(lights.count))
+        let first = (w + 6) / 2 - pitch * CGFloat(lights.count - 1) / 2
+        for (i, lit) in lights.enumerated() {
+            lantern(at: CGPoint(x: first + CGFloat(i) * pitch, y: h - 15), lit: lit)
+        }
+    }
+
+    private func lantern(at point: CGPoint, lit: Bool) {
+        let rim = lit ? Stationery.toast : Stationery.ink.withAlphaComponent(0.46)
+        let base = CGRect(x: point.x - 4, y: point.y - 4.5, width: 8, height: 9)
+        if lit {
+            let halo = UIBezierPath(ovalIn: base.insetBy(dx: -2, dy: -2))
+            Stationery.fill(halo, Art.gold.withAlphaComponent(0.5))
+        }
+        let hoop = UIBezierPath(roundedRect: base, cornerRadius: 3.5)
+        Stationery.fill(hoop, lit ? Art.gold : Stationery.paper, rim: rim, width: 1)
+        for dy: CGFloat in [-5.25, 4.0] {
+            let cap = CGRect(x: point.x - 2.2, y: point.y + dy, width: 4.4, height: 1.25)
+            Stationery.fill(UIBezierPath(roundedRect: cap, cornerRadius: 0.5), rim)
+        }
+        if lit {
+            let wick = UIBezierPath(ovalIn: base.insetBy(dx: 2.2, dy: 1.5))
+            Stationery.fill(wick, Stationery.paper, rim: Art.coral, width: 0.8)
+        }
+    }
+
+    private func stamp(at point: CGPoint) {
+        let seal = UIBezierPath(
+            ovalIn: CGRect(x: point.x - 7, y: point.y - 7, width: 14, height: 14))
+        Stationery.fill(seal, Stationery.pine.withAlphaComponent(0.09), rim: Stationery.pine, width: 1.25)
+        let mark = UIBezierPath()
+        mark.move(to: CGPoint(x: point.x - 4, y: point.y + 0.5))
+        mark.addLine(to: CGPoint(x: point.x - 1.5, y: point.y + 3.5))
+        mark.addLine(to: CGPoint(x: point.x + 4, y: point.y - 3.5))
+        mark.lineWidth = 2
+        mark.lineCapStyle = .round
+        mark.lineJoinStyle = .round
+        Stationery.pine.setStroke()
+        mark.stroke()
+    }
+}

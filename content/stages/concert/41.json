@@ -3,13 +3,155 @@
   "venue": "concert",
   "title": "The Harbor Stage",
   "storyBeat": "Find a gap between the pillars.",
-  "duration": 8640,
+  "duration": 12600,
   "target": 80,
   "graph": {
+    "layout": {
+      "width": 1849,
+      "height": 1200,
+      "pitch": 236,
+      "travel": false,
+      "aisle": [
+        {
+          "x": 840,
+          "y": 214,
+          "width": 168,
+          "height": 986
+        }
+      ],
+      "doors": [
+        {
+          "x": 840,
+          "y": 1090,
+          "width": 168,
+          "height": 110
+        }
+      ],
+      "focus": [
+        {
+          "x": 546,
+          "y": 14,
+          "width": 757,
+          "height": 138
+        }
+      ],
+      "tables": [],
+      "windows": [
+        {
+          "x": 219,
+          "y": 130,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 499,
+          "y": 130,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 1131,
+          "y": 130,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 1411,
+          "y": 130,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 219,
+          "y": 1152,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 499,
+          "y": 1152,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 1131,
+          "y": 1152,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 1411,
+          "y": 1152,
+          "width": 218,
+          "height": 24
+        }
+      ],
+      "zones": [
+        {
+          "tag": "loud",
+          "bounds": {
+            "x": 1400,
+            "y": 100,
+            "width": 320,
+            "height": 676
+          }
+        },
+        {
+          "tag": "pillar",
+          "bounds": {
+            "x": 488,
+            "y": 900,
+            "width": 238,
+            "height": 256
+          }
+        },
+        {
+          "tag": "pillar",
+          "bounds": {
+            "x": 1120,
+            "y": 900,
+            "width": 240,
+            "height": 256
+          }
+        }
+      ],
+      "walls": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 1849,
+          "height": 154
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "width": 58,
+          "height": 1200
+        },
+        {
+          "x": 1791,
+          "y": 0,
+          "width": 58,
+          "height": 1200
+        },
+        {
+          "x": 0,
+          "y": 1152,
+          "width": 840,
+          "height": 48
+        },
+        {
+          "x": 1008,
+          "y": 1152,
+          "width": 841,
+          "height": 48
+        }
+      ]
+    },
     "seats": [
       {
-        "x": 252,
-        "y": 488,
+        "x": 328,
+        "y": 264,
         "row": 0,
         "column": 0,
         "group": 0,
@@ -20,242 +162,221 @@
         "across": null,
         "side": "left",
         "tags": [
-          "window",
-          "stage",
-          "loud"
+          "window"
         ]
       },
       {
-        "x": 484,
-        "y": 488,
+        "x": 608,
+        "y": 264,
         "row": 0,
         "column": 1,
         "group": 0,
         "neighbors": [
-          0,
+          0
+        ],
+        "front": null,
+        "across": null,
+        "side": "left",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 1240,
+        "y": 264,
+        "row": 0,
+        "column": 2,
+        "group": 2,
+        "neighbors": [
+          3
+        ],
+        "front": null,
+        "across": null,
+        "side": "left",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 1520,
+        "y": 264,
+        "row": 0,
+        "column": 3,
+        "group": 2,
+        "neighbors": [
           2
         ],
         "front": null,
         "across": null,
         "side": "left",
         "tags": [
-          "window",
-          "stage"
+          "loud",
+          "window"
         ]
       },
       {
-        "x": 716,
-        "y": 488,
-        "row": 0,
-        "column": 2,
-        "group": 0,
-        "neighbors": [
-          1
-        ],
-        "front": null,
-        "across": null,
-        "side": "none",
-        "tags": [
-          "stage"
-        ]
-      },
-      {
-        "x": 1128,
-        "y": 488,
-        "row": 0,
-        "column": 3,
-        "group": 1,
-        "neighbors": [
-          4
-        ],
-        "front": null,
-        "across": null,
-        "side": "none",
-        "tags": [
-          "stage"
-        ]
-      },
-      {
-        "x": 1360,
-        "y": 488,
-        "row": 0,
-        "column": 4,
-        "group": 1,
-        "neighbors": [
-          3,
-          5
-        ],
-        "front": null,
-        "across": null,
-        "side": "right",
-        "tags": [
-          "window",
-          "stage",
-          "pillar"
-        ]
-      },
-      {
-        "x": 1597,
-        "y": 488,
-        "row": 0,
-        "column": 5,
-        "group": 1,
-        "neighbors": [
-          4
-        ],
-        "front": null,
-        "across": null,
-        "side": "right",
-        "tags": [
-          "window",
-          "stage",
-          "loud"
-        ]
-      },
-      {
-        "x": 152,
-        "y": 755,
+        "x": 328,
+        "y": 654,
         "row": 1,
         "column": 0,
-        "group": 2,
+        "group": 4,
         "neighbors": [
-          7
+          5
         ],
         "front": 0,
         "across": null,
-        "side": "left",
-        "tags": [
-          "window",
-          "stage",
-          "loud"
-        ]
+        "side": "none",
+        "tags": []
       },
       {
-        "x": 432,
-        "y": 755,
+        "x": 608,
+        "y": 654,
         "row": 1,
         "column": 1,
-        "group": 2,
+        "group": 4,
         "neighbors": [
-          6,
-          8
+          4
         ],
         "front": 1,
         "across": null,
-        "side": "left",
-        "tags": [
-          "window",
-          "stage",
-          "pillar"
-        ]
+        "side": "none",
+        "tags": []
       },
       {
-        "x": 730,
-        "y": 755,
+        "x": 1240,
+        "y": 654,
         "row": 1,
         "column": 2,
-        "group": 2,
+        "group": 6,
         "neighbors": [
           7
         ],
         "front": 2,
         "across": null,
         "side": "none",
-        "tags": [
-          "stage"
-        ]
+        "tags": []
       },
       {
-        "x": 1116,
-        "y": 755,
+        "x": 1520,
+        "y": 654,
         "row": 1,
         "column": 3,
-        "group": 3,
+        "group": 6,
         "neighbors": [
-          10
+          6
         ],
         "front": 3,
         "across": null,
         "side": "none",
         "tags": [
-          "stage"
+          "loud"
         ]
       },
       {
-        "x": 1403,
-        "y": 755,
-        "row": 1,
-        "column": 4,
-        "group": 3,
+        "x": 328,
+        "y": 1044,
+        "row": 2,
+        "column": 0,
+        "group": 8,
         "neighbors": [
-          9,
-          11
+          9
         ],
         "front": 4,
         "across": null,
         "side": "right",
         "tags": [
-          "window",
-          "stage"
+          "window"
         ]
       },
       {
-        "x": 1691,
-        "y": 755,
-        "row": 1,
-        "column": 5,
-        "group": 3,
+        "x": 608,
+        "y": 1044,
+        "row": 2,
+        "column": 1,
+        "group": 8,
         "neighbors": [
-          10
+          8
         ],
         "front": 5,
         "across": null,
         "side": "right",
         "tags": [
-          "window",
-          "stage",
-          "loud"
+          "pillar",
+          "window"
+        ]
+      },
+      {
+        "x": 1240,
+        "y": 1044,
+        "row": 2,
+        "column": 2,
+        "group": 10,
+        "neighbors": [
+          11
+        ],
+        "front": 6,
+        "across": null,
+        "side": "right",
+        "tags": [
+          "pillar",
+          "window"
+        ]
+      },
+      {
+        "x": 1520,
+        "y": 1044,
+        "row": 2,
+        "column": 3,
+        "group": 10,
+        "neighbors": [
+          10
+        ],
+        "front": 7,
+        "across": null,
+        "side": "right",
+        "tags": [
+          "window"
         ]
       }
     ]
   },
   "initial": [
-    null,
-    null,
-    0,
-    null,
-    6,
-    null,
     1,
     3,
+    0,
+    null,
+    null,
+    5,
+    6,
+    null,
+    null,
     2,
     4,
-    5,
     7
   ],
   "events": [
     {
-      "at": 1440,
+      "at": 2328,
       "change": 3,
       "cue": "band"
     },
     {
-      "at": 2880,
+      "at": 4656,
       "change": 2,
       "cue": "band"
     },
     {
-      "at": 4320,
+      "at": 6984,
       "change": 3,
       "cue": "band"
     },
     {
-      "at": 5760,
+      "at": 9312,
       "change": 2,
       "cue": "band"
     },
     {
-      "at": 7200,
+      "at": 11640,
       "change": 3,
       "cue": "band"
     }
@@ -269,35 +390,35 @@
       "cue": "landmark"
     },
     {
-      "at": 1440,
+      "at": 2328,
       "scenery": "stage",
       "side": "left",
       "light": 44,
       "cue": "landmark"
     },
     {
-      "at": 2880,
+      "at": 4656,
       "scenery": "stage",
       "side": "right",
       "light": 34,
       "cue": "landmark"
     },
     {
-      "at": 4320,
+      "at": 6984,
       "scenery": "stage",
       "side": "left",
       "light": 27,
       "cue": "landmark"
     },
     {
-      "at": 5760,
+      "at": 9312,
       "scenery": "stage",
       "side": "right",
       "light": 31,
       "cue": "landmark"
     },
     {
-      "at": 7200,
+      "at": 11640,
       "scenery": "stage",
       "side": "left",
       "light": 35,
@@ -321,9 +442,7 @@
   ],
   "rules": [
     [
-      "window!",
-      "openView!",
-      "clearSightline"
+      "window!"
     ],
     [
       "quiet!"
@@ -332,7 +451,7 @@
       "likesNoise!"
     ],
     [
-      "company"
+      "company!"
     ],
     [
       "clearSightline!"
@@ -344,13 +463,37 @@
       "child!"
     ],
     [
-      "company"
+      "company!"
     ]
   ],
   "lesson": "teach",
   "lanterns": {
-    "gold": 73,
-    "silver": 68,
-    "moves": 13
-  }
+    "gold": 79,
+    "silver": 74,
+    "moves": 14
+  },
+  "roles": [
+    "Cat",
+    "Owl",
+    "Parrot",
+    "Skunk",
+    "Bunny",
+    "Duckling",
+    "Mum",
+    "Pup"
+  ],
+  "today": [
+    [
+      "openView!"
+    ],
+    [
+      "openView!"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
 }

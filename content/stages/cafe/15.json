@@ -3,115 +3,212 @@
   "venue": "cafe",
   "title": "A Table for Friends",
   "storyBeat": "Leave a little room for friends.",
-  "duration": 9900,
+  "duration": 8100,
   "target": 80,
   "graph": {
+    "layout": {
+      "width": 1849,
+      "height": 1200,
+      "pitch": 236,
+      "travel": false,
+      "aisle": [
+        {
+          "x": 800,
+          "y": 290,
+          "width": 200,
+          "height": 900
+        }
+      ],
+      "doors": [
+        {
+          "x": 800,
+          "y": 1100,
+          "width": 200,
+          "height": 100
+        }
+      ],
+      "focus": [
+        {
+          "x": 698,
+          "y": 62,
+          "width": 410,
+          "height": 188
+        }
+      ],
+      "tables": [
+        {
+          "x": 150,
+          "y": 312,
+          "width": 496,
+          "height": 144
+        },
+        {
+          "x": 1150,
+          "y": 312,
+          "width": 496,
+          "height": 144
+        },
+        {
+          "x": 336,
+          "y": 935,
+          "width": 124,
+          "height": 202
+        },
+        {
+          "x": 1336,
+          "y": 935,
+          "width": 124,
+          "height": 202
+        }
+      ],
+      "windows": [
+        {
+          "x": 151,
+          "y": 66,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 427,
+          "y": 66,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 1151,
+          "y": 66,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 1427,
+          "y": 66,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 151,
+          "y": 1144,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 427,
+          "y": 1144,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 1151,
+          "y": 1144,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 1427,
+          "y": 1144,
+          "width": 218,
+          "height": 24
+        }
+      ],
+      "zones": [
+        {
+          "tag": "kitchen",
+          "bounds": {
+            "x": 80,
+            "y": 64,
+            "width": 576,
+            "height": 635
+          }
+        },
+        {
+          "tag": "draft",
+          "bounds": {
+            "x": 90,
+            "y": 812,
+            "width": 1600,
+            "height": 352
+          }
+        }
+      ],
+      "walls": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 1849,
+          "height": 90
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "width": 58,
+          "height": 1200
+        },
+        {
+          "x": 1791,
+          "y": 0,
+          "width": 58,
+          "height": 1200
+        },
+        {
+          "x": 0,
+          "y": 1144,
+          "width": 800,
+          "height": 56
+        },
+        {
+          "x": 1000,
+          "y": 1144,
+          "width": 849,
+          "height": 56
+        }
+      ]
+    },
     "seats": [
       {
-        "x": 291,
-        "y": 427,
+        "x": 260,
+        "y": 200,
         "row": 0,
         "column": 0,
         "group": 0,
-        "neighbors": [],
-        "front": null,
-        "across": 1,
-        "side": "left",
-        "tags": [
-          "window",
-          "draft"
-        ]
-      },
-      {
-        "x": 571,
-        "y": 427,
-        "row": 0,
-        "column": 1,
-        "group": 0,
-        "neighbors": [],
-        "front": null,
-        "across": 0,
-        "side": "left",
-        "tags": [
-          "window"
-        ]
-      },
-      {
-        "x": 787,
-        "y": 427,
-        "row": 0,
-        "column": 2,
-        "group": 1,
-        "neighbors": [],
-        "front": null,
-        "across": 3,
-        "side": "none",
-        "tags": []
-      },
-      {
-        "x": 1065,
-        "y": 427,
-        "row": 0,
-        "column": 3,
-        "group": 1,
-        "neighbors": [],
-        "front": null,
-        "across": 2,
-        "side": "none",
-        "tags": []
-      },
-      {
-        "x": 1282,
-        "y": 427,
-        "row": 0,
-        "column": 4,
-        "group": 2,
-        "neighbors": [],
-        "front": null,
-        "across": 5,
-        "side": "right",
-        "tags": [
-          "window"
-        ]
-      },
-      {
-        "x": 1555,
-        "y": 427,
-        "row": 0,
-        "column": 5,
-        "group": 2,
-        "neighbors": [],
+        "neighbors": [
+          1
+        ],
         "front": null,
         "across": 4,
-        "side": "right",
-        "tags": [
-          "window",
-          "kitchen"
-        ]
-      },
-      {
-        "x": 172,
-        "y": 731,
-        "row": 1,
-        "column": 0,
-        "group": 3,
-        "neighbors": [],
-        "front": 0,
-        "across": 7,
         "side": "left",
         "tags": [
-          "window",
-          "draft"
+          "kitchen",
+          "window"
         ]
       },
       {
-        "x": 506,
-        "y": 731,
-        "row": 1,
+        "x": 536,
+        "y": 200,
+        "row": 0,
         "column": 1,
-        "group": 3,
-        "neighbors": [],
-        "front": 1,
+        "group": 0,
+        "neighbors": [
+          0
+        ],
+        "front": null,
+        "across": 5,
+        "side": "left",
+        "tags": [
+          "kitchen",
+          "window"
+        ]
+      },
+      {
+        "x": 1260,
+        "y": 200,
+        "row": 0,
+        "column": 2,
+        "group": 2,
+        "neighbors": [
+          3
+        ],
+        "front": null,
         "across": 6,
         "side": "left",
         "tags": [
@@ -119,102 +216,193 @@
         ]
       },
       {
-        "x": 763,
-        "y": 731,
-        "row": 1,
-        "column": 2,
-        "group": 4,
-        "neighbors": [],
-        "front": 2,
-        "across": 9,
-        "side": "none",
-        "tags": []
-      },
-      {
-        "x": 1086,
-        "y": 731,
-        "row": 1,
+        "x": 1536,
+        "y": 200,
+        "row": 0,
         "column": 3,
-        "group": 4,
-        "neighbors": [],
-        "front": 3,
-        "across": 8,
-        "side": "none",
-        "tags": []
-      },
-      {
-        "x": 1350,
-        "y": 731,
-        "row": 1,
-        "column": 4,
-        "group": 5,
-        "neighbors": [],
-        "front": 4,
-        "across": 11,
-        "side": "right",
+        "group": 2,
+        "neighbors": [
+          2
+        ],
+        "front": null,
+        "across": 7,
+        "side": "left",
         "tags": [
           "window"
         ]
       },
       {
-        "x": 1680,
-        "y": 731,
+        "x": 260,
+        "y": 568,
         "row": 1,
-        "column": 5,
-        "group": 5,
-        "neighbors": [],
+        "column": 0,
+        "group": 4,
+        "neighbors": [
+          5
+        ],
+        "front": 0,
+        "across": 0,
+        "side": "none",
+        "tags": [
+          "kitchen"
+        ]
+      },
+      {
+        "x": 536,
+        "y": 568,
+        "row": 1,
+        "column": 1,
+        "group": 4,
+        "neighbors": [
+          4
+        ],
+        "front": 1,
+        "across": 1,
+        "side": "none",
+        "tags": [
+          "kitchen"
+        ]
+      },
+      {
+        "x": 1260,
+        "y": 568,
+        "row": 1,
+        "column": 2,
+        "group": 6,
+        "neighbors": [
+          7
+        ],
+        "front": 2,
+        "across": 2,
+        "side": "none",
+        "tags": []
+      },
+      {
+        "x": 1536,
+        "y": 568,
+        "row": 1,
+        "column": 3,
+        "group": 6,
+        "neighbors": [
+          6
+        ],
+        "front": 3,
+        "across": 3,
+        "side": "none",
+        "tags": []
+      },
+      {
+        "x": 260,
+        "y": 1036,
+        "row": 2,
+        "column": 0,
+        "group": 8,
+        "neighbors": [
+          9
+        ],
+        "front": 4,
+        "across": 9,
+        "side": "right",
+        "tags": [
+          "draft",
+          "window"
+        ]
+      },
+      {
+        "x": 536,
+        "y": 1036,
+        "row": 2,
+        "column": 1,
+        "group": 8,
+        "neighbors": [
+          8
+        ],
         "front": 5,
+        "across": 8,
+        "side": "right",
+        "tags": [
+          "draft",
+          "window"
+        ]
+      },
+      {
+        "x": 1260,
+        "y": 1036,
+        "row": 2,
+        "column": 2,
+        "group": 10,
+        "neighbors": [
+          11
+        ],
+        "front": 6,
+        "across": 11,
+        "side": "right",
+        "tags": [
+          "draft",
+          "window"
+        ]
+      },
+      {
+        "x": 1536,
+        "y": 1036,
+        "row": 2,
+        "column": 3,
+        "group": 10,
+        "neighbors": [
+          10
+        ],
+        "front": 7,
         "across": 10,
         "side": "right",
         "tags": [
-          "window",
-          "kitchen"
+          "draft",
+          "window"
         ]
       }
     ]
   },
   "initial": [
-    0,
+    null,
     5,
-    1,
-    6,
-    null,
-    4,
-    null,
     2,
-    null,
+    6,
+    1,
     7,
+    null,
+    0,
+    null,
     3,
+    4,
     null
   ],
   "events": [
     {
-      "at": 1380,
+      "at": 1200,
       "change": 3,
       "cue": "construction"
     },
     {
-      "at": 2760,
+      "at": 2400,
       "change": 2,
       "cue": "construction"
     },
     {
-      "at": 4140,
+      "at": 3600,
       "change": 4,
       "cue": "bakery"
     },
     {
-      "at": 5520,
+      "at": 4800,
       "change": 5,
       "cue": "bakery"
     },
     {
-      "at": 6900,
+      "at": 6000,
       "change": 3,
       "cue": "construction"
     },
     {
-      "at": 8280,
+      "at": 7200,
       "change": 2,
       "cue": "construction"
     }
@@ -228,42 +416,42 @@
       "cue": "bakery"
     },
     {
-      "at": 1380,
+      "at": 1200,
       "scenery": "street",
       "side": "left",
       "light": 99,
       "cue": "bakery"
     },
     {
-      "at": 2760,
+      "at": 2400,
       "scenery": "landmark",
       "side": "right",
       "light": 89,
       "cue": "bakery"
     },
     {
-      "at": 4140,
+      "at": 3600,
       "scenery": "water",
       "side": "both",
       "light": 82,
       "cue": "bakery"
     },
     {
-      "at": 5520,
+      "at": 4800,
       "scenery": "street",
       "side": "right",
       "light": 86,
       "cue": "bakery"
     },
     {
-      "at": 6900,
+      "at": 6000,
       "scenery": "landmark",
       "side": "left",
       "light": 90,
       "cue": "bakery"
     },
     {
-      "at": 8280,
+      "at": 7200,
       "scenery": "water",
       "side": "right",
       "light": 91,
@@ -289,22 +477,19 @@
   ],
   "rules": [
     [
-      "window!",
-      "openView!",
-      "freshAir"
+      "window!"
     ],
     [
       "quiet!"
     ],
     [
-      "sheltered"
+      "sheltered!"
     ],
     [
-      "company"
+      "company!"
     ],
     [
-      "sheltered!",
-      "freshAir"
+      "sheltered!"
     ],
     [
       "parent!"
@@ -318,8 +503,32 @@
   ],
   "lesson": "challenge",
   "lanterns": {
-    "gold": 80,
-    "silver": 75,
-    "moves": 11
-  }
+    "gold": 82,
+    "silver": 77,
+    "moves": 9
+  },
+  "roles": [
+    "Cat",
+    "Owl",
+    "Parrot",
+    "Skunk",
+    "Bunny",
+    "Duckling",
+    "Mum",
+    "Pup"
+  ],
+  "today": [
+    [
+      "openView!"
+    ],
+    [],
+    [],
+    [],
+    [
+      "freshAir"
+    ],
+    [],
+    [],
+    []
+  ]
 }

@@ -418,7 +418,7 @@ final class Puppet {
         base.zPosition = 1
     }
     func tint(_ light: WindowLight) {
-        let intensity = max(0, 1 - abs(light.source - body.position.x) / Art.size.width)
+        let intensity = max(0, 1 - abs(light.source - body.position.y) / Art.planSize.height)
         for sprite in [smiles, frowns] {
             sprite.color = light.tint
             sprite.colorBlendFactor = light.strength * (0.35 + 0.65 * intensity)

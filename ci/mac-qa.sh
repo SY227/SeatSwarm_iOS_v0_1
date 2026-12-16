@@ -21,6 +21,22 @@ seat_qa_exit() {
 }
 trap seat_qa_exit EXIT
 
+# A fresh headless iPad can stay in portrait until physically rotated.
+# Pin only this simulator test product. Production remains resizable.
+if [[ "${SIMULATOR_DEVICE:-}" == iPad* ]]; then
+    SEAT_CAPTURE_INFO="$LOGS/Capture.plist"
+    python3 - "$ROOT/app/Info.plist" "$SEAT_CAPTURE_INFO" <<'PYTHON'
+import plistlib
+import sys
+from pathlib import Path
+info = plistlib.loads(Path(sys.argv[1]).read_bytes())
+info["UISupportedInterfaceOrientations~ipad"] = info["UISupportedInterfaceOrientations"]
+info["UIRequiresFullScreen"] = True
+info["UIInterfaceOrientation~ipad"] = "UIInterfaceOrientationLandscapeRight"
+Path(sys.argv[2]).write_bytes(plistlib.dumps(info))
+PYTHON
+fi
+
 # simctl can return native portrait pixels for a landscape-only scene.
 # Normalize only the saved PNG. The simulator and app orientation stay unchanged.
 seat_capture() {
@@ -68,15 +84,35 @@ seat_wait_ready() {
         elif [[ "$ready" == "$expected" ]]; then
             return 0
         fi
-        sleep 0.5
+        if [[ "$expected" == entry ]]; then sleep 0.05; else sleep 0.5; fi
     done
     printf 'Timeout during %s %s. Ready [%s] replay [%s]\n' "$config" "$expected" "$ready" "$replay" >&2
     seat_capture "$LOGS/$config-failure.png" || true
     return 1
 }
 
+# A separate isolated launch samples 18 entries, 18 input releases, 18 drags
+# and 18 all-happy states. The active release is measured in monotonic time.
+seat_frames() {
+    local profile="$1" name
+    shift
+    rm -f "$documents/TourReady.txt" "$documents/TourAck.txt" "$documents/TourFrames.json"
+    seat_launch -qaTour -qaFrames "$@" | tee "$LOGS/$profile-launch.log"
+    if [[ "$profile" != SE ]]; then
+        for name in entry drag; do
+            seat_wait_ready "$name"
+            seat_capture "$LOGS/$profile-$name.png"
+            printf '%s\n' "$name" > "$documents/.TourAck-$$"
+            mv -f "$documents/.TourAck-$$" "$documents/TourAck.txt"
+        done
+    fi
+    seat_wait_ready done
+    cp "$documents/TourFrames.json" "$LOGS/$profile.json"
+}
+
 screens=(opening menu map settings bus cafe theater wedding ferry concert busZ1 busZ2 cafeZ1 cafeZ2 theaterZ1 theaterZ2 weddingZ1 weddingZ2 ferryZ1 ferryZ2 concertZ1 concertZ2 pause result transition lanternNight quietRideHome)
 for config in Debug Release; do
+    if [[ "$config" == Release && "${SEAT_FRAMES_ONLY:-}" == 1 ]]; then break; fi
     seat_install "$config"
     app="$DERIVED/Build/Products/$config-iphonesimulator/SeatSwarm.app"
     for resource in bus.json default.json ride.json ride.hashes Assets/Sound/journey.wav PrivacyInfo.xcprivacy; do
@@ -92,6 +128,16 @@ for config in Debug Release; do
     for marker in QA TourReady TourAck TourProfile; do
         rm -f "$documents/$marker.txt"
     done
+    if [[ "${SEAT_FRAMES_ONLY:-}" == 1 ]]; then
+        if [[ "${SIMULATOR_DEVICE:-}" == iPad* ]]; then
+            seat_frames iPad -qaShots
+        else
+            seat_frames iPhone -qaShots
+            seat_frames SE -qaSE
+        fi
+        continue
+    fi
+    rm -f "$documents/TourLayout.json" "$documents"/Palette-*.png
     seat_launch -qaReplay -qaTour | tee "$LOGS/$config-launch.log"
     for name in "${screens[@]}"; do
         seat_wait_ready "$name"
@@ -108,7 +154,26 @@ for config in Debug Release; do
     seat_wait_ready replay
     cp "$documents/QA.txt" "$LOGS/$config-replay.txt"
     cp "$documents/TourProfile.txt" "$LOGS/$config-TourProfile.txt"
+    cp "$documents/TourLayout.json" "$LOGS/$config-layout.json"
     cat "$LOGS/$config-replay.txt" >&3; echo >&3
     echo "$config replay passed. Captured ${#screens[@]} screens."
+    if [[ "$config" == Debug ]]; then
+        if [[ "${SIMULATOR_DEVICE:-}" == iPad* ]]; then
+            seat_frames iPad -qaShots
+        else
+            seat_frames iPhone -qaShots
+            seat_frames SE -qaSE
+        fi
+    fi
 done
-echo "Inspect both tour galleries in $LOGS"
+if [[ "${SIMULATOR_DEVICE:-}" == iPad* ]]; then
+    seat_limit 30 python3 "$ROOT/ci/frames.py" "$LOGS/iPad.json"
+else
+    seat_limit 30 python3 "$ROOT/ci/frames.py" "$LOGS/iPhone.json" "$LOGS/SE.json"
+fi
+if [[ "${SEAT_FRAMES_ONLY:-}" != 1 ]]; then
+    for config in Debug Release; do
+        seat_limit 120 python3 "$ROOT/ci/calm.py" "$LOGS/$config-layout.json" "$documents" | tee "$LOGS/$config-calm.txt"
+    done
+fi
+echo "Inspect the captures and frame tables in $LOGS"
