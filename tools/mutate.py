@@ -41,7 +41,7 @@ EDITS = [
     ("Commit", "Retain consumed undo history", "history.popLast()", "history.last",
      "testUndoRestoresEveryLegalOpeningMove"),
     ("Commit", "Lose a pending return on undo", "transit(warning, warningOnly: true)", "_ = warning", RETURN),
-    ("Buffer", "Close cancellation one tick early", "<= tuning.cancelTicks", "< tuning.cancelTicks", "testEdges"),
+    ("Buffer", "Close cancellation one tick early", "tick - swaps[i].released <= tuning.cancelTicks", "tick - swaps[i].released < tuning.cancelTicks", "testEdges"),
     ("Buffer", "Close confirmation one tick early", "<= tuning.confirmTicks { swaps[i].confirmed",
      "< tuning.confirmTicks { swaps[i].confirmed", "testEdges"),
     ("Buffer", "Expire buffered drops one tick early", "tick - next.at <= tuning.bufferTicks",
