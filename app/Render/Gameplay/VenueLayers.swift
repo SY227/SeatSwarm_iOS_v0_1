@@ -1,260 +1,274 @@
 import SpriteKit
 import UIKit
 
-/// All travel, previews and lighting advance with the simulation. The painting
-/// supplies the horizon and frame. Moving layers sit behind the cast.
+/// The backdrops bleed into the unsafe area. The shelf, cushions, gestures
+/// and performers all share the same local coordinate transform.
 final class VenueLayers {
-    private let venue: Venue
-    private let glass = SKCropNode()
-    private var panorama: SKSpriteNode?
-    private let highlight = SKSpriteNode(texture: Art.light)
-    private let nextGlow = SKSpriteNode(texture: Art.light)
-    private let scene = SKSpriteNode(texture: ScenicArt.sail)
-    private let preview = SKSpriteNode(texture: ScenicArt.sail)
-    private var gulls: [SKSpriteNode] = []
-    private var sparks: [SKSpriteNode] = []
-    private var rays: [SKSpriteNode] = []
+    private let stage: StageDefinition
+    private let room: SKNode
+    private let atlas: SKTextureAtlas
+    private let horizon = SKSpriteNode()
+    private let front = SKSpriteNode()
+    private let shadow = SKSpriteNode()
+    private let marker = SKSpriteNode()
+    private let cue = SKSpriteNode()
+    private let warningLight = SKSpriteNode(texture: Art.light)
+    private let pane = SKSpriteNode(texture: ScenicArt.blockedPane)
+    private let viewShade = SKSpriteNode(texture: ScenicArt.blockedPane)
+    private var places: [CGPoint] = []
     private var props: [LocalCue] = []
-    private var lanterns: [SKSpriteNode] = []
+    private var tiles: [SKSpriteNode] = []
+    private var middle: [SKSpriteNode] = []
+    private var foreground: [SKSpriteNode] = []
+    private var sky: [SKSpriteNode] = []
+    private var walkers: [SKSpriteNode] = []
+    private var cueSince: Int?
+    private var launchTime: CGFloat?
+    private var introTravel: CGFloat = 0
+    private var venue: Venue { stage.venue }
+    private var moving: Bool { venue == .bus || venue == .ferry }
 
-    init(in room: SKNode, stage: StageDefinition, painting: SKTexture?) {
-        venue = stage.venue
-        let mask = SKSpriteNode(texture: Self.mask(venue), color: .white, size: Art.size)
-        mask.position = Art.center
-        glass.maskNode = mask
-        glass.zPosition = -3
-        room.addChild(glass)
-        if venue == .ferry || venue == .theater {
-            // Overscan just the projected picture or waterline. The arches,
-            // lamps, rail and seat backing hold still in the full-size artwork.
-            let plate = SKSpriteNode(texture: painting, color: .white, size: Art.size)
-            plate.anchorPoint = CGPoint(x: 0.5, y: 675 / Art.size.height)
-            plate.setScale(venue == .ferry ? 1.16 : 1.13)
-            plate.zPosition = -1
-            glass.addChild(plate)
-            panorama = plate
+    init(in room: SKNode, stage: StageDefinition) {
+        self.stage = stage
+        self.room = room
+        atlas = Cutaway.atlas(for: stage.venue)
+        // These paintings contain no foreground characters or furniture.
+        switch stage.venue {
+        case .bus: horizon.texture = Art.load("bus", "Assets/Venues", "jpg")
+        case .cafe: horizon.texture = Art.load("Stop0", "Assets/Story", "jpg")
+        case .theater: horizon.texture = Art.load("Stop1", "Assets/Story", "jpg")
+        case .wedding: horizon.texture = Art.load("Stop2", "Assets/Story", "jpg")
+        case .ferry: horizon.texture = Art.load("Stop3", "Assets/Story", "jpg")
+        case .concert:
+            let panorama = Art.load("concert", "Assets/Venues", "jpg")
+            horizon.texture = SKTexture(rect: CGRect(x: 0, y: 0.625, width: 1, height: 0.375), in: panorama)
         }
-        for (i, source) in [highlight, nextGlow].enumerated() {
-            source.zPosition = CGFloat(i)
-            source.colorBlendFactor = 1
-            source.size = CGSize(width: 730, height: 460)
-            source.blendMode = .add
-            glass.addChild(source)
+        horizon.anchorPoint = CGPoint(x: 0.5, y: 0)
+        add(horizon, depth: -90)
+        for _ in 0..<9 {
+            let tile = SKSpriteNode(texture: atlas.textureNamed("pavement"))
+            tile.anchorPoint = CGPoint(x: 0.5, y: 1)
+            add(tile, depth: -81)
+            tiles.append(tile)
         }
-        if venue != .theater && venue != .concert {
-            for (i, sprite) in [scene, preview].enumerated() {
-                glass.addChild(sprite)
-                sprite.zPosition = 2 + CGFloat(i)
-                sprite.size = CGSize(width: 142, height: 107)
-            }
-            for _ in 0..<4 {
-                let bird = glass.sprite(ScenicArt.bird, venue == .ferry ? Art.ivory : Art.teal, 28, 12, 4)
-                gulls.append(bird)
-            }
+        shadow.texture = Art.light
+        shadow.color = Art.shadow
+        shadow.colorBlendFactor = 1
+        shadow.alpha = 0.86
+        shadow.size = CGSize(width: 2530, height: 335)
+        shadow.position = CGPoint(x: Art.center.x, y: 51)
+        add(shadow, depth: -12)
+        let shell = SKSpriteNode(texture: atlas.textureNamed("shellBack"))
+        shell.position = Art.center
+        shell.size = Art.size
+        add(shell, depth: -9)
+        front.texture = atlas.textureNamed("shellFront")
+        front.position = Art.center
+        front.size = Art.size
+        add(front, depth: 18)
+        pane.size = CGSize(width: 272, height: 311)
+        add(pane, depth: -2)
+        viewShade.size = CGSize(width: 385, height: 290)
+        add(viewShade, depth: -8)
+        for i in 0..<7 {
+            let sprite = SKSpriteNode(texture: midTexture(i))
+            sprite.anchorPoint = CGPoint(x: 0.5, y: 0)
+            sprite.size = CGSize(width: 353, height: 265)
+            add(sprite, depth: -65)
+            middle.append(sprite)
         }
-        for i in 0..<24 {
-            let texture: SKTexture =
-                venue == .wedding ? Art.feather : (i.isMultiple(of: 3) ? Art.star : Art.light)
-            let color = [Art.cream, Art.gold, Art.rose, Art.lilac][i % 4]
-            let spark = glass.sprite(texture, color, 27, 23, 5)
-            if venue != .wedding { spark.blendMode = .add }
-            sparks.append(spark)
+        for _ in 0..<6 {
+            let near = SKSpriteNode(texture: venue == .ferry || venue == .concert ? Art.feather : ScenicArt.flowers)
+            near.size = CGSize(width: 343, height: venue == .ferry || venue == .concert ? 32 : 117)
+            add(near, depth: 26)
+            foreground.append(near)
         }
-        if venue == .concert || venue == .theater {
-            for i in 0..<4 {
-                let ray = room.sprite(Art.light, i.isMultiple(of: 2) ? Art.rose : Art.spray, 171, 775, -1)
-                ray.blendMode = .add
-                ray.anchorPoint = CGPoint(x: 0.5, y: 0.9)
-                rays.append(ray)
-            }
-        }
-        if venue == .concert {
-            let paper = Art.load("Lantern", "Assets/Props")
-            for i in 0..<6 {
-                let lamp = SKSpriteNode(texture: paper, color: .white, size: CGSize(width: 47, height: 70))
-                lamp.zPosition = 6 + CGFloat(i)
-                glass.addChild(lamp)
-                lanterns.append(lamp)
-            }
-        }
-        for seat in stage.graph.seats {
-            for tag in seat.tags {
-                if let cue = LocalCue(seat: seat, tag: tag, in: room, stage: stage) { props.append(cue) }
+        if venue != .ferry && venue != .concert {
+            for _ in 0..<2 {
+                let mouse = SKSpriteNode(texture: atlas.textureNamed("mouse"))
+                mouse.size = CGSize(width: 112, height: 140)
+                add(mouse, depth: -60)
+                walkers.append(mouse)
             }
         }
+        let night = venue == .concert || venue == .theater
+        for i in 0..<(night ? 11 : 3) {
+            let light = SKSpriteNode(texture: night ? Art.load("Lantern", "Assets/Props") : ScenicArt.bird)
+            let size = CGFloat(57 + 8 * (i % 4))
+            light.size = CGSize(width: size, height: size * (night ? 1.5 : 0.38))
+            if !night {
+                light.color = Art.teal
+                light.colorBlendFactor = 1
+            }
+            add(light, depth: -52)
+            sky.append(light)
+        }
+        marker.size = CGSize(width: 370, height: 278)
+        add(marker, depth: -55)
+        warningLight.size = CGSize(width: 646, height: 603)
+        warningLight.blendMode = .add
+        warningLight.colorBlendFactor = 1
+        add(warningLight, depth: -48)
+        cue.size = CGSize(width: 355, height: 266)
+        add(cue, depth: -46)
     }
 
-    /// Mask in source pixel coordinates. The stage lights sit over the curtains,
-    /// while the projections, glints and distant boats stay inside the opening.
-    private static func mask(_ venue: Venue) -> SKTexture {
-        Art.make(Art.size) { c in
-            c.setFillColor(UIColor.white.cgColor)
-            switch venue {
-            case .cafe: c.fill(CGRect(x: 391, y: 103, width: 1079, height: 146))
-            case .theater:
-                c.move(to: CGPoint(x: 415, y: 160))
-                c.addQuadCurve(to: CGPoint(x: 487, y: 68), control: CGPoint(x: 425, y: 68))
-                c.addLine(to: CGPoint(x: 1366, y: 68))
-                c.addQuadCurve(to: CGPoint(x: 1437, y: 170), control: CGPoint(x: 1411, y: 73))
-                c.addLine(to: CGPoint(x: 1437, y: 250))
-                c.addQuadCurve(to: CGPoint(x: 1404, y: 280), control: CGPoint(x: 1437, y: 280))
-                c.addLine(to: CGPoint(x: 440, y: 280))
-                c.addQuadCurve(to: CGPoint(x: 414, y: 253), control: CGPoint(x: 414, y: 279))
-                c.fillPath()
-            case .wedding: c.fill(CGRect(x: 0, y: 0, width: 1849, height: 388))
-            case .ferry:
-                c.move(to: CGPoint(x: 231, y: 143))
-                c.addQuadCurve(to: CGPoint(x: 297, y: 83), control: CGPoint(x: 239, y: 104))
-                c.addLine(to: CGPoint(x: 383, y: 78))
-                for x in [440, 732, 1115, 1408] {
-                    c.addLine(to: CGPoint(x: x - 43, y: 93))
-                    c.addQuadCurve(to: CGPoint(x: x + 43, y: 93), control: CGPoint(x: x, y: 110))
-                }
-                c.addLine(to: CGPoint(x: 1539, y: 79))
-                c.addQuadCurve(to: CGPoint(x: 1618, y: 135), control: CGPoint(x: 1612, y: 100))
-                c.addLine(to: CGPoint(x: 1618, y: 269))
-                c.addLine(to: CGPoint(x: 231, y: 269))
-                c.fillPath()
-            case .concert: c.fill(CGRect(x: 0, y: 0, width: 1849, height: 298))
-            case .bus: break
-            }
-        }
+    private func add(_ sprite: SKSpriteNode, depth: CGFloat) {
+        sprite.zPosition = depth
+        room.addChild(sprite)
     }
 
-    func draw(_ bus: State, light: WindowLight, reduced: Bool) {
-        let route = Passage(
-            tick: bus.tick, offset: bus.scenicOffset, warningAt: bus.upcoming?.at, reduced: reduced)
-        let t = route.time
-        if let plate = panorama {
-            let ferry = venue == .ferry
-            let offset: CGFloat = ferry ? -route.horizon * 0.83 : 31 * sin(t * 0.11)
-            plate.position = CGPoint(x: Art.center.x + offset, y: 675 + (ferry ? 2 * sin(t) : 0))
-            plate.color = light.tint
-            plate.colorBlendFactor = 0.02 + light.strength * 0.45
-        }
-        let upcoming = bus.upcoming
-        let segment = bus.exterior
-        let beat = CGFloat(segment.light) / 100
-        let current = axis(segment)
-        let future = upcoming.map(axis) ?? current
-        let warning = upcoming == nil ? 0 : route.lead
-        highlight.position = CGPoint(x: current, y: 700)
-        highlight.color = light.tint
-        highlight.alpha = (0.11 + beat * 0.26) * (1 - warning * 0.63)
-        nextGlow.position = CGPoint(x: future, y: 710)
-        nextGlow.color = venue == .concert ? Art.rose : Art.ivory
-        nextGlow.alpha = upcoming == nil ? 0 : 0.22 + warning * 0.22
+    private func midTexture(_ n: Int) -> SKTexture {
         switch venue {
-        case .cafe, .wedding, .ferry:
-            show(segment, on: scene, route: route, incoming: false)
-            scene.alpha = upcoming == nil ? 0.81 : 0.28
-            preview.isHidden = upcoming == nil
-            if let upcoming { show(upcoming, on: preview, route: route, incoming: true) }
-            animateSky(route)
-        case .theater, .concert:
-            for (i, ray) in rays.enumerated() {
-                let side: CGFloat = i < 2 ? -1 : 1
-                let offset = CGFloat(i % 2)
-                let x = Art.center.x + side * (448 + offset * 219)
-                ray.position = CGPoint(x: x, y: 831)
-                let target = current + warning * (future - current)
-                ray.zRotation = (target - x) * 0.00085 + 0.24 * sin(t * 0.59 + CGFloat(i))
-                ray.color = i.isMultiple(of: 2) ? light.tint : Art.spray
-                let near = target == Art.center.x || (target - Art.center.x) * side > 0
-                ray.alpha = (near ? 0.29 : 0.07) * (0.34 + 0.66 * beat)
+        case .ferry, .concert: return n.isMultiple(of: 3) ? ScenicArt.beacon : ScenicArt.sail
+        case .theater: return ScenicArt.roadside
+        case .wedding: return ScenicArt.orchard
+        case .cafe: return n.isMultiple(of: 2) ? ScenicArt.roadside : ScenicArt.bakery
+        case .bus: return n.isMultiple(of: 3) ? ScenicArt.cottages : ScenicArt.orchard
+        }
+    }
+
+    func seat(_ seat: Cushion, at point: CGPoint, scale: CGFloat) {
+        places.append(point)
+        let node = SKSpriteNode(texture: atlas.textureNamed(seat.row == 0 ? "seat" : "bench"))
+        node.size = CGSize(width: 262 * scale, height: 223 * scale)
+        node.anchorPoint = CGPoint(x: 0.5, y: 0.212)
+        node.position = point
+        add(node, depth: -5 + CGFloat(min(2, seat.row)))
+        for tag in seat.tags {
+            if let local = LocalCue(seat: seat, tag: tag, point: point, in: room, stage: stage) {
+                props.append(local)
             }
-            animateLights(route, bus: bus)
-        case .bus: break
-        }
-        for prop in props { prop.draw(at: t) }
-    }
-
-    private func axis(_ segment: Segment) -> CGFloat {
-        switch segment.side {
-        case .left: return venue == .cafe ? 654 : 526
-        case .right: return Art.size.width - (venue == .cafe ? 654 : 526)
-        default: return Art.center.x
         }
     }
 
-    private func show(_ segment: Segment, on sprite: SKSpriteNode, route: Passage, incoming: Bool) {
-        let scale = incoming ? route.previewSize : 1
-        let coast = venue == .ferry
-        let sail = segment.scenery == .water
-        let drift = coast ? route.horizon * 1.15 : 0
-        let bob: CGFloat = sail ? 4 * sin(route.time * 1.8) : 0
-        let passing: CGFloat = sail ? 71 * sin(route.time * 0.18) : 0
-        sprite.texture = ScenicArt.feature(segment.scenery)
-        sprite.setScale(scale)
-        sprite.zRotation = sail ? sin(route.time * 1.5) * 0.042 : 0
-        let height: CGFloat = venue == .wedding ? 708 : 671
-        sprite.position = CGPoint(x: axis(segment) - drift + passing, y: height + bob - (1 - scale) * 36)
+    // Integrate a stop's approach and dwell in closed form. Jumping ahead or
+    // resuming from a snapshot produces the same street and weight transfer.
+    private func travel(_ t: CGFloat) -> (CGFloat, CGFloat) {
+        guard moving else { return (0, 0) }
+        var road = t
+        var lean: CGFloat = 0
+        for stop in stage.events where stop.change.isTransit {
+            let delta = t - CGFloat(stop.at) / CGFloat(Ride.hz)
+            let into = min(1, max(0, delta + 1))
+            let out = min(1, max(0, delta - 1.5))
+            road -= into * into * 0.5 + min(1.5, max(0, delta)) + out - out * out * 0.5
+            if abs(delta) < 0.22 { lean = 23 * (1 - abs(delta) / 0.22) }
+        }
+        return (road, lean)
     }
 
-    private func animateSky(_ route: Passage) {
-        let t = route.time
-        let crossing = (t * 0.035).truncatingRemainder(dividingBy: 1)
-        for (i, bird) in gulls.enumerated() {
-            let index = CGFloat(i)
-            bird.position = CGPoint(
-                x: 1780 * crossing - index * 38, y: 752 - index * 12 + 16 * sin(t + index))
-            bird.yScale = 0.65 + 0.59 * sin(t * 6 + index)
-            bird.alpha = 0.78 * sin(.pi * crossing)
+    func draw(_ bus: State, light: WindowLight, reduced: Bool, opacity: CGFloat, time: CGFloat) {
+        guard let scene = room.scene, let root = room.parent else { return }
+        let factor = max(0.01, root.xScale / (scene.camera?.xScale ?? 1))
+        let width = scene.size.width / factor
+        let height = scene.size.height / factor
+        let center = Art.center.x
+        let route = Passage(tick: bus.tick, offset: bus.scenicOffset, warningAt: bus.upcoming?.at, reduced: reduced)
+        let elapsed = reduced ? 0 : CGFloat(bus.tick) / CGFloat(Ride.hz)
+        let (seconds, braking) = travel(elapsed)
+        if launchTime == nil { launchTime = time }
+        let sceneryTime = reduced ? 0 : time - (launchTime ?? time)
+        if bus.tick == 0 && !reduced { introTravel = min(2.25, sceneryTime) }
+        let ride = reduced ? 0 : seconds + introTravel
+        let t = moving ? ride : sceneryTime
+        let drift = moving ? route.horizon : 0
+        let span = max(3420, width + 440)
+        let high = max(1120, height * 0.60 + 412)
+        horizon.position = CGPoint(x: center + drift, y: 260)
+        horizon.size = CGSize(width: span, height: high)
+        horizon.color = light.tint
+        horizon.colorBlendFactor = 0.02 + light.strength * 0.55
+        front.alpha = opacity
+        let distance = ride * 154
+        for (i, tile) in tiles.enumerated() {
+            let offset = CGFloat(i - 4) * 960 - distance.truncatingRemainder(dividingBy: 960)
+            tile.position = CGPoint(x: center + offset, y: 325)
+            tile.size = CGSize(width: 961, height: max(640, height * 0.56))
+            tile.isHidden = abs(offset) > width / 2 + 600
         }
-        for (i, mote) in sparks.enumerated() {
+        for (i, sprite) in middle.enumerated() {
+            let u = CGFloat(i - 3) * 963 - (ride * 52).truncatingRemainder(dividingBy: 963)
+            sprite.position = CGPoint(x: center + u + 330, y: 283 + CGFloat(i % 2) * 87)
+            sprite.isHidden = abs(u + 330) > width / 2 + 255 || abs(u + 330) < 730
+        }
+        for (i, plant) in foreground.enumerated() {
+            let offset = CGFloat(i - 3) * 1410 + 893 - (distance * 1.25).truncatingRemainder(dividingBy: 1410)
+            plant.position = CGPoint(x: center + offset, y: -151 - CGFloat(i % 2) * 72)
+            plant.isHidden = abs(offset) > width / 2 + 245
+        }
+        for (i, walker) in walkers.enumerated() {
+            let x = (t * 62 + 312 + CGFloat(i) * 2331).truncatingRemainder(dividingBy: 4830) - 2415
+            walker.position = CGPoint(x: center + x, y: 357 + 4 * abs(sin(t * 5)))
+            walker.isHidden = abs(x) < 856 || abs(x) > width / 2 + 100
+        }
+        for (i, lamp) in sky.enumerated() {
             let n = CGFloat(i)
-            let f = (t * (venue == .ferry ? 0.1 : 0.05) + n * 0.731).truncatingRemainder(dividingBy: 1)
-            let wave = n * 13 + t * 2.15
-            let x = CGFloat(i * 571 % 1756) + 46
-            if venue == .wedding {
-                mote.position = CGPoint(x: x + 80 * sin(5 * f), y: 862 - 376 * f)
-                mote.zRotation = 4 * f + n
-                mote.setScale(0.35 + 0.33 * f)
-                mote.alpha = sin(f * .pi) * 0.76
+            if venue == .concert || venue == .theater {
+                let phase = (n * 0.382 + sceneryTime * 0.054).truncatingRemainder(dividingBy: 1)
+                lamp.position = CGPoint(x: center + (n - 5) * 305 + sin(n + t) * 21, y: 756 + phase * 655)
+                lamp.alpha = sin(phase * .pi)
             } else {
-                let travel = venue == .ferry ? 1850 * (1 - f) : x + 8 * sin(wave)
-                let line = venue == .ferry ? 587 : 606
-                mote.position = CGPoint(x: travel, y: CGFloat(line + i * 29 % 37) + 4 * sin(wave))
-                mote.xScale = 0.62 + 0.38 * sin(wave)
-                mote.yScale = 0.19 + 0.04 * cos(wave)
-                mote.alpha = sin(f * .pi) * (0.46 + 0.39 * sin(wave))
+                let f = (t * 0.043 + 0.72).truncatingRemainder(dividingBy: 1)
+                lamp.position = CGPoint(x: center + (f - 0.5) * 4380 - n * 89, y: 1000 - n * 36)
+                lamp.yScale = 0.76 + sin(t * 4 + n) * 0.44
             }
         }
+        let stop = bus.warning?.isTransit == true
+        marker.texture = stop ? ScenicArt.shelter : ScenicArt.binding(bus.exterior.cue, for: bus.exterior.scenery)
+        let sign: CGFloat = bus.exterior.side == .left && !stop ? -1 : 1
+        marker.position = CGPoint(x: center + sign * (1169 - braking), y: stop ? 257 : 633)
+        marker.isHidden = !stop && (venue == .theater || venue == .concert || bus.upcomingCue != nil)
+        displayWarning(bus, route: route, reduced: reduced, width: width)
+        dimBlockedPane(bus)
+        for prop in props { prop.draw(at: reduced ? 0 : t) }
     }
 
-    private func animateLights(_ route: Passage, bus: State) {
-        let t = route.time
-        let concert = venue == .concert
-        let finale = concert && bus.phase + 1 == bus.stage.timeline.count
-        for (i, lamp) in lanterns.enumerated() {
-            lamp.isHidden = !finale
-            if !finale { continue }
-            let n = CGFloat(i)
-            let f = (t * 0.13 + n * 0.39).truncatingRemainder(dividingBy: 1)
-            lamp.position = CGPoint(x: 652 + n * 106 + sin(t * 0.88 + n) * 23, y: 590 + f * 286)
-            lamp.alpha = 0.96 * sin(.pi * f)
-            lamp.zRotation = 0.09 * sin(t * 1.4 + n)
-            lamp.setScale(0.53 + 0.51 * f)
+    private func displayWarning(_ bus: State, route: Passage, reduced: Bool, width: CGFloat) {
+        guard let incoming = bus.upcomingCue else {
+            cueSince = nil
+            cue.isHidden = true
+            warningLight.isHidden = true
+            return
         }
-        for (i, mote) in sparks.enumerated() {
-            let n = CGFloat(i)
-            let f = (t * 0.42 + CGFloat(i / 12) * 0.5).truncatingRemainder(dividingBy: 1)
-            if finale {
-                let angle = n * .pi / 6
-                let x: CGFloat = i < 12 ? 408 : 1440
-                let distance = 136 * (1 - (1 - f) * (1 - f))
-                mote.position = CGPoint(
-                    x: x + cos(angle) * distance, y: 731 + sin(angle) * distance - 73 * f * f)
-                mote.alpha = (1 - f) * 0.97
-                mote.setScale(0.85 + f)
-            } else {
-                let progress = (n * 0.57 + t * 0.085).truncatingRemainder(dividingBy: 1)
-                let x = CGFloat(i * 571 % 1230) + 310
-                mote.position = CGPoint(x: x + sin(n + t * 0.63) * 20, y: 608 + progress * 184)
-                mote.alpha = (concert ? 0.91 : 0.48) * sin(progress * .pi)
-                mote.setScale(0.33 + 0.24 * sin(n * 8 + t * 1.2))
-            }
+        if cueSince == nil { cueSince = bus.tick }
+        let ticks = CGFloat(bus.tick - (cueSince ?? bus.tick))
+        let progress: CGFloat = reduced ? 1 : max(0, min(1, ticks / CGFloat(Ride.telegraphTicks)))
+        let future = bus.upcoming ?? bus.exterior
+        let left = bus.warning == .sunLeft || (bus.warning != .sunRight && future.side == .left)
+        let side: CGFloat = left ? -1 : 1
+        let edge = width * 0.5 + 132
+        let x = centerDistance(edge: edge, progress: progress)
+        cue.texture = ScenicArt.binding(incoming, for: future.scenery)
+        cue.position = CGPoint(x: Art.center.x + side * x, y: 502 + progress * 163)
+        cue.setScale(0.64 + progress * 0.36)
+        cue.isHidden = false
+        warningLight.position = cue.position
+        warningLight.color = incoming == .tunnel ? Art.lilac : Art.gold
+        warningLight.alpha = 0.41 + 0.14 * sin(route.time * 5)
+        warningLight.isHidden = false
+    }
+
+    private func centerDistance(edge: CGFloat, progress: CGFloat) -> CGFloat {
+        let end = min(1170, edge - 290)
+        return end + (edge - end) * (1 - progress) * (1 - progress)
+    }
+
+    private func dimBlockedPane(_ bus: State) {
+        pane.isHidden = true
+        for who in stage.cast {
+            guard let id = bus.seating.seat(of: who), let ahead = bus.graph[id].front,
+                bus.seating.occupant(SeatID(ahead)) == .dog,
+                bus.rules(who).contains(where: {
+                    $0.preference == .sightline || $0.preference == .clearSightline
+                })
+            else { continue }
+            pane.position = places[ahead].adding(0, 161)
+            pane.isHidden = false
+            break
         }
+        viewShade.isHidden = bus.exterior.scenery != .wall && bus.exterior.scenery != .tunnel
+        viewShade.position = CGPoint(x: bus.exterior.side == .left ? 220 : 1629, y: 625)
     }
 }
 
@@ -266,7 +280,7 @@ private struct LocalCue {
     let origin: CGPoint
     let sign: CGFloat
     let accents: [SKSpriteNode]
-    init?(seat: Cushion, tag: String, in room: SKNode, stage: StageDefinition) {
+    init?(seat: Cushion, tag: String, point: CGPoint, in room: SKNode, stage: StageDefinition) {
         switch tag {
         case "loud" where stage.twists.contains("speakers"): kind = .music
         case "draft"
@@ -279,7 +293,7 @@ private struct LocalCue {
         case "reverse": kind = .reverse
         default: return nil
         }
-        origin = CGPoint(x: CGFloat(seat.x), y: Art.size.height - CGFloat(seat.y))
+        origin = point
         sign = origin.x < Art.center.x ? -1 : 1
         var nodes: [SKSpriteNode] = []
         for i in 0..<2 {

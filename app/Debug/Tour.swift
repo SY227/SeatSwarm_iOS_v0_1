@@ -5,7 +5,18 @@ import UIKit
 private enum TourStop: String, CaseIterable {
     case opening, menu, map, settings
     case bus, cafe, theater, wedding, ferry, concert
-    case transition, lanternNight, quietRideHome
+    case busZ1, busZ2, cafeZ1, cafeZ2, theaterZ1, theaterZ2
+    case weddingZ1, weddingZ2, ferryZ1, ferryZ2, concertZ1, concertZ2
+    case pause, result, transition, lanternNight, quietRideHome
+
+    var zoom: CGFloat {
+        if rawValue.hasSuffix("Z1") { return 1.55 }
+        if rawValue.hasSuffix("Z2") { return 0.65 }
+        return 1
+    }
+    var venue: Venue? {
+        Venue(rawValue: String(rawValue.prefix { $0 != "Z" }))
+    }
 }
 
 extension RideController {
@@ -27,12 +38,12 @@ extension RideController {
             guard let start = stages.first, let next = stages.first(where: { $0.venue == .cafe }) else {
                 return failTour("Incomplete stage catalog", documents)
             }
-            var preview = Journey(stages: stages)
-            guard preview.send(.skip), preview.send(.journey), preview.send(.play(start.id)) else {
+            var preview = Journey(validatedStages: stages)
+            guard preview.send(.skip), preview.screen == .stage(start.id) else {
                 return failTour("Cannot start the preview", documents)
             }
             for stage in stages.prefix(while: { $0.id < next.id }) {
-                guard preview.send(.complete(happyTicks: stage.duration)) else {
+                guard preview.send(.finish(happyTicks: stage.duration, elapsed: stage.duration, swaps: 1)) else {
                     return failTour("Cannot prepare the journey map", documents)
                 }
             }
@@ -74,13 +85,24 @@ extension RideController {
             presentPage(.transition(cafe.id))
         case .lanternNight: presentPage(.ending(.lanternNight))
         case .quietRideHome: presentPage(.ending(.quietRideHome))
-        case .bus, .cafe, .theater, .wedding, .ferry, .concert:
-            let venue = Venue(rawValue: stop.rawValue)
+        case .pause:
+            presentPage(.stage(stages[0].id))
+            openPause()
+        case .result:
+            resumeRide()
+            presentPage(.stage(stages[0].id))
+            previewResult()
+        case .bus, .cafe, .theater, .wedding, .ferry, .concert,
+            .busZ1, .busZ2, .cafeZ1, .cafeZ2, .theaterZ1, .theaterZ2, .weddingZ1, .weddingZ2, .ferryZ1, .ferryZ2, .concertZ1, .concertZ2:
+            let venue = stop.venue
             let selection = stages.filter { $0.venue == venue }
-            guard let stage = stop == .concert ? selection.last : selection.first else {
+            guard let stage = venue == .concert ? selection.last : selection.first else {
                 return failTour("Missing venue " + stop.rawValue, documents)
             }
             presentPage(.stage(stage.id))
+            let before = game.bus.hash
+            game.cabin.capture(zoom: stop.zoom)
+            guard before == game.bus.hash else { return failTour("Camera modified state", documents) }
         }
         // Let SpriteKit complete layout and present the first frames before the host reads the marker.
         DispatchQueue.main.asyncAfter(deadline: .now() + (stop == .concert ? 4.0 : 1.0)) { [weak self] in
@@ -92,7 +114,7 @@ extension RideController {
         guard let canvas = viewIfLoaded as? SKView, canvas.scene != nil, !canvas.bounds.isEmpty else {
             return failTour("Missing layout at " + stop.rawValue, documents)
         }
-        if let venue = Venue(rawValue: stop.rawValue) {
+        if let venue = stop.venue {
             guard canvas.scene === game, game.bus.stage.venue == venue else {
                 return failTour("Wrong scene at " + stop.rawValue, documents)
             }
@@ -106,6 +128,13 @@ extension RideController {
                 return
             }
             let clean = game.hasNoOverlay() && game.cabin.ready && noHUD(in: canvas)
+            guard ticketIsVisible else { return failTour("Pause ticket hidden at " + stop.rawValue, documents) }
+            guard abs(game.cabin.zoom - stop.zoom) < 0.001, game.cabin.shellAlpha <= 0.2 else {
+                return failTour("Camera drift at " + stop.rawValue, documents)
+            }
+            if stop.zoom == 1 && !game.cabin.verifyGeometry(bus: game.bus) {
+                return failTour("Geometry failed at " + stop.rawValue, documents)
+            }
             if stop == .bus { RideLog.runQA(clean: clean) }
             guard clean else {
                 return failTour("Label, meter or missing cabin at " + stop.rawValue, documents)

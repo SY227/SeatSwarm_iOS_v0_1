@@ -2,8 +2,8 @@
   "id": 11,
   "venue": "cafe",
   "title": "The Open Door",
-  "storyBeat": "lateMorning",
-  "duration": 8820,
+  "storyBeat": "The first loaves are out.",
+  "duration": 10440,
   "target": 80,
   "graph": {
     "seats": [
@@ -189,28 +189,29 @@
   ],
   "events": [
     {
-      "at": 1260,
-      "change": 3
+      "at": 1440,
+      "change": 2,
+      "cue": "construction"
     },
     {
-      "at": 2520,
-      "change": 2
+      "at": 2880,
+      "change": 3,
+      "cue": "construction"
     },
     {
-      "at": 3780,
-      "change": 3
+      "at": 4320,
+      "change": 2,
+      "cue": "construction"
     },
     {
-      "at": 5040,
-      "change": 2
+      "at": 5760,
+      "change": 3,
+      "cue": "construction"
     },
     {
-      "at": 6300,
-      "change": 3
-    },
-    {
-      "at": 7560,
-      "change": 2
+      "at": 7200,
+      "change": 2,
+      "cue": "construction"
     }
   ],
   "timeline": [
@@ -218,43 +219,50 @@
       "at": 0,
       "scenery": "landmark",
       "side": "right",
-      "light": 89
+      "light": 89,
+      "cue": "bakery"
     },
     {
-      "at": 1260,
+      "at": 1440,
       "scenery": "water",
       "side": "left",
-      "light": 82
+      "light": 82,
+      "cue": "bakery"
     },
     {
-      "at": 2520,
+      "at": 2880,
       "scenery": "street",
       "side": "right",
-      "light": 86
+      "light": 86,
+      "cue": "bakery"
     },
     {
-      "at": 3780,
+      "at": 4320,
       "scenery": "landmark",
       "side": "left",
-      "light": 90
+      "light": 90,
+      "cue": "bakery"
     },
     {
-      "at": 5040,
+      "at": 5760,
       "scenery": "water",
       "side": "right",
-      "light": 91
+      "light": 91,
+      "cue": "bakery"
     },
     {
-      "at": 6300,
+      "at": 7200,
       "scenery": "street",
       "side": "left",
-      "light": 99
+      "light": 99,
+      "cue": "bakery"
     },
     {
-      "at": 7560,
+      "at": 8640,
       "scenery": "landmark",
       "side": "right",
-      "light": 89
+      "light": 89,
+      "cue": "bakery"
     }
   ],
   "twists": [
@@ -298,5 +306,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "twist",
+  "lanterns": {
+    "gold": 80,
+    "silver": 75,
+    "moves": 12
+  }
 }

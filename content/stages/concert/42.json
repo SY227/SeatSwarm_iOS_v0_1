@@ -2,8 +2,8 @@
   "id": 42,
   "venue": "concert",
   "title": "Moonlit Seats",
-  "storyBeat": "night",
-  "duration": 7920,
+  "storyBeat": "Moonlight slips through the crowd.",
+  "duration": 8400,
   "target": 80,
   "graph": {
     "seats": [
@@ -218,31 +218,34 @@
     ]
   },
   "initial": [
+    5,
+    1,
+    2,
+    7,
     null,
     6,
     null,
-    2,
-    7,
-    5,
     null,
-    null,
+    3,
     4,
-    null,
     0,
-    1
+    null
   ],
   "events": [
     {
-      "at": 3960,
-      "change": 2
+      "at": 4140,
+      "change": 2,
+      "cue": "band"
     },
     {
-      "at": 5280,
-      "change": 3
+      "at": 5520,
+      "change": 3,
+      "cue": "band"
     },
     {
-      "at": 6600,
-      "change": 2
+      "at": 6900,
+      "change": 2,
+      "cue": "band"
     }
   ],
   "timeline": [
@@ -250,45 +253,55 @@
       "at": 0,
       "scenery": "stage",
       "side": "left",
-      "light": 44
+      "light": 44,
+      "cue": "landmark"
     },
     {
-      "at": 1320,
+      "at": 1380,
       "scenery": "stage",
       "side": "right",
-      "light": 34
+      "light": 34,
+      "cue": "landmark"
     },
     {
-      "at": 2640,
+      "at": 2760,
       "scenery": "stage",
       "side": "left",
-      "light": 27
+      "light": 27,
+      "cue": "landmark"
     },
     {
-      "at": 3960,
+      "at": 4140,
       "scenery": "stage",
       "side": "right",
-      "light": 31
+      "light": 31,
+      "cue": "landmark"
     },
     {
-      "at": 5280,
+      "at": 5520,
       "scenery": "stage",
       "side": "left",
-      "light": 35
+      "light": 35,
+      "cue": "landmark"
     },
     {
-      "at": 6600,
+      "at": 6900,
       "scenery": "stage",
       "side": "right",
-      "light": 36
+      "light": 36,
+      "cue": "landmark"
     }
   ],
-  "twists": [],
+  "twists": [
+    "tall",
+    "speakers"
+  ],
   "reserved": [],
   "cast": [
     0,
     1,
     2,
+    3,
     4,
     5,
     6,
@@ -304,7 +317,7 @@
       "quiet!"
     ],
     [
-      "company"
+      "likesNoise!"
     ],
     [
       "company"
@@ -321,5 +334,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "teach",
+  "lanterns": {
+    "gold": 72,
+    "silver": 67,
+    "moves": 13
+  }
 }

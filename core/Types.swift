@@ -109,4 +109,13 @@ public enum Change: Int, Codable {
         }
     }
 }
-public struct Stop: Codable { public let at: Int, change: Change }
+public struct Stop: Codable {
+    public let at: Int, change: Change
+    public let cue: WorldCue?
+
+    public init(at: Int, change: Change, cue: WorldCue? = nil) {
+        self.at = at
+        self.change = change
+        self.cue = cue
+    }
+}

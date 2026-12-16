@@ -13,7 +13,15 @@ final class SeatAccess {
     private let names = ["Cat", "Owl", "Parrot", "Skunk", "Bunny", "Duckling", "Parent duck", "Dog"]
 
     private func reason(_ bus: State, _ who: Species) -> String {
-        guard let concern = bus.concern(who) else { return "content" }
+        guard let concern = bus.concern(who) ?? bus.rules(who).first?.preference else { return "content" }
+        if bus.concern(who) == nil {
+            switch concern.family {
+            case .smell: return "content, cares about fresh air"
+            case .noise: return "content, cares about sound"
+            case .view: return "content, cares about the view"
+            case .proximity: return "content, cares about nearby riders"
+            }
+        }
         switch concern {
         case .window:
             if bus.stage.venue == .concert || bus.stage.venue == .theater {
@@ -92,6 +100,9 @@ final class SeatAccess {
         return name
     }
 
+    private func controls(_ canvas: SKView) -> [Any] {
+        canvas.subviews.compactMap { $0 as? RideTicket }.filter { !$0.isHidden }.map { $0 as Any }
+    }
     func refresh(_ scene: RideScene, selected: Species?) {
         guard let canvas = scene.view else { return }
         guard UIAccessibility.isVoiceOverRunning else {
@@ -107,20 +118,20 @@ final class SeatAccess {
                 item.choose = { [weak scene] in scene?.chooseSpoken(seat) ?? false }
                 return item
             }
-            canvas.accessibilityElements = elements
+            canvas.accessibilityElements = controls(canvas) + elements.map { $0 as Any }
         } else if canvas.accessibilityElements == nil {
-            canvas.accessibilityElements = elements
+            canvas.accessibilityElements = controls(canvas) + elements.map { $0 as Any }
         }
         for id in bus.graph.ids {
             let item = elements[id.raw]
             let center = scene.cabin.head(id)
             let size = scene.cabin.targetSize(id)
             let root = scene.cabin.root
-            let p = root.position.adding(center.x * root.xScale, center.y * root.yScale)
+            let p = scene.convertPoint(toView: root.convert(center, to: scene))
             let minimum = CGFloat(Ride.minTargetPoints)
-            let w = max(minimum, size.width * root.xScale), h = max(minimum, size.height * root.yScale)
+            let w = max(minimum, size.width * root.xScale * scene.cabin.zoom), h = max(minimum, size.height * root.yScale * scene.cabin.zoom)
             item.accessibilityFrameInContainerSpace = CGRect(
-                x: p.x - w / 2, y: canvas.bounds.height - p.y - h / 2, width: w, height: h)
+                x: p.x - w / 2, y: p.y - h / 2, width: w, height: h)
             let label = seatName(bus.graph[id], in: bus)
             let rider = bus.seating.occupant(id)
             let detail =

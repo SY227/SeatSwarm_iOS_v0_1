@@ -31,8 +31,13 @@ build:
 	python3 tools/make_project.py --check
 	python3 ci/baseline.py
 	python3 ci/check-package.py
+	python3 ci/readability.py
+	python3 ci/diorama.py
+	python3 tools/audio/drive_check.py
 	swift build -c release --target SeatCore -Xswiftc -warnings-as-errors
 	swift build -c release
+	swiftc app/Audio/CallRotation.swift tools/audio/CallTests.swift -o .build/seat-calls
+	.build/seat-calls
 	find app core stageio flow -name '*.swift' -print0 | xargs -0 swiftc -frontend -parse
 
 lint:

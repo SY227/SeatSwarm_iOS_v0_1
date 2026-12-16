@@ -14,12 +14,20 @@ enum Art {
     static let center = CGPoint(x: size.width / 2, y: size.height / 2)
     static let door = CGPoint(x: CGFloat(Ride.door[0]), y: size.height - CGFloat(Ride.door[1]))
     static let names = ["cat", "owl", "parrot", "skunk", "bunny", "duckling", "parentDuck", "dog"]
+    private static let cache: NSCache<NSString, SKTexture> = {
+        let items = NSCache<NSString, SKTexture>()
+        items.totalCostLimit = 80 * 1024 * 1024
+        return items
+    }()
     static func load(_ name: String, _ folder: String = "Assets", _ suffix: String = "png") -> SKTexture {
-        guard let path = Bundle.main.path(forResource: name, ofType: suffix, inDirectory: folder),
-            let image = UIImage(contentsOfFile: path)
+        let key = (folder + "/" + name + "." + suffix) as NSString
+        if let texture = cache.object(forKey: key) { return texture }
+        guard let url = Bundle.main.url(forResource: name, withExtension: suffix, subdirectory: folder),
+            let bytes = try? Data(contentsOf: url, options: .mappedIfSafe), let image = UIImage(data: bytes)
         else { preconditionFailure("Missing bundled art \(name)") }
         let texture = SKTexture(image: image)
         texture.filteringMode = .linear
+        cache.setObject(texture, forKey: key, cost: Int(image.size.width * image.size.height) * 4)
         return texture
     }
     static func make(_ size: CGSize, painting: (CGContext) -> Void) -> SKTexture {

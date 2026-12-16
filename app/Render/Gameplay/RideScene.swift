@@ -9,7 +9,41 @@ final class RideScene: SKScene {
     var measuring = false
     private(set) var frameSamples = [Double]()
     var isolated = false
-    var awaitingAdvance: Bool { bus.ended && onFinish != nil && playback == nil }
+    private var finished: Bool {
+        if let playback { return bus.tick >= playback.ticks }
+        return onFinish != nil ? session.finished : bus.ended
+    }
+    var awaitingAdvance: Bool { finished && onFinish != nil && playback == nil }
+    var onFastAvailable: ((Bool) -> Void)?
+    var onEntrySkipped: (() -> Void)?
+    private var fast = false
+    private var lastFastAvailable = false
+    private var pressed: CGFloat = 0
+    private var manualHint = false
+    private var canSkipTime: Bool {
+        !finished && playback == nil && !cabin.isEstablishing && session.canFastForward
+    }
+    func speed(_ held: Bool) { fast = held && canSkipTime }
+    func requestHint() { manualHint = true }
+    func snapshot() {
+        guard !isolated, playback == nil, !finished else { return }
+        session.saveSnapshot(commands, pending: pending)
+    }
+    func restorePausedRide() -> Bool {
+        guard !isolated, playback == nil, let saved = session.resumeSnapshot() else { return false }
+        commands = saved.commands
+        pending = saved.pending
+        lastInteraction = bus.tick
+        sound.setHappy(bus.happy)
+        if cabin.ready { redraw() }
+        return true
+    }
+    func clearCheckpoint() { if !isolated { session.clearSnapshot() } }
+    func pinch(_ gesture: UIPinchGestureRecognizer) {
+        guard !finished, !cabin.isEstablishing else { return }
+        if gesture.state == .began { cancelTouch() }
+        cabin.pinch(scale: gesture.scale, at: gesture.location(in: view), began: gesture.state == .began)
+    }
     private let spoken = SeatAccess()
     private var nextSpokenTick = 0
     private let session = RideSession()
@@ -59,15 +93,15 @@ final class RideScene: SKScene {
     }
     func running(_ enabled: Bool) {
         previousFrame = nil
-        if !enabled { cancelTouch() }
+        if !enabled { fast = false; cancelTouch() }
     }
     func saveProgress() {
         guard !isolated, playback == nil, bus.tick > 0 else { return }
         let replay = session.trace(commands)
         let summary = RideLog.Summary(
-            seed: bus.seed, tick: bus.tick, finished: bus.ended, counters: bus.metrics,
+            seed: bus.seed, tick: bus.tick, finished: finished, counters: bus.metrics,
             recoveryTicks: recovery, finalHash: String(bus.hash, radix: 16),
-            peakFrameMilliseconds: peakFrame, slowFrames: slowFrames)
+            peakFrameMilliseconds: peakFrame, slowFrames: slowFrames, invariantViolations: session.invariantViolations)
         RideLog.save(replay, summary: summary)
     }
     func reset(
@@ -88,6 +122,7 @@ final class RideScene: SKScene {
         recovery = [nil]; disrupted = 0; slowFrames = 0; peakFrame = 0
         voiceIndex = 0; nextVoice = 88
         endTime = nil; lastInteraction = 0
+        fast = false; lastFastAvailable = false; manualHint = false
         previousFrame = nil; accumulated = 0
         sound.setHappy(false)
         cancelTouch()
@@ -114,19 +149,29 @@ final class RideScene: SKScene {
         let span = min(0.2, dt)
         runningTime += CGFloat(span)
         if measuring && dt > 0 && frameSamples.count < 600 { frameSamples.append(dt) }
-        if let endTime, runningTime - endTime >= 1.6, playback == nil, let finish = onFinish {
+        if let endTime, runningTime - endTime >= 0.32, playback == nil, let finish = onFinish {
             self.endTime = nil
             finish(bus.stage.id, bus.metrics.happyTicks)
             return
         }
-        if !bus.ended {
+        if cabin.isEstablishing {
+            redraw()
+            return
+        }
+        if !finished {
             peakFrame = max(peakFrame, Int(min(dt, 60) * 1000))
             if dt > 0.025 { slowFrames += 1 }
-            accumulated += span
+            let rate = preferences.relax && playback == nil ? 0.7 : 1.0
+            accumulated += span * rate * (fast ? 3 : 1)
             let quantum = 1.0 / Double(Ride.hz)
-            while accumulated >= quantum && !bus.ended {
+            while accumulated >= quantum && !finished {
                 advance()
                 accumulated -= quantum
+                if fast && (bus.disruption || !canSkipTime) {
+                    fast = false
+                    accumulated = 0
+                    break
+                }
             }
         }
         redraw()
@@ -134,6 +179,19 @@ final class RideScene: SKScene {
     private func redraw() {
         if bus.tick - selectedTick > 220 && hand == nil && !UIAccessibility.isVoiceOverRunning {
             chosen = nil
+        }
+        if canSkipTime != lastFastAvailable {
+            lastFastAvailable = canSkipTime
+            onFastAvailable?(lastFastAvailable)
+        }
+        cabin.peekRider = !multi && hand == nil && runningTime - pressed >= 0.30 ? tracking?.rawValue : nil
+        cabin.hint = nil
+        if playback == nil && finger == nil && !cabin.isEstablishing && !finished,
+            let hint = session.hint(idle: bus.tick - lastInteraction, enabled: preferences.hints, requested: manualHint),
+            let from = bus.seating.seat(of: hint.rider)
+        {
+            let step = hint.level == .cause ? 1 : (hint.level == .trail ? 2 : 3)
+            cabin.hint = (step, from.raw, hint.target?.raw ?? -1)
         }
         cabin.draw(
             bus, lift: hand, focus: chosen, time: runningTime, idle: bus.tick - lastInteraction,
@@ -156,17 +214,15 @@ final class RideScene: SKScene {
             commands += pending.map { Command(tick: bus.tick + 1, event: $0) }
             lastInteraction = bus.tick
         }
-        let oldHappy = bus.happy, oldWarning = bus.warning, oldScenery = bus.upcoming
+        let oldHappy = bus.happy
         let beforeUndo = bus.metrics.undos
         session.dispatch(pending)
         pending.removeAll(keepingCapacity: true)
-        if (bus.warning != nil && oldWarning == nil) || (bus.upcoming != nil && oldScenery == nil) {
-            sound.cue(bus.warning?.isTransit == true ? "door" : "breeze")
-        }
+        sound.observe(bus)
+        if bus.disruption || !bus.lastCommits.isEmpty { manualHint = false }
         if bus.disruption {
             disrupted = bus.tick
             recovery.append(nil)
-            lastInteraction = bus.tick
             nextVoice = bus.tick + 30
             if bus.event?.isTransit == true { sound.cue("door") }
             if let rider = tracking, bus.seating.seat(of: rider) == nil { cancelTouch() }
@@ -208,7 +264,7 @@ final class RideScene: SKScene {
             }
             nextVoice = bus.tick + 361
         }
-        if bus.ended {
+        if finished {
             nextSpokenTick = 0
             endTime = runningTime
             sound.cue("door")
@@ -223,7 +279,7 @@ final class RideScene: SKScene {
     // A tap selects a passenger. A second tap, or a continuous drag, queues an exchange.
     // A quick follow-up at the original seat retracts it before the handoff.
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        if bus.ended {
+        if finished {
             if awaitingAdvance { return }
             if let endTime, runningTime - endTime > 0.9 {
                 let seed = bus.seed &+ 1
@@ -232,7 +288,15 @@ final class RideScene: SKScene {
             }
             return
         }
+        if cabin.isEstablishing {
+            cabin.skipEstablishing()
+            onEntrySkipped?()
+            return
+        }
         if playback != nil { reset(seed: 227); return }
+        manualHint = false
+        lastInteraction = bus.tick
+        pressed = runningTime
         if finger != nil || touches.count > 1 {
             multi = true
             hand = nil; tracking = nil; chosen = nil
@@ -255,7 +319,7 @@ final class RideScene: SKScene {
         else { return }
         let current = touch.location(in: cabin.root)
         if hand == nil {
-            guard current.distance(to: origin) * cabin.root.xScale >= CGFloat(Ride.liftPoints) else { return }
+            guard current.distance(to: origin) * cabin.root.xScale * cabin.zoom >= CGFloat(Ride.liftPoints) else { return }
             if preferences.haptics && Ride.haptics { onLift.impactOccurred(intensity: 0.55) }
             sound.cue("lift"); onLand.prepare()
             chosen = nil
@@ -273,7 +337,9 @@ final class RideScene: SKScene {
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard let touch = finger, touches.contains(touch) else { return }
         defer { finger = nil; hand = nil; tracking = nil; retouch = nil; multi = false }
-        guard !multi, !bus.ended else { return }
+        guard !multi, !finished else { return }
+        lastInteraction = bus.tick
+        if hand == nil && cabin.peekRider != nil { cabin.peekRider = nil; return }
         let point = touch.location(in: cabin.root)
         let target = cabin.hit(point)
         if let who = retouch {
@@ -319,8 +385,8 @@ final class RideScene: SKScene {
     }
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { cancelTouch() }
     func chooseSpoken(_ seat: SeatID) -> Bool {
-        if awaitingAdvance { return false }
-        if bus.ended { reset(seed: bus.seed &+ 1, tuning: bus.tuning, guarded: bus.commitGuard); return true }
+        if awaitingAdvance || cabin.isEstablishing { return false }
+        if finished { reset(seed: bus.seed &+ 1, tuning: bus.tuning, guarded: bus.commitGuard); return true }
         if playback != nil { reset(seed: 227); return true }
         if let source = chosen {
             if bus.seating.seat(of: source) != seat {
@@ -339,12 +405,13 @@ final class RideScene: SKScene {
     }
     func refreshAccess() { if cabin.ready { spoken.refresh(self, selected: nil) } }
     func undo() {
-        if playback == nil && !bus.ended {
+        if playback == nil && !finished && !cabin.isEstablishing {
             cancelTouch()
             pending.append(.undo)
         }
     }
     private func cancelTouch() {
+        cabin.peekRider = nil
         finger = nil; hand = nil; tracking = nil; retouch = nil; multi = false
         chosen = nil
     }

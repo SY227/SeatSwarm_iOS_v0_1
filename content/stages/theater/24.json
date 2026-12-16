@@ -2,8 +2,8 @@
   "id": 24,
   "venue": "theater",
   "title": "After the Credits",
-  "storyBeat": "afternoon",
-  "duration": 12000,
+  "storyBeat": "The lights come up on a surprise.",
+  "duration": 9000,
   "target": 80,
   "graph": {
     "seats": [
@@ -233,40 +233,34 @@
   ],
   "events": [
     {
-      "at": 1200,
-      "change": 2
+      "at": 1260,
+      "change": 2,
+      "cue": "band"
     },
     {
-      "at": 2400,
-      "change": 3
+      "at": 2520,
+      "change": 3,
+      "cue": "band"
     },
     {
-      "at": 3600,
-      "change": 6
+      "at": 3780,
+      "change": 6,
+      "cue": "fishmarket"
     },
     {
-      "at": 4800,
-      "change": 7
+      "at": 5040,
+      "change": 7,
+      "cue": "fishmarket"
     },
     {
-      "at": 6000,
-      "change": 2
+      "at": 6300,
+      "change": 2,
+      "cue": "band"
     },
     {
-      "at": 7200,
-      "change": 3
-    },
-    {
-      "at": 8400,
-      "change": 2
-    },
-    {
-      "at": 9600,
-      "change": 3
-    },
-    {
-      "at": 10800,
-      "change": 2
+      "at": 7560,
+      "change": 3,
+      "cue": "band"
     }
   ],
   "timeline": [
@@ -274,61 +268,50 @@
       "at": 0,
       "scenery": "screen",
       "side": "left",
-      "light": 59
+      "light": 59,
+      "cue": "landmark"
     },
     {
-      "at": 1200,
+      "at": 1260,
       "scenery": "screen",
       "side": "right",
-      "light": 49
+      "light": 49,
+      "cue": "landmark"
     },
     {
-      "at": 2400,
+      "at": 2520,
       "scenery": "screen",
       "side": "left",
-      "light": 42
+      "light": 42,
+      "cue": "landmark"
     },
     {
-      "at": 3600,
+      "at": 3780,
       "scenery": "screen",
       "side": "both",
-      "light": 46
+      "light": 46,
+      "cue": "landmark"
     },
     {
-      "at": 4800,
+      "at": 5040,
       "scenery": "screen",
       "side": "left",
-      "light": 50
+      "light": 50,
+      "cue": "landmark"
     },
     {
-      "at": 6000,
+      "at": 6300,
       "scenery": "screen",
       "side": "right",
-      "light": 51
+      "light": 51,
+      "cue": "landmark"
     },
     {
-      "at": 7200,
+      "at": 7560,
       "scenery": "screen",
       "side": "left",
-      "light": 59
-    },
-    {
-      "at": 8400,
-      "scenery": "screen",
-      "side": "right",
-      "light": 49
-    },
-    {
-      "at": 9600,
-      "scenery": "screen",
-      "side": "left",
-      "light": 42
-    },
-    {
-      "at": 10800,
-      "scenery": "screen",
-      "side": "right",
-      "light": 46
+      "light": 59,
+      "cue": "landmark"
     }
   ],
   "twists": [
@@ -377,5 +360,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "finale",
+  "lanterns": {
+    "gold": 80,
+    "silver": 75,
+    "moves": 10
+  }
 }

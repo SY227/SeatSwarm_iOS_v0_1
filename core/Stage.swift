@@ -2,7 +2,49 @@ public enum Venue: String, Codable, CaseIterable { case bus, cafe, theater, wedd
 public enum Side: String, Codable { case left, right, front, both, none }
 public enum Scenery: String, Codable { case landmark, nature, water, street, tunnel, wall, screen, stage }
 
+public enum WorldCue: String, Codable, CaseIterable {
+    case landmark, tunnel, glare, band, construction, horn, bakery, fishmarket, flowers
+
+    public var family: Family {
+        switch self {
+        case .landmark, .tunnel, .glare: return .view
+        case .band, .construction, .horn: return .noise
+        case .bakery, .fishmarket, .flowers: return .smell
+        }
+    }
+}
+
+extension State {
+    /// A stop and scenery can share a tick. Give the stop priority while
+    /// both are pending. This read-only forecast never advances the clock.
+    public var upcomingCue: WorldCue? {
+        if stage.isTutorial {
+            let start = 2 * Ride.hz
+            if tick >= start && tick < start + Ride.telegraphTicks { return exterior.cue }
+        }
+        if warning != nil, stage.events.indices.contains(cursor), let cue = stage.events[cursor].cue {
+            return cue
+        }
+        return upcoming?.cue
+    }
+}
+
 public struct Segment: Codable, Equatable {
+    private let signal: WorldCue?
+    private enum CodingKeys: String, CodingKey {
+        case at, scenery, side, light
+        case signal = "cue"
+    }
+    public var cue: WorldCue { signal ?? (scenery == .tunnel ? .tunnel : .landmark) }
+
+    public init(at: Int, scenery: Scenery, side: Side, light: Int, cue: WorldCue? = nil) {
+        self.at = at
+        self.scenery = scenery
+        self.side = side
+        self.light = light
+        signal = cue
+    }
+
     public let at: Int, scenery: Scenery, side: Side, light: Int
     public func visible(from seat: Side) -> Bool {
         if side == .front || side == .both { return seat != .none }
@@ -88,6 +130,10 @@ public struct SeatGraph: Decodable, Equatable {
     }()
 }
 
+public enum Lesson: String, Decodable {
+    case teach, twist, combine, challenge, finale
+}
+
 public struct LanternTargets: Decodable {
     public let silver: Int, gold: Int, moves: Int
     static let standard = LanternTargets(silver: 75, gold: 80, moves: 12)
@@ -95,6 +141,7 @@ public struct LanternTargets: Decodable {
 
 public struct StageDefinition: Decodable {
     public let lanterns: LanternTargets
+    public let lesson: Lesson
     public let isTutorial: Bool
     public var lastWaveTick: Int {
         isTutorial ? 0 : max(timeline.last?.at ?? 0, events.last?.at ?? 0)
@@ -112,6 +159,7 @@ public struct StageDefinition: Decodable {
         timeline = [Segment(at: 0, scenery: .nature, side: .both, light: 82)]
         twists = []; reserved = []; cast = Species.allCases; profiles = Species.profiles
         lanterns = .standard
+        lesson = .teach
         isTutorial = false
         fingerprint = 0
     }
@@ -122,14 +170,16 @@ public struct StageDefinition: Decodable {
         let rules: [[String]]
         let lanterns: LanternTargets?
         let tutorial: Bool?
+        let lesson: Lesson?
     }
     public init(from decoder: Decoder) throws {
         let f = try File(from: decoder)
         let targets = f.lanterns ?? .standard
-        guard (5...100).contains(targets.gold), targets.silver == targets.gold - 5,
+        guard (6...100).contains(targets.gold), targets.silver == targets.gold - 5,
             (1...128).contains(targets.moves)
         else { throw StageError.invalidRule }
         lanterns = targets
+        lesson = f.lesson ?? .teach
         isTutorial = f.tutorial ?? false
         guard (1...4096).contains(f.id), !f.title.isEmpty, !f.storyBeat.isEmpty,
             (120 * Ride.hz...310 * Ride.hz).contains(f.duration),

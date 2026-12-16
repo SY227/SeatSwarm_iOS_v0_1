@@ -2,8 +2,8 @@
   "id": 9,
   "venue": "cafe",
   "title": "The Window Table",
-  "storyBeat": "lateMorning",
-  "duration": 8640,
+  "storyBeat": "Can everyone see the boats?",
+  "duration": 10320,
   "target": 80,
   "graph": {
     "seats": [
@@ -187,46 +187,87 @@
     null,
     2
   ],
-  "events": [],
+  "events": [
+    {
+      "at": 1440,
+      "change": 3,
+      "cue": "construction"
+    },
+    {
+      "at": 4320,
+      "change": 2,
+      "cue": "construction"
+    },
+    {
+      "at": 5760,
+      "change": 3,
+      "cue": "construction"
+    },
+    {
+      "at": 7200,
+      "change": 2,
+      "cue": "construction"
+    },
+    {
+      "at": 8640,
+      "change": 3,
+      "cue": "construction"
+    }
+  ],
   "timeline": [
     {
       "at": 0,
       "scenery": "water",
       "side": "right",
-      "light": 91
+      "light": 91,
+      "cue": "bakery"
     },
     {
       "at": 1440,
       "scenery": "street",
       "side": "left",
-      "light": 99
+      "light": 99,
+      "cue": "bakery"
     },
     {
       "at": 2880,
       "scenery": "landmark",
       "side": "right",
-      "light": 89
+      "light": 89,
+      "cue": "bakery"
     },
     {
       "at": 4320,
       "scenery": "water",
       "side": "left",
-      "light": 82
+      "light": 82,
+      "cue": "bakery"
     },
     {
       "at": 5760,
       "scenery": "street",
       "side": "right",
-      "light": 86
+      "light": 86,
+      "cue": "bakery"
     },
     {
       "at": 7200,
       "scenery": "landmark",
       "side": "left",
-      "light": 90
+      "light": 90,
+      "cue": "bakery"
+    },
+    {
+      "at": 8640,
+      "scenery": "water",
+      "side": "right",
+      "light": 91,
+      "cue": "bakery"
     }
   ],
-  "twists": [],
+  "twists": [
+    "scent"
+  ],
   "reserved": [],
   "cast": [
     0,
@@ -262,5 +303,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "teach",
+  "lanterns": {
+    "gold": 80,
+    "silver": 75,
+    "moves": 12
+  }
 }

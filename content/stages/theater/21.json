@@ -2,8 +2,8 @@
   "id": 21,
   "venue": "theater",
   "title": "The Overture",
-  "storyBeat": "afternoon",
-  "duration": 9600,
+  "storyBeat": "Owl wasn’t ready for the drums.",
+  "duration": 8100,
   "target": 80,
   "graph": {
     "seats": [
@@ -218,47 +218,44 @@
     ]
   },
   "initial": [
-    4,
-    null,
-    7,
-    null,
-    0,
-    1,
-    2,
     3,
-    5,
+    0,
     null,
     6,
-    null
+    null,
+    4,
+    7,
+    2,
+    null,
+    5,
+    null,
+    1
   ],
   "events": [
     {
       "at": 1200,
-      "change": 3
+      "change": 2,
+      "cue": "band"
     },
     {
       "at": 2400,
-      "change": 2
+      "change": 3,
+      "cue": "band"
     },
     {
       "at": 3600,
-      "change": 4
+      "change": 4,
+      "cue": "landmark"
     },
     {
       "at": 4800,
-      "change": 5
-    },
-    {
-      "at": 6000,
-      "change": 3
+      "change": 5,
+      "cue": "landmark"
     },
     {
       "at": 7200,
-      "change": 2
-    },
-    {
-      "at": 8400,
-      "change": 3
+      "change": 2,
+      "cue": "band"
     }
   ],
   "timeline": [
@@ -266,49 +263,50 @@
       "at": 0,
       "scenery": "screen",
       "side": "right",
-      "light": 46
+      "light": 46,
+      "cue": "landmark"
     },
     {
       "at": 1200,
       "scenery": "screen",
       "side": "left",
-      "light": 50
+      "light": 50,
+      "cue": "landmark"
     },
     {
       "at": 2400,
       "scenery": "screen",
       "side": "right",
-      "light": 51
+      "light": 51,
+      "cue": "landmark"
     },
     {
       "at": 3600,
       "scenery": "screen",
       "side": "both",
-      "light": 59
+      "light": 59,
+      "cue": "landmark"
     },
     {
       "at": 4800,
       "scenery": "screen",
       "side": "right",
-      "light": 49
+      "light": 49,
+      "cue": "landmark"
     },
     {
       "at": 6000,
       "scenery": "screen",
       "side": "left",
-      "light": 42
+      "light": 42,
+      "cue": "landmark"
     },
     {
       "at": 7200,
       "scenery": "screen",
       "side": "right",
-      "light": 46
-    },
-    {
-      "at": 8400,
-      "scenery": "screen",
-      "side": "left",
-      "light": 50
+      "light": 46,
+      "cue": "landmark"
     }
   ],
   "twists": [
@@ -354,5 +352,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "combine",
+  "lanterns": {
+    "gold": 80,
+    "silver": 75,
+    "moves": 9
+  }
 }

@@ -2,8 +2,8 @@
   "id": 28,
   "venue": "wedding",
   "title": "A Dance for Two",
-  "storyBeat": "goldenHour",
-  "duration": 8400,
+  "storyBeat": "Two left feet find the beat.",
+  "duration": 11220,
   "target": 80,
   "graph": {
     "seats": [
@@ -189,28 +189,34 @@
   ],
   "events": [
     {
-      "at": 1200,
-      "change": 2
+      "at": 1560,
+      "change": 2,
+      "cue": "band"
     },
     {
-      "at": 2400,
-      "change": 3
+      "at": 3120,
+      "change": 3,
+      "cue": "band"
     },
     {
-      "at": 3600,
-      "change": 2
+      "at": 4680,
+      "change": 2,
+      "cue": "band"
     },
     {
-      "at": 4800,
-      "change": 3
+      "at": 6240,
+      "change": 3,
+      "cue": "band"
     },
     {
-      "at": 6000,
-      "change": 2
+      "at": 7800,
+      "change": 2,
+      "cue": "band"
     },
     {
-      "at": 7200,
-      "change": 3
+      "at": 9360,
+      "change": 3,
+      "cue": "band"
     }
   ],
   "timeline": [
@@ -218,43 +224,50 @@
       "at": 0,
       "scenery": "landmark",
       "side": "left",
-      "light": 69
+      "light": 69,
+      "cue": "flowers"
     },
     {
-      "at": 1200,
+      "at": 1560,
       "scenery": "nature",
       "side": "right",
-      "light": 73
+      "light": 73,
+      "cue": "flowers"
     },
     {
-      "at": 2400,
+      "at": 3120,
       "scenery": "landmark",
       "side": "left",
-      "light": 77
+      "light": 77,
+      "cue": "flowers"
     },
     {
-      "at": 3600,
+      "at": 4680,
       "scenery": "nature",
       "side": "right",
-      "light": 78
+      "light": 78,
+      "cue": "flowers"
     },
     {
-      "at": 4800,
+      "at": 6240,
       "scenery": "landmark",
       "side": "left",
-      "light": 86
+      "light": 86,
+      "cue": "flowers"
     },
     {
-      "at": 6000,
+      "at": 7800,
       "scenery": "nature",
       "side": "right",
-      "light": 76
+      "light": 76,
+      "cue": "flowers"
     },
     {
-      "at": 7200,
+      "at": 9360,
       "scenery": "landmark",
       "side": "left",
-      "light": 69
+      "light": 69,
+      "cue": "flowers"
     }
   ],
   "twists": [
@@ -297,5 +310,11 @@
     [
       "nearGroup"
     ]
-  ]
+  ],
+  "lesson": "twist",
+  "lanterns": {
+    "gold": 76,
+    "silver": 71,
+    "moves": 15
+  }
 }

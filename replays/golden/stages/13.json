@@ -100,34 +100,12 @@
         }
       },
       "tick" : 7320
-    },
-    {
-      "event" : {
-        "drop" : {
-          "_0" : 0,
-          "_1" : {
-            "raw" : 10
-          }
-        }
-      },
-      "tick" : 8460
-    },
-    {
-      "event" : {
-        "drop" : {
-          "_0" : 2,
-          "_1" : {
-            "raw" : 10
-          }
-        }
-      },
-      "tick" : 8520
     }
   ],
   "seed" : 227,
-  "stageHash" : 13266844384628272609,
+  "stageHash" : 16158380044574324314,
   "stageId" : 13,
-  "ticks" : 9600,
+  "ticks" : 8100,
   "tuning" : {
     "animTicks" : 24,
     "append" : false,

@@ -2,7 +2,7 @@
   "id": 48,
   "venue": "concert",
   "title": "The Lantern Festival",
-  "storyBeat": "night",
+  "storyBeat": "A hundred lanterns light the way.",
   "duration": 12000,
   "target": 80,
   "graph": {
@@ -220,55 +220,49 @@
     ]
   },
   "initial": [
-    0,
+    7,
+    3,
+    2,
+    null,
+    4,
     5,
     1,
     null,
-    4,
-    2,
     null,
-    null,
-    null,
+    0,
     6,
-    3,
-    7
+    null
   ],
   "events": [
     {
-      "at": 1200,
-      "change": 2
+      "at": 2640,
+      "change": 3,
+      "cue": "band"
     },
     {
-      "at": 2400,
-      "change": 3
+      "at": 3960,
+      "change": 2,
+      "cue": "band"
     },
     {
-      "at": 3600,
-      "change": 2
+      "at": 5280,
+      "change": 3,
+      "cue": "band"
     },
     {
-      "at": 4800,
-      "change": 3
+      "at": 6600,
+      "change": 2,
+      "cue": "band"
     },
     {
-      "at": 6000,
-      "change": 2
+      "at": 7920,
+      "change": 3,
+      "cue": "band"
     },
     {
-      "at": 7200,
-      "change": 3
-    },
-    {
-      "at": 8400,
-      "change": 2
-    },
-    {
-      "at": 9600,
-      "change": 3
-    },
-    {
-      "at": 10800,
-      "change": 2
+      "at": 10560,
+      "change": 2,
+      "cue": "band"
     }
   ],
   "timeline": [
@@ -276,61 +270,64 @@
       "at": 0,
       "scenery": "stage",
       "side": "left",
-      "light": 44
+      "light": 44,
+      "cue": "landmark"
     },
     {
-      "at": 1200,
+      "at": 1320,
       "scenery": "stage",
       "side": "right",
-      "light": 34
+      "light": 34,
+      "cue": "landmark"
     },
     {
-      "at": 2400,
+      "at": 2640,
       "scenery": "stage",
       "side": "left",
-      "light": 27
+      "light": 27,
+      "cue": "landmark"
     },
     {
-      "at": 3600,
+      "at": 3960,
       "scenery": "stage",
       "side": "right",
-      "light": 31
+      "light": 31,
+      "cue": "landmark"
     },
     {
-      "at": 4800,
+      "at": 5280,
       "scenery": "stage",
       "side": "left",
-      "light": 35
+      "light": 35,
+      "cue": "landmark"
     },
     {
-      "at": 6000,
+      "at": 6600,
       "scenery": "stage",
       "side": "right",
-      "light": 68
+      "light": 68,
+      "cue": "landmark"
     },
     {
-      "at": 7200,
+      "at": 7920,
       "scenery": "stage",
       "side": "left",
-      "light": 76
+      "light": 76,
+      "cue": "landmark"
     },
     {
-      "at": 8400,
+      "at": 9240,
       "scenery": "stage",
       "side": "right",
-      "light": 66
+      "light": 66,
+      "cue": "landmark"
     },
     {
-      "at": 9600,
+      "at": 10560,
       "scenery": "stage",
       "side": "left",
-      "light": 59
-    },
-    {
-      "at": 10800,
-      "scenery": "stage",
-      "side": "right",
-      "light": 63
+      "light": 59,
+      "cue": "landmark"
     }
   ],
   "twists": [
@@ -338,8 +335,7 @@
     "speakers"
   ],
   "reserved": [
-    8,
-    3
+    8
   ],
   "cast": [
     0,
@@ -378,5 +374,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "finale",
+  "lanterns": {
+    "gold": 74,
+    "silver": 69,
+    "moves": 17
+  }
 }

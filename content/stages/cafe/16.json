@@ -2,8 +2,8 @@
   "id": 16,
   "venue": "cafe",
   "title": "The Matinee Bell",
-  "storyBeat": "lateMorning",
-  "duration": 12000,
+  "storyBeat": "Quick, the film is starting!",
+  "duration": 8100,
   "target": 80,
   "graph": {
     "seats": [
@@ -190,39 +190,33 @@
   "events": [
     {
       "at": 1200,
-      "change": 2
+      "change": 2,
+      "cue": "construction"
     },
     {
       "at": 2400,
-      "change": 3
+      "change": 3,
+      "cue": "construction"
     },
     {
       "at": 3600,
-      "change": 6
+      "change": 6,
+      "cue": "fishmarket"
     },
     {
       "at": 4800,
-      "change": 7
+      "change": 7,
+      "cue": "fishmarket"
     },
     {
       "at": 6000,
-      "change": 2
+      "change": 2,
+      "cue": "construction"
     },
     {
       "at": 7200,
-      "change": 3
-    },
-    {
-      "at": 8400,
-      "change": 2
-    },
-    {
-      "at": 9600,
-      "change": 3
-    },
-    {
-      "at": 10800,
-      "change": 2
+      "change": 3,
+      "cue": "construction"
     }
   ],
   "timeline": [
@@ -230,61 +224,50 @@
       "at": 0,
       "scenery": "street",
       "side": "left",
-      "light": 99
+      "light": 99,
+      "cue": "bakery"
     },
     {
       "at": 1200,
       "scenery": "landmark",
       "side": "right",
-      "light": 89
+      "light": 89,
+      "cue": "bakery"
     },
     {
       "at": 2400,
       "scenery": "water",
       "side": "left",
-      "light": 82
+      "light": 82,
+      "cue": "bakery"
     },
     {
       "at": 3600,
       "scenery": "street",
       "side": "both",
-      "light": 86
+      "light": 86,
+      "cue": "bakery"
     },
     {
       "at": 4800,
       "scenery": "landmark",
       "side": "left",
-      "light": 90
+      "light": 90,
+      "cue": "bakery"
     },
     {
       "at": 6000,
       "scenery": "water",
       "side": "right",
-      "light": 91
+      "light": 91,
+      "cue": "bakery"
     },
     {
       "at": 7200,
       "scenery": "street",
       "side": "left",
-      "light": 99
-    },
-    {
-      "at": 8400,
-      "scenery": "landmark",
-      "side": "right",
-      "light": 89
-    },
-    {
-      "at": 9600,
-      "scenery": "water",
-      "side": "left",
-      "light": 82
-    },
-    {
-      "at": 10800,
-      "scenery": "street",
-      "side": "right",
-      "light": 86
+      "light": 99,
+      "cue": "bakery"
     }
   ],
   "twists": [
@@ -333,5 +316,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "finale",
+  "lanterns": {
+    "gold": 80,
+    "silver": 75,
+    "moves": 9
+  }
 }

@@ -27,6 +27,7 @@ final class WindowDelegate: UIResponder, UIWindowSceneDelegate {
         window.makeKeyAndVisible()
     }
     func sceneDidBecomeActive(_ scene: UIScene) { controller?.setRunning(true) }
-    func sceneWillResignActive(_ scene: UIScene) { controller?.setRunning(false) }
-    func sceneDidEnterBackground(_ scene: UIScene) { controller?.game.saveProgress() }
+    func sceneWillResignActive(_ scene: UIScene) { controller?.checkpoint(); controller?.setRunning(false) }
+    func sceneDidDisconnect(_ scene: UIScene) { controller?.checkpoint() }
+    func sceneDidEnterBackground(_ scene: UIScene) { controller?.checkpoint() }
 }

@@ -4,6 +4,13 @@ import UIKit
 /// This entire view is detached before a playable room is presented.
 final class StoryControls: UIView {
     var select: ((FlowEvent) -> Void)?
+    var unlock: (() -> Void)? { didSet { refreshStore() } }
+    var restore: (() -> Void)? { didSet { refreshStore() } }
+    var unlocked = false { didSet { refreshStore() } }
+
+    private func refreshStore() {
+        if page == .settings && !subviews.isEmpty { rebuild() }
+    }
     private let page: AppScreen
     private let journey: Journey
     private let stages: [StageDefinition]
@@ -150,17 +157,14 @@ final class StoryControls: UIView {
         let y = mid + 12 * u
         _ = button(
             CGRect(x: center - buttonWidth / 2, y: y, width: buttonWidth, height: height),
-            hasSave ? "Continue" : "Journey map", hasSave ? "play.fill" : "map.fill", honey, night, 20 * u
+            "Play", "play.fill", honey, night, 20 * u
         ) { [weak self] in
-            self?.select?(hasSave ? .resume : .journey)
+            self?.select?(hasSave ? .resume : .begin)
         }
-        if hasSave {
-            _ = button(
-                CGRect(
-                    x: center - buttonWidth / 2, y: y + height + 11 * u, width: buttonWidth, height: height),
-                "Journey map", "map.fill", night.withAlphaComponent(0.87), cream, 18 * u
-            ) { [weak self] in self?.select?(.journey) }
-        }
+        _ = button(
+            CGRect(x: center - buttonWidth / 2, y: y + height + 11 * u, width: buttonWidth, height: height),
+            "Journey map", "map.fill", night.withAlphaComponent(0.87), cream, 18 * u
+        ) { [weak self] in self?.select?(.journey) }
         let diameter = max(44, 46 * u)
         let gear = button(
             CGRect(
@@ -187,18 +191,19 @@ final class StoryControls: UIView {
 
     private func settings() {
         let u = unit
-        fade(
-            bounds, [night, night.withAlphaComponent(0.88), night.withAlphaComponent(0.24)], horizontal: true)
+        fade(bounds, [night, night.withAlphaComponent(0.83), night.withAlphaComponent(0.76)], horizontal: true)
         heading("Settings")
-        let left = safe.minX + 34 * u
-        let width = min(safe.width * 0.65, 350 * u)
-        let top = safe.minY + 72 * u
-        let row = min(58 * u, (safe.height - 122 * u) / 4)
+        let margin = min(36 * u, safe.width * 0.05)
+        let width = (safe.width - 4 * margin) / 2
+        let top = safe.minY + max(64, 72 * u)
+        let row = min(58 * u, (safe.height - max(64, 72 * u) - max(78, 98 * u)) / 3)
         let rows: [(String, WritableKeyPath<Preferences, Bool>)] = [
-            ("Sound", \.sound), ("Music", \.music), ("Haptics", \.haptics), ("Reduce Motion", \.reduced),
+            ("Sound", \.sound), ("Music", \.music), ("Haptics", \.haptics),
+            ("Reduce Motion", \.reduced), ("Hints", \.hints), ("Relax · 30% slower", \.relax),
         ]
         for (index, entry) in rows.enumerated() {
-            let y = top + CGFloat(index) * row
+            let left = safe.minX + margin + CGFloat(index / 3) * (width + 2 * margin)
+            let y = top + CGFloat(index % 3) * row
             let key = entry.1
             label(
                 entry.0, CGRect(x: left, y: y, width: width - 64, height: row), 21 * u, .semibold, cream,
@@ -219,10 +224,55 @@ final class StoryControls: UIView {
             rule.backgroundColor = cream.withAlphaComponent(0.22)
             addSubview(rule)
         }
+        let left = safe.minX + margin
+        let buttons = top + row * 3 + 6 * u
         label(
-            "Two fingers  ·  Tap to undo, swipe down for the map",
-            CGRect(x: left, y: top + row * 4 + 3 * u, width: width + 30 * u, height: 39 * u), 14 * u, .medium,
+            "Tap with two fingers to undo. Pinch to zoom. Tap the ticket to pause.",
+            CGRect(x: left, y: buttons, width: safe.width - margin * 2, height: 26 * u), 15 * u, .medium,
             cream, align: .left)
+        let y = buttons + 29 * u
+        let height = max(44, 48 * u)
+        if unlock != nil && !unlocked {
+            _ = button(
+                CGRect(x: left, y: y, width: width, height: height),
+                "Unlock all stops", "lock.open.fill", honey, night, 17 * u
+            ) { [weak self] in self?.unlock?() }
+        }
+        if unlocked && restore != nil {
+            label(
+                "Full journey purchased", CGRect(x: left, y: y, width: width, height: height), 17 * u, .bold,
+                mint, align: .left)
+        }
+        if restore != nil {
+            _ = button(
+                CGRect(x: safe.maxX - margin - width, y: y, width: width, height: height),
+                "Restore purchases", "arrow.clockwise", night, cream, 17 * u
+            ) { [weak self] in self?.restore?() }
+        }
+    }
+
+    private func goal() {
+        let u = unit
+        let count = journey.totalLanterns
+        let met = count >= Journey.lanternGoal
+        let finished = !stages.isEmpty && journey.completed == stages.count
+        let width = min(277 * u, safe.width * 0.39)
+        let rect = CGRect(
+            x: safe.minX + safe.width * 0.76 - width, y: safe.minY + 11 * u,
+            width: width, height: max(44, 46 * u))
+        let total = "\(count) / \(Journey.campaignLength * 3)"
+        let target = met ? "Lantern Night" : "Goal \(Journey.lanternGoal)"
+        let key = button(
+            rect, total + "  ·  " + target, finished ? "play.fill" : "sparkles",
+            night.withAlphaComponent(0.88), met ? mint : honey, 16 * u
+        ) { [weak self] in self?.select?(.watchEnding) }
+        key.accessibilityLabel = "\(count) lanterns. Collect 100 for Lantern Night."
+        if finished {
+            key.accessibilityHint = "Watch the ending"
+        } else {
+            key.accessibilityTraits = .staticText
+            key.isUserInteractionEnabled = false
+        }
     }
 
     private func map() {
@@ -261,10 +311,12 @@ final class StoryControls: UIView {
         }
         addSubview(field)
         heading("Journey map")
+        goal()
         for (i, v) in venues.enumerated() {
-            let start = stages.first { $0.venue == v }?.id ?? 1
+            let stops = stages.filter { $0.venue == v }
+            let earned = stops.reduce(0) { $0 + journey.lanterns(for: $1.id) }
             let chosen = selected == v
-            let unlocked = journey.unlocked(start)
+            let unlocked = stops.contains { journey.unlocked($0.id) }
             let mark = points[i]
             let diameter = max(44, (chosen ? 60 : 47) * u)
             let key = button(
@@ -275,10 +327,11 @@ final class StoryControls: UIView {
                 self?.selected = v
                 self?.rebuild()
             }
-            key.accessibilityLabel = names[i] + (unlocked ? "" : ", locked")
+            key.accessibilityLabel = names[i] + (unlocked ? ", \(earned) lanterns" : ", locked")
+            key.isEnabled = !stops.isEmpty
             if chosen { key.accessibilityTraits.insert(.selected) }
             key.layer.borderWidth = (chosen ? 3 : 2) * u
-            if journey.completed >= start {
+            if !stops.isEmpty && stops.allSatisfy({ journey.lanterns(for: $0.id) > 0 }) {
                 let badge = UIImageView(image: UIImage(systemName: "checkmark.circle.fill"))
                 badge.tintColor = mint
                 badge.backgroundColor = night
@@ -292,13 +345,16 @@ final class StoryControls: UIView {
         let options = stages.filter { $0.venue == selected }
         let span = min(safe.width - 16 * u, 630 * u)
         let startX = safe.midX - span / 2
+        let earned = options.reduce(0) { $0 + journey.lanterns(for: $1.id) }
+        let title = names[index] + "   ·   \(earned) / \(options.count * 3)"
         label(
-            names[index], CGRect(x: startX, y: rail - 35 * u, width: span, height: 34 * u), 24 * u, .bold,
+            title, CGRect(x: startX, y: rail - 35 * u, width: span, height: 34 * u), 24 * u, .bold,
             cream, serif: true)
         let slot = span / CGFloat(max(1, options.count))
         for (i, stage) in options.enumerated() {
             let x = startX + (CGFloat(i) + 0.5) * slot
-            let complete = stage.id <= journey.completed
+            let earned = journey.lanterns(for: stage.id)
+            let complete = earned > 0
             let available = journey.unlocked(stage.id)
             let id = stage.id
             let radius = max(44, 48 * u)
@@ -307,8 +363,8 @@ final class StoryControls: UIView {
                 available ? "" : "lock.fill", available ? (complete ? night : honey) : night,
                 cream.withAlphaComponent(0.5), 16 * u
             ) { [weak self] in self?.select?(.play(id)) }
-            key.accessibilityLabel =
-                "\(id). \(stage.title)" + (available ? (complete ? ", completed" : "") : ", locked")
+            let detail = complete ? ", \(earned) of 3 lanterns" : ""
+            key.accessibilityLabel = "\(id). \(stage.title)" + (available ? detail : ", locked")
             key.isEnabled = available
             key.alpha = available ? 1 : 0.88
             if !available {
@@ -320,13 +376,19 @@ final class StoryControls: UIView {
                 key.configuration = design
             }
             if complete {
-                let lamp = UIImageView(image: UIImage(named: "Assets/Props/Lantern.png"))
-                lamp.frame = key.bounds.insetBy(dx: 4 * u, dy: -2 * u)
-                lamp.contentMode = .scaleAspectFit
-                key.addSubview(lamp)
+                let lamp = UIImage(named: "Assets/Props/Lantern.png")
+                for offset in 0..<3 {
+                    let token = UIImageView(image: lamp)
+                    let x = radius * (0.18 + CGFloat(offset) * 0.22)
+                    token.frame = CGRect(x: x, y: radius * 0.52, width: radius * 0.2, height: radius * 0.31)
+                    token.contentMode = .scaleAspectFit
+                    token.alpha = offset < earned ? 1 : 0.22
+                    key.addSubview(token)
+                }
             }
             if available {
                 let number = UILabel(frame: key.bounds)
+                if complete { number.center.y = radius * 0.32 }
                 number.textAlignment = .center
                 number.textColor = complete ? cream : night
                 number.text = String(id)

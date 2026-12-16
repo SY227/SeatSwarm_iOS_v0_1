@@ -3,50 +3,6 @@ import UIKit
 
 /// Vector accents for the landscape. These are rasterized once in artwork points.
 enum ScenicArt {
-    /// Coordinates are traced along the inside of the glass on the painted frame.
-    /// Cutting out the hanging straps keeps them in front of the moving landscape.
-    static let shuttleGlass = Art.make(Art.size) { c in
-        let b = Brush(c: c)
-        c.setFillColor(UIColor.white.cgColor)
-        c.move(to: CGPoint(x: 366, y: 161))
-        c.addQuadCurve(to: CGPoint(x: 404, y: 121), control: CGPoint(x: 370, y: 125))
-        c.addQuadCurve(to: CGPoint(x: 462, y: 116), control: CGPoint(x: 441, y: 153))
-        c.addQuadCurve(to: CGPoint(x: 658, y: 108), control: CGPoint(x: 542, y: 110))
-        c.addCurve(
-            to: CGPoint(x: 716, y: 107), control1: CGPoint(x: 665, y: 143), control2: CGPoint(x: 714, y: 143))
-        c.addLine(to: CGPoint(x: 898, y: 105))
-        c.addCurve(
-            to: CGPoint(x: 959, y: 105), control1: CGPoint(x: 901, y: 142), control2: CGPoint(x: 957, y: 143))
-        c.addLine(to: CGPoint(x: 1140, y: 107))
-        c.addCurve(
-            to: CGPoint(x: 1201, y: 109), control1: CGPoint(x: 1142, y: 142),
-            control2: CGPoint(x: 1194, y: 144))
-        c.addLine(to: CGPoint(x: 1390, y: 116))
-        c.addQuadCurve(to: CGPoint(x: 1450, y: 123), control: CGPoint(x: 1417, y: 153))
-        c.addQuadCurve(to: CGPoint(x: 1481, y: 162), control: CGPoint(x: 1479, y: 128))
-        c.addLine(to: CGPoint(x: 1481, y: 247))
-        c.addQuadCurve(to: CGPoint(x: 1450, y: 281), control: CGPoint(x: 1482, y: 280))
-        c.addLine(to: CGPoint(x: 393, y: 281))
-        c.addQuadCurve(to: CGPoint(x: 365, y: 248), control: CGPoint(x: 365, y: 282))
-        c.fillPath()
-        for corners in [
-            [(0, 74), (40, 85), (51, 105), (51, 155), (0, 147)],
-            [(0, 171), (51, 181), (51, 439), (46, 454), (0, 478)],
-            [(101, 116), (110, 104), (176, 123), (187, 137), (187, 181), (101, 167)],
-            [(101, 188), (187, 202), (187, 383), (180, 396), (101, 436)],
-            [(222, 143), (230, 139), (276, 153), (280, 165), (280, 199), (222, 191)],
-            [(222, 211), (280, 218), (280, 347), (271, 358), (222, 380)],
-            [(1568, 164), (1573, 155), (1610, 145), (1615, 151), (1615, 196), (1568, 201)],
-            [(1568, 220), (1615, 214), (1615, 370), (1570, 351)],
-            [(1648, 149), (1656, 136), (1687, 128), (1687, 187), (1648, 193)],
-            [(1648, 213), (1687, 206), (1687, 407), (1649, 388)],
-            [(1749, 157), (1756, 144), (1769, 146), (1774, 159), (1774, 446), (1768, 457), (1750, 446)],
-            [(1818, 146), (1825, 136), (1839, 133), (1849, 148), (1849, 477), (1841, 491), (1820, 478)],
-        ] {
-            b.shape(0xFFFFFF, corners)
-        }
-    }
-
     static let bird = Art.make(CGSize(width: 64, height: 24)) { c in
         c.setFillColor(UIColor.white.cgColor)
         c.move(to: CGPoint(x: 0, y: 3))
@@ -230,5 +186,152 @@ private struct Brush {
             if i == 0 { c.move(to: point) } else { c.addLine(to: point) }
         }
         c.fillPath()
+    }
+}
+
+extension ScenicArt {
+    /// Exhaustive binding means a newly introduced cue cannot silently ship
+    /// invisible. The same cue is used by the audio director.
+    static func binding(_ cue: WorldCue, for scenery: Scenery) -> SKTexture {
+        switch cue {
+        case .landmark: return feature(scenery)
+        case .tunnel: return tunnel
+        case .glare: return sun
+        case .band: return band
+        case .construction: return digger
+        case .horn: return horn
+        case .bakery: return bakery
+        case .fishmarket: return fish
+        case .flowers: return flowers
+        }
+    }
+
+    static let blockedPane = Art.make(CGSize(width: 274, height: 320)) { c in
+        let glass = UIBezierPath(roundedRect: CGRect(x: 0, y: 0, width: 274, height: 320), cornerRadius: 30)
+        glass.addClip()
+        c.setFillColor(Art.shadow.withAlphaComponent(0.67).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: 274, height: 320))
+        c.setStrokeColor(Art.gold.withAlphaComponent(0.67).cgColor)
+        c.setLineWidth(11)
+        for x in stride(from: -320, through: 310, by: 50) {
+            c.move(to: CGPoint(x: x, y: 320))
+            c.addLine(to: CGPoint(x: x + 320, y: 0))
+        }
+        c.strokePath()
+    }
+
+    static let shelter = Art.make(CGSize(width: 320, height: 240)) { c in
+        let b = Brush(c: c)
+        for x in [44, 252] {
+            b.box(0x63372F, x, 40, 22, 198)
+            b.box(0xE8A64D, x, 40, 9, 184)
+        }
+        b.shape(0xA33D2D, [(0, 65), (48, 8), (275, 8), (320, 65)])
+        b.box(0xFFD785, 0, 57, 320, 16)
+        b.box(0x653636, 36, 170, 245, 18)
+        b.box(0xDF914B, 36, 166, 245, 12)
+        for x in [83, 204] { b.box(0x63372F, x, 185, 15, 45) }
+    }
+
+    static let sun = Art.make(CGSize(width: 320, height: 240)) { c in
+        let b = Brush(c: c)
+        for i in 0..<12 {
+            let angle = CGFloat(i) * .pi / 6
+            let x = 149 + Int(102 * cos(angle))
+            let y = 109 + Int(102 * sin(angle))
+            b.oval(0xFFCF47, x, y, 22, 22)
+        }
+        b.oval(0xD97935, 77, 37, 166, 166)
+        b.oval(0xFFD970, 82, 42, 156, 156)
+        b.oval(0xFFFFAB, 107, 54, 112, 119)
+    }
+
+    static let flowers = Art.make(CGSize(width: 320, height: 140)) { c in
+        let b = Brush(c: c)
+        for i in 0..<37 {
+            let x = i * 101 % 275
+            let y = 20 + i * 131 % 80
+            b.oval(i.isMultiple(of: 3) ? 0x42724F : 0x86AA55, x, y, 45, 67)
+            let petal = [0xFF986E, 0xFFFCD2, 0xFFC769][i % 3]
+            for j in 0..<5 {
+                let angle = CGFloat(j) * 2 * .pi / 5
+                b.oval(petal, x + 12 + Int(11 * cos(angle)), y + Int(11 * sin(angle)), 17, 17)
+            }
+            b.oval(0xCF612F, x + 15, y + 3, 11, 11)
+        }
+    }
+
+    static let bakery = cart(fish: false)
+    static let fish = cart(fish: true)
+
+    private static func cart(fish: Bool) -> SKTexture {
+        Art.make(CGSize(width: 320, height: 240)) { c in
+            let b = Brush(c: c)
+            let trim = fish ? 0x428DA8 : 0xCD5037
+            for x in [43, 243] {
+                b.box(0x61332E, x, 37, 21, 167)
+                b.oval(0x423039, x - 19, 179, 60, 60)
+                b.oval(0xFFD076, x - 4, 194, 30, 30)
+            }
+            b.box(0x6F3F30, 19, 131, 279, 66)
+            b.box(trim, 23, 135, 270, 51)
+            b.box(0xFFD367, 20, 145, 277, 7)
+            for i in 0..<9 {
+                let color = i.isMultiple(of: 2) ? trim : 0xFFF4CA
+                b.box(color, 7 + 34 * i, 13, 34, 46)
+                b.oval(color, 7 + 34 * i, 40, 34, 35)
+            }
+            for i in 0..<3 {
+                let x = i * 74 + 51
+                if fish {
+                    b.oval(0x88DCDF, x, 100, 54, 28)
+                    b.oval(0x482F34, x + 12, 106, 7, 7)
+                    b.shape(0x8ACEE3, [(x + 46, 114), (x + 69, 93), (x + 69, 133)])
+                } else {
+                    b.oval(0xF7B442, x, 90, 65, 45)
+                    for j in 0..<3 { b.oval(0xFFE7A5, x + 14 + 14 * j, 96, 6, 22) }
+                }
+            }
+        }
+    }
+
+    static let digger = Art.make(CGSize(width: 320, height: 240)) { c in
+        let b = Brush(c: c)
+        b.box(0x623733, 40, 176, 202, 42)
+        for x in [49, 120, 187] {
+            b.oval(0x40323D, x - 8, 173, 58, 58)
+            b.oval(0xDCA34F, x + 7, 188, 28, 28)
+        }
+        b.box(0xE99427, 41, 69, 137, 110)
+        b.box(0x354458, 49, 77, 119, 71)
+        b.box(0x70ADC6, 52, 82, 105, 48)
+        b.box(0xFFD559, 23, 144, 196, 31)
+        b.shape(0xED9C2C, [(179, 134), (223, 21), (262, 21), (309, 167), (288, 167), (241, 58), (213, 146)])
+        b.oval(0x613838, 221, 16, 40, 40)
+        b.oval(0xFFD664, 232, 27, 18, 18)
+        b.shape(0x624345, [(264, 165), (318, 165), (313, 225), (231, 225)])
+    }
+
+    static let horn = Art.make(CGSize(width: 320, height: 240)) { c in
+        let b = Brush(c: c)
+        b.shape(0x9D563E, [(10, 94), (140, 89), (224, 32), (224, 208), (140, 152), (10, 148)])
+        b.shape(0xFFC551, [(14, 99), (144, 95), (222, 38), (222, 196), (144, 143), (14, 141)])
+        b.oval(0xF9D381, 184, 21, 74, 198)
+        b.oval(0x724039, 194, 31, 54, 178)
+        b.oval(0x452731, 199, 54, 42, 133)
+        for x in [278, 300] { b.oval(0xFFEEAB, x, 79, 14, 82) }
+    }
+
+    static let band = Art.make(CGSize(width: 320, height: 240)) { c in
+        let b = Brush(c: c)
+        for x in [26, 164] {
+            b.box(0x532A37, x, 24, 131, 202)
+            b.box(0xAE5946, x + 6, 30, 119, 191)
+            for y in [34, 122] {
+                b.oval(0x492838, x + 20, y, 91, 91)
+                b.oval(0x774343, x + 34, y + 14, 63, 63)
+                b.oval(0xFFD982, x + 47, y + 27, 37, 37)
+            }
+        }
     }
 }

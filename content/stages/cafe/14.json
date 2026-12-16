@@ -2,8 +2,8 @@
   "id": 14,
   "venue": "cafe",
   "title": "The Tea Tray",
-  "storyBeat": "lateMorning",
-  "duration": 9600,
+  "storyBeat": "Six cups and eight eager paws.",
+  "duration": 9900,
   "target": 80,
   "graph": {
     "seats": [
@@ -174,47 +174,49 @@
     ]
   },
   "initial": [
-    1,
-    0,
+    4,
+    null,
     3,
+    null,
     2,
-    null,
-    null,
-    5,
+    1,
     6,
+    0,
+    5,
+    null,
     7,
-    null,
-    null,
-    4
+    null
   ],
   "events": [
     {
-      "at": 1200,
-      "change": 2
+      "at": 1380,
+      "change": 2,
+      "cue": "construction"
     },
     {
-      "at": 2400,
-      "change": 3
+      "at": 2760,
+      "change": 3,
+      "cue": "construction"
     },
     {
-      "at": 3600,
-      "change": 6
+      "at": 4140,
+      "change": 6,
+      "cue": "fishmarket"
     },
     {
-      "at": 4800,
-      "change": 7
+      "at": 5520,
+      "change": 7,
+      "cue": "fishmarket"
     },
     {
-      "at": 6000,
-      "change": 2
+      "at": 6900,
+      "change": 2,
+      "cue": "construction"
     },
     {
-      "at": 7200,
-      "change": 3
-    },
-    {
-      "at": 8400,
-      "change": 2
+      "at": 8280,
+      "change": 3,
+      "cue": "construction"
     }
   ],
   "timeline": [
@@ -222,49 +224,50 @@
       "at": 0,
       "scenery": "landmark",
       "side": "left",
-      "light": 90
+      "light": 90,
+      "cue": "bakery"
     },
     {
-      "at": 1200,
+      "at": 1380,
       "scenery": "water",
       "side": "right",
-      "light": 91
+      "light": 91,
+      "cue": "bakery"
     },
     {
-      "at": 2400,
+      "at": 2760,
       "scenery": "street",
       "side": "left",
-      "light": 99
+      "light": 99,
+      "cue": "bakery"
     },
     {
-      "at": 3600,
+      "at": 4140,
       "scenery": "landmark",
       "side": "both",
-      "light": 89
+      "light": 89,
+      "cue": "bakery"
     },
     {
-      "at": 4800,
+      "at": 5520,
       "scenery": "water",
       "side": "left",
-      "light": 82
+      "light": 82,
+      "cue": "bakery"
     },
     {
-      "at": 6000,
+      "at": 6900,
       "scenery": "street",
       "side": "right",
-      "light": 86
+      "light": 86,
+      "cue": "bakery"
     },
     {
-      "at": 7200,
+      "at": 8280,
       "scenery": "landmark",
       "side": "left",
-      "light": 90
-    },
-    {
-      "at": 8400,
-      "scenery": "water",
-      "side": "right",
-      "light": 91
+      "light": 90,
+      "cue": "bakery"
     }
   ],
   "twists": [
@@ -310,5 +313,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "combine",
+  "lanterns": {
+    "gold": 80,
+    "silver": 75,
+    "moves": 11
+  }
 }

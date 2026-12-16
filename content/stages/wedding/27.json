@@ -2,8 +2,8 @@
   "id": 27,
   "venue": "wedding",
   "title": "Under the Wisteria",
-  "storyBeat": "goldenHour",
-  "duration": 8820,
+  "storyBeat": "Here come the musicians.",
+  "duration": 11220,
   "target": 80,
   "graph": {
     "seats": [
@@ -176,41 +176,47 @@
     ]
   },
   "initial": [
-    5,
-    1,
+    4,
+    7,
     6,
+    null,
     null,
     null,
     2,
     0,
-    4,
-    7,
-    null
+    5,
+    1
   ],
   "events": [
     {
-      "at": 1260,
-      "change": 3
+      "at": 1560,
+      "change": 3,
+      "cue": "band"
     },
     {
-      "at": 2520,
-      "change": 2
+      "at": 3120,
+      "change": 2,
+      "cue": "band"
     },
     {
-      "at": 3780,
-      "change": 3
+      "at": 4680,
+      "change": 3,
+      "cue": "band"
     },
     {
-      "at": 5040,
-      "change": 2
+      "at": 6240,
+      "change": 2,
+      "cue": "band"
     },
     {
-      "at": 6300,
-      "change": 3
+      "at": 7800,
+      "change": 3,
+      "cue": "band"
     },
     {
-      "at": 7560,
-      "change": 2
+      "at": 9360,
+      "change": 2,
+      "cue": "band"
     }
   ],
   "timeline": [
@@ -218,43 +224,50 @@
       "at": 0,
       "scenery": "nature",
       "side": "right",
-      "light": 76
+      "light": 76,
+      "cue": "flowers"
     },
     {
-      "at": 1260,
+      "at": 1560,
       "scenery": "landmark",
       "side": "left",
-      "light": 69
+      "light": 69,
+      "cue": "flowers"
     },
     {
-      "at": 2520,
+      "at": 3120,
       "scenery": "nature",
       "side": "right",
-      "light": 73
+      "light": 73,
+      "cue": "flowers"
     },
     {
-      "at": 3780,
+      "at": 4680,
       "scenery": "landmark",
       "side": "left",
-      "light": 77
+      "light": 77,
+      "cue": "flowers"
     },
     {
-      "at": 5040,
+      "at": 6240,
       "scenery": "nature",
       "side": "right",
-      "light": 78
+      "light": 78,
+      "cue": "flowers"
     },
     {
-      "at": 6300,
+      "at": 7800,
       "scenery": "landmark",
       "side": "left",
-      "light": 86
+      "light": 86,
+      "cue": "flowers"
     },
     {
-      "at": 7560,
+      "at": 9360,
       "scenery": "nature",
       "side": "right",
-      "light": 76
+      "light": 76,
+      "cue": "flowers"
     }
   ],
   "twists": [
@@ -296,5 +309,11 @@
     [
       "nearGroup"
     ]
-  ]
+  ],
+  "lesson": "twist",
+  "lanterns": {
+    "gold": 76,
+    "silver": 71,
+    "moves": 15
+  }
 }

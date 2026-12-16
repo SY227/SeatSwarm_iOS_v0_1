@@ -2,9 +2,9 @@
   "id": 1,
   "venue": "bus",
   "title": "A Place Together",
-  "storyBeat": "morning",
-  "duration": 9000,
-  "target": 80,
+  "storyBeat": "A little duck wants to sit with Mum.",
+  "duration": 7920,
+  "target": 100,
   "graph": {
     "seats": [
       {
@@ -181,37 +181,15 @@
       "at": 0,
       "scenery": "nature",
       "side": "both",
-      "light": 78
+      "light": 78,
+      "cue": "landmark"
     },
     {
-      "at": 1500,
+      "at": 3960,
       "scenery": "water",
-      "side": "left",
-      "light": 82
-    },
-    {
-      "at": 3000,
-      "scenery": "street",
-      "side": "right",
-      "light": 86
-    },
-    {
-      "at": 4500,
-      "scenery": "landmark",
-      "side": "left",
-      "light": 90
-    },
-    {
-      "at": 6000,
-      "scenery": "nature",
-      "side": "right",
-      "light": 94
-    },
-    {
-      "at": 7500,
-      "scenery": "water",
-      "side": "left",
-      "light": 78
+      "side": "both",
+      "light": 82,
+      "cue": "glare"
     }
   ],
   "twists": [],
@@ -248,10 +226,17 @@
       "parent!"
     ],
     [
-      "child!"
+      "company"
     ],
     [
       "company"
     ]
-  ]
+  ],
+  "tutorial": true,
+  "lesson": "teach",
+  "lanterns": {
+    "gold": 59,
+    "silver": 54,
+    "moves": 1
+  }
 }

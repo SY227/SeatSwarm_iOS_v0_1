@@ -2,8 +2,8 @@
   "id": 4,
   "venue": "bus",
   "title": "Sparrow Crossing",
-  "storyBeat": "morning",
-  "duration": 9240,
+  "storyBeat": "Sparrows sing at every bend.",
+  "duration": 10320,
   "target": 80,
   "graph": {
     "seats": [
@@ -164,41 +164,27 @@
     ]
   },
   "initial": [
-    1,
-    7,
-    0,
     5,
-    6,
-    3,
     2,
-    null,
     4,
+    6,
+    1,
+    null,
+    0,
+    3,
+    7,
     null
   ],
   "events": [
     {
-      "at": 1320,
-      "change": 2
+      "at": 2040,
+      "change": 2,
+      "cue": "construction"
     },
     {
-      "at": 2640,
-      "change": 3
-    },
-    {
-      "at": 3960,
-      "change": 2
-    },
-    {
-      "at": 5280,
-      "change": 3
-    },
-    {
-      "at": 6600,
-      "change": 2
-    },
-    {
-      "at": 7920,
-      "change": 3
+      "at": 4080,
+      "change": 3,
+      "cue": "construction"
     }
   ],
   "timeline": [
@@ -206,43 +192,36 @@
       "at": 0,
       "scenery": "landmark",
       "side": "left",
-      "light": 90
+      "light": 90,
+      "cue": "landmark"
     },
     {
-      "at": 1320,
+      "at": 2040,
       "scenery": "nature",
       "side": "right",
-      "light": 94
+      "light": 94,
+      "cue": "glare"
     },
     {
-      "at": 2640,
+      "at": 4080,
       "scenery": "water",
       "side": "left",
-      "light": 78
+      "light": 78,
+      "cue": "landmark"
     },
     {
-      "at": 3960,
+      "at": 6120,
       "scenery": "street",
       "side": "right",
-      "light": 82
+      "light": 82,
+      "cue": "glare"
     },
     {
-      "at": 5280,
+      "at": 8160,
       "scenery": "landmark",
       "side": "left",
-      "light": 86
-    },
-    {
-      "at": 6600,
-      "scenery": "nature",
-      "side": "right",
-      "light": 90
-    },
-    {
-      "at": 7920,
-      "scenery": "water",
-      "side": "left",
-      "light": 94
+      "light": 86,
+      "cue": "landmark"
     }
   ],
   "twists": [],
@@ -284,5 +263,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "twist",
+  "lanterns": {
+    "gold": 85,
+    "silver": 80,
+    "moves": 9
+  }
 }

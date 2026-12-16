@@ -2,8 +2,8 @@
   "id": 38,
   "venue": "ferry",
   "title": "The Windward Rail",
-  "storyBeat": "dusk",
-  "duration": 9600,
+  "storyBeat": "The breeze is picking up.",
+  "duration": 10200,
   "target": 80,
   "graph": {
     "seats": [
@@ -197,46 +197,38 @@
     ]
   },
   "initial": [
-    4,
-    6,
-    5,
     7,
     null,
-    2,
-    null,
-    3,
+    0,
     1,
+    2,
+    6,
+    3,
     null,
-    0
+    5,
+    null,
+    4
   ],
   "events": [
     {
-      "at": 1200,
-      "change": 2
+      "at": 1260,
+      "change": 3,
+      "cue": "horn"
     },
     {
-      "at": 2400,
-      "change": 3
+      "at": 3780,
+      "change": 2,
+      "cue": "horn"
     },
     {
-      "at": 3600,
-      "change": 2
+      "at": 5040,
+      "change": 3,
+      "cue": "horn"
     },
     {
-      "at": 4800,
-      "change": 3
-    },
-    {
-      "at": 6000,
-      "change": 2
-    },
-    {
-      "at": 7200,
-      "change": 3
-    },
-    {
-      "at": 8400,
-      "change": 2
+      "at": 7560,
+      "change": 2,
+      "cue": "horn"
     }
   ],
   "timeline": [
@@ -244,53 +236,63 @@
       "at": 0,
       "scenery": "water",
       "side": "left",
-      "light": 53
+      "light": 53,
+      "cue": "landmark"
     },
     {
-      "at": 1200,
+      "at": 1260,
       "scenery": "water",
       "side": "right",
-      "light": 52
+      "light": 52,
+      "cue": "landmark"
     },
     {
-      "at": 2400,
+      "at": 2520,
       "scenery": "landmark",
       "side": "left",
-      "light": 58
+      "light": 58,
+      "cue": "landmark"
     },
     {
-      "at": 3600,
+      "at": 3780,
       "scenery": "water",
       "side": "right",
-      "light": 46
+      "light": 46,
+      "cue": "landmark"
     },
     {
-      "at": 4800,
+      "at": 5040,
       "scenery": "water",
       "side": "left",
-      "light": 37
+      "light": 37,
+      "cue": "landmark"
     },
     {
-      "at": 6000,
+      "at": 6300,
       "scenery": "landmark",
       "side": "right",
-      "light": 39
+      "light": 39,
+      "cue": "landmark"
     },
     {
-      "at": 7200,
+      "at": 7560,
       "scenery": "water",
       "side": "left",
-      "light": 41
+      "light": 41,
+      "cue": "landmark"
     },
     {
-      "at": 8400,
+      "at": 8820,
       "scenery": "water",
       "side": "right",
-      "light": 40
+      "light": 40,
+      "cue": "landmark"
     }
   ],
   "twists": [],
-  "reserved": [],
+  "reserved": [
+    7
+  ],
   "cast": [
     0,
     1,
@@ -328,5 +330,11 @@
     [
       "faceTravel!"
     ]
-  ]
+  ],
+  "lesson": "combine",
+  "lanterns": {
+    "gold": 76,
+    "silver": 71,
+    "moves": 14
+  }
 }

@@ -2,8 +2,8 @@
   "id": 19,
   "venue": "theater",
   "title": "The Tallest Ears",
-  "storyBeat": "afternoon",
-  "duration": 8820,
+  "storyBeat": "Those ears are in the way.",
+  "duration": 9120,
   "target": 80,
   "graph": {
     "seats": [
@@ -218,43 +218,49 @@
     ]
   },
   "initial": [
+    2,
+    1,
+    null,
+    5,
     7,
     null,
     null,
-    6,
-    1,
-    null,
-    2,
     4,
-    5,
     null,
+    0,
     null,
-    0
+    6
   ],
   "events": [
     {
       "at": 1260,
-      "change": 3
+      "change": 3,
+      "cue": "band"
     },
     {
       "at": 2520,
-      "change": 2
+      "change": 2,
+      "cue": "band"
     },
     {
       "at": 3780,
-      "change": 3
+      "change": 3,
+      "cue": "band"
     },
     {
       "at": 5040,
-      "change": 2
+      "change": 2,
+      "cue": "band"
     },
     {
       "at": 6300,
-      "change": 3
+      "change": 3,
+      "cue": "band"
     },
     {
       "at": 7560,
-      "change": 2
+      "change": 2,
+      "cue": "band"
     }
   ],
   "timeline": [
@@ -262,43 +268,50 @@
       "at": 0,
       "scenery": "screen",
       "side": "right",
-      "light": 49
+      "light": 49,
+      "cue": "landmark"
     },
     {
       "at": 1260,
       "scenery": "screen",
       "side": "left",
-      "light": 42
+      "light": 42,
+      "cue": "landmark"
     },
     {
       "at": 2520,
       "scenery": "screen",
       "side": "right",
-      "light": 46
+      "light": 46,
+      "cue": "landmark"
     },
     {
       "at": 3780,
       "scenery": "screen",
       "side": "left",
-      "light": 50
+      "light": 50,
+      "cue": "landmark"
     },
     {
       "at": 5040,
       "scenery": "screen",
       "side": "right",
-      "light": 51
+      "light": 51,
+      "cue": "landmark"
     },
     {
       "at": 6300,
       "scenery": "screen",
       "side": "left",
-      "light": 59
+      "light": 59,
+      "cue": "landmark"
     },
     {
       "at": 7560,
       "scenery": "screen",
       "side": "right",
-      "light": 49
+      "light": 49,
+      "cue": "landmark"
     }
   ],
   "twists": [
@@ -341,5 +354,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "twist",
+  "lanterns": {
+    "gold": 80,
+    "silver": 75,
+    "moves": 11
+  }
 }

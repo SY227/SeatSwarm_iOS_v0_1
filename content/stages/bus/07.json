@@ -2,8 +2,8 @@
   "id": 7,
   "venue": "bus",
   "title": "Through the Bluff",
-  "storyBeat": "morning",
-  "duration": 9600,
+  "storyBeat": "A cool shadow crosses the road.",
+  "duration": 9840,
   "target": 80,
   "graph": {
     "seats": [
@@ -177,32 +177,24 @@
   ],
   "events": [
     {
-      "at": 1200,
-      "change": 3
+      "at": 1920,
+      "change": 3,
+      "cue": "horn"
     },
     {
-      "at": 2400,
-      "change": 2
+      "at": 3840,
+      "change": 2,
+      "cue": "horn"
     },
     {
-      "at": 3600,
-      "change": 4
+      "at": 5760,
+      "change": 4,
+      "cue": "landmark"
     },
     {
-      "at": 4800,
-      "change": 5
-    },
-    {
-      "at": 6000,
-      "change": 3
-    },
-    {
-      "at": 7200,
-      "change": 2
-    },
-    {
-      "at": 8400,
-      "change": 3
+      "at": 7680,
+      "change": 5,
+      "cue": "landmark"
     }
   ],
   "timeline": [
@@ -210,49 +202,36 @@
       "at": 0,
       "scenery": "street",
       "side": "right",
-      "light": 82
+      "light": 82,
+      "cue": "landmark"
     },
     {
-      "at": 1200,
+      "at": 1920,
       "scenery": "landmark",
       "side": "left",
-      "light": 86
+      "light": 86,
+      "cue": "glare"
     },
     {
-      "at": 2400,
+      "at": 3840,
       "scenery": "tunnel",
       "side": "left",
-      "light": 35
+      "light": 35,
+      "cue": "tunnel"
     },
     {
-      "at": 3600,
+      "at": 5760,
       "scenery": "water",
       "side": "both",
-      "light": 94
+      "light": 94,
+      "cue": "glare"
     },
     {
-      "at": 4800,
+      "at": 7680,
       "scenery": "street",
       "side": "right",
-      "light": 78
-    },
-    {
-      "at": 6000,
-      "scenery": "tunnel",
-      "side": "right",
-      "light": 35
-    },
-    {
-      "at": 7200,
-      "scenery": "nature",
-      "side": "right",
-      "light": 86
-    },
-    {
-      "at": 8400,
-      "scenery": "water",
-      "side": "left",
-      "light": 90
+      "light": 78,
+      "cue": "landmark"
     }
   ],
   "twists": [
@@ -296,5 +275,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "challenge",
+  "lanterns": {
+    "gold": 85,
+    "silver": 80,
+    "moves": 8
+  }
 }

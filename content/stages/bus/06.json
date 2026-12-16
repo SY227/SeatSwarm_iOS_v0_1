@@ -2,7 +2,7 @@
   "id": 6,
   "venue": "bus",
   "title": "Wildflower Lane",
-  "storyBeat": "morning",
+  "storyBeat": "Skunk brings back a daisy.",
   "duration": 10080,
   "target": 80,
   "graph": {
@@ -178,31 +178,23 @@
   "events": [
     {
       "at": 1260,
-      "change": 2
+      "change": 2,
+      "cue": "horn"
     },
     {
       "at": 2520,
-      "change": 3
+      "change": 3,
+      "cue": "horn"
     },
     {
       "at": 3780,
-      "change": 6
+      "change": 6,
+      "cue": "flowers"
     },
     {
       "at": 5040,
-      "change": 7
-    },
-    {
-      "at": 6300,
-      "change": 2
-    },
-    {
-      "at": 7560,
-      "change": 3
-    },
-    {
-      "at": 8820,
-      "change": 2
+      "change": 7,
+      "cue": "flowers"
     }
   ],
   "timeline": [
@@ -210,49 +202,36 @@
       "at": 0,
       "scenery": "water",
       "side": "left",
-      "light": 78
+      "light": 78,
+      "cue": "landmark"
     },
     {
       "at": 1260,
       "scenery": "street",
       "side": "right",
-      "light": 82
+      "light": 82,
+      "cue": "glare"
     },
     {
       "at": 2520,
       "scenery": "landmark",
       "side": "left",
-      "light": 86
+      "light": 86,
+      "cue": "landmark"
     },
     {
       "at": 3780,
       "scenery": "nature",
       "side": "both",
-      "light": 90
+      "light": 90,
+      "cue": "glare"
     },
     {
       "at": 5040,
       "scenery": "water",
       "side": "left",
-      "light": 94
-    },
-    {
-      "at": 6300,
-      "scenery": "street",
-      "side": "right",
-      "light": 78
-    },
-    {
-      "at": 7560,
-      "scenery": "landmark",
-      "side": "left",
-      "light": 82
-    },
-    {
-      "at": 8820,
-      "scenery": "nature",
-      "side": "right",
-      "light": 86
+      "light": 94,
+      "cue": "landmark"
     }
   ],
   "twists": [
@@ -296,5 +275,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "combine",
+  "lanterns": {
+    "gold": 89,
+    "silver": 84,
+    "moves": 6
+  }
 }

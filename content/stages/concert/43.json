@@ -2,8 +2,8 @@
   "id": 43,
   "venue": "concert",
   "title": "Behind the Pillars",
-  "storyBeat": "night",
-  "duration": 8820,
+  "storyBeat": "Bunny can’t see the band.",
+  "duration": 10500,
   "target": 80,
   "graph": {
     "seats": [
@@ -220,43 +220,49 @@
     ]
   },
   "initial": [
+    null,
     2,
     null,
-    null,
     6,
-    1,
+    3,
+    7,
     null,
     4,
+    1,
     0,
-    7,
-    5,
     null,
-    null
+    5
   ],
   "events": [
     {
-      "at": 1260,
-      "change": 3
+      "at": 1500,
+      "change": 3,
+      "cue": "band"
     },
     {
-      "at": 2520,
-      "change": 2
+      "at": 3000,
+      "change": 2,
+      "cue": "band"
     },
     {
-      "at": 3780,
-      "change": 3
+      "at": 4500,
+      "change": 3,
+      "cue": "band"
     },
     {
-      "at": 5040,
-      "change": 2
+      "at": 6000,
+      "change": 2,
+      "cue": "band"
     },
     {
-      "at": 6300,
-      "change": 3
+      "at": 7500,
+      "change": 3,
+      "cue": "band"
     },
     {
-      "at": 7560,
-      "change": 2
+      "at": 9000,
+      "change": 2,
+      "cue": "band"
     }
   ],
   "timeline": [
@@ -264,53 +270,62 @@
       "at": 0,
       "scenery": "stage",
       "side": "right",
-      "light": 34
+      "light": 34,
+      "cue": "landmark"
     },
     {
-      "at": 1260,
+      "at": 1500,
       "scenery": "stage",
       "side": "left",
-      "light": 27
+      "light": 27,
+      "cue": "landmark"
     },
     {
-      "at": 2520,
+      "at": 3000,
       "scenery": "stage",
       "side": "right",
-      "light": 31
+      "light": 31,
+      "cue": "landmark"
     },
     {
-      "at": 3780,
+      "at": 4500,
       "scenery": "stage",
       "side": "left",
-      "light": 35
+      "light": 35,
+      "cue": "landmark"
     },
     {
-      "at": 5040,
+      "at": 6000,
       "scenery": "stage",
       "side": "right",
-      "light": 36
+      "light": 36,
+      "cue": "landmark"
     },
     {
-      "at": 6300,
+      "at": 7500,
       "scenery": "stage",
       "side": "left",
-      "light": 44
+      "light": 44,
+      "cue": "landmark"
     },
     {
-      "at": 7560,
+      "at": 9000,
       "scenery": "stage",
       "side": "right",
-      "light": 34
+      "light": 34,
+      "cue": "landmark"
     }
   ],
   "twists": [
-    "tall"
+    "tall",
+    "speakers"
   ],
   "reserved": [],
   "cast": [
     0,
     1,
     2,
+    3,
     4,
     5,
     6,
@@ -326,7 +341,7 @@
       "quiet!"
     ],
     [
-      "company"
+      "likesNoise!"
     ],
     [
       "company"
@@ -343,5 +358,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "twist",
+  "lanterns": {
+    "gold": 72,
+    "silver": 67,
+    "moves": 16
+  }
 }

@@ -2,8 +2,8 @@
   "id": 36,
   "venue": "ferry",
   "title": "Across the Aisle",
-  "storyBeat": "dusk",
-  "duration": 8400,
+  "storyBeat": "A tail waves from the far rail.",
+  "duration": 11280,
   "target": 80,
   "graph": {
     "seats": [
@@ -197,42 +197,48 @@
     ]
   },
   "initial": [
+    7,
     null,
-    4,
-    6,
-    null,
-    0,
     2,
+    0,
     1,
+    3,
     5,
     null,
-    3,
-    7
+    6,
+    null,
+    4
   ],
   "events": [
     {
-      "at": 1200,
-      "change": 2
+      "at": 1560,
+      "change": 2,
+      "cue": "horn"
     },
     {
-      "at": 2400,
-      "change": 3
+      "at": 3120,
+      "change": 3,
+      "cue": "horn"
     },
     {
-      "at": 3600,
-      "change": 2
+      "at": 4680,
+      "change": 2,
+      "cue": "horn"
     },
     {
-      "at": 4800,
-      "change": 3
+      "at": 6240,
+      "change": 3,
+      "cue": "horn"
     },
     {
-      "at": 6000,
-      "change": 2
+      "at": 7800,
+      "change": 2,
+      "cue": "horn"
     },
     {
-      "at": 7200,
-      "change": 3
+      "at": 9360,
+      "change": 3,
+      "cue": "horn"
     }
   ],
   "timeline": [
@@ -240,47 +246,56 @@
       "at": 0,
       "scenery": "water",
       "side": "left",
-      "light": 45
+      "light": 45,
+      "cue": "landmark"
     },
     {
-      "at": 1200,
+      "at": 1560,
       "scenery": "landmark",
       "side": "right",
-      "light": 47
+      "light": 47,
+      "cue": "landmark"
     },
     {
-      "at": 2400,
+      "at": 3120,
       "scenery": "water",
       "side": "left",
-      "light": 49
+      "light": 49,
+      "cue": "landmark"
     },
     {
-      "at": 3600,
+      "at": 4680,
       "scenery": "water",
       "side": "right",
-      "light": 48
+      "light": 48,
+      "cue": "landmark"
     },
     {
-      "at": 4800,
+      "at": 6240,
       "scenery": "landmark",
       "side": "left",
-      "light": 54
+      "light": 54,
+      "cue": "landmark"
     },
     {
-      "at": 6000,
+      "at": 7800,
       "scenery": "water",
       "side": "right",
-      "light": 42
+      "light": 42,
+      "cue": "landmark"
     },
     {
-      "at": 7200,
+      "at": 9360,
       "scenery": "water",
       "side": "left",
-      "light": 33
+      "light": 33,
+      "cue": "landmark"
     }
   ],
   "twists": [],
-  "reserved": [],
+  "reserved": [
+    7
+  ],
   "cast": [
     0,
     1,
@@ -294,7 +309,8 @@
   "rules": [
     [
       "window!",
-      "openView!"
+      "openView!",
+      "sheltered"
     ],
     [
       "quiet!"
@@ -306,7 +322,7 @@
       "company"
     ],
     [
-      "freshAir!"
+      "sheltered!"
     ],
     [
       "parent!"
@@ -317,5 +333,11 @@
     [
       "faceTravel!"
     ]
-  ]
+  ],
+  "lesson": "twist",
+  "lanterns": {
+    "gold": 76,
+    "silver": 71,
+    "moves": 15
+  }
 }

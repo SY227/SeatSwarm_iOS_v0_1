@@ -2,7 +2,7 @@
   "id": 41,
   "venue": "concert",
   "title": "The Harbor Stage",
-  "storyBeat": "night",
+  "storyBeat": "Find a gap between the pillars.",
   "duration": 8640,
   "target": 80,
   "graph": {
@@ -236,23 +236,28 @@
   "events": [
     {
       "at": 1440,
-      "change": 3
+      "change": 3,
+      "cue": "band"
     },
     {
       "at": 2880,
-      "change": 2
+      "change": 2,
+      "cue": "band"
     },
     {
       "at": 4320,
-      "change": 3
+      "change": 3,
+      "cue": "band"
     },
     {
       "at": 5760,
-      "change": 2
+      "change": 2,
+      "cue": "band"
     },
     {
       "at": 7200,
-      "change": 3
+      "change": 3,
+      "cue": "band"
     }
   ],
   "timeline": [
@@ -260,37 +265,43 @@
       "at": 0,
       "scenery": "stage",
       "side": "right",
-      "light": 36
+      "light": 36,
+      "cue": "landmark"
     },
     {
       "at": 1440,
       "scenery": "stage",
       "side": "left",
-      "light": 44
+      "light": 44,
+      "cue": "landmark"
     },
     {
       "at": 2880,
       "scenery": "stage",
       "side": "right",
-      "light": 34
+      "light": 34,
+      "cue": "landmark"
     },
     {
       "at": 4320,
       "scenery": "stage",
       "side": "left",
-      "light": 27
+      "light": 27,
+      "cue": "landmark"
     },
     {
       "at": 5760,
       "scenery": "stage",
       "side": "right",
-      "light": 31
+      "light": 31,
+      "cue": "landmark"
     },
     {
       "at": 7200,
       "scenery": "stage",
       "side": "left",
-      "light": 35
+      "light": 35,
+      "cue": "landmark"
     }
   ],
   "twists": [
@@ -335,5 +346,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "teach",
+  "lanterns": {
+    "gold": 73,
+    "silver": 68,
+    "moves": 13
+  }
 }

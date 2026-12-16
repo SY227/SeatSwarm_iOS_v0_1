@@ -2,8 +2,8 @@
   "id": 17,
   "venue": "theater",
   "title": "The Matinee",
-  "storyBeat": "afternoon",
-  "duration": 8640,
+  "storyBeat": "Two ducks share one ticket.",
+  "duration": 9300,
   "target": 80,
   "graph": {
     "seats": [
@@ -218,59 +218,90 @@
     ]
   },
   "initial": [
+    null,
+    0,
     5,
-    1,
+    null,
     4,
     null,
     null,
     null,
+    null,
     6,
-    0,
-    null,
-    null,
-    null,
+    1,
     2
   ],
-  "events": [],
+  "events": [
+    {
+      "at": 3960,
+      "change": 2,
+      "cue": "band"
+    },
+    {
+      "at": 5280,
+      "change": 3,
+      "cue": "band"
+    },
+    {
+      "at": 6600,
+      "change": 2,
+      "cue": "band"
+    }
+  ],
   "timeline": [
     {
       "at": 0,
       "scenery": "screen",
       "side": "right",
-      "light": 51
+      "light": 51,
+      "cue": "landmark"
     },
     {
-      "at": 1440,
+      "at": 1320,
       "scenery": "screen",
       "side": "left",
-      "light": 59
+      "light": 59,
+      "cue": "landmark"
     },
     {
-      "at": 2880,
+      "at": 2640,
       "scenery": "screen",
       "side": "right",
-      "light": 49
+      "light": 49,
+      "cue": "landmark"
     },
     {
-      "at": 4320,
+      "at": 3960,
       "scenery": "screen",
       "side": "left",
-      "light": 42
+      "light": 42,
+      "cue": "landmark"
     },
     {
-      "at": 5760,
+      "at": 5280,
       "scenery": "screen",
       "side": "right",
-      "light": 46
+      "light": 46,
+      "cue": "landmark"
     },
     {
-      "at": 7200,
+      "at": 6600,
       "scenery": "screen",
       "side": "left",
-      "light": 50
+      "light": 50,
+      "cue": "landmark"
+    },
+    {
+      "at": 7920,
+      "scenery": "screen",
+      "side": "right",
+      "light": 51,
+      "cue": "landmark"
     }
   ],
-  "twists": [],
+  "twists": [
+    "tall"
+  ],
   "reserved": [],
   "cast": [
     0,
@@ -307,5 +338,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "teach",
+  "lanterns": {
+    "gold": 80,
+    "silver": 75,
+    "moves": 11
+  }
 }

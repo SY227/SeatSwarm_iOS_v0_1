@@ -2,8 +2,8 @@
   "id": 34,
   "venue": "ferry",
   "title": "The Lighthouse",
-  "storyBeat": "dusk",
-  "duration": 7920,
+  "storyBeat": "There’s a light across the bay.",
+  "duration": 7980,
   "target": 80,
   "graph": {
     "seats": [
@@ -191,30 +191,33 @@
     ]
   },
   "initial": [
-    7,
-    0,
-    5,
-    2,
-    null,
-    null,
+    4,
     null,
     1,
     null,
-    4,
-    6
+    2,
+    7,
+    null,
+    6,
+    null,
+    5,
+    0
   ],
   "events": [
     {
       "at": 3960,
-      "change": 2
+      "change": 2,
+      "cue": "horn"
     },
     {
       "at": 5280,
-      "change": 3
+      "change": 3,
+      "cue": "horn"
     },
     {
       "at": 6600,
-      "change": 2
+      "change": 2,
+      "cue": "horn"
     }
   ],
   "timeline": [
@@ -222,37 +225,43 @@
       "at": 0,
       "scenery": "landmark",
       "side": "left",
-      "light": 62
+      "light": 62,
+      "cue": "landmark"
     },
     {
       "at": 1320,
       "scenery": "water",
       "side": "right",
-      "light": 50
+      "light": 50,
+      "cue": "landmark"
     },
     {
       "at": 2640,
       "scenery": "water",
       "side": "left",
-      "light": 41
+      "light": 41,
+      "cue": "landmark"
     },
     {
       "at": 3960,
       "scenery": "landmark",
       "side": "right",
-      "light": 43
+      "light": 43,
+      "cue": "landmark"
     },
     {
       "at": 5280,
       "scenery": "water",
       "side": "left",
-      "light": 45
+      "light": 45,
+      "cue": "landmark"
     },
     {
       "at": 6600,
       "scenery": "water",
       "side": "right",
-      "light": 44
+      "light": 44,
+      "cue": "landmark"
     }
   ],
   "twists": [],
@@ -292,5 +301,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "teach",
+  "lanterns": {
+    "gold": 76,
+    "silver": 71,
+    "moves": 11
+  }
 }

@@ -2,7 +2,7 @@
   "id": 25,
   "venue": "wedding",
   "title": "The Garden Gate",
-  "storyBeat": "goldenHour",
+  "storyBeat": "A trail of petals leads inside.",
   "duration": 8640,
   "target": 80,
   "graph": {
@@ -176,54 +176,83 @@
     ]
   },
   "initial": [
-    5,
+    2,
     1,
-    4,
-    null,
-    null,
     null,
     null,
     6,
     0,
-    2
+    4,
+    null,
+    5,
+    null
   ],
-  "events": [],
+  "events": [
+    {
+      "at": 3600,
+      "change": 3,
+      "cue": "band"
+    },
+    {
+      "at": 6000,
+      "change": 2,
+      "cue": "band"
+    },
+    {
+      "at": 7200,
+      "change": 3,
+      "cue": "band"
+    }
+  ],
   "timeline": [
     {
       "at": 0,
       "scenery": "nature",
       "side": "right",
-      "light": 78
+      "light": 78,
+      "cue": "flowers"
     },
     {
-      "at": 1440,
+      "at": 1200,
       "scenery": "landmark",
       "side": "left",
-      "light": 86
+      "light": 86,
+      "cue": "flowers"
     },
     {
-      "at": 2880,
+      "at": 2400,
       "scenery": "nature",
       "side": "right",
-      "light": 76
+      "light": 76,
+      "cue": "flowers"
     },
     {
-      "at": 4320,
+      "at": 3600,
       "scenery": "landmark",
       "side": "left",
-      "light": 69
+      "light": 69,
+      "cue": "flowers"
     },
     {
-      "at": 5760,
+      "at": 4800,
       "scenery": "nature",
       "side": "right",
-      "light": 73
+      "light": 73,
+      "cue": "flowers"
+    },
+    {
+      "at": 6000,
+      "scenery": "landmark",
+      "side": "left",
+      "light": 77,
+      "cue": "flowers"
     },
     {
       "at": 7200,
-      "scenery": "landmark",
-      "side": "left",
-      "light": 77
+      "scenery": "nature",
+      "side": "right",
+      "light": 78,
+      "cue": "flowers"
     }
   ],
   "twists": [],
@@ -262,5 +291,11 @@
     [
       "nearGroup"
     ]
-  ]
+  ],
+  "lesson": "teach",
+  "lanterns": {
+    "gold": 76,
+    "silver": 71,
+    "moves": 12
+  }
 }

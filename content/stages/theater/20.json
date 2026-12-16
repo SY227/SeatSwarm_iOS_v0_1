@@ -2,8 +2,8 @@
   "id": 20,
   "venue": "theater",
   "title": "Shadows on the Screen",
-  "storyBeat": "afternoon",
-  "duration": 8400,
+  "storyBeat": "Watch where the shadows fall.",
+  "duration": 11460,
   "target": 80,
   "graph": {
     "seats": [
@@ -233,28 +233,34 @@
   ],
   "events": [
     {
-      "at": 1200,
-      "change": 2
+      "at": 1620,
+      "change": 2,
+      "cue": "band"
     },
     {
-      "at": 2400,
-      "change": 3
+      "at": 3240,
+      "change": 3,
+      "cue": "band"
     },
     {
-      "at": 3600,
-      "change": 2
+      "at": 4860,
+      "change": 2,
+      "cue": "band"
     },
     {
-      "at": 4800,
-      "change": 3
+      "at": 6480,
+      "change": 3,
+      "cue": "band"
     },
     {
-      "at": 6000,
-      "change": 2
+      "at": 8100,
+      "change": 2,
+      "cue": "band"
     },
     {
-      "at": 7200,
-      "change": 3
+      "at": 9720,
+      "change": 3,
+      "cue": "band"
     }
   ],
   "timeline": [
@@ -262,43 +268,50 @@
       "at": 0,
       "scenery": "screen",
       "side": "left",
-      "light": 42
+      "light": 42,
+      "cue": "landmark"
     },
     {
-      "at": 1200,
+      "at": 1620,
       "scenery": "screen",
       "side": "right",
-      "light": 46
+      "light": 46,
+      "cue": "landmark"
     },
     {
-      "at": 2400,
+      "at": 3240,
       "scenery": "screen",
       "side": "left",
-      "light": 50
+      "light": 50,
+      "cue": "landmark"
     },
     {
-      "at": 3600,
+      "at": 4860,
       "scenery": "screen",
       "side": "right",
-      "light": 51
+      "light": 51,
+      "cue": "landmark"
     },
     {
-      "at": 4800,
+      "at": 6480,
       "scenery": "screen",
       "side": "left",
-      "light": 59
+      "light": 59,
+      "cue": "landmark"
     },
     {
-      "at": 6000,
+      "at": 8100,
       "scenery": "screen",
       "side": "right",
-      "light": 49
+      "light": 49,
+      "cue": "landmark"
     },
     {
-      "at": 7200,
+      "at": 9720,
       "scenery": "screen",
       "side": "left",
-      "light": 42
+      "light": 42,
+      "cue": "landmark"
     }
   ],
   "twists": [
@@ -342,5 +355,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "twist",
+  "lanterns": {
+    "gold": 80,
+    "silver": 75,
+    "moves": 13
+  }
 }

@@ -2,7 +2,7 @@
   "id": 31,
   "venue": "wedding",
   "title": "Gather Round",
-  "storyBeat": "goldenHour",
+  "storyBeat": "Save a view for the little ones.",
   "duration": 10800,
   "target": 80,
   "graph": {
@@ -189,36 +189,24 @@
   ],
   "events": [
     {
-      "at": 1200,
-      "change": 3
+      "at": 2640,
+      "change": 2,
+      "cue": "band"
     },
     {
-      "at": 2400,
-      "change": 2
+      "at": 5280,
+      "change": 3,
+      "cue": "band"
     },
     {
-      "at": 3600,
-      "change": 3
+      "at": 7920,
+      "change": 2,
+      "cue": "band"
     },
     {
-      "at": 4800,
-      "change": 2
-    },
-    {
-      "at": 6000,
-      "change": 3
-    },
-    {
-      "at": 7200,
-      "change": 2
-    },
-    {
-      "at": 8400,
-      "change": 3
-    },
-    {
-      "at": 9600,
-      "change": 2
+      "at": 9240,
+      "change": 3,
+      "cue": "band"
     }
   ],
   "timeline": [
@@ -226,55 +214,57 @@
       "at": 0,
       "scenery": "nature",
       "side": "right",
-      "light": 78
+      "light": 78,
+      "cue": "flowers"
     },
     {
-      "at": 1200,
+      "at": 1320,
       "scenery": "landmark",
       "side": "left",
-      "light": 86
+      "light": 86,
+      "cue": "flowers"
     },
     {
-      "at": 2400,
+      "at": 2640,
       "scenery": "nature",
       "side": "right",
-      "light": 76
+      "light": 76,
+      "cue": "flowers"
     },
     {
-      "at": 3600,
+      "at": 3960,
       "scenery": "landmark",
       "side": "left",
-      "light": 69
+      "light": 69,
+      "cue": "flowers"
     },
     {
-      "at": 4800,
+      "at": 5280,
       "scenery": "nature",
       "side": "right",
-      "light": 73
+      "light": 73,
+      "cue": "flowers"
     },
     {
-      "at": 6000,
+      "at": 6600,
       "scenery": "landmark",
       "side": "left",
-      "light": 77
+      "light": 77,
+      "cue": "flowers"
     },
     {
-      "at": 7200,
+      "at": 7920,
       "scenery": "nature",
       "side": "right",
-      "light": 78
+      "light": 78,
+      "cue": "flowers"
     },
     {
-      "at": 8400,
+      "at": 9240,
       "scenery": "landmark",
       "side": "left",
-      "light": 86
-    },
-    {
-      "at": 9600,
-      "scenery": "nature",
-      "side": "right",
-      "light": 76
+      "light": 86,
+      "cue": "flowers"
     }
   ],
   "twists": [
@@ -319,5 +309,11 @@
     [
       "nearGroup"
     ]
-  ]
+  ],
+  "lesson": "challenge",
+  "lanterns": {
+    "gold": 81,
+    "silver": 76,
+    "moves": 12
+  }
 }

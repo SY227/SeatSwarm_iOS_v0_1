@@ -1,64 +1,44 @@
-# Rebuild the route score
+# Diorama Drive audio
 
-The app reads the finished local assets from [Sound](../../app/Assets/Sound). Xcode needs no music tools. To regenerate the assets, use Python 3 with NumPy and SciPy, and FFmpeg with FFprobe. All source sounds come from the two scripts.
+Xcode copies the finished sounds from [Sound](../../app/Assets/Sound). The app requires no network access or audio build tools. The 96-second music layers, story themes, crossings, sounds from the street and rider calls are in [Drive](../../app/Assets/Sound/Drive).
 
-From the repository root, the first command replaces the original PCM stems and 13 cues. The second command replaces the AAC arrangements and environmental loops.
+## What to listen for
+
+Each venue has a 48-bar accompaniment and melody in 3/4 at 90 BPM. All six arrangements follow the same harmonic map so they can share the glass, flute and strings of the joy layer. More comfortable riders bring those instruments forward. On each lap, the melody changes prominence through three mixes. A visit to the map remembers the venue’s playhead until the app exits.
+
+| Stop | Score | Place |
+| --- | --- | --- |
+| Bus | Felt piano, plucked chords and light brushes | Wheels, road seams and a bird call |
+| Café | Electric piano and a walking bass | Cups and steam |
+| Theater | Strings and a low horn | Projector and rustling seats |
+| Wedding | Harp figures under a bowed melody | Birds and garden leaves |
+| Ferry | A flute above swaying keys | Wake and a harbor bell |
+| Concert | Hand drums and glass bells | Crowd and scattered claps |
+
+The 30-second opening grows from a music box into an ensemble. The bus vignette adds its short arrival phrase to this music. Each later crossing has its own four-second phrase. The full 60-second Lantern Night finale and 45-second solo piano Quiet Ride Home can play on into the menu. Skipping a scene never waits on the music.
+
+Each animal has 16 calls. The four moods use separate pitch contours and each has four takes. Each bank stores a little-endian UInt32 byte count followed by one complete ADTS stream, repeated in mood order. Listener time determines the 20-second animal and 8-second room cooldowns. A fast-forwarded world does not speed up the animals’ voices. Calls reduce the music, ambience and world sounds by 6 dB at the default setting.
+
+## Checks
+
+Run from the repository root. The manifest check needs only Python 3. The second command decodes and meters the music, representative endpoint mixes, voices, effects and ambience with FFmpeg. The standalone Swift check verifies cooldown boundaries and rotation.
+
+```sh
+python3 -B tools/audio/drive_check.py
+python3 -B tools/audio/drive_check.py --loudness
+mkdir -p .build
+swiftc app/Audio/CallRotation.swift tools/audio/CallTests.swift -o .build/seat-calls
+.build/seat-calls
+```
+
+The meter uses EBU R128 integrated loudness and true peak. Targets are −23 LUFS ±1 for music and −36 to −32 LUFS for ambience, with peaks no higher than −6 dBTP. It checks each music layer on its own and all three lead levels at zero and full comfort. The checks do not measure the final iPhone speaker mix. On a device, check two complete loops, repeated swaps, silent mode, voice ducking, Bluetooth changes, interruptions and return from the background.
+
+## Regeneration
+
+These commands overwrite the generated files. Use Python 3 with NumPy, SciPy, FFmpeg and FFprobe. The original WAV clips provide the source voices, and the original venue renderer supplies the six environmental loops. The old scores remain available to the v0.2 regression checks. The last command generates the v0.3 material and its SHA-256 manifest. AAC output can vary by encoder version.
 
 ```sh
 python3 -B tools/audio/render.py
 python3 -B tools/audio/venues.py
+python3 -B tools/audio/drive.py
 ```
-
-To check existing files without rewriting them, run both commands below.
-
-```sh
-python3 -B -c 'import sys; sys.path.insert(0, "tools/audio"); import render; render.verify()'
-python3 -B tools/audio/venues.py --check
-```
-
-## Arrangement
-
-One 96 BPM waltz carries the trip. Each 32-bar arrangement uses the same 60-second harmonic progression. Entering a venue starts the new arrangement at the current point in that progression. The underlying theme runs quietly through the change. The second PCM layer comes forward when the room is happy. Returning to a map or story card brings back the main theme. Entering another stage in the same venue leaves the loops running.
-
-| Setting | Music | Environmental sound |
-| --- | --- | --- |
-| Bus | Felt piano and plucked nylon | Wheels, joints in the road and a bird call |
-| Café | Brushed jazz waltz with electric piano | Cups and steam |
-| Theater | Strings and a low horn answer | Projector and rustling seats |
-| Wedding | Harp figures under a bowed melody | Birds and garden leaves |
-| Ferry | Flute and suspended bells | Wake and a harbor bell |
-| Concert | Hand drums and glass bells | Crowd swells and scattered claps |
-
-Sound controls environmental loops and short cues. Music controls the score and harmony. Up to two cues can sound together. Passenger calls lower the room sound and music using the configured ducking gain. The iOS audio session uses the ambient category.
-
-## Checks on the supplied assets
-
-The AAC files are mono at 32 kHz. Each 20-second ambience spans 625 AAC frames and each 60-second score spans 1,875 frames at 1,024 samples per frame. The check decodes each stream, counts samples and measures the jump from last to first sample against the root mean square of adjacent sample differences. A seam over twice that reference raises an assertion. The steady-state peak estimate combines a score, the underlying theme, harmony, ambience and the two highest cue peaks at their configured mix levels. The PCM-only estimate is separate.
-
-Linux check commands above both exited 0. A separate rebuild in a clean directory on this toolchain gave matching SHA-256 hashes for all 26 files. Encoder versions can affect binary output on other systems.
-
-```text
-Mix peak bound -3.0 dBFS
-air-bus.m4a           20.0s  222696 bytes   -35.3 dB RMS   -22.1 dB peak   boundary 0.000292  step RMS 0.002316
-air-cafe.m4a          20.0s  223923 bytes   -35.4 dB RMS   -20.5 dB peak   boundary 0.000864  step RMS 0.003657
-air-theater.m4a       20.0s  222901 bytes   -35.3 dB RMS   -20.9 dB peak   boundary 0.000300  step RMS 0.001718
-air-wedding.m4a       20.0s  223366 bytes   -35.4 dB RMS   -21.9 dB peak   boundary 0.000194  step RMS 0.003898
-air-ferry.m4a         20.0s  223565 bytes   -35.3 dB RMS   -22.3 dB peak   boundary 0.000299  step RMS 0.003361
-air-concert.m4a       20.0s  223684 bytes   -35.3 dB RMS   -21.7 dB peak   boundary 0.000135  step RMS 0.002973
-score-cafe.m4a        60.0s  670393 bytes   -25.7 dB RMS   -13.9 dB peak   boundary 0.000078  step RMS 0.003041
-score-theater.m4a     60.0s  655245 bytes   -25.5 dB RMS   -15.5 dB peak   boundary 0.000215  step RMS 0.002560
-score-wedding.m4a     60.0s  654712 bytes   -25.5 dB RMS   -14.5 dB peak   boundary 0.000229  step RMS 0.003670
-score-ferry.m4a       60.0s  674502 bytes   -25.5 dB RMS   -14.7 dB peak   boundary 0.000005  step RMS 0.002883
-score-concert.m4a     60.0s  672074 bytes   -25.6 dB RMS   -14.0 dB peak   boundary 0.000079  step RMS 0.002570
-Steady-state conservative peak bound -1.9 dBFS
-```
-
-A separate Swift 5 language-mode fixture substituted audio player and session objects on Linux and exercised the actual mixer methods. It checked each bundled path, repeated venue entry, the two settings independently and together, pause, interruption handling and cue priority. The fixture exited 0.
-
-```text
-Six venues entered. Main theme starts 1 Current time 41.775
-Four audio settings, two-voice cap, priority and ducking assertions completed.
-Pause, interruption resume, return to menu and venue fade completion assertions completed.
-```
-
-These checks do not measure iOS audio latency or transport drift. On a physical phone, check two complete score loops, an app switch, a call, the silent switch, headphone changes and background music from another app.

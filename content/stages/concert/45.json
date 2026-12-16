@@ -2,7 +2,7 @@
   "id": 45,
   "venue": "concert",
   "title": "The Sound Check",
-  "storyBeat": "night",
+  "storyBeat": "The drummer tries the big one.",
   "duration": 9600,
   "target": 80,
   "graph": {
@@ -220,47 +220,39 @@
     ]
   },
   "initial": [
-    4,
-    7,
-    null,
-    0,
-    6,
-    null,
     1,
+    6,
+    2,
+    0,
     null,
-    3,
+    null,
+    7,
+    4,
+    null,
+    null,
     5,
-    null,
-    2
+    3
   ],
   "events": [
     {
-      "at": 1200,
-      "change": 3
-    },
-    {
-      "at": 2400,
-      "change": 2
-    },
-    {
-      "at": 3600,
-      "change": 3
-    },
-    {
       "at": 4800,
-      "change": 2
+      "change": 3,
+      "cue": "band"
     },
     {
       "at": 6000,
-      "change": 3
+      "change": 2,
+      "cue": "band"
     },
     {
       "at": 7200,
-      "change": 2
+      "change": 3,
+      "cue": "band"
     },
     {
       "at": 8400,
-      "change": 3
+      "change": 2,
+      "cue": "band"
     }
   ],
   "timeline": [
@@ -268,49 +260,57 @@
       "at": 0,
       "scenery": "stage",
       "side": "right",
-      "light": 31
+      "light": 31,
+      "cue": "landmark"
     },
     {
       "at": 1200,
       "scenery": "stage",
       "side": "left",
-      "light": 35
+      "light": 35,
+      "cue": "landmark"
     },
     {
       "at": 2400,
       "scenery": "stage",
       "side": "right",
-      "light": 36
+      "light": 36,
+      "cue": "landmark"
     },
     {
       "at": 3600,
       "scenery": "stage",
       "side": "left",
-      "light": 44
+      "light": 44,
+      "cue": "landmark"
     },
     {
       "at": 4800,
       "scenery": "stage",
       "side": "right",
-      "light": 34
+      "light": 34,
+      "cue": "landmark"
     },
     {
       "at": 6000,
       "scenery": "stage",
       "side": "left",
-      "light": 27
+      "light": 27,
+      "cue": "landmark"
     },
     {
       "at": 7200,
       "scenery": "stage",
       "side": "right",
-      "light": 31
+      "light": 31,
+      "cue": "landmark"
     },
     {
       "at": 8400,
       "scenery": "stage",
       "side": "left",
-      "light": 35
+      "light": 35,
+      "cue": "landmark"
     }
   ],
   "twists": [
@@ -355,5 +355,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "combine",
+  "lanterns": {
+    "gold": 72,
+    "silver": 67,
+    "moves": 15
+  }
 }

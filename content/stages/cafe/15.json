@@ -2,8 +2,8 @@
   "id": 15,
   "venue": "cafe",
   "title": "A Table for Friends",
-  "storyBeat": "lateMorning",
-  "duration": 10800,
+  "storyBeat": "Leave a little room for friends.",
+  "duration": 9900,
   "target": 80,
   "graph": {
     "seats": [
@@ -189,36 +189,34 @@
   ],
   "events": [
     {
-      "at": 1200,
-      "change": 3
+      "at": 1380,
+      "change": 3,
+      "cue": "construction"
     },
     {
-      "at": 2400,
-      "change": 2
+      "at": 2760,
+      "change": 2,
+      "cue": "construction"
     },
     {
-      "at": 3600,
-      "change": 4
+      "at": 4140,
+      "change": 4,
+      "cue": "bakery"
     },
     {
-      "at": 4800,
-      "change": 5
+      "at": 5520,
+      "change": 5,
+      "cue": "bakery"
     },
     {
-      "at": 6000,
-      "change": 3
+      "at": 6900,
+      "change": 3,
+      "cue": "construction"
     },
     {
-      "at": 7200,
-      "change": 2
-    },
-    {
-      "at": 8400,
-      "change": 3
-    },
-    {
-      "at": 9600,
-      "change": 2
+      "at": 8280,
+      "change": 2,
+      "cue": "construction"
     }
   ],
   "timeline": [
@@ -226,55 +224,50 @@
       "at": 0,
       "scenery": "water",
       "side": "right",
-      "light": 91
+      "light": 91,
+      "cue": "bakery"
     },
     {
-      "at": 1200,
+      "at": 1380,
       "scenery": "street",
       "side": "left",
-      "light": 99
+      "light": 99,
+      "cue": "bakery"
     },
     {
-      "at": 2400,
+      "at": 2760,
       "scenery": "landmark",
       "side": "right",
-      "light": 89
+      "light": 89,
+      "cue": "bakery"
     },
     {
-      "at": 3600,
+      "at": 4140,
       "scenery": "water",
       "side": "both",
-      "light": 82
+      "light": 82,
+      "cue": "bakery"
     },
     {
-      "at": 4800,
+      "at": 5520,
       "scenery": "street",
       "side": "right",
-      "light": 86
+      "light": 86,
+      "cue": "bakery"
     },
     {
-      "at": 6000,
+      "at": 6900,
       "scenery": "landmark",
       "side": "left",
-      "light": 90
+      "light": 90,
+      "cue": "bakery"
     },
     {
-      "at": 7200,
+      "at": 8280,
       "scenery": "water",
       "side": "right",
-      "light": 91
-    },
-    {
-      "at": 8400,
-      "scenery": "street",
-      "side": "left",
-      "light": 99
-    },
-    {
-      "at": 9600,
-      "scenery": "landmark",
-      "side": "right",
-      "light": 89
+      "light": 91,
+      "cue": "bakery"
     }
   ],
   "twists": [
@@ -322,5 +315,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "challenge",
+  "lanterns": {
+    "gold": 80,
+    "silver": 75,
+    "moves": 11
+  }
 }

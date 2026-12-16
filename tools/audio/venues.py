@@ -200,7 +200,7 @@ def ambience(venue):
             rustle(at,1.49,410,1750,.42)
             for j in range(26):rustle(at+j*.05,.056,800,2900,.39)
             tap(at+1.26,118,6,2.04)
-    encode('air-'+venue,x,-35,.102)
+    encode('air-'+venue,x,-33.8 if venue=='theater' else -35,.102)
 
 
 def check():

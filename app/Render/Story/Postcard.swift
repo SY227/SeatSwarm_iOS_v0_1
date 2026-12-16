@@ -39,9 +39,7 @@ final class Postcard: SKScene {
         layout()
         switch page {
         case .opening:
-            duration = 24
-            plate("Dawn")
-            sunrise()
+            perform(.bus)
             flecks(28)
         case .menu, .settings:
             plate("Menu")
@@ -49,8 +47,7 @@ final class Postcard: SKScene {
         case .map:
             plate("Map")
         case .transition:
-            duration = 7
-            crossing()
+            perform(stop ?? .concert)
             flecks(24)
         case .ending(let ending):
             duration = 18
@@ -76,7 +73,7 @@ final class Postcard: SKScene {
                 shade.alpha = max(0, 1 - t / 0.48, 1 - (length - t) / 0.42)
             }
         }
-        if still { age = page == .opening ? 18.8 : 3.55 }
+        if still { age = page == .opening ? 2.9 : min(duration * 0.68, 3.55) }
         render()
     }
     override func didChangeSize(_ oldSize: CGSize) { layout() }
@@ -131,95 +128,214 @@ final class Postcard: SKScene {
         let a = max(0, min(1, (t - start) / length))
         return a * a * (3 - 2 * a)
     }
-    private func sunrise() {
-        let bus = piece("Bus", -670, 173, 1070, 1)
-        let parent = piece("parentDuck", 425, 122, 260, 3, cast: true)
-        let chick = piece("duckling", 585, 86, 186, 4, cast: true)
-        let rug = piece("Blanket", 740, 74, 222, 5)
-        let pup = piece("dog", 405, 84, 308, 6, cast: true)
-        let lamp = piece("Lantern", 1103, 79, 142, 7)
-        let glow = stage.sprite(Art.light, Art.gold, 398, 409, 6.8)
-        glow.position = CGPoint(x: 1103, y: 203)
-        glow.blendMode = .add
-        cues = [
-            (2.8, "dog"), (5.6, "happy"), (9.5, "lift"), (14.4, "breeze"), (19.8, "door"), (22.5, "duckling"),
-        ]
-        let quiet = reduced
-        moves.append { t in
-            let sniff = Self.ease(t, 1.0, 3.8)
-            let tug = Self.ease(t, 8.2, 5.8)
-            let coach = Self.ease(t, 13.8, 5.9)
-            let bring = Self.ease(t, 16.0, 4.4)
-            if quiet {
-                bus.position.x = 910; bus.alpha = coach
-                pup.position.x = 893
-                rug.position.x = 710
-                parent.position.x = 372
-                chick.position.x = 528
-            } else {
-                bus.position.x = -670 + 1650 * coach
-                pup.position.x = 436 + 495 * sniff + 352 * tug
-                let bounce = abs(sin(t * 5.8)) * (t < 14 ? 17 : 4)
-                pup.position.y = 82 + bounce
-                pup.zRotation = -0.15 * (Self.ease(t, 4.8, 0.7) - Self.ease(t, 6.6, 0.9))
-                rug.position.x = 737 + 336 * tug
-                lamp.position.x = 1103 + 363 * tug
-                lamp.zRotation = sin(t * 4.7) * 0.10 * (1 - coach)
-                parent.position.x = 324 + 389 * bring
-                chick.position.x = 498 + 343 * bring
-                parent.position.y = 124 + abs(sin(t * 4)) * 8
-                chick.position.y = 91 + abs(sin(t * 6)) * 10
-            }
-            parent.alpha = Self.ease(t, 5, 1.5)
-            chick.alpha = Self.ease(t, 5.6, 1.3)
-            glow.position.x = lamp.position.x
-            glow.alpha = 0.30 + 0.28 * Self.ease(t, 4.1, 1)
+    private struct Vignette: Decodable {
+        enum Beat: String, Decodable {
+            case blockedView, oneOfEach, reservedSeat, peekaboo, wrongWay, earmuffs
+        }
+        let venue: Venue
+        let beat: Beat
+        let milliseconds: Int
+        let voice: String
+        let answer: String
+    }
+
+    private static let vignettes: [Vignette] = {
+        guard let url = Bundle.main.url(forResource: "vignettes", withExtension: "json", subdirectory: "content"),
+            let data = try? Data(contentsOf: url),
+            let list = try? JSONDecoder().decode([Vignette].self, from: data)
+        else { return [] }
+        return list
+    }()
+
+    // The opening and each first-play crossing are the only triggers. The map
+    // opens rooms directly, so retrying a favourite stop never repeats its gag.
+    private func perform(_ venue: Venue) {
+        guard let story = Self.vignettes.first(where: { $0.venue == venue }) else {
+            plate("Dawn")
+            duration = 2
+            return
+        }
+        duration = CGFloat(min(4000, max(2000, story.milliseconds))) / 1000
+        cues = [(0.75, story.voice), (2.12, story.answer)]
+        switch story.beat {
+        case .blockedView: blockedView()
+        case .oneOfEach: oneOfEach()
+        case .reservedSeat: reservedSeat()
+        case .peekaboo: peekaboo()
+        case .wrongWay: wrongWay()
+        case .earmuffs: earmuffs()
         }
     }
-    private func crossing() {
-        switch stop {
-        case .cafe:
-            plate("Stop0")
-            let bus = piece("Bus", 419, 118, 978, 1)
-            let rug = piece("Blanket", 902, 76, 192, 3)
-            let dog = piece("dog", 1103, 93, 304, 4, cast: true)
-            let chick = piece("duckling", 1299, 101, 205, 5, cast: true)
-            cues = [(0.7, "door"), (3.0, "dog")]
-            if !reduced {
-                moves.append { t in
-                    bus.position.x = 419 + 2080 * Self.ease(t, 3.4, 3.6)
-                    let h = Self.ease(t, 0.6, 3.1)
-                    dog.position.x = 760 + 359 * h; dog.position.y = 93 + abs(sin(t * 5)) * 14
-                    chick.position.x = 940 + 361 * h; chick.position.y = 99 + abs(sin(t * 6)) * 10
-                    rug.position.x = dog.position.x - 216
-                }
+
+    private func blockedView() {
+        plate("Dawn")
+        let coach = piece("Bus", 785, 173, 999, 1)
+        let chick = piece("duckling", 956, 96, 205, 3, cast: true)
+        let dog = piece("dog", 1210, 72, 330, 4, cast: true)
+        let lamp = piece("Lantern", 1403, 78, 147, 6)
+        let glow = stage.sprite(Art.light, Art.gold, 404, 410, 5)
+        glow.blendMode = .add
+        glow.alpha = 0.49
+        glow.position = lamp.position.adding(0, 97)
+        guard !reduced else { return }
+        moves.append { t in
+            let approach = Self.ease(t, 0.2, 1.14)
+            let shuffle = Self.ease(t, 1.8, 0.77)
+            let peek = Self.ease(t, 1.33, 0.37) - Self.ease(t, 2.3, 0.39)
+            coach.position.x = 589 + 196 * Self.ease(t, 0, 1.2)
+            dog.position.x = 375 + 588 * approach + 255 * shuffle
+            dog.position.y = 67 + abs(sin(t * 8)) * (t < 2.57 ? 17 : 3)
+            dog.zRotation = -0.12 * Self.ease(t, 2.54, 0.37)
+            chick.position.x = 956 - 165 * peek
+            chick.zRotation = 0.33 * peek
+            lamp.zRotation = 0.07 * sin(t * 4)
+        }
+    }
+
+    private func oneOfEach() {
+        plate("Stop0")
+        let bird = piece("parrot", 755, 93, 325, 3, cast: true)
+        let owl = piece("owl", 1119, 93, 320, 4, cast: true)
+        let wincing = Art.load("owl1", "Assets/Cast")
+        guard !reduced else { owl.texture = wincing; return }
+        let relaxed = owl.texture
+        for i in 0..<5 {
+            let note = stage.sprite(Art.note, i.isMultiple(of: 2) ? Art.gold : Art.cream, 60, 70, 6)
+            let delay = 0.48 + CGFloat(i) * 0.24
+            moves.append { t in
+                let call = Self.ease(t, delay, 1.38)
+                note.position.x = 773 + 465 * call
+                note.position.y = 308 + 213 * sin(call * .pi)
+                note.alpha = sin(call * .pi)
+                note.zRotation = call - 0.45
             }
-        case .theater:
-            plate("Stop1")
-            let stub = piece("Ticket", 665, 58, 358, 3)
-            stub.zRotation = -0.15
-            _ = piece("cat", 1155, 66, 284, 4, cast: true)
-            cues = [(1.2, "cat"), (4.1, "lift")]
-            if !reduced { moves.append { t in stub.zRotation = -0.15 + 0.07 * sin(t * 2.5) } }
-        case .wedding:
-            plate("Stop2")
-            _ = piece("Ticket", 480, 51, 220, 3)
-            _ = piece("bunny", 690, 77, 336, 4, cast: true)
-            _ = piece("owl", 1240, 81, 276, 3, cast: true)
-            cues = [(1.1, "breeze"), (3.5, "owl")]
-        case .ferry:
-            plate("Stop3")
-            _ = piece("Blanket", 585, 72, 226, 3)
-            _ = piece("parentDuck", 831, 93, 320, 4, cast: true)
-            _ = piece("duckling", 1045, 71, 215, 5, cast: true)
-            _ = piece("Lantern", 1214, 86, 156, 6)
-            cues = [(0.4, "breeze"), (2.7, "duckling")]
-        default:
-            plate("ferry", "Assets/Venues")
-            _ = piece("dog", 850, 123, 326, 4, cast: true)
-            _ = piece("duckling", 1086, 118, 208, 5, cast: true)
-            lanterns(10)
-            cues = [(1.1, "happy")]
+        }
+        moves.append { t in
+            let wince = Self.ease(t, 1.15, 0.33)
+            let talk = Self.ease(t, 0.4, 0.23) - Self.ease(t, 1.94, 0.3)
+            bird.position.y = 93 + 21 * abs(sin(t * 8)) * talk
+            bird.zRotation = -0.14 * talk
+            owl.texture = wince > 0.5 ? wincing : relaxed
+            owl.zRotation = -0.11 * wince
+        }
+    }
+
+    private func reservedSeat() {
+        plate("Stop1")
+        let cushion = SKShapeNode(rectOf: CGSize(width: 315, height: 142), cornerRadius: 50)
+        cushion.position = CGPoint(x: 1108, y: 139)
+        cushion.fillColor = UIColor(red: 0.56, green: 0.11, blue: 0.16, alpha: 1)
+        cushion.strokeColor = Art.gold
+        cushion.lineWidth = 6
+        stage.addChild(cushion)
+        let bunny = piece("bunny", 784, 88, 326, 3, cast: true)
+        let rug = piece("Blanket", 1108, 140, 246, 5)
+        _ = piece("Ticket", 638, 65, 175, 4)
+        guard !reduced else { return }
+        moves.append { t in
+            let toss = Self.ease(t, 0.82, 1.15)
+            rug.position.x = 814 + 294 * toss
+            rug.position.y = 140 + 176 * sin(toss * .pi)
+            rug.zRotation = 0.4 * sin(toss * 2 * .pi)
+            bunny.zRotation = -0.22 * (Self.ease(t, 0.63, 0.49) - Self.ease(t, 1.57, 0.4))
+        }
+    }
+
+    private func peekaboo() {
+        plate("Stop2")
+        let parent = piece("parentDuck", 938, 300, 197, 3, cast: true)
+        let chick = piece("duckling", 747, 89, 245, 4, cast: true)
+        let heart = stage.sprite(Art.heart, Art.coral, 78, 76, 5)
+        heart.position = CGPoint(x: 809, y: 357)
+        guard !reduced else { return }
+        moves.append { t in
+            let found = Self.ease(t, 1.6, 0.46)
+            parent.alpha = found
+            parent.position.y = 213 + 87 * found + sin(found * .pi) * 64
+            chick.zRotation = sin(t * 5) * 0.17 * (1 - found)
+            chick.position.x = 627 + 175 * Self.ease(t, 2.12, 0.74)
+            heart.alpha = Self.ease(t, 2.16, 0.38)
+            heart.position.y = 297 + 75 * Self.ease(t, 2.16, 0.82)
+        }
+    }
+
+    private func wrongWay() {
+        plate("Stop3")
+        _ = piece("skunk", 810, 68, 333, 3, cast: true)
+        _ = piece("Lantern", 998, 68, 155, 6)
+        let path = CGMutablePath()
+        path.move(to: CGPoint(x: -91, y: 23))
+        path.addQuadCurve(to: .zero, control: CGPoint(x: -38, y: 47))
+        path.addQuadCurve(to: CGPoint(x: 64, y: 44), control: CGPoint(x: 15, y: 51))
+        let gull = SKShapeNode(path: path)
+        gull.lineCap = .round
+        gull.strokeColor = Art.ivory
+        gull.lineWidth = 17
+        gull.position = CGPoint(x: 502, y: 554)
+        gull.zPosition = 5
+        stage.addChild(gull)
+        guard !reduced else { return }
+        for i in 0..<3 {
+            let wisp = stage.sprite(Art.light, Art.lilac, 94, 127, 4)
+            let start = 0.44 + CGFloat(i) * 0.23
+            moves.append { t in
+                let rise = Self.ease(t, start, 1.67)
+                wisp.alpha = sin(rise * .pi) * 0.8
+                wisp.position = CGPoint(x: 682 + 35 * sin(rise * 10), y: 262 + rise * 324)
+            }
+        }
+        moves.append { t in
+            let turn = Self.ease(t, 1.46, 0.39)
+            gull.position.x = 144 + 500 * Self.ease(t, 0.15, 1.43) - 750 * Self.ease(t, 1.8, 1.57)
+            gull.position.y = 479 + 11 * sin(t * 8) + 130 * turn
+            gull.xScale = 1 - 2 * turn
+        }
+    }
+
+    private func earmuffs() {
+        plate("concert", "Assets/Venues")
+        lanterns(9)
+        let bird = piece("parrot", 679, 95, 325, 4, cast: true)
+        let owl = piece("owl", 1137, 97, 333, 3, cast: true)
+        let awake = owl.texture
+        let wince = Art.load("owl1", "Assets/Cast")
+        let muffs = SKNode()
+        muffs.position = CGPoint(x: 1137, y: 253)
+        muffs.zPosition = 7
+        stage.addChild(muffs)
+        let band = CGMutablePath()
+        band.move(to: CGPoint(x: -129, y: 0))
+        band.addCurve(
+            to: CGPoint(x: 129, y: 0), control1: CGPoint(x: -176, y: 223), control2: CGPoint(x: 176, y: 223))
+        let arc = SKShapeNode(path: band)
+        arc.lineWidth = 18
+        arc.strokeColor = Art.gold
+        muffs.addChild(arc)
+        for sign: CGFloat in [-1, 1] {
+            let pad = SKShapeNode(ellipseOf: CGSize(width: 65, height: 113))
+            pad.fillColor = Art.coral
+            pad.strokeColor = Art.cream
+            pad.lineWidth = 7
+            pad.position.x = sign * 129
+            muffs.addChild(pad)
+        }
+        for i in 0..<4 {
+            let glow = stage.sprite(Art.light, i.isMultiple(of: 2) ? Art.rose : Art.gold, 295, 345, 1)
+            glow.blendMode = .add
+            glow.position = CGPoint(x: 329 + CGFloat(i) * 393, y: 697)
+            glow.alpha = 0.21
+            if !reduced {
+                moves.append { t in glow.alpha = 0.22 + sin(t * 2 + CGFloat(i)) * 0.15 }
+            }
+        }
+        guard !reduced else { return }
+        moves.append { t in
+            let handoff = Self.ease(t, 0.7, 1.4)
+            bird.zRotation = -0.16 * sin(handoff * .pi)
+            muffs.position.x = 792 + 345 * handoff
+            muffs.position.y = 253 + 242 * sin(handoff * .pi)
+            muffs.setScale(0.48 + 0.52 * handoff)
+            owl.texture = handoff < 0.98 ? wince : awake
         }
     }
     private func lanterns(_ count: Int) {

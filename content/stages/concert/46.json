@@ -2,7 +2,7 @@
   "id": 46,
   "venue": "concert",
   "title": "Starry Chorus",
-  "storyBeat": "night",
+  "storyBeat": "The whole harbour sings along.",
   "duration": 9600,
   "target": 80,
   "graph": {
@@ -220,47 +220,44 @@
     ]
   },
   "initial": [
+    1,
+    2,
+    5,
+    null,
+    4,
     0,
     null,
     7,
-    null,
-    1,
-    4,
-    6,
     3,
-    2,
+    6,
     null,
-    5,
     null
   ],
   "events": [
     {
       "at": 1200,
-      "change": 2
+      "change": 3,
+      "cue": "band"
     },
     {
       "at": 2400,
-      "change": 3
+      "change": 2,
+      "cue": "band"
     },
     {
       "at": 3600,
-      "change": 2
-    },
-    {
-      "at": 4800,
-      "change": 3
-    },
-    {
-      "at": 6000,
-      "change": 2
+      "change": 3,
+      "cue": "band"
     },
     {
       "at": 7200,
-      "change": 3
+      "change": 2,
+      "cue": "band"
     },
     {
       "at": 8400,
-      "change": 2
+      "change": 3,
+      "cue": "band"
     }
   ],
   "timeline": [
@@ -268,49 +265,57 @@
       "at": 0,
       "scenery": "stage",
       "side": "left",
-      "light": 35
+      "light": 35,
+      "cue": "landmark"
     },
     {
       "at": 1200,
       "scenery": "stage",
       "side": "right",
-      "light": 36
+      "light": 36,
+      "cue": "landmark"
     },
     {
       "at": 2400,
       "scenery": "stage",
       "side": "left",
-      "light": 44
+      "light": 44,
+      "cue": "landmark"
     },
     {
       "at": 3600,
       "scenery": "stage",
       "side": "right",
-      "light": 34
+      "light": 34,
+      "cue": "landmark"
     },
     {
       "at": 4800,
       "scenery": "stage",
       "side": "left",
-      "light": 27
+      "light": 27,
+      "cue": "landmark"
     },
     {
       "at": 6000,
       "scenery": "stage",
       "side": "right",
-      "light": 31
+      "light": 31,
+      "cue": "landmark"
     },
     {
       "at": 7200,
       "scenery": "stage",
       "side": "left",
-      "light": 35
+      "light": 35,
+      "cue": "landmark"
     },
     {
       "at": 8400,
       "scenery": "stage",
       "side": "right",
-      "light": 36
+      "light": 36,
+      "cue": "landmark"
     }
   ],
   "twists": [
@@ -355,5 +360,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "combine",
+  "lanterns": {
+    "gold": 72,
+    "silver": 67,
+    "moves": 15
+  }
 }

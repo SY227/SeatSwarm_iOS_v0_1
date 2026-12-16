@@ -75,7 +75,7 @@ seat_wait_ready() {
     return 1
 }
 
-screens=(opening menu map settings bus cafe theater wedding ferry concert transition lanternNight quietRideHome)
+screens=(opening menu map settings bus cafe theater wedding ferry concert busZ1 busZ2 cafeZ1 cafeZ2 theaterZ1 theaterZ2 weddingZ1 weddingZ2 ferryZ1 ferryZ2 concertZ1 concertZ2 pause result transition lanternNight quietRideHome)
 for config in Debug Release; do
     seat_install "$config"
     app="$DERIVED/Build/Products/$config-iphonesimulator/SeatSwarm.app"

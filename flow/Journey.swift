@@ -148,7 +148,8 @@ public struct Journey {
                 screen = .stage(id)
                 hasSave = true
                 return true
-            case (.stage, .change(let options)):
+            // Debug launches present a room before the story has started.
+            case (.opening, .change(let options)), (.stage, .change(let options)):
                 preferences = options
                 return true
             case (.stage, .showMap), (.transition, .showMap), (.ending, .showMap), (.map, .showMap):

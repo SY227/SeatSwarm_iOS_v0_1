@@ -2,8 +2,8 @@
   "id": 10,
   "venue": "cafe",
   "title": "Two for Tea",
-  "storyBeat": "lateMorning",
-  "duration": 7920,
+  "storyBeat": "A small beak tests a big teacup.",
+  "duration": 9480,
   "target": 80,
   "graph": {
     "seats": [
@@ -189,16 +189,29 @@
   ],
   "events": [
     {
-      "at": 3960,
-      "change": 2
+      "at": 1320,
+      "change": 2,
+      "cue": "construction"
+    },
+    {
+      "at": 2640,
+      "change": 3,
+      "cue": "construction"
     },
     {
       "at": 5280,
-      "change": 3
+      "change": 2,
+      "cue": "construction"
     },
     {
       "at": 6600,
-      "change": 2
+      "change": 3,
+      "cue": "construction"
+    },
+    {
+      "at": 7920,
+      "change": 2,
+      "cue": "construction"
     }
   ],
   "timeline": [
@@ -206,40 +219,55 @@
       "at": 0,
       "scenery": "street",
       "side": "left",
-      "light": 99
+      "light": 99,
+      "cue": "bakery"
     },
     {
       "at": 1320,
       "scenery": "landmark",
       "side": "right",
-      "light": 89
+      "light": 89,
+      "cue": "bakery"
     },
     {
       "at": 2640,
       "scenery": "water",
       "side": "left",
-      "light": 82
+      "light": 82,
+      "cue": "bakery"
     },
     {
       "at": 3960,
       "scenery": "street",
       "side": "right",
-      "light": 86
+      "light": 86,
+      "cue": "bakery"
     },
     {
       "at": 5280,
       "scenery": "landmark",
       "side": "left",
-      "light": 90
+      "light": 90,
+      "cue": "bakery"
     },
     {
       "at": 6600,
       "scenery": "water",
       "side": "right",
-      "light": 91
+      "light": 91,
+      "cue": "bakery"
+    },
+    {
+      "at": 7920,
+      "scenery": "street",
+      "side": "left",
+      "light": 99,
+      "cue": "bakery"
     }
   ],
-  "twists": [],
+  "twists": [
+    "scent"
+  ],
   "reserved": [],
   "cast": [
     0,
@@ -276,5 +304,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "teach",
+  "lanterns": {
+    "gold": 80,
+    "silver": 75,
+    "moves": 11
+  }
 }

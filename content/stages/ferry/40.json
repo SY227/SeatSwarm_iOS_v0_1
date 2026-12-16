@@ -2,7 +2,7 @@
   "id": 40,
   "venue": "ferry",
   "title": "First Light on the Pier",
-  "storyBeat": "dusk",
+  "storyBeat": "Follow the lights to the pier.",
   "duration": 12000,
   "target": 80,
   "graph": {
@@ -197,54 +197,43 @@
     ]
   },
   "initial": [
-    null,
-    2,
-    0,
-    4,
-    1,
     7,
     null,
-    null,
-    5,
+    0,
+    1,
+    2,
     3,
-    6
+    5,
+    null,
+    6,
+    null,
+    4
   ],
   "events": [
     {
-      "at": 1200,
-      "change": 2
+      "at": 1500,
+      "change": 3,
+      "cue": "horn"
     },
     {
-      "at": 2400,
-      "change": 3
+      "at": 3000,
+      "change": 2,
+      "cue": "horn"
     },
     {
-      "at": 3600,
-      "change": 2
+      "at": 4500,
+      "change": 3,
+      "cue": "horn"
     },
     {
-      "at": 4800,
-      "change": 3
+      "at": 7500,
+      "change": 2,
+      "cue": "horn"
     },
     {
-      "at": 6000,
-      "change": 2
-    },
-    {
-      "at": 7200,
-      "change": 3
-    },
-    {
-      "at": 8400,
-      "change": 2
-    },
-    {
-      "at": 9600,
-      "change": 3
-    },
-    {
-      "at": 10800,
-      "change": 2
+      "at": 10500,
+      "change": 3,
+      "cue": "horn"
     }
   ],
   "timeline": [
@@ -252,61 +241,57 @@
       "at": 0,
       "scenery": "landmark",
       "side": "left",
-      "light": 62
+      "light": 62,
+      "cue": "landmark"
     },
     {
-      "at": 1200,
+      "at": 1500,
       "scenery": "water",
       "side": "right",
-      "light": 50
+      "light": 50,
+      "cue": "landmark"
     },
     {
-      "at": 2400,
+      "at": 3000,
       "scenery": "water",
       "side": "left",
-      "light": 41
+      "light": 41,
+      "cue": "landmark"
     },
     {
-      "at": 3600,
+      "at": 4500,
       "scenery": "landmark",
       "side": "right",
-      "light": 43
-    },
-    {
-      "at": 4800,
-      "scenery": "water",
-      "side": "left",
-      "light": 45
+      "light": 43,
+      "cue": "landmark"
     },
     {
       "at": 6000,
       "scenery": "water",
-      "side": "right",
-      "light": 44
-    },
-    {
-      "at": 7200,
-      "scenery": "landmark",
       "side": "left",
-      "light": 50
+      "light": 45,
+      "cue": "landmark"
     },
     {
-      "at": 8400,
+      "at": 7500,
       "scenery": "water",
       "side": "right",
-      "light": 38
+      "light": 44,
+      "cue": "landmark"
     },
     {
-      "at": 9600,
-      "scenery": "water",
-      "side": "left",
-      "light": 29
-    },
-    {
-      "at": 10800,
+      "at": 9000,
       "scenery": "landmark",
+      "side": "left",
+      "light": 50,
+      "cue": "landmark"
+    },
+    {
+      "at": 10500,
+      "scenery": "water",
       "side": "right",
-      "light": 31
+      "light": 38,
+      "cue": "landmark"
     }
   ],
   "twists": [],
@@ -350,5 +335,11 @@
     [
       "faceTravel!"
     ]
-  ]
+  ],
+  "lesson": "finale",
+  "lanterns": {
+    "gold": 76,
+    "silver": 71,
+    "moves": 16
+  }
 }

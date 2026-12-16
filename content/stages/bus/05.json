@@ -2,7 +2,7 @@
   "id": 5,
   "venue": "bus",
   "title": "The Old Mill",
-  "storyBeat": "morning",
+  "storyBeat": "Dog hops out to sniff the mill.",
   "duration": 8820,
   "target": 80,
   "graph": {
@@ -177,28 +177,24 @@
   ],
   "events": [
     {
-      "at": 1260,
-      "change": 3
+      "at": 1740,
+      "change": 3,
+      "cue": "horn"
     },
     {
-      "at": 2520,
-      "change": 2
+      "at": 3480,
+      "change": 2,
+      "cue": "horn"
     },
     {
-      "at": 3780,
-      "change": 4
+      "at": 5220,
+      "change": 4,
+      "cue": "landmark"
     },
     {
-      "at": 5040,
-      "change": 5
-    },
-    {
-      "at": 6300,
-      "change": 3
-    },
-    {
-      "at": 7560,
-      "change": 2
+      "at": 6960,
+      "change": 5,
+      "cue": "landmark"
     }
   ],
   "timeline": [
@@ -206,43 +202,36 @@
       "at": 0,
       "scenery": "nature",
       "side": "right",
-      "light": 94
+      "light": 94,
+      "cue": "landmark"
     },
     {
-      "at": 1260,
+      "at": 1740,
       "scenery": "water",
       "side": "left",
-      "light": 78
+      "light": 78,
+      "cue": "glare"
     },
     {
-      "at": 2520,
+      "at": 3480,
       "scenery": "street",
       "side": "right",
-      "light": 82
+      "light": 82,
+      "cue": "landmark"
     },
     {
-      "at": 3780,
+      "at": 5220,
       "scenery": "landmark",
       "side": "both",
-      "light": 86
+      "light": 86,
+      "cue": "glare"
     },
     {
-      "at": 5040,
+      "at": 6960,
       "scenery": "nature",
       "side": "right",
-      "light": 90
-    },
-    {
-      "at": 6300,
-      "scenery": "water",
-      "side": "left",
-      "light": 94
-    },
-    {
-      "at": 7560,
-      "scenery": "street",
-      "side": "right",
-      "light": 78
+      "light": 90,
+      "cue": "landmark"
     }
   ],
   "twists": [
@@ -286,5 +275,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "combine",
+  "lanterns": {
+    "gold": 85,
+    "silver": 80,
+    "moves": 7
+  }
 }

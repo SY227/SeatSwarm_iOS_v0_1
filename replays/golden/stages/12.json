@@ -114,9 +114,9 @@
     }
   ],
   "seed" : 227,
-  "stageHash" : 9772354038265397097,
+  "stageHash" : 176104148083236359,
   "stageId" : 12,
-  "ticks" : 8400,
+  "ticks" : 8460,
   "tuning" : {
     "animTicks" : 24,
     "append" : false,

@@ -2,8 +2,8 @@
   "id": 13,
   "venue": "cafe",
   "title": "Waiting for Croissants",
-  "storyBeat": "lateMorning",
-  "duration": 9600,
+  "storyBeat": "Dog has found the bakery queue.",
+  "duration": 8100,
   "target": 80,
   "graph": {
     "seats": [
@@ -190,31 +190,33 @@
   "events": [
     {
       "at": 1200,
-      "change": 3
+      "change": 3,
+      "cue": "construction"
     },
     {
       "at": 2400,
-      "change": 2
+      "change": 2,
+      "cue": "construction"
     },
     {
       "at": 3600,
-      "change": 4
+      "change": 4,
+      "cue": "bakery"
     },
     {
       "at": 4800,
-      "change": 5
+      "change": 5,
+      "cue": "bakery"
     },
     {
       "at": 6000,
-      "change": 3
+      "change": 3,
+      "cue": "construction"
     },
     {
       "at": 7200,
-      "change": 2
-    },
-    {
-      "at": 8400,
-      "change": 3
+      "change": 2,
+      "cue": "construction"
     }
   ],
   "timeline": [
@@ -222,49 +224,50 @@
       "at": 0,
       "scenery": "street",
       "side": "right",
-      "light": 86
+      "light": 86,
+      "cue": "bakery"
     },
     {
       "at": 1200,
       "scenery": "landmark",
       "side": "left",
-      "light": 90
+      "light": 90,
+      "cue": "bakery"
     },
     {
       "at": 2400,
       "scenery": "water",
       "side": "right",
-      "light": 91
+      "light": 91,
+      "cue": "bakery"
     },
     {
       "at": 3600,
       "scenery": "street",
       "side": "both",
-      "light": 99
+      "light": 99,
+      "cue": "bakery"
     },
     {
       "at": 4800,
       "scenery": "landmark",
       "side": "right",
-      "light": 89
+      "light": 89,
+      "cue": "bakery"
     },
     {
       "at": 6000,
       "scenery": "water",
       "side": "left",
-      "light": 82
+      "light": 82,
+      "cue": "bakery"
     },
     {
       "at": 7200,
       "scenery": "street",
       "side": "right",
-      "light": 86
-    },
-    {
-      "at": 8400,
-      "scenery": "landmark",
-      "side": "left",
-      "light": 90
+      "light": 86,
+      "cue": "bakery"
     }
   ],
   "twists": [
@@ -310,5 +313,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "combine",
+  "lanterns": {
+    "gold": 80,
+    "silver": 75,
+    "moves": 9
+  }
 }

@@ -3,11 +3,36 @@ import Foundation
 /// Sole owner of the evolving room. SpriteKit receives snapshots and emits commands.
 final class RideSession {
     private(set) var state = State()
+    private(set) var invariantViolations = 0
+    private var rules = RideRules()
+    var finished: Bool { rules.finished(state) }
+    var swaps: Int { state.metrics.committed }
+    var canFastForward: Bool { RideRules.canFastForward(state) }
+    var nextWaveTick: Int? { RideRules.nextWaveTick(state) }
+
+    func hint(idle: Int, enabled: Bool, requested: Bool = false) -> RideHint? {
+        rules.hint(state, idle: idle, enabled: enabled, requested: requested)
+    }
+
     func start(_ stage: StageDefinition, seed: UInt64, tuning: Tuning, guarded: Bool, systemic: Bool) {
+        rules = RideRules()
+        invariantViolations = 0
         state = State(
             stage: stage, seed: seed, tuning: tuning, commitGuard: guarded, exteriorSystemic: systemic)
     }
-    func dispatch(_ events: [InputEvent]) { state.advance(events) }
+    func dispatch(_ events: [InputEvent]) {
+        guard !state.ended else { return }
+        state.advance(events)
+        rules.observe(state)
+        // A sampled diagnostic survives optimized builds. Also check state
+        // transitions on the exact input, disruption and landing ticks.
+        if !events.isEmpty || state.disruption || !state.lastCommits.isEmpty
+            || state.tick.isMultiple(of: Ride.hz) || state.ended
+        {
+            invariantViolations += state.violations().count
+        }
+    }
+
     func trace(_ log: [Command]) -> Replay {
         if state.stage.id == 0 {
             return Replay(
@@ -17,5 +42,50 @@ final class RideSession {
         return Replay(
             stage: state.stage, seed: state.seed, tuning: state.tuning, commitGuard: state.commitGuard,
             inputs: log, ticks: state.tick, exteriorSystemic: state.exteriorSystemic)
+    }
+}
+
+extension RideSession {
+    private static var snapshotURL: URL {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("PausedRide.json")
+    }
+
+    private static func readSnapshot() throws -> RideSnapshot {
+        let url = snapshotURL
+        let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize
+        guard let size, size <= RideSnapshot.byteLimit else { throw Validation.input }
+        return try RideSnapshot.decode(Data(contentsOf: url))
+    }
+
+    static var savedStageID: Int? { try? readSnapshot().stageID }
+
+    /// Write synchronously at the pause boundary, before iOS can suspend the process.
+    func saveSnapshot(_ commands: [Command], pending: [InputEvent] = []) {
+        guard state.stage.id != 0, !finished else { return }
+        do {
+            let bytes = try RideSnapshot.capture(state, trace: trace(commands), pending: pending)
+            try bytes.write(to: Self.snapshotURL, options: .atomic)
+        } catch {
+            print("Could not save the paused ride", error)
+        }
+    }
+
+    func resumeSnapshot() -> (commands: [Command], pending: [InputEvent])? {
+        guard let saved = try? Self.readSnapshot(), saved.stageID == state.stage.id,
+            let restored = try? saved.restore(stage: state.stage)
+        else { return nil }
+        state = restored.room
+        rules = restored.rules
+        return (restored.commands, restored.pending)
+    }
+
+    func clearSnapshot() {
+        guard Self.savedStageID == state.stage.id else { return }
+        do {
+            try FileManager.default.removeItem(at: Self.snapshotURL)
+        } catch {
+            print("Could not clear the paused ride", error)
+        }
     }
 }

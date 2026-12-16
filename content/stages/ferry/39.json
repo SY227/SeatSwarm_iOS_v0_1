@@ -2,8 +2,8 @@
   "id": 39,
   "venue": "ferry",
   "title": "Blue Hour",
-  "storyBeat": "dusk",
-  "duration": 10800,
+  "storyBeat": "The sea turns the colour of ink.",
+  "duration": 10980,
   "target": 80,
   "graph": {
     "seats": [
@@ -197,50 +197,38 @@
     ]
   },
   "initial": [
-    5,
-    6,
-    2,
-    null,
-    1,
-    0,
-    3,
-    null,
     7,
     null,
-    4
+    0,
+    1,
+    2,
+    4,
+    5,
+    null,
+    3,
+    null,
+    6
   ],
   "events": [
     {
-      "at": 1200,
-      "change": 3
+      "at": 1320,
+      "change": 2,
+      "cue": "horn"
     },
     {
-      "at": 2400,
-      "change": 2
+      "at": 5280,
+      "change": 3,
+      "cue": "horn"
     },
     {
-      "at": 3600,
-      "change": 3
+      "at": 6600,
+      "change": 2,
+      "cue": "horn"
     },
     {
-      "at": 4800,
-      "change": 2
-    },
-    {
-      "at": 6000,
-      "change": 3
-    },
-    {
-      "at": 7200,
-      "change": 2
-    },
-    {
-      "at": 8400,
-      "change": 3
-    },
-    {
-      "at": 9600,
-      "change": 2
+      "at": 9240,
+      "change": 3,
+      "cue": "horn"
     }
   ],
   "timeline": [
@@ -248,55 +236,57 @@
       "at": 0,
       "scenery": "water",
       "side": "right",
-      "light": 54
+      "light": 54,
+      "cue": "landmark"
     },
     {
-      "at": 1200,
+      "at": 1320,
       "scenery": "landmark",
       "side": "left",
-      "light": 60
+      "light": 60,
+      "cue": "landmark"
     },
     {
-      "at": 2400,
+      "at": 2640,
       "scenery": "water",
       "side": "right",
-      "light": 48
+      "light": 48,
+      "cue": "landmark"
     },
     {
-      "at": 3600,
+      "at": 3960,
       "scenery": "water",
       "side": "left",
-      "light": 39
+      "light": 39,
+      "cue": "landmark"
     },
     {
-      "at": 4800,
+      "at": 5280,
       "scenery": "landmark",
       "side": "right",
-      "light": 41
+      "light": 41,
+      "cue": "landmark"
     },
     {
-      "at": 6000,
+      "at": 6600,
       "scenery": "water",
       "side": "left",
-      "light": 43
+      "light": 43,
+      "cue": "landmark"
     },
     {
-      "at": 7200,
+      "at": 7920,
       "scenery": "water",
       "side": "right",
-      "light": 42
+      "light": 42,
+      "cue": "landmark"
     },
     {
-      "at": 8400,
+      "at": 9240,
       "scenery": "landmark",
       "side": "left",
-      "light": 48
-    },
-    {
-      "at": 9600,
-      "scenery": "water",
-      "side": "right",
-      "light": 36
+      "light": 48,
+      "cue": "landmark"
     }
   ],
   "twists": [],
@@ -340,5 +330,11 @@
     [
       "faceTravel!"
     ]
-  ]
+  ],
+  "lesson": "challenge",
+  "lanterns": {
+    "gold": 76,
+    "silver": 71,
+    "moves": 15
+  }
 }

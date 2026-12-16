@@ -2,8 +2,8 @@
   "id": 33,
   "venue": "ferry",
   "title": "All Aboard",
-  "storyBeat": "dusk",
-  "duration": 8640,
+  "storyBeat": "Pick a window for the crossing.",
+  "duration": 9480,
   "target": 80,
   "graph": {
     "seats": [
@@ -191,55 +191,94 @@
     ]
   },
   "initial": [
-    null,
-    6,
-    4,
-    5,
-    null,
     1,
+    2,
+    null,
+    null,
+    null,
     0,
     null,
+    5,
     null,
-    null,
-    2
+    4,
+    6
   ],
-  "events": [],
+  "events": [
+    {
+      "at": 1320,
+      "change": 2,
+      "cue": "horn"
+    },
+    {
+      "at": 2640,
+      "change": 3,
+      "cue": "horn"
+    },
+    {
+      "at": 3960,
+      "change": 2,
+      "cue": "horn"
+    },
+    {
+      "at": 6600,
+      "change": 3,
+      "cue": "horn"
+    },
+    {
+      "at": 7920,
+      "change": 2,
+      "cue": "horn"
+    }
+  ],
   "timeline": [
     {
       "at": 0,
       "scenery": "water",
       "side": "right",
-      "light": 54
+      "light": 54,
+      "cue": "landmark"
     },
     {
-      "at": 1440,
+      "at": 1320,
       "scenery": "landmark",
       "side": "left",
-      "light": 60
+      "light": 60,
+      "cue": "landmark"
     },
     {
-      "at": 2880,
+      "at": 2640,
       "scenery": "water",
       "side": "right",
-      "light": 48
+      "light": 48,
+      "cue": "landmark"
     },
     {
-      "at": 4320,
+      "at": 3960,
       "scenery": "water",
       "side": "left",
-      "light": 39
+      "light": 39,
+      "cue": "landmark"
     },
     {
-      "at": 5760,
+      "at": 5280,
       "scenery": "landmark",
       "side": "right",
-      "light": 41
+      "light": 41,
+      "cue": "landmark"
     },
     {
-      "at": 7200,
+      "at": 6600,
       "scenery": "water",
       "side": "left",
-      "light": 43
+      "light": 43,
+      "cue": "landmark"
+    },
+    {
+      "at": 7920,
+      "scenery": "water",
+      "side": "right",
+      "light": 54,
+      "cue": "landmark"
     }
   ],
   "twists": [],
@@ -278,5 +317,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "teach",
+  "lanterns": {
+    "gold": 76,
+    "silver": 71,
+    "moves": 13
+  }
 }

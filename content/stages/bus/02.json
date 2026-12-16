@@ -2,7 +2,7 @@
   "id": 2,
   "venue": "bus",
   "title": "The Orchard Road",
-  "storyBeat": "morning",
+  "storyBeat": "The orchard peeks through the windows.",
   "duration": 8640,
   "target": 80,
   "graph": {
@@ -181,37 +181,36 @@
       "at": 0,
       "scenery": "water",
       "side": "left",
-      "light": 82
+      "light": 82,
+      "cue": "landmark"
     },
     {
-      "at": 1440,
+      "at": 1680,
       "scenery": "street",
       "side": "right",
-      "light": 86
+      "light": 86,
+      "cue": "glare"
     },
     {
-      "at": 2880,
+      "at": 3360,
       "scenery": "landmark",
       "side": "left",
-      "light": 90
+      "light": 90,
+      "cue": "landmark"
     },
     {
-      "at": 4320,
+      "at": 5040,
       "scenery": "nature",
       "side": "right",
-      "light": 94
+      "light": 94,
+      "cue": "glare"
     },
     {
-      "at": 5760,
+      "at": 6720,
       "scenery": "water",
       "side": "left",
-      "light": 78
-    },
-    {
-      "at": 7200,
-      "scenery": "street",
-      "side": "right",
-      "light": 82
+      "light": 78,
+      "cue": "landmark"
     }
   ],
   "twists": [],
@@ -253,5 +252,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "teach",
+  "lanterns": {
+    "gold": 91,
+    "silver": 86,
+    "moves": 5
+  }
 }

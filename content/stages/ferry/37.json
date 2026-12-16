@@ -2,8 +2,8 @@
   "id": 37,
   "venue": "ferry",
   "title": "A Little Spray",
-  "storyBeat": "dusk",
-  "duration": 9600,
+  "storyBeat": "That seat is getting rather wet.",
+  "duration": 11100,
   "target": 80,
   "graph": {
     "seats": [
@@ -197,46 +197,43 @@
     ]
   },
   "initial": [
-    null,
-    7,
-    6,
-    5,
-    2,
-    1,
-    null,
     4,
     null,
+    0,
+    7,
+    2,
     3,
-    0
+    5,
+    null,
+    6,
+    null,
+    1
   ],
   "events": [
     {
-      "at": 1200,
-      "change": 3
+      "at": 2760,
+      "change": 2,
+      "cue": "horn"
     },
     {
-      "at": 2400,
-      "change": 2
+      "at": 4140,
+      "change": 3,
+      "cue": "horn"
     },
     {
-      "at": 3600,
-      "change": 3
+      "at": 5520,
+      "change": 2,
+      "cue": "horn"
     },
     {
-      "at": 4800,
-      "change": 2
+      "at": 6900,
+      "change": 3,
+      "cue": "horn"
     },
     {
-      "at": 6000,
-      "change": 3
-    },
-    {
-      "at": 7200,
-      "change": 2
-    },
-    {
-      "at": 8400,
-      "change": 3
+      "at": 9660,
+      "change": 2,
+      "cue": "horn"
     }
   ],
   "timeline": [
@@ -244,53 +241,63 @@
       "at": 0,
       "scenery": "landmark",
       "side": "right",
-      "light": 49
+      "light": 49,
+      "cue": "landmark"
     },
     {
-      "at": 1200,
+      "at": 1380,
       "scenery": "water",
       "side": "left",
-      "light": 51
+      "light": 51,
+      "cue": "landmark"
     },
     {
-      "at": 2400,
+      "at": 2760,
       "scenery": "water",
       "side": "right",
-      "light": 50
+      "light": 50,
+      "cue": "landmark"
     },
     {
-      "at": 3600,
+      "at": 4140,
       "scenery": "landmark",
       "side": "left",
-      "light": 56
+      "light": 56,
+      "cue": "landmark"
     },
     {
-      "at": 4800,
+      "at": 5520,
       "scenery": "water",
       "side": "right",
-      "light": 44
+      "light": 44,
+      "cue": "landmark"
     },
     {
-      "at": 6000,
+      "at": 6900,
       "scenery": "water",
       "side": "left",
-      "light": 35
+      "light": 35,
+      "cue": "landmark"
     },
     {
-      "at": 7200,
+      "at": 8280,
       "scenery": "landmark",
       "side": "right",
-      "light": 37
+      "light": 37,
+      "cue": "landmark"
     },
     {
-      "at": 8400,
+      "at": 9660,
       "scenery": "water",
       "side": "left",
-      "light": 39
+      "light": 39,
+      "cue": "landmark"
     }
   ],
   "twists": [],
-  "reserved": [],
+  "reserved": [
+    7
+  ],
   "cast": [
     0,
     1,
@@ -328,5 +335,11 @@
     [
       "faceTravel!"
     ]
-  ]
+  ],
+  "lesson": "combine",
+  "lanterns": {
+    "gold": 76,
+    "silver": 71,
+    "moves": 15
+  }
 }

@@ -2,8 +2,8 @@
   "id": 26,
   "venue": "wedding",
   "title": "Plus One",
-  "storyBeat": "goldenHour",
-  "duration": 7920,
+  "storyBeat": "Duckling has a seat of honour.",
+  "duration": 8040,
   "target": 80,
   "graph": {
     "seats": [
@@ -176,29 +176,32 @@
     ]
   },
   "initial": [
-    2,
-    null,
     5,
-    1,
     4,
     0,
-    6,
+    null,
     7,
     null,
-    null
+    6,
+    null,
+    2,
+    1
   ],
   "events": [
     {
       "at": 3960,
-      "change": 2
+      "change": 2,
+      "cue": "band"
     },
     {
       "at": 5280,
-      "change": 3
+      "change": 3,
+      "cue": "band"
     },
     {
       "at": 6600,
-      "change": 2
+      "change": 2,
+      "cue": "band"
     }
   ],
   "timeline": [
@@ -206,37 +209,43 @@
       "at": 0,
       "scenery": "landmark",
       "side": "left",
-      "light": 86
+      "light": 86,
+      "cue": "flowers"
     },
     {
       "at": 1320,
       "scenery": "nature",
       "side": "right",
-      "light": 76
+      "light": 76,
+      "cue": "flowers"
     },
     {
       "at": 2640,
       "scenery": "landmark",
       "side": "left",
-      "light": 69
+      "light": 69,
+      "cue": "flowers"
     },
     {
       "at": 3960,
       "scenery": "nature",
       "side": "right",
-      "light": 73
+      "light": 73,
+      "cue": "flowers"
     },
     {
       "at": 5280,
       "scenery": "landmark",
       "side": "left",
-      "light": 77
+      "light": 77,
+      "cue": "flowers"
     },
     {
       "at": 6600,
       "scenery": "nature",
       "side": "right",
-      "light": 78
+      "light": 78,
+      "cue": "flowers"
     }
   ],
   "twists": [],
@@ -276,5 +285,11 @@
     [
       "nearGroup"
     ]
-  ]
+  ],
+  "lesson": "teach",
+  "lanterns": {
+    "gold": 76,
+    "silver": 71,
+    "moves": 11
+  }
 }

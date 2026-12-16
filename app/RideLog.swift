@@ -15,6 +15,7 @@ enum RideLog {
         let finalHash: String
         let peakFrameMilliseconds: Int
         let slowFrames: Int
+        let invariantViolations: Int
     }
     static func save(_ replay: Replay, summary: Summary) {
         io.async {
@@ -44,7 +45,9 @@ enum RideLog {
         let replay = try JSONDecoder().decode(Replay.self, from: data)
         let stage = try route(for: replay)
         try replay.validate(stage: stage)
-        guard replay.ticks == stage.duration else { throw Validation.input }
+        if replay.ticks != stage.duration {
+            guard try RideRules.wasSettled(replay, stage: stage) else { throw Validation.input }
+        }
         return replay
     }
     static func golden() throws -> Replay {

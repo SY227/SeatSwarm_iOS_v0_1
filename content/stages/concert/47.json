@@ -2,8 +2,8 @@
   "id": 47,
   "venue": "concert",
   "title": "The First Firework",
-  "storyBeat": "night",
-  "duration": 10800,
+  "storyBeat": "Duckling counts the sparks.",
+  "duration": 11460,
   "target": 80,
   "graph": {
     "seats": [
@@ -220,51 +220,54 @@
     ]
   },
   "initial": [
-    null,
-    null,
-    0,
-    5,
-    4,
-    1,
     6,
     7,
     null,
-    3,
     2,
+    3,
+    null,
+    0,
+    4,
+    null,
+    5,
+    1,
     null
   ],
   "events": [
     {
-      "at": 1200,
-      "change": 3
+      "at": 1260,
+      "change": 2,
+      "cue": "band"
     },
     {
-      "at": 2400,
-      "change": 2
+      "at": 2520,
+      "change": 3,
+      "cue": "band"
     },
     {
-      "at": 3600,
-      "change": 3
+      "at": 3780,
+      "change": 2,
+      "cue": "band"
     },
     {
-      "at": 4800,
-      "change": 2
+      "at": 5040,
+      "change": 3,
+      "cue": "band"
     },
     {
-      "at": 6000,
-      "change": 3
+      "at": 6300,
+      "change": 2,
+      "cue": "band"
     },
     {
-      "at": 7200,
-      "change": 2
+      "at": 7560,
+      "change": 3,
+      "cue": "band"
     },
     {
-      "at": 8400,
-      "change": 3
-    },
-    {
-      "at": 9600,
-      "change": 2
+      "at": 8820,
+      "change": 2,
+      "cue": "band"
     }
   ],
   "timeline": [
@@ -272,55 +275,64 @@
       "at": 0,
       "scenery": "stage",
       "side": "right",
-      "light": 36
+      "light": 36,
+      "cue": "landmark"
     },
     {
-      "at": 1200,
+      "at": 1260,
       "scenery": "stage",
       "side": "left",
-      "light": 44
+      "light": 44,
+      "cue": "landmark"
     },
     {
-      "at": 2400,
+      "at": 2520,
       "scenery": "stage",
       "side": "right",
-      "light": 34
+      "light": 34,
+      "cue": "landmark"
     },
     {
-      "at": 3600,
+      "at": 3780,
       "scenery": "stage",
       "side": "left",
-      "light": 27
+      "light": 27,
+      "cue": "landmark"
     },
     {
-      "at": 4800,
+      "at": 5040,
       "scenery": "stage",
       "side": "right",
-      "light": 31
+      "light": 31,
+      "cue": "landmark"
     },
     {
-      "at": 6000,
+      "at": 6300,
       "scenery": "stage",
       "side": "left",
-      "light": 67
+      "light": 67,
+      "cue": "landmark"
     },
     {
-      "at": 7200,
+      "at": 7560,
       "scenery": "stage",
       "side": "right",
-      "light": 68
+      "light": 68,
+      "cue": "landmark"
     },
     {
-      "at": 8400,
+      "at": 8820,
       "scenery": "stage",
       "side": "left",
-      "light": 76
+      "light": 76,
+      "cue": "landmark"
     },
     {
-      "at": 9600,
+      "at": 10080,
       "scenery": "stage",
       "side": "right",
-      "light": 66
+      "light": 66,
+      "cue": "landmark"
     }
   ],
   "twists": [
@@ -367,5 +379,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "challenge",
+  "lanterns": {
+    "gold": 72,
+    "silver": 67,
+    "moves": 18
+  }
 }

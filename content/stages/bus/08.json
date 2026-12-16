@@ -2,7 +2,7 @@
   "id": 8,
   "venue": "bus",
   "title": "Last Stop by the Sea",
-  "storyBeat": "morning",
+  "storyBeat": "One more bend and there’s the sea!",
   "duration": 10800,
   "target": 80,
   "graph": {
@@ -164,49 +164,37 @@
     ]
   },
   "initial": [
-    6,
-    0,
-    3,
     4,
-    5,
-    1,
+    2,
+    null,
+    6,
     7,
     null,
-    2,
-    null
+    1,
+    0,
+    5,
+    3
   ],
   "events": [
     {
-      "at": 1200,
-      "change": 2
+      "at": 2160,
+      "change": 2,
+      "cue": "horn"
     },
     {
-      "at": 2400,
-      "change": 3
+      "at": 4320,
+      "change": 3,
+      "cue": "horn"
     },
     {
-      "at": 3600,
-      "change": 6
+      "at": 6480,
+      "change": 6,
+      "cue": "flowers"
     },
     {
-      "at": 4800,
-      "change": 7
-    },
-    {
-      "at": 6000,
-      "change": 2
-    },
-    {
-      "at": 7200,
-      "change": 3
-    },
-    {
-      "at": 8400,
-      "change": 2
-    },
-    {
-      "at": 9600,
-      "change": 3
+      "at": 8640,
+      "change": 7,
+      "cue": "flowers"
     }
   ],
   "timeline": [
@@ -214,55 +202,36 @@
       "at": 0,
       "scenery": "landmark",
       "side": "left",
-      "light": 86
+      "light": 86,
+      "cue": "landmark"
     },
     {
-      "at": 1200,
+      "at": 2160,
       "scenery": "nature",
       "side": "right",
-      "light": 90
+      "light": 90,
+      "cue": "glare"
     },
     {
-      "at": 2400,
+      "at": 4320,
       "scenery": "tunnel",
       "side": "right",
-      "light": 35
+      "light": 35,
+      "cue": "tunnel"
     },
     {
-      "at": 3600,
+      "at": 6480,
       "scenery": "street",
       "side": "both",
-      "light": 78
+      "light": 78,
+      "cue": "glare"
     },
     {
-      "at": 4800,
+      "at": 8640,
       "scenery": "landmark",
       "side": "left",
-      "light": 82
-    },
-    {
-      "at": 6000,
-      "scenery": "tunnel",
-      "side": "left",
-      "light": 35
-    },
-    {
-      "at": 7200,
-      "scenery": "water",
-      "side": "left",
-      "light": 90
-    },
-    {
-      "at": 8400,
-      "scenery": "street",
-      "side": "right",
-      "light": 94
-    },
-    {
-      "at": 9600,
-      "scenery": "landmark",
-      "side": "left",
-      "light": 78
+      "light": 82,
+      "cue": "landmark"
     }
   ],
   "twists": [
@@ -306,5 +275,11 @@
     [
       "company"
     ]
-  ]
+  ],
+  "lesson": "finale",
+  "lanterns": {
+    "gold": 90,
+    "silver": 85,
+    "moves": 6
+  }
 }

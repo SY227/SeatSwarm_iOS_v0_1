@@ -1,0 +1,8 @@
+[
+  {"venue":"bus",     "beat":"blockedView",  "milliseconds":3900, "voice":"dog",      "answer":"duckling"},
+  {"venue":"cafe",    "beat":"oneOfEach",    "milliseconds":3600, "voice":"parrot",   "answer":"owl"},
+  {"venue":"theater", "beat":"reservedSeat", "milliseconds":3600, "voice":"bunny",    "answer":"land"},
+  {"venue":"wedding", "beat":"peekaboo",     "milliseconds":3800, "voice":"duckling", "answer":"parentDuck"},
+  {"venue":"ferry",   "beat":"wrongWay",     "milliseconds":3700, "voice":"skunk",    "answer":"breeze"},
+  {"venue":"concert", "beat":"earmuffs",     "milliseconds":3900, "voice":"parrot",   "answer":"happy"}
+]
