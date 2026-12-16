@@ -53,6 +53,20 @@ final class Cabin {
     private var nextFleck = 0
     private var pools = [SKSpriteNode]()
     private var dust = [SKSpriteNode]()
+    // SpriteKit actions can run on multiple nodes. Allocate the immutable
+    // parts with the scene, before the first release.
+    private let dustMotion = [CGFloat(-1), 1].map { side in
+        SKAction.group([
+            .moveBy(x: side * 46, y: 28, duration: 2.0 / 60),
+            .fadeOut(withDuration: 2.0 / 60),
+        ])
+    }
+    private let sparkMotion = (0..<12).map { i in
+        SKAction.sequence([
+            .wait(forDuration: Double(i) / 11 * 0.31), .fadeIn(withDuration: 0.05),
+            .group([.moveBy(x: 0, y: 54, duration: 0.25), .fadeOut(withDuration: 0.25)]),
+        ])
+    }
     private var depressed = [Species: CGFloat]()
     private var rising = [Species: CGFloat]()
     private var liftTime: CGFloat?
@@ -223,16 +237,12 @@ final class Cabin {
         if !reduced && BuildOptions.juice {
             world?.dip(m.to)
             if m.displaced != nil { world?.dip(m.from) }
+            let p = feet(m.to).adding(0, 40)
             for (index, puff) in dust.enumerated() {
                 let side: CGFloat = index.isMultiple(of: 2) ? -1 : 1
-                let p = feet(m.to).adding(0, 40)
                 puff.position = p.adding(side * CGFloat(29 + index * 7), 0)
                 puff.alpha = 0.74
-                puff.run(
-                    .group([
-                        .moveBy(x: side * 46, y: 28, duration: 2.0 / 60),
-                        .fadeOut(withDuration: 2.0 / 60),
-                    ]), withKey: "dust")
+                puff.run(dustMotion[index % 2], withKey: "dust")
             }
         }
     }
@@ -250,9 +260,10 @@ final class Cabin {
         for node in flecks { node.removeAllActions(); node.alpha = 0 }
     }
     func sweep(_ riders: [Species], _ room: State) {
-        let points = riders.compactMap { room.seating.seat(of: $0) }.map(head)
-        guard let first = points.first, let last = points.last else { return }
-        for i in 0..<12 {
+        let points = riders.lazy.compactMap { room.seating.seat(of: $0) }
+        guard let a = points.first, let b = points.last else { return }
+        let first = head(a), last = head(b)
+        for i in sparkMotion.indices {
             let fleck = flecks[nextFleck]
             nextFleck = (nextFleck + 1) % flecks.count
             fleck.removeAllActions()
@@ -263,11 +274,7 @@ final class Cabin {
             fleck.color = i.isMultiple(of: 2) ? Art.coral : Art.gold
             fleck.setScale(1)
             fleck.alpha = 0
-            fleck.run(
-                .sequence([
-                    .wait(forDuration: Double(f) * 0.31), .fadeIn(withDuration: 0.05),
-                    .group([.moveBy(x: 0, y: 54, duration: 0.25), .fadeOut(withDuration: 0.25)]),
-                ]))
+            fleck.run(sparkMotion[i])
         }
     }
     func burst(at point: CGPoint, celebrate: Bool) {

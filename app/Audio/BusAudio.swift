@@ -455,7 +455,8 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
             } else if name.hasPrefix("cue-") {
                 sound.volume = 0.82 * pow(Float(10), Float(mixer.attenuation) / 20)
             }
-            sound.currentTime = 0
+            // A freshly prepared player is already at the first sample.
+            if sound.currentTime != 0 { sound.currentTime = 0 }
             if !sound.play() { mixer.finish(name) }
         }
         if mixer.active.contains(where: { $0.name.hasPrefix("chain") }) { mix(fade: 0.04) }

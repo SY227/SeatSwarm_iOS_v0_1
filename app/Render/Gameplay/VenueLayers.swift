@@ -158,11 +158,13 @@ final class VenueLayers {
     private var seatNodes = [SKSpriteNode]()
     var seatCount: Int { seatNodes.filter { $0.parent != nil && !$0.isHidden }.count }
 
+    private let dipMotion = SKAction.sequence([
+        .scaleY(to: 0.91, duration: 0.045), .scaleY(to: 1, duration: 0.075),
+    ])
+
     func dip(_ slot: SeatID) {
         guard seatNodes.indices.contains(slot.raw) else { return }
-        let pad = seatNodes[slot.raw]
-        pad.run(
-            .sequence([.scaleY(to: 0.91, duration: 0.045), .scaleY(to: 1, duration: 0.075)]), withKey: "dip")
+        seatNodes[slot.raw].run(dipMotion, withKey: "dip")
     }
 
     func seat(_ seat: Cushion, at point: CGPoint, scale: CGFloat) {

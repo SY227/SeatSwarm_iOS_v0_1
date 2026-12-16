@@ -384,7 +384,10 @@ final class RideScene: SKScene {
             defer { measuringLandings = false }
             for to in [dest, origin] {
                 for _ in 0...bus.tuning.seatGraceTicks { advance() }
-                pending.append(.drop(actor, to))
+                guard let from = bus.seating.seat(of: actor), cabin.hit(cabin.head(to)) == to else {
+                    return "FAIL release geometry"
+                }
+                routeRelease(actor, from: from, target: to, vector: .zero)
                 for _ in 0...bus.tuning.animTicks { advance() }
                 guard bus.seating.seat(of: actor) == to else { return "FAIL release" }
                 redraw()
@@ -395,9 +398,18 @@ final class RideScene: SKScene {
             guard stampMillis.count == 2 else { return "FAIL stamp dispatch" }
             let delays = stampMillis.map { String(format: "%.2f", $0) }.joined(separator: ",")
             guard stampMillis.allSatisfy({ $0 <= 100 }) else { return "FAIL stampDispatchMS=\(delays)" }
+            let priorOutside = bus.metrics.outside
+            routeRelease(actor, from: origin, target: origin, vector: .zero)
+            guard pending.isEmpty else { return "FAIL own seat" }
+            routeRelease(actor, from: origin, target: nil, vector: .zero)
+            guard pending.count == 1 else { return "FAIL outside release" }
+            advance()
+            guard bus.metrics.outside == priorOutside + 1, bus.metrics.committed == count + 2 else {
+                return "FAIL outside disposition"
+            }
             let times = schedMicros.map { String(format: "%.2f", $0) }.joined(separator: ",")
             return
-                "PASS S-F=B S-K=B commits=2 worse=\(observedLosses) chains=\(observedCascades) size=\(affected) dispatchCPUus=\(times) stampDispatchMS=\(delays)"
+                "PASS S-F=B S-K=B commits=2 own=1 outside=1 worse=\(observedLosses) chains=\(observedCascades) size=\(affected) dispatchCPUus=\(times) stampDispatchMS=\(delays)"
         }
     #endif
 
@@ -604,6 +616,21 @@ final class RideScene: SKScene {
         hand = Lift(rider: rider, position: current.adding(0, max(-145, min(12, y))), target: target)
         previous = current
     }
+    /// The same route handles a real touch and the isolated simulator audit.
+    private func routeRelease(_ rider: Species, from origin: SeatID, target: SeatID?, vector: CGVector) {
+        chosen = rider
+        switch SeatRelease(origin: origin, target: target) {
+        case .outside:
+            pending.append(.outside)
+            sound.cue("breeze")
+        case .cancel:
+            sound.cue("breeze")
+        case .land(let destination):
+            cabin.dropped(rider, vector: vector)
+            pending.append(.drop(rider, destination))
+        }
+    }
+
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard let touch = finger, touches.contains(touch) else { return }
         defer { finger = nil; hand = nil; tracking = nil; retouch = nil; multi = false }
@@ -631,17 +658,7 @@ final class RideScene: SKScene {
             return
         }
         if let hand, let origin = bus.seating.seat(of: hand.rider) {
-            chosen = hand.rider
-            switch SeatRelease(origin: origin, target: target) {
-            case .outside:
-                pending.append(.outside)
-                sound.cue("breeze")
-            case .cancel:
-                sound.cue("breeze")
-            case .land(let destination):
-                cabin.dropped(hand.rider, vector: push)
-                pending.append(.drop(hand.rider, destination))
-            }
+            routeRelease(hand.rider, from: origin, target: target, vector: push)
         } else {
             // Inspection never silently exchanges the previous selection.
             inspectRider(tracking)

@@ -197,7 +197,10 @@ def review(path):
     if any(row['markers'] and row['moment'] == 'active' for row in rows) and not any(
             row.get('panned') for row in rows):
         raise ValueError('Missing marker tap and pan')
-    print(rows[-1]['landingProbe'])
+    probe = rows[-1]['landingProbe']
+    if not probe.startswith('PASS') or 'commits=2 own=1 outside=1 worse=1 chains=1' not in probe:
+        raise ValueError('INV-82 or INV-92 release response incomplete')
+    print(probe)
     slots = rows[-1]['allSeats']
     if len(slots) != 48 or any(s['stage'] != i or s['drawn'] != s['slots'] or not s['slots']
                               or s['hit'] != s['slots'] or not s['propsClear'] for i, s in enumerate(slots, 1)):
