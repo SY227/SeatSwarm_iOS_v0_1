@@ -53,7 +53,8 @@ final class RideSession {
         }
         return Replay(
             stage: state.stage, seed: state.seed, tuning: state.tuning, commitGuard: state.commitGuard,
-            inputs: log, ticks: state.tick, exteriorSystemic: state.exteriorSystemic)
+            inputs: log, ticks: state.tick, exteriorSystemic: state.exteriorSystemic,
+            handoffTick: state.handoffTick)
     }
 }
 
@@ -86,8 +87,16 @@ extension RideSession {
     }
 
     func resumeSnapshot() -> (commands: [Command], pending: [InputEvent])? {
-        guard let saved = try? Self.readSnapshot(), saved.stageID == state.stage.id,
-            let restored = try? saved.restore(stage: state.stage)
+        guard let saved = try? Self.readSnapshot(), saved.stageID == state.stage.id else { return nil }
+        var old: (stage: StageDefinition, mask: [Int])?
+        if saved.needsArchive {
+            guard let file = Bundle.main.url(
+                forResource: "routes-v05", withExtension: "json", subdirectory: "content")
+            else { return nil }
+            old = try? StageCatalog.archiveV5(at: file)[state.stage.id]
+        }
+        guard let restored = try? saved.restore(
+            stage: state.stage, prior: old?.stage, oldMask: old?.mask ?? [])
         else { return nil }
         history = restored.history
         state = restored.room

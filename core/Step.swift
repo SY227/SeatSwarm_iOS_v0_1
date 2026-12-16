@@ -6,6 +6,7 @@ public struct State {
     public let scenicOffset: Int
     public var venueLayout: VenueLayout { graph.venueLayout }
     var archived: ReplayRules?
+    public internal(set) var handoffTick: Int?
     public internal(set) var lastMoods: [Mood] = []
     public var graph: SeatGraph { stage.graph }
     public private(set) var phase = 0

@@ -25,7 +25,7 @@ jobs:
       - run: |
           python3 ci/scope.py
           python3 ci/check-package.py
-          python3 ci/evidence.py
+          python3 ci/build6.py
           python3 tools/make_project.py --check
           bash lint/check-boundaries.sh
           sha256sum --quiet --check SHA256SUMS
@@ -63,7 +63,7 @@ jobs:
   ios-typecheck:
     name: Native iOS compile check
     runs-on: macos-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -154,6 +154,28 @@ jobs:
         with:
           name: profile-${{ matrix.test }}
           path: .ios-build/${{ matrix.test }}-*/
+          include-hidden-files: true
+          if-no-files-found: warn
+
+  comparisons:
+    name: Native branch studies · ${{ matrix.variant }}
+    if: contains(github.event.head_commit.message, '[study]')
+    runs-on: macos-latest
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [A, B, C]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: bash ci/compare-native.sh "${{ matrix.variant }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: branch-${{ matrix.variant }}
+          path: .ios-build/comparison-*/
           include-hidden-files: true
           if-no-files-found: warn
 

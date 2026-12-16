@@ -1,0 +1,57 @@
+import Foundation
+import SeatFlow
+import StageIO
+import XCTest
+@testable import SeatCore
+
+final class PausedV5Tests: XCTestCase {
+    /// Freeze the v0.5 wire format without requiring an installed older app.
+    /// Decode with the ordinary envelope checksum and resume again in Build 6.
+    func testINV99PhysicalSeatAndSecondResume() throws {
+        let old = try StageCatalog.archiveV5(at: StageFixtures.root.appendingPathComponent("content/routes-v05.json"))
+        let stages = try StageCatalog.load()
+        for stage in stages {
+            let (prior, mask) = try XCTUnwrap(old[stage.id])
+            var donor = State(stage: prior)
+            donor.archived = ReplayRules(guarded: donor.commitGuard, mask: mask)
+            let leave = prior.events.first { $0.change == .dogOff || $0.change == .skunkOff }
+            let pause = (leave?.at ?? 0) + 30
+            let pulse = Command(tick: 1, event: .outside)
+            donor.advance([pulse.event])
+            donor.waitTicks(pause - 1)
+            let current = Replay(
+                stage: prior, seed: donor.seed, tuning: donor.tuning, commitGuard: donor.commitGuard,
+                inputs: [pulse], ticks: pause)
+            var raw = try StageFixtures.object(JSONEncoder().encode(current))
+            raw.removeValue(forKey: "advisory")
+            let v5 = try JSONDecoder().decode(Replay.self, from: StageFixtures.bytes(raw))
+            XCTAssertTrue(v5.wasV5)
+            let snapshot = try RideSnapshot.capture(donor, trace: v5)
+            let loaded = try RideSnapshot.decode(snapshot)
+            let restored = try loaded.restore(stage: stage, prior: prior, oldMask: mask)
+            var live = restored.room
+            XCTAssertNil(live.archived)
+            XCTAssertEqual(live.metrics, donor.metrics)
+            XCTAssertEqual(live.tick, pause)
+            XCTAssertEqual(live.phase, donor.phase)
+            for rider in stage.cast {
+                let a = donor.seating.seat(of: rider).map { prior.graph[$0] }
+                let b = live.seating.seat(of: rider).map { stage.graph[$0] }
+                XCTAssertEqual(a?.x, b?.x)
+                XCTAssertEqual(a?.y, b?.y)
+            }
+            let who = Species.cat
+            let target = try XCTUnwrap(live.graph.ids.first { live.canMove(who, to: $0) })
+            let input = Command(tick: live.tick + 1, event: .drop(who, target))
+            live.advance([input.event])
+            live.waitTicks(live.tuning.animTicks)
+            XCTAssertEqual(live.seating.seat(of: who), target)
+            let trace = Replay(
+                stage: stage, seed: live.seed, tuning: live.tuning, commitGuard: live.commitGuard,
+                inputs: restored.commands + [input], ticks: live.tick, handoffTick: live.handoffTick)
+            let bytes = try RideSnapshot.capture(live, trace: trace)
+            let again = try RideSnapshot.decode(bytes).restore(stage: stage, prior: prior, oldMask: mask)
+            XCTAssertEqual(again.room.hash, live.hash)
+        }
+    }
+}

@@ -39,11 +39,11 @@ func read(_ file: URL) throws -> Replay {
 
 func trace(
     _ run: Replay, _ label: String, _ record: Bool = false, _ check: Bool = false,
-    stage: StageDefinition? = nil, oldMask: [Int] = []
+    stage: StageDefinition? = nil, oldMask: [Int] = [], prior: StageDefinition? = nil
 ) throws {
     try run.validate(stage: stage)
-    let hashes = run.hashes(stage: stage, oldMask: oldMask)
-    guard hashes == run.hashes(stage: stage, oldMask: oldMask), hashes.count == run.ticks else {
+    let hashes = run.hashes(stage: stage, oldMask: oldMask, prior: prior)
+    guard hashes == run.hashes(stage: stage, oldMask: oldMask, prior: prior), hashes.count == run.ticks else {
         throw Validation.input
     }
     if let stage, record || check {
@@ -96,9 +96,15 @@ do {
             if let stage = try StageCatalog.load().first(where: { $0.id == id }),
                 stage.fingerprint == run.stageHash
             {
-                try trace(run, "local", stage: stage)
+                if run.handoffTick != nil {
+                    let file = URL(fileURLWithPath: "content/routes-v05.json")
+                    guard let legacy = try StageCatalog.archiveV5(at: file)[id] else { throw Validation.input }
+                    try trace(run, "local", stage: stage, oldMask: legacy.mask, prior: legacy.stage)
+                } else {
+                    try trace(run, "local", stage: stage)
+                }
             } else {
-                let file = URL(fileURLWithPath: "replays/seeds/routes-v05.json")
+                let file = URL(fileURLWithPath: "content/routes-v05.json")
                 guard let prior = try StageCatalog.archiveV5(at: file)[id] else { throw Validation.input }
                 try trace(run, "local", stage: prior.stage, oldMask: prior.mask)
             }

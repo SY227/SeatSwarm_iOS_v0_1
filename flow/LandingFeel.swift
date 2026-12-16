@@ -68,6 +68,11 @@ public struct GlyphLesson {
             {
                 return owl
             }
+            if rider == .owl && room.stage.isTutorial, let child = room.seating.seat(of: .duckling),
+                let result = room.projected(rider, to: child), result.satisfied(wish, for: rider)
+            {
+                return child
+            }
             var best = -1
             var target: SeatID?
             for slot in room.graph.ids {
@@ -93,6 +98,8 @@ public struct GlyphLesson {
         for met in [false, true] {
             for who in cast where room.seating.seat(of: who) != nil {
                 for rule in room.rules(who) where rule.need {
+                    // On the first bus both glyphs teach the same exchange.
+                    if room.stage.isTutorial && rule.preference == .company && who != .owl { continue }
                     let example = Example(rider: who, wish: rule.preference)
                     if room.satisfied(rule.preference, for: who) == met, seen.insert(example.glyph).inserted {
                         pending.append(example)

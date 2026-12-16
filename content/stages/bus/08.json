@@ -417,13 +417,13 @@
     "bar": {
       "bronze": "complete",
       "gold": {
-        "ticks": 1308
+        "ticks": 1310
       },
       "silver": {
-        "ticks": 2504
+        "ticks": 2266
       }
     },
-    "source": "human-persona@b626f7a8b0be25523ff60c5c2074b89c70be2e294e07b7575b823099cc9059ac"
+    "source": "human-persona@0991471317eb060314ebffd470d74f4dc3043fe9566d191af24cc8dbb950d2db"
   },
   "roles": [
     "Sightseer",

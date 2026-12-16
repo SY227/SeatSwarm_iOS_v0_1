@@ -37,12 +37,15 @@ final class StoryTests: XCTestCase {
                 if live.tick == visit.warningTick {
                     XCTAssertTrue(visit.warning(at: live.tick))
                     XCTAssertFalse(visit.warning(at: live.tick - 1))
+                    XCTAssertTrue(RuleReadout(live).cue?.contains(visit.rider.riderName) == true)
+                    if visit.reboarding { XCTAssertNil(live.seating.seat(of: visit.rider)) }
                 }
                 if live.tick == visit.returnTick {
                     XCTAssertFalse(visit.warning(at: live.tick))
                     let read = RuleReadout(live, selected: visit.rider)
                     XCTAssertTrue(read.lines.contains { !$0.need && $0.glyph == RuleGlyph(visit.wish) })
                     XCTAssertNotNil(live.seating.seat(of: visit.rider))
+                    XCTAssertTrue(RuleReadout(live).lines.contains { !$0.need && $0.glyph == RuleGlyph(visit.wish) })
                 }
                 if live.tick >= visit.returnTick && live.happy { certified = true }
             }
@@ -103,19 +106,32 @@ final class StoryTests: XCTestCase {
         var game = Journey(validatedStages: stages)
         var room = State(stage: stages[0])
         var book = StoryBook()
-        _ = game.send(.skip)
+        XCTAssertTrue(game.send(.skip))
         let owl = try XCTUnwrap(room.seating.seat(of: .owl))
         room.advance([.drop(.duckling, owl)])
         room.waitTicks(30)
         let stamp = try XCTUnwrap(book.collect(room).first)
         XCTAssertTrue(book.collect(room).isEmpty)
-        for _ in 0..<48 {
-            for _ in 0..<8 { _ = game.send(.finish(happyTicks: 800, elapsed: 800, swaps: 1)) }
-            _ = game.send(.skip)
+        var postcards = 0
+        for stage in stages {
+            XCTAssertEqual(game.screen, .stage(stage.id))
+            XCTAssertTrue(game.send(.finish(happyTicks: 800, elapsed: 800, swaps: 1)))
+            guard case .transition(let next) = game.screen else { continue }
+            postcards += 1
+            var back = game
+            XCTAssertTrue(back.send(.back))
+            XCTAssertEqual(back.screen, .map)
+            XCTAssertEqual(back.totalLanterns, game.totalLanterns)
+            XCTAssertTrue(game.send(.skip))
+            XCTAssertEqual(game.screen, .stage(next))
             let save = try JSONEncoder().encode(book)
             let restored = try JSONDecoder().decode(StoryBook.self, from: save)
             XCTAssertEqual(restored.stamps, [stamp])
         }
+        XCTAssertEqual(postcards, 5)
+        XCTAssertTrue(game.send(.skip))
+        XCTAssertEqual(game.screen, .menu)
+        XCTAssertEqual(book.stamps, [stamp])
     }
 }
 

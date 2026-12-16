@@ -20,7 +20,8 @@
                 let label = "C"
                 precondition(trial.lastAward >= 2 && room.duration == 60 * Ride.hz)
             #endif
-            return "S-G \(label) first happy 20s, cap \(room.duration / Ride.hz)s, lanterns \(trial.lastAward)"
+            return
+                "S-G \(label) first happy 20s, cap \(room.duration / Ride.hz)s, lanterns \(trial.lastAward)"
         }
     }
 #endif

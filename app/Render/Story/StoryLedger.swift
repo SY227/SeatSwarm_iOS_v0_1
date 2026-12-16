@@ -1,4 +1,5 @@
 import SpriteKit
+import os
 import UIKit
 
 /// Journal writes happen on the first qualifying seating, before any
@@ -36,6 +37,8 @@ enum StoryLedger {
         last = sample
         let earned = book.collect(room)
         guard !earned.isEmpty else { return [] }
+        os_signpost(.begin, log: BuildOptions.log, name: "Postcard save")
+        defer { os_signpost(.end, log: BuildOptions.log, name: "Postcard save") }
         if let bytes = try? PropertyListEncoder().encode(book) {
             UserDefaults.standard.set(bytes, forKey: key)
         }
@@ -73,34 +76,78 @@ enum StoryLedger {
     }
 }
 
-extension Cabin {
-    /// During the 144-tick lead a tiny hand-delivered picture travels to
-    /// the door and returns. The physical seat always accepts a new rider.
-    func storyVisit(_ room: State, reduced: Bool) {
-        let token = "visitStamp"
-        guard let visit = StoryVisit(room.stage), visit.warning(at: room.tick) else {
-            root.childNode(withName: token)?.removeFromParent()
+/// Keep the visit's prop and actor on the same projection as the room.
+/// A travelling ticket at the origin preserves a live, identifiable drop
+/// target. A direct hold or swap immediately recalls the actor.
+final class StoryVisitArt {
+    private var route: UInt64?
+    private var visit: StoryVisit?
+    private let actor = SKSpriteNode()
+    private let ticket = SKSpriteNode()
+    private let portrait = SKSpriteNode()
+    private let wish = SKSpriteNode()
+    private var threshold = Art.door
+
+    private func prepare(_ stage: StageDefinition, in cabin: Cabin) {
+        route = stage.fingerprint
+        visit = StoryVisit(stage)
+        guard let visit, let door = stage.layout?.doors.first else { return }
+        threshold = CGPoint(
+            x: CGFloat(door.x + door.width / 2),
+            y: Art.planSize.height - CGFloat(door.y + door.height / 2))
+        actor.texture = cabin.passenger(visit.rider).smiles.texture
+        actor.size = CGSize(width: 195, height: 195)
+        actor.zPosition = 44
+        portrait.texture = actor.texture
+        portrait.size = CGSize(width: 89, height: 89)
+        portrait.position = CGPoint(x: -34, y: 0)
+        wish.texture = SKTexture(image: RuleArt.icon(RuleGlyph(visit.wish)))
+        wish.size = CGSize(width: 61, height: 61)
+        wish.position = CGPoint(x: 39, y: 0)
+        if ticket.parent == nil {
+            ticket.texture = Art.load("Ticket", "Assets/Props")
+            ticket.size = CGSize(width: 170, height: 114)
+            ticket.zPosition = 45
+            ticket.addChild(portrait)
+            ticket.addChild(wish)
+            cabin.root.addChild(ticket)
+            cabin.root.addChild(actor)
+        }
+    }
+
+    func draw(_ room: State, in cabin: Cabin, reduced: Bool, selected: Species?) {
+        if route != room.stage.fingerprint { prepare(room.stage, in: cabin) }
+        actor.isHidden = true
+        ticket.isHidden = true
+        guard let visit, visit.warning(at: room.tick),
+            selected != visit.rider, !room.swaps.contains(where: { $0.move.touches(visit.rider) })
+        else { return }
+        let t = CGFloat(room.tick - visit.warningTick) / CGFloat(Ride.telegraphTicks)
+        let seat = room.seating.seat(of: visit.rider)
+        let start = seat.map { cabin.head($0) } ?? threshold
+        ticket.isHidden = false
+        ticket.position = start
+        ticket.alpha = 1
+        if reduced || visit.reboarding {
+            ticket.position = start.adding(0, 72)
             return
         }
-        let sprite: SKSpriteNode
-        if let prior = root.childNode(withName: token) as? SKSpriteNode {
-            sprite = prior
-        } else {
-            sprite = SKSpriteNode(texture: Art.load("Ticket", "Assets/Props"))
-            sprite.size = CGSize(width: 108, height: 78)
-            sprite.zPosition = 49
-            sprite.name = token
-            let photo = SKSpriteNode(texture: passenger(visit.rider).smiles.texture)
-            photo.size = CGSize(width: 70, height: 70)
-            photo.zPosition = 1
-            sprite.addChild(photo)
-            root.addChild(sprite)
-        }
-        let now = CGFloat(room.tick - visit.warningTick) / CGFloat(Ride.telegraphTicks)
-        let destination = room.seating.seat(of: visit.rider).map { head($0) } ?? Art.door
-        let fraction = reduced ? 0 : abs(sin(now * .pi))
-        sprite.position = destination.mixed(Art.door, fraction).adding(0, 62)
-        sprite.alpha = reduced ? 0.74 : 0.8 * sin(now * .pi)
-        sprite.zRotation = reduced ? 0 : sin(now * .pi * 4) * 0.18
+        let phase = min(1, min(t, 1 - t) / 0.46)
+        let away = phase * phase * (3 - 2 * phase)
+        let handoff = min(1, away * 8)
+        let rider = cabin.passenger(visit.rider)
+        rider.body.alpha = 1 - handoff
+        ticket.alpha = handoff
+        actor.isHidden = false
+        actor.position = start.mixed(threshold, away).adding(0, 32 * abs(sin(t * 8 * .pi)))
+        actor.zRotation = 0.09 * sin(t * 8 * .pi)
+        actor.setScale(1 - 0.22 * away)
+        actor.alpha = handoff * min(1, max(0, (abs(t - 0.5) - 0.025) * 19))
+    }
+}
+
+extension Cabin {
+    func storyVisit(_ room: State, reduced: Bool, selected: Species? = nil) {
+        storyArt.draw(room, in: self, reduced: reduced, selected: selected)
     }
 }

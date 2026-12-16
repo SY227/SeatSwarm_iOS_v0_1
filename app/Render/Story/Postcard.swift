@@ -428,7 +428,8 @@ final class Postcard: SKScene {
             render()
             return (
                 stage.children.filter { $0.name == "arcSeal" }.count,
-                stage.children.filter { $0.name == "mapGuest" }.count)
+                stage.children.filter { $0.name == "mapGuest" }.count
+            )
         }
     #endif
 

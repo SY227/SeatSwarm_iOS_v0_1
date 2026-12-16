@@ -65,6 +65,20 @@ public struct Seating: Equatable {
         places[id.raw] = rider
         locations[rider.rawValue] = .seated(id)
     }
+    /// Preserve physical seat centres, including when deleting a slot changes
+    /// the integer IDs of every seat after it.
+    func migrated(to stage: StageDefinition, map: [SeatID: SeatID]) throws -> Seating {
+        var result = Seating(seed: 227, stage: stage)
+        result.places = Array(repeating: nil, count: stage.graph.count)
+        result.locations = locations
+        for source in graph.ids {
+            guard let rider = occupant(source) else { continue }
+            guard let target = map[source], result.occupant(target) == nil else { throw Validation.input }
+            result.places[target.raw] = rider
+            result.locations[rider.rawValue] = .seated(target)
+        }
+        return result
+    }
     public var key: UInt64 {
         var v: UInt64 = 0
         for species in places { v = (v << 4) | UInt64((species?.rawValue ?? -1) + 1) }

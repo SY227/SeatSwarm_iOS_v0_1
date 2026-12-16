@@ -178,15 +178,17 @@ private final class RiderMarkerControl: UIControl {
                 return "PASS S-I=B \(count) direct markers, \(rail.visible.count) after expansion, extra tap"
             #elseif SW_I_C
                 precondition(cabin.zoom < initial)
-                return "PASS S-I=C \(count) markers, camera moved from \(initial) to \(cabin.zoom) without input"
+                return
+                    "PASS S-I=C \(count) markers, camera moved from \(initial) to \(cabin.zoom) without input"
             #else
-            // END S-I ALTERNATIVES
+                // END S-I ALTERNATIVES
                 precondition(count == targets.count && cabin.zoom == initial)
                 for button in rail.visible {
                     let box = button.frame
                     precondition(min(box.width, box.height) >= 22 && safe.contains(box))
                     precondition(box.maxY <= plan.frame.minY - 8 && box.minY >= plan.top.maxY)
-                    precondition(rail.visible.allSatisfy { $0 === button || box.intersection($0.frame).isEmpty })
+                    precondition(
+                        rail.visible.allSatisfy { $0 === button || box.intersection($0.frame).isEmpty })
                 }
                 return "PASS S-I=A \(count) direct top markers, zero overlap, zoom preserved"
             // BEGIN S-I ALTERNATIVES

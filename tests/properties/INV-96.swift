@@ -66,7 +66,8 @@ final class AlbumRouteTests: XCTestCase {
         let gold = Venue.allCases.reduce(0) { $0 + album.collectedStops($1).count }
         let sweeps = album.awards.filter { $0.key.hasPrefix("chain-") }.count
         let missing = kinds.subtracting(album.wishes)
-        print("INV-96 human: \(attempts) attempts, \(gold) gold, \(sweeps) sweeps, \(book.stamps.count) stamps")
+        print(
+            "INV-96 human: \(attempts) attempts, \(gold) gold, \(sweeps) sweeps, \(book.stamps.count) stamps")
         print("INV-96 human: \(wins.count)/\(goals.count) Daily families, missing wishes \(missing.sorted())")
         XCTAssertEqual(gold, 48)
         XCTAssertEqual(album.happyRiders, Set(Species.allCases))

@@ -20,6 +20,7 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
     private var color: AVAudioPlayer?
     private var joy: AVAudioPlayer?
     private var ambience: AVAudioPlayer?
+    private var cadence: AVAudioPlayer?
     private var retiring: [AVAudioPlayer] = []
     private var effectsEnabled = true
     private var musicEnabled = true
@@ -112,6 +113,7 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
         effectsEnabled = sound
         musicEnabled = music
         if !sound { clearCues() }
+        if !music { skipCadence() }
         finishFade()
         if audible { mix(fade: 0.12) }
     }
@@ -133,6 +135,7 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
     }
 
     func enter(_ next: Venue?) {
+        skipCadence()
         needsSample = true
         signaled = nil
         lastWarning = nil
@@ -167,6 +170,7 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
         color = nil
         joy = nil
         ambience = nil
+        cadence = nil
         if audible { playScore() }
     }
 
@@ -191,6 +195,10 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
             if theme == "firstBus" { color = load("sting-bus") }
             if let venue {
                 color = load("color-" + venue.rawValue)
+                if BuildOptions.completion {
+                    cadence = load("sting-" + venue.rawValue)
+                    cadence?.prepareToPlay()
+                }
                 joy = load("joy")
                 ambience = load("air-" + venue.rawValue, "m4a", "Assets/Sound")
                 if let bookmark = playheads[venue.rawValue] {
@@ -244,6 +252,7 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
 
     private func stopPlayback() {
         audible = false
+        skipCadence()
         for player in stems {
             player.pause()
             player.volume = 0
@@ -282,8 +291,24 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
         color = nil
         joy = nil
         ambience = nil
+        cadence = nil
         voices.removeAll()
         if active { start() }
+    }
+
+    func skipCadence() {
+        if cadence?.isPlaying == true { cadence?.pause() }
+    }
+
+    /// Resolve the four-bar theme with the tail of its own crossing motif.
+    /// No I/O, fades or animations have to finish before another move.
+    func resolve() {
+        guard audible, musicEnabled, let cadence else { return }
+        os_signpost(.begin, log: Self.trace, name: "Venue cadence")
+        defer { os_signpost(.end, log: Self.trace, name: "Venue cadence") }
+        cadence.volume = 0.52 * pow(Float(10), Float(mixer.attenuation) / 20)
+        cadence.currentTime = max(0, cadence.duration - 1.2)
+        cadence.play()
     }
 
     func setHappy(_ value: Bool) {
@@ -356,6 +381,9 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
         let warmth: Float = joy == nil ? 0 : 0.48 * share
         let foundation = sqrt(max(0, 1 - lead * lead - warmth * warmth))
         base?.setVolume(foundation * music, fadeDuration: fade)
+        if cadence?.isPlaying == true {
+            cadence?.setVolume(0.52 * music, fadeDuration: fade)
+        }
         color?.setVolume(lead * music, fadeDuration: fade)
         joy?.setVolume(warmth * music, fadeDuration: fade)
         ambience?.setVolume(effectsEnabled ? underlay : 0, fadeDuration: fade)

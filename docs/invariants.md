@@ -55,7 +55,7 @@ The links open the corresponding Swift tests. The application also checks its li
 | INV-49 | The graph follows the floor plan, walls, windows and focus | [Derivation](../tests/properties/FloorPlanTests.swift) |
 | INV-50 | Paths stay open and projected hit areas remain reachable | [Paths](../tests/properties/FloorPlanTests.swift) and [target sizes](../tests/regressions/ProjectionFixture.swift) |
 | INV-51 | Background saturation and edge density stay below the room thresholds | [Raster comparison](../ci/calm.py) and [negative controls](../tests/regressions/test_calm.py) |
-| INV-52 | At least 46 rooms (first two lessons excepted) meet the 4–12 swaps per minute pace goal. INV-60 replaces the tutorial exemption | [Curve](../tools/check_curve.py) |
+| INV-52 | At least 47 rooms (static lesson uses actual solve plus settle time) meet the 4–12 swaps per minute pace goal. INV-60 replaces the tutorial exemption | [Curve](../tools/check_curve.py) |
 | INV-53 | The persistent note lists ordered wishes or Today | [Readout](../tests/properties/INV-44.swift) and [selection](../tests/regressions/LiveReadoutTests.swift) |
 | INV-54 | The ticket and pips count riders meeting every required wish | [Pips](../tests/properties/INV-44.swift) |
 | INV-55 | Grayscale badges differ by shape and luminance | [Simulator audit](../app/Debug/Tour.swift) |

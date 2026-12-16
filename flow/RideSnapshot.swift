@@ -8,6 +8,7 @@ import Foundation
 /// match before any of the reconstructed values are installed by the app.
 public struct RideSnapshot {
     public static let byteLimit = 16_000_000
+    public var needsArchive: Bool { payload.trace.needsArchive }
     public var stageID: Int? { payload.trace.stageId }
     private let payload: Payload
 
@@ -67,20 +68,24 @@ public struct RideSnapshot {
         return RideSnapshot(payload: record.payload)
     }
 
-    public func restore(stage: StageDefinition) throws -> (
+    public func restore(
+        stage: StageDefinition, prior: StageDefinition? = nil, oldMask: [Int] = []
+    ) throws -> (
         room: State, rules: RideRules, commands: [Command], pending: [InputEvent], history: RideHistory
     ) {
+        let source = payload.trace.wasV5 ? (prior ?? stage) : stage
+        guard source.id == stage.id else { throw Validation.version }
         for event in payload.pending {
             switch event {
             case .drop(_, let seat), .retarget(_, let seat):
-                guard stage.graph.contains(seat) else { throw Validation.input }
+                guard source.graph.contains(seat) else { throw Validation.input }
             default: break
             }
         }
         var rules = RideRules()
         var log = RideHistory()
         let room = try payload.trace.reconstructed(
-            stage: stage,
+            stage: source, prior: prior, oldMask: oldMask,
             before: { log.willStep($1, state: $0, rules: rules) },
             observe: {
                 rules.observe($0)
@@ -90,6 +95,11 @@ public struct RideSnapshot {
             Self.waveIndex(room) == payload.waveIndex, room.scenicOffset == payload.scenicOffset,
             room.hash == payload.stateHash
         else { throw Validation.input }
+        if payload.trace.wasV5 {
+            let live = try room.transferred(to: stage)
+            let pending = room.translated(payload.pending, to: stage)
+            return (live, rules, payload.trace.inputs, pending, log)
+        }
         return (room, rules, payload.trace.inputs, payload.pending, log)
     }
 }

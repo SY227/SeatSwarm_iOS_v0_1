@@ -689,7 +689,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
                 try await Task.sleep(nanoseconds: 20_000_000)
             }
             let time = ProcessInfo.processInfo.systemUptime - start
-            guard time <= 3, !game.entryHeld, !paused, !showingResult, game.bus.stage.id == 2,
+            guard time <= 3, !game.entryHeld, !paused, !showingResult, game.bus.stage.id == stages[1].id,
                 !catalogue.isPaused else { throw Failure.next }
             for stage in stages[1..<8] {
                 guard journey.send(.finish(happyTicks: stage.duration, elapsed: stage.duration, swaps: 2))

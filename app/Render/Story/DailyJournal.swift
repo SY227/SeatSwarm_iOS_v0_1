@@ -119,7 +119,8 @@ private final class DailyArchive: UITableViewController {
     var hasDaily = true
     var hasAlbum = true
     private var collecting: Bool { !hasDaily || pages.selectedSegmentIndex == 1 }
-    private lazy var stamps = BuildOptions.story
+    private lazy var stamps =
+        BuildOptions.story
         ? StoryLedger.book.stamps.sorted { $0.route < $1.route } : []
     private let format: DateFormatter = {
         let display = DateFormatter()

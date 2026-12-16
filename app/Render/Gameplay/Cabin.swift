@@ -13,6 +13,7 @@ final class Cabin {
     let root = SKNode()
     let sky = SKNode()
     let signs = RiderSigns()
+    let storyArt = StoryVisitArt()
     private let backdrop = SKNode()
     private var door = Art.door
     private var pitch: CGFloat = 236
@@ -516,7 +517,7 @@ final class Cabin {
         feel.draw(
             bus, cabin: self, preview: preview, lift: lift, focus: focus, idle: idle, time: time,
             reduced: reduced)
-        if BuildOptions.surprises { storyVisit(bus, reduced: reduced) }
+        if BuildOptions.surprises { storyVisit(bus, reduced: reduced, selected: chosen) }
         signs.draw(bus, cabin: self, lift: lift, focus: focus, time: time, reduced: reduced)
     }
 }

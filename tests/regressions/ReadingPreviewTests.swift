@@ -31,7 +31,7 @@ final class ReadingPreviewTests: XCTestCase {
         let corpus = try JSONDecoder().decode(Corpus.self, from: Data(contentsOf: path))
         XCTAssertEqual(corpus.baseline, "32f746d")
         XCTAssertEqual(corpus.samples.count, 145)
-        let archive = StageFixtures.root.appendingPathComponent("replays/seeds/routes-v05.json")
+        let archive = StageFixtures.root.appendingPathComponent("content/routes-v05.json")
         let rooms = try StageCatalog.archiveV5(at: archive)
         var last = 0, drift = 0, oldMismatches = 0
         for example in corpus.samples {

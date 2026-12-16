@@ -475,13 +475,13 @@
     "bar": {
       "bronze": "complete",
       "gold": {
-        "ticks": 1708
+        "ticks": 1705
       },
       "silver": {
-        "ticks": 3274
+        "ticks": 3322
       }
     },
-    "source": "human-persona@ab09fe38b263782b7da04284214f071207910a32ff6866987477ab782ded8274"
+    "source": "human-persona@163188e9b82e94adce7a9fa487cce1ff3ee5fee7aee6fde809e8adb5bdc7a2d1"
   },
   "roles": [
     "Music fan",

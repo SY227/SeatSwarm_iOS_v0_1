@@ -506,13 +506,13 @@
     "bar": {
       "bronze": "complete",
       "gold": {
-        "ticks": 1272
+        "ticks": 1751
       },
       "silver": {
-        "ticks": 2520
+        "ticks": 2528
       }
     },
-    "source": "human-persona@8e41a48adf54f1c0aad734df864dd63d1e7404865979da39d2ffd0554d63c2cf"
+    "source": "human-persona@ae0fc55d1476a6830a97a99928d11ea9c59c589e7575c039f8a99d15c3cee7ad"
   },
   "roles": [
     "Regular",

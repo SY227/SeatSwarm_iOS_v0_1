@@ -47,7 +47,9 @@ extension LanternPersonaTests {
                 b[run.firstHappy == nil ? 1 : moves] += 1
                 c[bar.award(firstHappy: run.firstHappy)] += 1
             }
-            print("S-G stop 2, novice \(novice). Bronze/silver/gold. A \(a.dropFirst()) B \(b.dropFirst()) C \(c.dropFirst())")
+            print(
+                "S-G stop 2, novice \(novice). Bronze/silver/gold. A \(a.dropFirst()) B \(b.dropFirst()) C \(c.dropFirst())"
+            )
             XCTAssertGreaterThanOrEqual(c[2] + c[3], 160)
             XCTAssertGreaterThanOrEqual(c[3], novice ? 190 : 80)
         }

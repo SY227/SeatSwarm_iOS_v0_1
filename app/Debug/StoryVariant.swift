@@ -20,7 +20,8 @@
             let start = ProcessInfo.processInfo.systemUptime
             let earned = book.collect(world)
             guard !earned.isEmpty, book.collect(world).isEmpty else { return "FAIL stamp repeat" }
-            let page = Postcard(size: game.size, page: .transition(17), next: .theater, reduced: false, still: true)
+            let page = Postcard(
+                size: game.size, page: .transition(17), next: .theater, reduced: false, still: true)
             let layers = page.qaStoryLayers(book)
             let speakers = StoryLedger.speakers(for: earned)
             if !speakers.isEmpty { game.vignette(speakers) }

@@ -54,6 +54,13 @@ extension RideController {
                 return failTour("Cannot restore the preview menu", documents)
             }
             journey = preview
+            #if targetEnvironment(simulator)
+                let args = ProcessInfo.processInfo.arguments
+                if let n = args.firstIndex(of: "-qaStudy"), n + 1 < args.count {
+                    runNativeStudy(args[n + 1], in: documents)
+                    return
+                }
+            #endif
             #if DEBUG || targetEnvironment(simulator)
                 if ProcessInfo.processInfo.arguments.contains("-qaStress") {
                     runStressRoom(documents)

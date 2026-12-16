@@ -1,3 +1,4 @@
+import Foundation
 import SeatCore
 import SeatFlow
 import StageIO
@@ -34,6 +35,10 @@ final class LandingFeelTests: XCTestCase {
             for item in book.pending {
                 XCTAssertTrue(shown.insert(item.glyph).inserted)
                 let plan = item.example(in: s)
+                if stage.isTutorial {
+                    let partner: Species = item.rider == .duckling ? .owl : .duckling
+                    XCTAssertEqual(plan, s.seating.seat(of: partner))
+                }
                 if let to = plan {
                     XCTAssertNotEqual(s.seating.seat(of: item.rider), to)
                     let future = try XCTUnwrap(s.projected(item.rider, to: to))
@@ -56,10 +61,18 @@ final class LandingFeelTests: XCTestCase {
             var s = State(stage: stage)
             let first = s
             XCTAssertTrue(LandingFeel.events(from: s, to: s, chains: true).isEmpty)
-            guard let path = Solver.path(s, depth: 5) else { continue }
-            for move in path {
+            // Use the shipped opening moves, including the four-move rooms.
+            // Re-solving all 48 rooms for each mutation obscures feedback cost.
+            let file = String(format: "replays/golden/stages/%02d.json", stage.id)
+            let data = try Data(contentsOf: StageFixtures.root.appendingPathComponent(file))
+            let recording = try JSONDecoder().decode(Replay.self, from: data)
+            let firstChange = StageFixtures.boundaries(stage).dropFirst().first ?? stage.duration
+            for command in recording.inputs where command.tick < firstChange {
+                guard case .drop(let rider, let destination) = command.event else {
+                    return XCTFail("Unrecognized witness at stop \(stage.id)")
+                }
                 let start = s
-                s.advance([.drop(move.mover, move.to)])
+                s.advance([command.event])
                 XCTAssertTrue(LandingFeel.events(from: start, to: s, chains: true).isEmpty)
                 for _ in 0..<s.tuning.animTicks { s.advance() }
                 let hash = s.hash
@@ -67,7 +80,8 @@ final class LandingFeelTests: XCTestCase {
                 let effects = LandingFeel.events(from: start, to: s, chains: true)
                 XCTAssertEqual(effects.count, 1)
                 let effect = try XCTUnwrap(effects.first)
-                XCTAssertEqual(effect.move, move)
+                XCTAssertEqual(effect.move.mover, rider)
+                XCTAssertEqual(effect.move.to, destination)
                 XCTAssertEqual(effect.stampMS, 0)
                 let joined = stage.cast.filter { rider in
                     let needs = s.rules(rider).filter(\.need)

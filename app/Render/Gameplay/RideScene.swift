@@ -361,7 +361,9 @@ final class RideScene: SKScene {
                     let result = bus.drop(who, on: target)
                     guard case .lands(let future, .worse) = result else { continue }
                     let count = future.stage.cast.filter { actor in
-                        future.rules(actor).contains { $0.need && !future.satisfied($0.preference, for: actor) }
+                        future.rules(actor).contains {
+                            $0.need && !future.satisfied($0.preference, for: actor)
+                        }
                     }.count
                     if count > affected {
                         worst = (who, from, target)
@@ -401,7 +403,8 @@ final class RideScene: SKScene {
                 let chain = "B"
             #endif
             let times = schedMicros.map { String(format: "%.2f", $0) }.joined(separator: ",")
-            return "PASS S-F=\(feedback) S-K=\(chain) commits=2 worse=\(observedLosses) chains=\(observedCascades) size=\(affected) dispatchCPUus=\(times)"
+            return
+                "PASS S-F=\(feedback) S-K=\(chain) commits=2 worse=\(observedLosses) chains=\(observedCascades) size=\(affected) dispatchCPUus=\(times)"
         }
     #endif
 
@@ -507,6 +510,7 @@ final class RideScene: SKScene {
         if oldHappy != bus.happy {
             sound.setHappy(bus.happy)
             if bus.happy && BuildOptions.completion {
+                sound.resolve()
                 cabin.resolve()
                 if !reduced {
                     cabin.burst(at: Art.planCenter.adding(-280, 35), celebrate: true)
@@ -557,6 +561,7 @@ final class RideScene: SKScene {
         }
         if playback != nil { reset(seed: 227); return }
         manualHint = nil
+        sound.skipCadence()
         cabin.skipCelebration()
         cabin.clearDemonstration()
         lastInteraction = bus.tick
@@ -680,6 +685,7 @@ final class RideScene: SKScene {
                 manualHint = nil
                 if let chosen, bus.seating.seat(of: chosen) == nil { self.chosen = nil }
                 cabin.reset()
+                sound.skipCadence()
                 sound.setHappy(bus.happy)
                 sound.cue("breeze")
                 redraw()

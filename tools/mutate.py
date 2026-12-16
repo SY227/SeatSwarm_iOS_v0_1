@@ -144,6 +144,48 @@ EDITS = [
     ("stageio/StageCurve", "Forbid the two-move growth allowance", "moves + 2", "moves + 1", "testINV60CurveLawAndOpening"),
     ("stageio/StageCurve", "Allow a double par jump", "moves * 3 / 2", "moves * 2", "testINV60CurveLawAndOpening"),
     ("stageio/StageCurve", "Reject the opening pair", "unhappy.count <= 2", "unhappy.count < 2", "testINV60CurveLawAndOpening"),
+    ('flow/MarkerLayout', 'Ignore the last narrow gutter', 'if lane < 88 {', 'if lane < 87 {', 'testINV87EveryGutterAndClippedRider'),
+    ('flow/MarkerLayout', 'Collapse the top margin', 'y: -8 - side * (rows - index / columns)', 'y: -7 - side * (rows - index / columns)', 'testINV87EveryGutterAndClippedRider'),
+    ('flow/MarkerLayout', 'Mark happy riders too', 'let cut = targets.filter { $0.unhappy && !includes($0) }', 'let cut = targets.filter { !includes($0) }', 'testINV87NarrowRegressionSweep'),
+    ('stageio/DailySeat', 'Lose par twelve', '6 + date % 7', '6 + date % 6', 'testDailyValidity'),
+    ('stageio/DailySeat', 'Hide daily by default', 'init(dailySeat: Bool = true)', 'init(dailySeat: Bool = false)', 'testArchiveNeverExpires'),
+    ('stageio/DailySeat', 'Preview unfinished dates', 'day >= 0 && day <= today', 'day >= 0', 'testArchiveNeverExpires'),
+    ('stageio/StickerAlbum', 'Give a pair a chain sticker', 'count >= 3, room.metrics.committed > 0', 'count >= 2, room.metrics.committed > 0', 'testINV96PermanentAlbum'),
+    ('stageio/StickerAlbum', 'Issue daily gold', 'guard (1...48).contains(stage.id)', 'guard stage.id >= 1', 'testINV96PermanentAlbum'),
+    ('stageio/StickerAlbum', 'Duplicate album awards', '!awards.contains(where: { $0.key == key })', '!key.isEmpty', 'testINV96PermanentAlbum'),
+    ('core/LanternBar', 'Lose exact gold', 'tick <= gold.ticks', 'tick < gold.ticks', 'testINV84HumanTiming'),
+    ('core/LanternBar', 'Lose exact silver', 'tick <= silver.ticks', 'tick < silver.ticks', 'testINV84HumanTiming'),
+    ('core/LanternBar', 'Unsolved board earns silver', 'tick >= 0 else { return 1 }', 'tick >= 0 else { return 2 }', 'testINV84HumanTiming'),
+    ('flow/Journey', 'Postcard sends players home', '(.transition, .back): screen = .map', '(.transition, .back): screen = .menu', 'testINV89EveryScreenHasBack'),
+    ('flow/Journey', 'Opening Back bypasses menu', '(.opening, .back), (.menu, .back): screen = .menu', '(.opening, .back), (.menu, .back): screen = .map', 'testINV89EveryScreenHasBack'),
+    ('flow/RideRules', 'Record last happy time', 'if room.happy && firstHappyTick == nil', 'if room.happy', 'testFirstHappyIsStableThroughSaveAndUndo'),
+    ('flow/RideRules', 'Record time late', 'firstHappyTick = room.tick', 'firstHappyTick = room.tick + 1', 'testFirstHappyIsStableThroughSaveAndUndo'),
+    ('flow/ExperienceFlags', 'Keep playing authorizes restart', 'func keep() { pending = false }', 'func keep() { pending = true }', 'testConfirmationIsOneShotAndDefaultsToKeep'),
+    ('flow/ExperienceFlags', 'Restart twice', 'pending = false\n        return true', 'pending = true\n        return true', 'testConfirmationIsOneShotAndDefaultsToKeep'),
+    ('flow/ExperienceFlags', 'Ignore the DailySeat switch', '!arguments.contains("-noDailySeat")', 'true', 'testAllFeaturesOptOutSeparately'),
+    ('flow/ExperienceFlags', 'Ignore the Album switch', '!arguments.contains("-noAlbum")', 'true', 'testAllFeaturesOptOutSeparately'),
+    ('flow/ExperienceFlags', 'Ignore the Chains switch', '!arguments.contains("-noChains")', 'true', 'testAllFeaturesOptOutSeparately'),
+    ('flow/ExperienceFlags', 'Ignore the Story switch', '!arguments.contains("-noStory")', 'true', 'testAllFeaturesOptOutSeparately'),
+    ('flow/ExperienceFlags', 'Ignore the Juice switch', '!arguments.contains("-noJuice")', 'true', 'testAllFeaturesOptOutSeparately'),
+    ('flow/ExperienceFlags', 'Ignore the Surprises switch', '!arguments.contains("-noSurprises")', 'true', 'testAllFeaturesOptOutSeparately'),
+    ('flow/ExperienceFlags', 'Ignore the Lessons switch', '!arguments.contains("-noLessons")', 'true', 'testAllFeaturesOptOutSeparately'),
+    ('flow/ExperienceFlags', 'Ignore the Completion switch', '!arguments.contains("-noCompletion")', 'true', 'testAllFeaturesOptOutSeparately'),
+    ('flow/StoryBook', 'Shorten surprise lead', 'returnTick - Ride.telegraphTicks', 'returnTick - Ride.telegraphTicks - 1', 'testINV94OnlyCampaignSurprisesWithLeadAndAffordableSolution'),
+    ('flow/StoryBook', 'Start surprise on first bus', '(9...48).contains(stage.id)', '(1...48).contains(stage.id)', 'testINV94OnlyCampaignSurprisesWithLeadAndAffordableSolution'),
+    ('flow/StoryBook', 'Ignore first exchange', 'room.metrics.committed > 0', 'room.metrics.committed > 1', 'testINV98SkippingCannotLoseAnAward'),
+    ('flow/StoryBook', 'Repeat stamps', '!stamps.contains(beat)', 'true', 'testINV98SkippingCannotLoseAnAward'),
+    ('Commit', 'Choose the furthest empty seat', '(distance($0), $0.raw) < (distance($1), $1.raw)', '(distance($0), $0.raw) > (distance($1), $1.raw)', 'testINV83ReturnChoosesClosestEmptySlot'),
+    ('Commit', 'Return without boarding', 'locations[rider.rawValue] = .waiting', 'locations[rider.rawValue] = .departed', 'testINV83ReturnChoosesClosestEmptySlot'),
+    ('FloorPlan', 'Shift slots right', 'x: point.x - pitch / 2', 'x: point.x + pitch / 2', 'testINV81DistinctSeatInventory'),
+    ('flow/LandingFeel', 'Cancel the wrong drop', 'target == origin ? .cancel : .land(target)', 'target != origin ? .cancel : .land(target)', 'testINV82EveryReleaseHasOneResult'),
+    ('flow/LandingFeel', 'Lose outside cue', 'self = .outside; return', 'self = .cancel; return', 'testINV82EveryReleaseHasOneResult'),
+    ('flow/LandingFeel', 'Delay demo by a tick', 'idle >= 4 * Ride.hz', 'idle > 4 * Ride.hz', 'testINV90FirstAppearanceAndIdleBoundary'),
+    ('flow/LandingFeel', 'Skip pending glyphs', 'let ready = pending', 'let ready = [Example]()', 'testINV90FirstAppearanceAndIdleBoundary'),
+    ('flow/LandingFeel', 'Repeat first lesson', 'seen.insert(example.glyph).inserted', 'true', 'testINV90FirstAppearanceAndIdleBoundary'),
+    ('flow/LandingFeel', 'Deliver late stamp', 'let stampMS = 0', 'let stampMS = 101', 'testINV92And93OnlyCommitsCanCascade'),
+    ('flow/LandingFeel', 'Disable every chain', 'joined.count >= 2', 'joined.count >= 200', 'testINV92And93OnlyCommitsCanCascade'),
+    ('flow/LandingFeel', 'Ignore chain preference', 'chains && next.stage.id > 4', 'next.stage.id > 4', 'testINV92And93OnlyCommitsCanCascade'),
+    ('flow/LandingFeel', 'Fire a spark without a chain', 'chain.count >= 3', 'chain.count >= 0', 'testINV92And93OnlyCommitsCanCascade'),
 ]
 
 
@@ -191,7 +233,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="seat-mutate-") as tmp:
         base = Path(tmp)
         (base / "Package.swift").write_text(PACKAGE, encoding="utf-8")
-        for folder in ("core", "stageio", "flow", "tests", "content/stages", "replays/golden", "replays/seeds", "tuning", "swarm/Personas"):
+        for folder in ("core", "stageio", "flow", "tests", "content", "replays/golden", "replays/seeds", "tuning", "swarm/Personas"):
             shutil.copytree(ROOT / folder, base / folder)
         methods = sorted(set(item[-1] for item in EDITS))
         rc, log = test(base, "|".join(methods))
@@ -225,7 +267,7 @@ def main():
     killed = outcomes.count("Killed")
     total = len(EDITS)
     score = 100 * killed / total
-    passed = total >= 60 and "Error" not in outcomes and score >= MINIMUM
+    passed = total >= 100 and "Error" not in outcomes and score >= MINIMUM
     summary = (f"{killed} of {total} changes detected ({score:.1f}%). "
                f"{outcomes.count('Survived')} survived. {outcomes.count('Error')} errors.")
     rows = [

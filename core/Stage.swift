@@ -326,13 +326,11 @@ public struct StageDefinition: Decodable {
         for e in f.timeline { mix("s\(e.at),\(e.light)," + e.scenery.rawValue + e.side.rawValue) }
         for group in f.rules { mix(group.joined(separator: ",")) }
         if let additions = f.today { for group in additions { mix(group.joined(separator: ",")) } }
-        #if SWIFT_PACKAGE
-            if let key = CodingUserInfoKey(rawValue: "archivedSeatMask"),
-                let mask = decoder.userInfo[key] as? [Int]
-            {
-                for id in mask { mix("b\(id)") }
-            }
-        #endif
+        if let key = CodingUserInfoKey(rawValue: "archivedSeatMask"),
+            let mask = decoder.userInfo[key] as? [Int]
+        {
+            for id in mask { mix("b\(id)") }
+        }
         for t in f.twists { mix("t" + t) }
         fingerprint = h
     }

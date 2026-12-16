@@ -21,7 +21,7 @@
         "complete 5 with 4945 happy ticks -> stage 6",
         "complete 6 with 5785 happy ticks -> stage 7",
         "complete 7 with 6601 happy ticks -> stage 8",
-        "complete 8 with 8401 happy ticks -> transition 9",
+        "complete 8 with 8281 happy ticks -> transition 9",
         "skip -> stage 9",
         "reload after 8 -> opening",
         "skip -> menu",
@@ -31,9 +31,9 @@
         "complete 11 with 8233 happy ticks -> stage 12",
         "complete 12 with 8233 happy ticks -> stage 13",
         "complete 13 with 8233 happy ticks -> stage 14",
-        "complete 14 with 8173 happy ticks -> stage 15",
-        "complete 15 with 7333 happy ticks -> stage 16",
-        "complete 16 with 9157 happy ticks -> transition 17",
+        "complete 14 with 8233 happy ticks -> stage 15",
+        "complete 15 with 7393 happy ticks -> stage 16",
+        "complete 16 with 9097 happy ticks -> transition 17",
         "elapsed -> stage 17",
         "reload after 16 -> opening",
         "elapsed -> menu",
@@ -44,7 +44,7 @@
         "complete 20 with 9073 happy ticks -> stage 21",
         "complete 21 with 9073 happy ticks -> stage 22",
         "complete 22 with 9073 happy ticks -> stage 23",
-        "complete 23 with 9013 happy ticks -> stage 24",
+        "complete 23 with 9073 happy ticks -> stage 24",
         "complete 24 with 9913 happy ticks -> transition 25",
         "skip -> stage 25",
         "reload after 24 -> opening",
@@ -77,14 +77,14 @@
         "complete 41 with 10777 happy ticks -> stage 42",
         "complete 42 with 10777 happy ticks -> stage 43",
         "complete 43 with 12433 happy ticks -> stage 44",
-        "complete 44 with 11713 happy ticks -> stage 45",
+        "complete 44 with 11593 happy ticks -> stage 45",
         "complete 45 with 10729 happy ticks -> stage 46",
         "complete 46 with 11569 happy ticks -> stage 47",
-        "complete 47 with 12445 happy ticks -> stage 48",
+        "complete 47 with 12385 happy ticks -> stage 48",
         "complete 48 with 13225 happy ticks -> ending lanternNight",
         "skip -> menu"
       ],
-      "happyTicks" : 424896,
+      "happyTicks" : 424716,
       "route" : "solver",
       "stages" : [
         {
@@ -158,11 +158,11 @@
           "venue" : "bus"
         },
         {
-          "allTicks" : "4e9ee4e0fc1ad813",
-          "commits" : 8,
-          "happyTicks" : 8401,
+          "allTicks" : "4928d4dd2052ca90",
+          "commits" : 10,
+          "happyTicks" : 8281,
           "id" : 8,
-          "lastHash" : "6a638554522e9104",
+          "lastHash" : "d06788c309791453",
           "seed" : 227,
           "ticks" : 9000,
           "venue" : "bus"
@@ -218,31 +218,31 @@
           "venue" : "cafe"
         },
         {
-          "allTicks" : "8e839c911ddbd94f",
-          "commits" : 11,
-          "happyTicks" : 8173,
+          "allTicks" : "20cf32198de59a46",
+          "commits" : 10,
+          "happyTicks" : 8233,
           "id" : 14,
-          "lastHash" : "86dc2d2095dba6db",
+          "lastHash" : "ae2e6e5c68bfe881",
           "seed" : 227,
           "ticks" : 9000,
           "venue" : "cafe"
         },
         {
-          "allTicks" : "4df96dee177e14a8",
-          "commits" : 10,
-          "happyTicks" : 7333,
+          "allTicks" : "b425ed216082d7a8",
+          "commits" : 9,
+          "happyTicks" : 7393,
           "id" : 15,
-          "lastHash" : "4f6e332916177b00",
+          "lastHash" : "516f404eb243cb79",
           "seed" : 227,
           "ticks" : 8100,
           "venue" : "cafe"
         },
         {
-          "allTicks" : "fa0b4a7f022d2fce",
-          "commits" : 10,
-          "happyTicks" : 9157,
+          "allTicks" : "2202ead0b05a37eb",
+          "commits" : 11,
+          "happyTicks" : 9097,
           "id" : 16,
-          "lastHash" : "6b10b9cb373ca8ef",
+          "lastHash" : "543aff2642c03031",
           "seed" : 227,
           "ticks" : 9900,
           "venue" : "cafe"
@@ -308,11 +308,11 @@
           "venue" : "theater"
         },
         {
-          "allTicks" : "4a2dd2965273db6b",
-          "commits" : 12,
-          "happyTicks" : 9013,
+          "allTicks" : "86526697ce9efeac",
+          "commits" : 11,
+          "happyTicks" : 9073,
           "id" : 23,
-          "lastHash" : "b80dcd871ad69d1e",
+          "lastHash" : "96fc89a0cc058fd9",
           "seed" : 227,
           "ticks" : 9900,
           "venue" : "theater"
@@ -518,11 +518,11 @@
           "venue" : "concert"
         },
         {
-          "allTicks" : "abca7b4dfac0dec",
-          "commits" : 12,
-          "happyTicks" : 11713,
+          "allTicks" : "ed964639e41bc725",
+          "commits" : 14,
+          "happyTicks" : 11593,
           "id" : 44,
-          "lastHash" : "71eeb7ae56aab40a",
+          "lastHash" : "ec4340e39aba6391",
           "seed" : 227,
           "ticks" : 12600,
           "venue" : "concert"
@@ -548,11 +548,11 @@
           "venue" : "concert"
         },
         {
-          "allTicks" : "2dd8606e5b1667a6",
-          "commits" : 14,
-          "happyTicks" : 12445,
+          "allTicks" : "e7df490b94ce1380",
+          "commits" : 15,
+          "happyTicks" : 12385,
           "id" : 47,
-          "lastHash" : "86ae16045fe64581",
+          "lastHash" : "9908463eb23352f2",
           "seed" : 227,
           "ticks" : 13500,
           "venue" : "concert"
@@ -729,11 +729,11 @@
           "venue" : "bus"
         },
         {
-          "allTicks" : "437ac7ead890ba9e",
+          "allTicks" : "88f70ba608e38d6",
           "commits" : 0,
           "happyTicks" : 0,
           "id" : 8,
-          "lastHash" : "38e119bb29f6f62e",
+          "lastHash" : "e732e30d10d33c",
           "seed" : 227,
           "ticks" : 9000,
           "venue" : "bus"
@@ -789,31 +789,31 @@
           "venue" : "cafe"
         },
         {
-          "allTicks" : "7c02b9cb2dfe1ac6",
+          "allTicks" : "9874b06c7efd25ff",
           "commits" : 0,
           "happyTicks" : 0,
           "id" : 14,
-          "lastHash" : "e4b8b05a376ce318",
+          "lastHash" : "ef9cf42ee24496b6",
           "seed" : 227,
           "ticks" : 9000,
           "venue" : "cafe"
         },
         {
-          "allTicks" : "dd12fd903a591f3c",
+          "allTicks" : "e485b0eeb34bbc5c",
           "commits" : 0,
           "happyTicks" : 0,
           "id" : 15,
-          "lastHash" : "8d16238f7ba128d4",
+          "lastHash" : "eb605e0e318555a1",
           "seed" : 227,
           "ticks" : 8100,
           "venue" : "cafe"
         },
         {
-          "allTicks" : "27329d11339d0b1c",
+          "allTicks" : "41e00ea5dce69dae",
           "commits" : 0,
           "happyTicks" : 0,
           "id" : 16,
-          "lastHash" : "7d027f6f8f81a5b",
+          "lastHash" : "a4dc80e9ac8c1bf8",
           "seed" : 227,
           "ticks" : 9900,
           "venue" : "cafe"
@@ -879,11 +879,11 @@
           "venue" : "theater"
         },
         {
-          "allTicks" : "e85e7249afde2b0",
+          "allTicks" : "7474c905767ee61f",
           "commits" : 0,
           "happyTicks" : 0,
           "id" : 23,
-          "lastHash" : "f47b49689a895cb7",
+          "lastHash" : "23725f196fbbfc94",
           "seed" : 227,
           "ticks" : 9900,
           "venue" : "theater"
@@ -1089,11 +1089,11 @@
           "venue" : "concert"
         },
         {
-          "allTicks" : "658d2508f5aa5e1d",
+          "allTicks" : "b1c6c993bbef626d",
           "commits" : 0,
           "happyTicks" : 0,
           "id" : 44,
-          "lastHash" : "14ca302ebcc4fe99",
+          "lastHash" : "1b171a23efb73e59",
           "seed" : 227,
           "ticks" : 12600,
           "venue" : "concert"
@@ -1119,11 +1119,11 @@
           "venue" : "concert"
         },
         {
-          "allTicks" : "d4b1d274db8f7078",
+          "allTicks" : "577166bafdb8923a",
           "commits" : 0,
           "happyTicks" : 0,
           "id" : 47,
-          "lastHash" : "ece99ec294844e92",
+          "lastHash" : "68c4c1416c46ae89",
           "seed" : 227,
           "ticks" : 13500,
           "venue" : "concert"

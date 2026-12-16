@@ -151,10 +151,18 @@ public struct StoryVisit {
             reboarding = false
         }
         let candidate = rider
+        let known = stage.profiles[candidate.rawValue]
+        // Every candidate is taught by the end of the bus. Keep the
+        // declarative wish fresh even if the rider has a matching must.
         let optional: [Preference] = [.near(.duckling), .window, .company, .freshAir]
-        wish =
-            optional.first { goal in
-                !stage.profiles[candidate.rawValue].contains { $0.preference == goal }
-            } ?? .company
+        let start = (stage.id + stage.id / 8) % optional.count
+        for i in optional.indices {
+            let proposed = optional[(start + i) % optional.count]
+            if !known.contains(where: { $0.preference == proposed }) {
+                wish = proposed
+                return
+            }
+        }
+        return nil
     }
 }

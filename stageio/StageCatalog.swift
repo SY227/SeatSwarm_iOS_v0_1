@@ -90,34 +90,32 @@ public enum StageCatalog {
     }
 }
 
-#if SWIFT_PACKAGE
-    /// Frozen source for v0.5 replay checks. No entry point from the app,
-    /// live catalog, daily puzzle generator or journey.
-    extension StageCatalog {
-        public static func archiveV5(at file: URL) throws -> [Int: (stage: StageDefinition, mask: [Int])] {
-            let data = try Data(contentsOf: file)
-            guard validText(data),
-                let source = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-                let rooms = source["rooms"] as? [String: [String: Any]],
-                let graphs = source["graphs"] as? [String: [String: Any]],
-                let key = CodingUserInfoKey(rawValue: "archivedSeatMask")
-            else { throw StageError.malformed }
-            var result = [Int: (StageDefinition, [Int])]()
-            for (id, raw) in rooms {
-                guard let number = Int(id), let venue = raw["venue"] as? String,
-                    let graph = graphs[venue]
-                else { throw StageError.identity }
-                var row = raw
-                row["graph"] = graph
-                let mask = row.removeValue(forKey: "historyMask") as? [Int] ?? []
-                let decoder = JSONDecoder()
-                decoder.userInfo[key] = mask
-                let stage = try decoder.decode(
-                    StageDefinition.self, from: JSONSerialization.data(withJSONObject: row))
-                guard stage.id == number else { throw StageError.identity }
-                result[number] = (stage, mask)
-            }
-            return result
+/// Replay and one-time snapshot migration only. The campaign loader never
+/// enumerates the archive or treats a historical graph as a current stop.
+extension StageCatalog {
+    public static func archiveV5(at file: URL) throws -> [Int: (stage: StageDefinition, mask: [Int])] {
+        let data = try Data(contentsOf: file)
+        guard validText(data),
+            let source = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+            let rooms = source["rooms"] as? [String: [String: Any]],
+            let graphs = source["graphs"] as? [String: [String: Any]],
+            let key = CodingUserInfoKey(rawValue: "archivedSeatMask")
+        else { throw StageError.malformed }
+        var result = [Int: (StageDefinition, [Int])]()
+        for (id, raw) in rooms {
+            guard let number = Int(id), let venue = raw["venue"] as? String,
+                let graph = graphs[venue]
+            else { throw StageError.identity }
+            var row = raw
+            row["graph"] = graph
+            let mask = row.removeValue(forKey: "historyMask") as? [Int] ?? []
+            let decoder = JSONDecoder()
+            decoder.userInfo[key] = mask
+            let stage = try decoder.decode(
+                StageDefinition.self, from: JSONSerialization.data(withJSONObject: row))
+            guard stage.id == number else { throw StageError.identity }
+            result[number] = (stage, mask)
         }
+        return result
     }
-#endif
+}

@@ -472,13 +472,13 @@
     "bar": {
       "bronze": "complete",
       "gold": {
-        "ticks": 1249
+        "ticks": 1246
       },
       "silver": {
-        "ticks": 2347
+        "ticks": 2867
       }
     },
-    "source": "human-persona@6d9cacf6a67cb2b6adc6868b51b72b83cddd7010b0ea5198b00094de6a7142a4"
+    "source": "human-persona@9659930c4153842ab8989d79c0be6a7f152a6f99e23c929d121d23fc81415043"
   },
   "roles": [
     "Film fan",
