@@ -1,6 +1,6 @@
 import UIKit
 
-/// A ticket is a single control. Neither text nor a hidden meter is overlaid on live play.
+/// These symbol-only controls share the top margin with the arrival card.
 final class RideTicket: UIControl {
     init(_ name: String, symbol: String, id: String) {
         super.init(frame: .zero)
@@ -46,10 +46,10 @@ final class RideTicket: UIControl {
     }
 }
 
-/// All text lives on the travel cards outside the live playing surface.
+/// Only the noninteractive arrival card appears alongside play. Other cards pause the room.
 final class RideCard: UIView {
     static let ink = UIColor(red: 0.045, green: 0.21, blue: 0.23, alpha: 1)
-    private let panel = UIView()
+    let panel = UIView()
     private let stack = UIStackView()
     private let banner: Bool
     private var timer: Timer?
@@ -59,7 +59,12 @@ final class RideCard: UIView {
     init(frame: CGRect, banner: Bool = false) {
         self.banner = banner
         super.init(frame: frame)
-        autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        if banner {
+            accessibilityIdentifier = "journey.entry"
+            panel.clipsToBounds = true
+        } else {
+            autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        }
         accessibilityViewIsModal = !banner
         isUserInteractionEnabled = !banner
         backgroundColor = banner ? .clear : Self.ink.withAlphaComponent(0.63)
@@ -80,16 +85,22 @@ final class RideCard: UIView {
     deinit { timer?.invalidate() }
     override func layoutSubviews() {
         super.layoutSubviews()
+        if banner {
+            let w = min(438, bounds.width)
+            let h = min(46, bounds.height)
+            panel.frame = CGRect(x: bounds.midX - w / 2, y: bounds.midY - h / 2, width: w, height: h)
+            stack.frame = panel.bounds.insetBy(dx: 12, dy: 3)
+            return
+        }
         let safe = bounds.inset(by: safeAreaInsets)
-        let w = max(150, min(banner ? 438 : 385, safe.width - (banner ? 142 : 32)))
-        let inset: CGFloat = banner ? 8 : 17
+        let w = max(150, min(385, safe.width - 32))
+        let inset: CGFloat = 17
         let h =
             stack.systemLayoutSizeFitting(
                 CGSize(width: w - inset * 2, height: 0),
                 withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel
             ).height + inset * 2
-        panel.frame = CGRect(
-            x: safe.midX - w / 2, y: banner ? safe.minY + 6 : safe.midY - h / 2, width: w, height: h)
+        panel.frame = CGRect(x: safe.midX - w / 2, y: safe.midY - h / 2, width: w, height: h)
         stack.frame = panel.bounds.insetBy(dx: inset, dy: inset)
     }
     func line(_ value: String, size: CGFloat = 23, detail: Bool = false) {
@@ -123,23 +134,11 @@ final class RideCard: UIView {
     func goal(_ title: String, _ beat: String) {
         line(title, size: 18)
         line(beat, size: 14, detail: true)
-        let symbols = UIStackView()
-        symbols.distribution = .equalCentering
-        symbols.isAccessibilityElement = true
-        symbols.accessibilityLabel = "Swap seats to make everyone comfortable"
-        for name in ["face.dashed", "arrow.right", "face.smiling.fill"] {
-            let icon = UIImageView(image: UIImage(systemName: name))
-            icon.tintColor = name == "face.dashed" ? .systemPurple : Art.teal
-            icon.contentMode = .scaleAspectFit
-            symbols.addArrangedSubview(icon)
-        }
-        let wrap = UIView()
-        symbols.frame = CGRect(x: 0, y: 1, width: 85, height: 18)
-        symbols.center.x = wrap.bounds.midX
-        symbols.autoresizingMask = [.flexibleLeftMargin, .flexibleRightMargin]
-        wrap.addSubview(symbols)
-        wrap.heightAnchor.constraint(equalToConstant: 20).isActive = true
-        stack.addArrangedSubview(wrap)
+        panel.isAccessibilityElement = true
+        panel.accessibilityLabel = "\(title). \(beat) Swap seats to make everyone comfortable."
+    }
+    func festivalGoal() {
+        line("Gold lanterns light the festival: \(Journey.lanternGoal) needed", size: 15, detail: true)
     }
     func lanterns(_ count: Int) {
         let row = UIStackView()

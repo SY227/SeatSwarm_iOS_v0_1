@@ -1,0 +1,27 @@
+"""INV-51 guards the visual hierarchy of the roof-off playfield."""
+import runpy
+import unittest
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[2]
+gate = runpy.run_path(str(root / 'ci' / 'calm.py'))
+
+
+class CalmBackdrop(unittest.TestCase):
+    def test_real_bakes_and_captures_are_checked(self):
+        exports = ''.join(p.read_text() for p in (root / 'app').rglob('*.swift'))
+        self.assertIn('Palette-', exports)
+        self.assertIn('ci/calm.py', (root / 'ci' / 'mac-qa.sh').read_text())
+
+    def test_can_reject_colour_and_edges_independently(self):
+        def layer(a, b):
+            return gate['metrics']([[a if (x // 4 + y // 4) % 2 else b for x in range(64)] for y in range(64)])
+        inside = layer([0, 0, 240], [100, 200, 255])
+        gate['ensure']('quiet', inside, layer([150, 153, 165], [143, 146, 160]))
+        for backdrop in (layer([0, 0, 255], [0, 0, 255]), layer([0, 0, 0], [255, 255, 255])):
+            with self.assertRaises(AssertionError):
+                gate['ensure']('counterexample', inside, backdrop)
+
+
+if __name__ == '__main__':
+    unittest.main()

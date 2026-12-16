@@ -16,7 +16,11 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
     private var catalogue: SKView { view as! SKView }
     private var rotate: RideCard?
     private var card: RideCard?
-    private var banner: RideCard?
+    private(set) var banner: RideCard?
+    let note = RideNote()
+    let completionTicket = CompletionTicket()
+    let frameAudit = FrameAudit()
+    private var showingNotice = false
     private var paused = false
     private var showingResult = false
     private var storeGate = false
@@ -74,10 +78,19 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             for: [.touchCancel, .touchDragExit, .touchUpInside, .touchUpOutside])
         game.onFastAvailable = { [weak self] available in
             guard let self, self.inRoom else { return }
-            self.hurry.isHidden = !available || self.tour
+            self.hurry.isHidden = !available || (self.tour && !self.arguments.contains("-qaFrames"))
             self.catalogue.accessibilityElements = nil
         }
-        game.onEntrySkipped = { [weak self] in self?.removeBanner() }
+        game.onEntrySkipped = { [weak self] in self?.dismissEntry() }
+        game.onReading = { [weak self] reading, reduced in
+            guard let self, self.inRoom else { return }
+            self.note.update(reading, reduced: reduced)
+            self.completionTicket.update(reading, reduced: reduced)
+        }
+        completionTicket.onStamp = { [weak self] in self?.game.sound.cue("stamp") }
+        #if DEBUG
+            frameAudit.install(on: self)
+        #endif
         store.change = { [weak self] in
             guard let self else { return }
             self.controls?.unlocked = self.store.full
@@ -109,7 +122,8 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         let safe = view.bounds.inset(by: view.safeAreaInsets)
         ticket.frame = CGRect(x: safe.minX + 6, y: safe.minY + 3, width: 58, height: 48)
         hurry.frame = CGRect(x: safe.maxX - 64, y: safe.minY + 3, width: 58, height: 48)
-        radio.frame = hurry.frame
+        radio.frame = hurry.frame.offsetBy(dx: -62, dy: 0)
+        if inRoom { placeInMargins() }
         if rotate != nil {
             rotate?.removeFromSuperview()
             rotate = nil
@@ -168,7 +182,50 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         }
         presentPage(journey.screen)
     }
-    private func removeBanner() { banner?.removeFromSuperview(); banner = nil }
+    private var windowPlan: PlayWindow {
+        PlayWindow(safe: view.bounds.inset(by: view.safeAreaInsets), tablet: traitCollection.userInterfaceIdiom == .pad)
+    }
+
+    private var entryRect: CGRect {
+        let top = windowPlan.top
+        let width = min(480, max(1, top.width - 204))
+        return CGRect(x: top.midX - width / 2 - 26, y: top.minY, width: width, height: min(54, top.height))
+    }
+
+    private func placeInMargins() {
+        let plan = windowPlan
+        note.place(in: plan)
+        completionTicket.place(in: plan)
+        banner?.frame = entryRect
+    }
+
+    func dismissEntry() {
+        banner?.removeFromSuperview()
+        banner = nil
+        game.cabin.skipEstablishing()
+        game.entryHeld = false
+    }
+
+    private func beginEntry(glide: Bool) {
+        dismissEntry()
+        game.entryHeld = true
+        let route = game.bus.stage
+        let entry = RideCard(frame: entryRect, banner: true)
+        entry.accessibilityIdentifier = "journey.entry"
+        entry.goal(route.title, route.storyBeat)
+        view.addSubview(entry)
+        banner = entry
+        if glide { game.cabin.establish(reduced: false) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.12) { [weak self, weak entry] in
+            guard let self, let entry, self.banner === entry else { return }
+            self.dismissEntry()
+        }
+    }
+
+    func qaEntry() {
+        if tour && inRoom { beginEntry(glide: false) }
+    }
+
     private func removeCard() { card?.removeFromSuperview(); card = nil }
     private func show(_ page: RideCard) {
         removeCard()
@@ -199,8 +256,10 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         let canvas = catalogue
         controls?.removeFromSuperview()
         controls = nil
-        removeBanner()
+        dismissEntry()
         removeCard()
+        note.removeFromSuperview()
+        completionTicket.removeFromSuperview()
         radio.removeFromSuperview()
         ticket.removeFromSuperview()
         hurry.removeFromSuperview()
@@ -229,6 +288,9 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             continueRide = false
             if canvas.scene !== game { canvas.presentScene(game) }
             game.cabin.layout(canvas.bounds.size)
+            canvas.addSubview(note)
+            canvas.addSubview(completionTicket)
+            placeInMargins()
             canvas.addSubview(ticket)
             canvas.addSubview(hurry)
             if route.isTutorial && storyFlow && !tour && game.sound.outputIsZero
@@ -238,16 +300,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
                 canvas.addSubview(radio)
                 UserDefaults.standard.set(true, forKey: "didShowJourneyRadio")
             }
-            if storyFlow && !tour && !restored {
-                game.cabin.establish(reduced: reduced)
-                let entry = RideCard(frame: canvas.bounds, banner: true)
-                entry.goal(route.title, route.storyBeat)
-                canvas.addSubview(entry)
-                banner = entry
-                entry.after(2) { [weak self, weak entry] in
-                    if self?.banner === entry { self?.removeBanner() }
-                }
-            }
+            if storyFlow && !tour && !restored { beginEntry(glide: !reduced) }
             game.refreshAccess()
         } else {
             let destination: Venue? = {
@@ -287,8 +340,14 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         show(page)
     }
     private func notice(_ text: String) {
+        showingNotice = true
+        setRunning(active)
         let alert = UIAlertController(title: "The full journey", message: text, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        alert.addAction(UIAlertAction(title: "OK", style: .default) { [weak self] _ in
+            guard let self else { return }
+            self.showingNotice = false
+            self.setRunning(self.active)
+        })
         present(alert, animated: true)
     }
     private func finish(id: Int, happy: Int) {
@@ -304,7 +363,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         radio.removeFromSuperview()
         ticket.removeFromSuperview()
         hurry.removeFromSuperview()
-        removeBanner()
+        dismissEntry()
         presentResult(replay: replay, id: id)
     }
     func previewResult() {
@@ -320,6 +379,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         page.line(game.bus.stage.title)
         page.lanterns(journey.lastAward)
         page.line("Journey total  ·  \(journey.totalLanterns) / 144", size: 16, detail: true)
+        page.festivalGoal()
         page.line("Tap to continue", size: 14, detail: true)
         show(page)
         if tour { return }
@@ -356,7 +416,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
     }
     @objc func openPause() {
         guard inRoom, !paused, !showingResult, !game.awaitingAdvance else { return }
-        removeBanner()
+        dismissEntry()
         paused = true
         setRunning(active)
         checkpoint()
@@ -409,7 +469,14 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             && view.hitTest(center, with: nil) === ticket
     }
     private var interactive: Bool { inRoom && !paused && !showingResult && !settingsOpen && rotate == nil }
-    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool { interactive }
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        guard let target = touch.view else { return false }
+        return ![note, completionTicket, ticket, hurry, radio].contains { target === $0 || target.isDescendant(of: $0) }
+    }
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        if game.entryHeld { dismissEntry() }
+        return interactive
+    }
     @objc private func undoRide() { if interactive { game.undo() } }
     @objc private func pinchRide(_ zoom: UIPinchGestureRecognizer) { if interactive { game.pinch(zoom) } }
     @objc private func speedUp() { if interactive { game.speed(true) } }
@@ -423,7 +490,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
     }
     func setRunning(_ enabled: Bool) {
         active = enabled
-        let playing = enabled && !settingsOpen && !paused && !showingResult && !storeGate && rotate == nil
+        let playing = enabled && !settingsOpen && !paused && !showingResult && !storeGate && !showingNotice && rotate == nil
         (viewIfLoaded as? SKView)?.isPaused = !playing
         guard launched else { return }
         game.running(playing && inRoom)

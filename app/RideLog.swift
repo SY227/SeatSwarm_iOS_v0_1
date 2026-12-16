@@ -6,7 +6,15 @@ enum RideLog {
     private static var directory: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     }
+    struct SignSample: Encodable {
+        let tick: Int
+        let selected: Int?
+        let satisfiedMask: UInt64
+        let happy: Int
+        let preview: Int?
+    }
     struct Summary: Encodable {
+        let signTrace: [SignSample]
         let seed: UInt64
         let tick: Int
         let finished: Bool

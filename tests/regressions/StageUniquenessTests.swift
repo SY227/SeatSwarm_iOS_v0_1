@@ -48,7 +48,7 @@ final class StageUniquenessTests: XCTestCase {
         let concert = try XCTUnwrap(files.first { $0.lastPathComponent == "41.json" })
         let source = try StageFixtures.object(Data(contentsOf: theater))
         var copy = try StageFixtures.object(Data(contentsOf: concert))
-        for field in ["graph", "initial", "rules", "cast", "reserved", "events"] {
+        for field in ["graph", "initial", "rules", "today", "cast", "reserved", "events"] {
             copy[field] = source[field]
         }
         copy["timeline"] = source["timeline"]

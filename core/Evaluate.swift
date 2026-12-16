@@ -1,10 +1,10 @@
 public enum Family { case smell, noise, view, proximity }
 public enum Preference: Equatable {
-    case near(Species), alone, freshAir, bakery, quiet, company, window, sightline
+    case near(Species), avoid(Species), alone, freshAir, bakery, quiet, company, window, sightline
     case openView, scenery(Scenery), clearSightline, likesNoise, sheltered, faceTravel, nearGroup
     public var family: Family {
         switch self {
-        case .near, .alone, .company, .nearGroup, .faceTravel: return .proximity
+        case .near, .avoid, .alone, .company, .nearGroup, .faceTravel: return .proximity
         case .freshAir, .bakery, .sheltered: return .smell
         case .quiet, .likesNoise: return .noise
         case .window, .sightline, .scenery, .openView, .clearSightline: return .view
@@ -37,6 +37,12 @@ extension Rule {
         case "openView": kind = .openView
         case "clearSightline": kind = .clearSightline
         case "nearGroup": kind = .nearGroup
+        case let text where text.hasPrefix("avoid(") && text.hasSuffix(")"):
+            let target = String(text.dropFirst(6).dropLast())
+            guard let other = Species.allCases.first(where: { String(describing: $0) == target }) else {
+                throw StageError.invalidRule
+            }
+            kind = .avoid(other)
         default:
             guard let value = Scenery(rawValue: text) else { throw StageError.invalidRule }
             kind = .scenery(value)
@@ -67,6 +73,7 @@ extension State {
         let front = seat.front.flatMap { seating.occupant(SeatID($0)) }
         switch preference {
         case .near(let other): return adjacent(other)
+        case .avoid(let other): return !adjacent(other)
         case .nearGroup: return adjacent(.duckling) || adjacent(.parentDuck)
         case .alone: return !hasCompany()
         case .bakery: return stage.twists.contains("scent") && seat.tags.contains("kitchen")
@@ -85,7 +92,7 @@ extension State {
         case .company: return hasCompany()
         case .window:
             guard seat.side != .none else { return false }
-            if let lit = litWindow { return seat.column == lit }
+            if let lit = litWindow { return seat.side == (lit == 0 ? .left : .right) || seat.side == .both }
             return true
         case .sightline: return front != .dog
         case .clearSightline:

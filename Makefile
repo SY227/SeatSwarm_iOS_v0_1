@@ -32,6 +32,9 @@ build:
 	python3 ci/baseline.py
 	python3 ci/check-package.py
 	python3 ci/readability.py
+	python3 ci/readout.py
+	python3 ci/frames.py --self-test
+	python3 tests/regressions/test_calm.py
 	python3 ci/diorama.py
 	python3 tools/check_curve.py
 	python3 tools/audio/drive_check.py

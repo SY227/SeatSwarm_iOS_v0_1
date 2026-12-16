@@ -20,6 +20,11 @@ public struct Preferences: Codable, Equatable {
     // Nil keeps existing v1 save checksums valid, including the original four settings.
     private var hintChoice: Bool?
     private var relaxChoice: Bool?
+    private var signChoice: SignMode?
+    public var signs: SignMode {
+        get { signChoice ?? .always }
+        set { signChoice = newValue == .always ? nil : newValue }
+    }
     public var hints: Bool {
         get { hintChoice ?? true }
         set { hintChoice = newValue ? nil : false }

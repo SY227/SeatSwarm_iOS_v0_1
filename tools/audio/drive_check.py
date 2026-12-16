@@ -81,7 +81,7 @@ def jobs():
     yield 'firstBus', [*intro,'-filter_complex',pair],None,30,band
     for name in CUES:
         yield name,['-i',str(DRIVE/('cue-'+name+'.m4a')),*test],None,2,None
-    for name in 'door breeze lift land happy'.split():
+    for name in 'door breeze lift land happy ruleTick ruleChord stamp'.split():
         yield name,['-i',str(SOUND/(name+'.wav')),*test],None,None,None
     for name in PASSENGERS:
         for i,clip in enumerate(samples(name)):

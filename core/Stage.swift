@@ -62,6 +62,7 @@ public struct Cushion: Decodable, Equatable {
 }
 
 public struct SeatGraph: Decodable, Equatable {
+    public let layout: FloorPlan?
     public let seats: [Cushion], ids: [SeatID]
     let contacts: [[Int]], chatter: [[Int]]
     public var count: Int { seats.count }
@@ -69,25 +70,26 @@ public struct SeatGraph: Decodable, Equatable {
     public subscript(_ seat: SeatID) -> Cushion { seats[seat.raw] }
     public func links(_ seat: SeatID) -> [Int] { contacts[seat.raw] }
     public func audible(_ seat: SeatID) -> [Int] { chatter[seat.raw] }
-    enum Keys: String, CodingKey { case seats }
+    enum Keys: String, CodingKey { case seats, layout }
     public init(from decoder: Decoder) throws {
         let raw = try decoder.container(keyedBy: Keys.self)
-        try self.init(seats: raw.decode([Cushion].self, forKey: .seats))
+        try self.init(seats: raw.decode([Cushion].self, forKey: .seats), layout: raw.decodeIfPresent(FloorPlan.self, forKey: .layout))
     }
-    public init(seats: [Cushion]) throws {
+    public init(seats: [Cushion], layout plan: FloorPlan? = nil) throws {
+        self.layout = plan
         guard (2...16).contains(seats.count) else { throw StageError.capacity }
         var contactList = [[Int]](), coords = Set<Int>(), layout = Set<Int>()
         for (i, seat) in seats.enumerated() {
             guard (0..<16).contains(seat.group), (0..<16).contains(seat.row), (0..<16).contains(seat.column),
                 layout.insert(seat.row * 16 + seat.column).inserted
             else { throw StageError.partition }
-            guard (85...1764).contains(seat.x), (195...796).contains(seat.y),
-                coords.insert(seat.x * 1024 + seat.y).inserted
+            guard (85...1764).contains(seat.x), (195...(plan?.height ?? 796)).contains(seat.y),
+                coords.insert(seat.x * 8192 + seat.y).inserted
             else { throw StageError.invalidPlacement }
             guard
                 seat.tags.contains("window")
                     == (seat.side == .left || seat.side == .right || seat.side == .both),
-                seat.side != .left || seat.x < 925, seat.side != .right || seat.x > 925,
+                plan != nil || seat.side != .left || seat.x < 925, plan != nil || seat.side != .right || seat.x > 925,
                 seat.side != .front || seat.tags.contains("screen") || seat.tags.contains("stage")
             else { throw StageError.unreachableWindow }
             guard Set(seat.neighbors).count == seat.neighbors.count else { throw StageError.links }
@@ -108,6 +110,7 @@ public struct SeatGraph: Decodable, Equatable {
             contactList.append(links)
         }
         guard seats.contains(where: { $0.side != .none }) else { throw StageError.unreachableWindow }
+        if let plan, try plan.derive(seats) != seats { throw StageError.links }
         self.seats = seats
         ids = seats.indices.map(SeatID.init)
         contacts = contactList
@@ -150,7 +153,10 @@ public struct StageDefinition: Decodable {
     public let id: Int, venue: Venue, title: String, storyBeat: String, duration: Int, target: Int
     public let graph: SeatGraph, initial: [Species?], events: [Stop], timeline: [Segment], twists: [String],
         reserved: [Int], cast: [Species]
+    public var layout: FloorPlan? { graph.layout }
     public let profiles: [[Rule]]
+    public let today: [[Rule]]
+    public let roles: [String]?
     public let fingerprint: UInt64
     public static let legacy = StageDefinition()
     private init() {
@@ -158,6 +164,8 @@ public struct StageDefinition: Decodable {
         target = Ride.happyPercent; graph = .classic; initial = Ride.initial; events = Ride.events
         timeline = [Segment(at: 0, scenery: .nature, side: .both, light: 82)]
         twists = []; reserved = []; cast = Species.allCases; profiles = Species.profiles
+        today = Array(repeating: [], count: Species.allCases.count)
+        roles = nil
         lanterns = .standard
         lesson = .teach
         isTutorial = false
@@ -168,6 +176,8 @@ public struct StageDefinition: Decodable {
         let graph: SeatGraph, initial: [Species?], events: [Stop], timeline: [Segment], twists: [String],
             reserved: [Int], cast: [Species]
         let rules: [[String]]
+        let today: [[String]]?
+        let roles: [String]?
         let lanterns: LanternTargets?
         let tutorial: Bool?
         let lesson: Lesson?
@@ -196,7 +206,14 @@ public struct StageDefinition: Decodable {
             f.reserved.allSatisfy({ f.initial[$0] == nil })
         else { throw StageError.cast }
         guard f.rules.count == Species.allCases.count else { throw StageError.invalidRule }
-        let parsed = try f.rules.map { tokens -> [Rule] in
+        let extras = f.today ?? Array(repeating: [], count: Species.allCases.count)
+        guard extras.count == f.rules.count, (f.roles?.count ?? f.rules.count) == f.rules.count else {
+            throw StageError.invalidRule
+        }
+        roles = f.roles
+        today = try extras.map { try $0.map(Rule.init(token:)) }
+        let parsed = try zip(f.rules, extras).map { base, added -> [Rule] in
+            let tokens = base + added
             guard (1...3).contains(tokens.count), Set(tokens).count == tokens.count else {
                 throw StageError.invalidRule
             }
@@ -210,6 +227,9 @@ public struct StageDefinition: Decodable {
                             !f.reserved.contains($0.raw) && f.graph[$0].tags.contains("kitchen")
                         })
                     else { throw StageError.invalidRule }
+                }
+                if case .avoid(let other) = rule.preference, !f.cast.contains(other) || other == who {
+                    throw StageError.cast
                 }
                 if case .near(let friend) = rule.preference, !f.cast.contains(friend) || friend == who {
                     throw StageError.cast
@@ -280,6 +300,7 @@ public struct StageDefinition: Decodable {
         for e in f.events { mix("e\(e.at),\(e.change.rawValue)") }
         for e in f.timeline { mix("s\(e.at),\(e.light)," + e.scenery.rawValue + e.side.rawValue) }
         for group in f.rules { mix(group.joined(separator: ",")) }
+        if let additions = f.today { for group in additions { mix(group.joined(separator: ",")) } }
         for i in f.reserved { mix("b\(i)") }; for t in f.twists { mix("t" + t) }
         fingerprint = h
     }

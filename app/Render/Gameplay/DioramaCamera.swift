@@ -1,78 +1,136 @@
 import SpriteKit
 import UIKit
 
-/// Coordinates stay in the ship's local frame. Pinch and automatic focus both
-/// move one render camera, leaving the seat graph and replay clock untouched.
+/// Shared UIKit coordinates. The landscape paper margins stay put during
+/// pinches, drags and scene transitions. Only scenery bleeds behind them.
+struct PlayWindow {
+    let top: CGRect
+    let left: CGRect
+    let right: CGRect
+    let frame: CGRect
+    let unit: CGFloat
+
+    init(safe: CGRect, tablet: Bool) {
+        let side = min(150, max(100, floor((safe.width - 667) * 0.32 + 100)))
+        let topHeight: CGFloat = 54
+        let edge: CGFloat = 5
+        let pad: CGFloat = 8
+        top = CGRect(x: safe.minX, y: safe.minY, width: safe.width, height: topHeight)
+        let first = safe.minY + topHeight + pad
+        let last = safe.maxY - edge
+        let depth = max(1, last - first)
+        left = CGRect(x: safe.minX + edge, y: first, width: side, height: depth)
+        right = CGRect(x: safe.maxX - side - edge, y: first, width: side, height: depth)
+        let gap = edge + side + pad
+        frame = CGRect(x: safe.minX + gap, y: first, width: max(1, safe.width - 2 * gap), height: depth)
+        let ratio: CGFloat = tablet ? 0.50 : (safe.width <= 700 ? 0.66 : 0.61)
+        let width = min(frame.width, safe.width * ratio)
+        unit = max(0.05, min(width / Art.planSize.width, depth / Art.planSize.height))
+    }
+}
+
+/// The roofOff76 projection uses plan-space seats and foreshortened vertical
+/// artwork. A fixed viewport clips the room, independently of the scenery.
+/// The camera never changes the seat graph or writes to the simulation.
 final class DioramaCamera {
     private let lens = SKCameraNode()
+    private let room = SKCropNode()
+    private let aperture = SKSpriteNode(color: .white, size: .zero)
     private var home = CGPoint.zero
-    private var margins = CGSize.zero
+    private var offset = CGPoint.zero
     private var manual: CGFloat = 1
     private var manualCenter = CGPoint.zero
     private var pinchOrigin = CGPoint.zero
     private var pinchScale: CGFloat = 1
     private var focused = false
+    private var dragging = false
+    private var capturing = false
+    private(set) var playFrame = CGRect.zero
     private(set) var establishing = false
     var zoom: CGFloat { 1 / lens.xScale }
     var opacity: CGFloat { 0.18 - min(1, max(0, (zoom - 1) / 0.55)) * 0.1 }
 
-    func install(in scene: SKScene) {
+    func install(in scene: SKScene, root: SKNode, backdrop: SKNode) {
         scene.addChild(lens)
         scene.camera = lens
+        backdrop.zPosition = -200
+        scene.addChild(backdrop)
+        scene.addChild(room)
+        let arguments = ProcessInfo.processInfo.arguments
+        let requested = arguments.firstIndex(of: "-camera").flatMap { arguments.dropFirst($0 + 1).first }
+        // Retired camera names and old launch shortcuts use the shipped view.
+        let available = ["roofOff76"]
+        room.name = requested.flatMap { available.contains($0) ? $0 : nil } ?? available[0]
+        room.maskNode = aperture
+        room.addChild(root)
     }
 
-    func layout(_ size: CGSize, root: SKNode) -> CGFloat {
+    func layout(_ size: CGSize, root: SKNode, backdrop: SKNode) -> CGFloat {
         let view = root.scene?.view
-        let insets = view?.safeAreaInsets ?? .zero
-        let safe = CGRect(
-            x: insets.left, y: insets.bottom,
-            width: max(1, size.width - insets.left - insets.right),
-            height: max(1, size.height - insets.bottom - insets.top))
-        let tablet = view?.traitCollection.userInterfaceIdiom == .pad
-        let ratio: CGFloat = tablet ? 0.50 : (size.width <= 700 ? 0.66 : 0.61)
-        let unit = max(0.05, min(safe.width * ratio / Art.size.width, safe.height * 0.79 / Art.size.height))
+        let safe = CGRect(origin: .zero, size: size).inset(by: view?.safeAreaInsets ?? .zero)
+        let window = PlayWindow(safe: safe, tablet: view?.traitCollection.userInterfaceIdiom == .pad)
+        let unit = window.unit
+        let center = CGPoint(x: window.frame.midX, y: size.height - window.frame.midY)
         root.setScale(unit)
-        let offset = min(safe.height * 0.058, max(0, (safe.height - unit * Art.size.height) / 2))
-        root.position = CGPoint(
-            x: safe.midX - Art.center.x * unit, y: safe.midY - offset - Art.center.y * unit)
+        root.position = center.adding(-Art.planCenter.x * unit, -Art.planCenter.y * unit)
+        backdrop.setScale(unit)
+        backdrop.position = root.position
         let next = CGPoint(x: size.width / 2, y: size.height / 2)
-        let limit = CGSize(width: safe.width, height: safe.height)
-        if next != home || limit != margins {
+        if next != home || playFrame != window.frame {
             let wide = establishing
+            let fixed = capturing ? zoom : nil
             home = next
-            margins = limit
-            reset()
-            if wide { establish(reduced: false) }
+            offset = CGPoint(x: center.x - home.x, y: center.y - home.y)
+            playFrame = window.frame
+            if let fixed {
+                capture(zoom: fixed)
+            } else if wide {
+                establish(reduced: false)
+            } else {
+                reset()
+            }
         }
         return unit
     }
 
+    /// Convert the screen-fixed aperture to the same scene coordinates as the
+    /// crop node. Position, scale and mask change together, even during a glide.
+    private func apply(_ scale: CGFloat, at point: CGPoint) {
+        lens.position = point
+        lens.setScale(1 / scale)
+        aperture.position = point.adding(offset.x / scale, offset.y / scale)
+        aperture.size = CGSize(width: playFrame.width / scale, height: playFrame.height / scale)
+    }
+
+    private func centered(_ scale: CGFloat) -> CGPoint {
+        home.adding(offset.x * (1 - 1 / scale), offset.y * (1 - 1 / scale))
+    }
+
     func reset() {
         lens.removeAllActions()
-        lens.position = home
-        lens.setScale(1)
+        apply(1, at: home)
         establishing = false
         focused = false
+        dragging = false
+        capturing = false
         manual = 1
         manualCenter = home
     }
 
     func capture(zoom: CGFloat) {
         reset()
+        capturing = true
         manual = max(0.65, min(1.8, zoom))
-        lens.setScale(1 / manual)
+        manualCenter = centered(manual)
+        apply(manual, at: manualCenter)
     }
 
     func establish(reduced: Bool) {
         reset()
         guard !reduced else { return }
         establishing = true
-        lens.setScale(1 / 0.65)
-        let glide = SKAction.scale(to: 1, duration: 1.85)
-        glide.timingMode = .easeInEaseOut
-        lens.run(.sequence([.wait(forDuration: 0.40), glide])) { [weak self] in
-            self?.establishing = false
-        }
+        apply(0.85, at: centered(0.85))
+        move(1, to: home, duration: 1.1)
     }
 
     func skip() {
@@ -80,9 +138,11 @@ final class DioramaCamera {
     }
 
     private func clamped(_ proposed: CGPoint, root: SKNode, factor: CGFloat) -> CGPoint {
-        let x = max(0, Art.size.width * root.xScale * 0.58 - margins.width / (2 * factor))
-        let y = max(0, Art.size.height * root.yScale * 0.58 - margins.height / (2 * factor))
-        return home.adding(max(-x, min(x, proposed.x - home.x)), max(-y, min(y, proposed.y - home.y)))
+        let x = max(0, Art.planSize.width * root.xScale * 0.58 - playFrame.width / (2 * factor))
+        let y = max(0, Art.planSize.height * root.yScale * 0.58 - playFrame.height / (2 * factor))
+        let center = centered(factor)
+        return center.adding(
+            max(-x, min(x, proposed.x - center.x)), max(-y, min(y, proposed.y - center.y)))
     }
 
     func pinch(scale: CGFloat, at point: CGPoint, began: Bool, root: SKNode) {
@@ -91,24 +151,25 @@ final class DioramaCamera {
         if began {
             lens.removeAllActions()
             focused = false
+            dragging = false
             pinchScale = zoom
             pinchOrigin = lens.position.adding(delta.x / zoom, delta.y / zoom)
         }
-        manual = min(1.8, max(1, pinchScale * scale))
+        manual = min(1.8, max(0.85, pinchScale * scale))
         let requested = pinchOrigin.adding(-delta.x / manual, -delta.y / manual)
         manualCenter = clamped(requested, root: root, factor: manual)
-        lens.setScale(1 / manual)
-        lens.position = manualCenter
+        apply(manual, at: manualCenter)
     }
 
-    func update(root: SKNode, focus: CGPoint?, pending: Bool, reduced: Bool) {
-        guard !establishing else { return }
-        if let focus, !focused {
+    func update(root: SKNode, focus: CGPoint?, pending: Bool, reduced: Bool, seatSize: CGFloat) {
+        guard !establishing, !capturing else { return }
+        defer { dragging = focus != nil }
+        if let focus, !dragging, seatSize * manual < 56, !reduced {
             focused = true
-            let scale: CGFloat = max(manual, reduced ? 1.3 : 1.55)
-            let aim = root.position.adding(focus.x * root.xScale, focus.y * root.yScale)
-            let point = clamped(aim, root: root, factor: scale)
-            move(scale, to: point, duration: reduced ? 0 : 0.18)
+            let scale: CGFloat = max(manual, 1.55)
+            let aim = root.position.adding(
+                focus.x * root.xScale - offset.x / scale, focus.y * root.yScale - offset.y / scale)
+            move(scale, to: clamped(aim, root: root, factor: scale), duration: 0.18)
         } else if focus == nil && focused && !pending {
             focused = false
             move(manual, to: manualCenter, duration: reduced ? 0 : 0.45)
@@ -118,19 +179,20 @@ final class DioramaCamera {
     private func move(_ scale: CGFloat, to point: CGPoint, duration: TimeInterval) {
         lens.removeAllActions()
         if duration == 0 {
-            lens.setScale(1 / scale)
-            lens.position = point
+            apply(scale, at: point)
             return
         }
-        let pan = SKAction.move(to: point, duration: duration)
-        let zoom = SKAction.scale(to: 1 / scale, duration: duration)
-        for action in [pan, zoom] {
-            if focused {
-                action.timingFunction = { t in 1 - (1 - t) * (1 - t) * (1 - t) }
-            } else {
-                action.timingMode = .easeInEaseOut
-            }
+        let start = lens.position
+        let initial = zoom
+        let glide = SKAction.customAction(withDuration: duration) { [weak self] _, elapsed in
+            guard let self else { return }
+            let t = min(1, elapsed / CGFloat(duration))
+            let u = self.focused ? 1 - (1 - t) * (1 - t) * (1 - t) : t * t * (3 - 2 * t)
+            self.apply(initial + (scale - initial) * u, at: start.mixed(point, u))
         }
-        lens.run(.group([pan, zoom]))
+        lens.run(glide) { [weak self] in
+            self?.apply(scale, at: point)
+            self?.establishing = false
+        }
     }
 }

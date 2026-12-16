@@ -1,0 +1,313 @@
+#if SWIFT_PACKAGE
+    import SeatCore
+#endif
+
+/// The switch belongs to the presentation layer. Neither the selection nor
+/// a forecast can reach the input queue or become part of a replay.
+public enum SignMode: String, Codable, CaseIterable { case always, unhappy, tap, off }
+
+public enum RuleStatus: Equatable {
+    case pending, satisfied, violated
+    var spoken: String {
+        switch self {
+        case .pending: return "pending"
+        case .satisfied: return "yes"
+        case .violated: return "no"
+        }
+    }
+}
+
+extension Species {
+    public var riderName: String {
+        switch self {
+        case .cat: return "Cat"
+        case .owl: return "Owl"
+        case .parrot: return "Parrot"
+        case .skunk: return "Skunk"
+        case .bunny: return "Bunny"
+        case .duckling: return "Duckling"
+        case .parentDuck: return "Mum"
+        case .dog: return "Dog"
+        }
+    }
+}
+
+/// One exhaustive translation serves the bubble, paper note and VoiceOver.
+public enum RuleGlyph: Hashable {
+    case near(Species), avoid(Species), alone, freshAir, bakery, quiet, company, window
+    case sightline, openView, scenery(Scenery), likesNoise, sheltered, faceTravel, nearGroup
+
+    public init(_ preference: Preference) {
+        switch preference {
+        case .near(let other): self = .near(other)
+        case .avoid(let other): self = .avoid(other)
+        case .alone: self = .alone
+        case .freshAir: self = .freshAir
+        case .bakery: self = .bakery
+        case .quiet: self = .quiet
+        case .company: self = .company
+        case .window: self = .window
+        case .sightline, .clearSightline: self = .sightline
+        case .openView: self = .openView
+        case .scenery(let scene): self = .scenery(scene)
+        case .likesNoise: self = .likesNoise
+        case .sheltered: self = .sheltered
+        case .faceTravel: self = .faceTravel
+        case .nearGroup: self = .nearGroup
+        }
+    }
+
+    public var partner: Species? {
+        switch self {
+        case .near(let who), .avoid(let who): return who
+        default: return nil
+        }
+    }
+
+    public func phrase(in venue: Venue) -> String {
+        switch self {
+        case .near(let other): return "Wants to sit with " + other.riderName
+        case .avoid(let other): return "Not next to " + other.riderName
+        case .company: return "Wants a neighbour"
+        case .nearGroup: return "Wants to sit with the group"
+        case .alone: return "Wants an empty seat beside"
+        case .faceTravel: return "Wants to face forward"
+        case .quiet: return "Wants quiet"
+        case .likesNoise: return "Loves the music"
+        case .window: return "Window seat, please"
+        case .openView: return "Wants an open view"
+        case .sightline:
+            switch venue {
+            case .theater: return "Needs to see the screen"
+            case .concert: return "Needs to see the stage"
+            case .wedding: return "Needs to see the arch"
+            default: return "Needs a clear view"
+            }
+        case .sheltered: return "Wants shelter from spray and draft"
+        case .freshAir: return "Needs fresh air"
+        case .bakery: return "Loves the bakery smell"
+        case .scenery(let scene):
+            return "Wants to see the " + (scene == .nature ? "hills" : scene.rawValue)
+        }
+    }
+}
+
+public struct RuleLine: Equatable {
+    public let text: String
+    public let glyph: RuleGlyph
+    public let need: Bool
+    public let status: RuleStatus
+    public let preview: Bool
+    public var spoken: String {
+        (preview ? "Preview. " : "") + text + ": " + status.spoken + "."
+    }
+}
+
+public struct RuleReadout: Equatable {
+    public let selected: Species?
+    public let name, role: String
+    public let cue: String?
+    public let lines: [RuleLine]
+    public let pips: [Bool]
+    public let happy: Int
+    public let previewHappy: Int?
+    public let satisfiedMask: UInt64
+    private let rows: [[RuleLine]]
+    public var allHappy: Bool { !pips.isEmpty && happy == pips.count }
+    public var spoken: String {
+        let header = role.isEmpty || role == name ? name : name + ", " + role
+        return header + ". " + (cue.map { $0 + ". " } ?? "") + lines.map(\.spoken).joined(separator: " ")
+    }
+
+    public func signs(for who: Species, mode: SignMode) -> [RuleLine] {
+        let must = rows[who.rawValue].filter(\.need)
+        switch mode {
+        case .always: return must
+        case .unhappy: return must.contains { $0.status != .satisfied } ? must : []
+        case .tap: return selected == who ? must : []
+        case .off: return []
+        }
+    }
+
+    public init(
+        _ room: State, selected: Species? = nil, target: SeatID? = nil, inFlight: Bool = false
+    ) {
+        self.selected = selected
+        let stage = room.stage
+        var forecast: State?
+        var affected = Set<Species>()
+        if let who = selected, let to = target, let from = room.seating.seat(of: who),
+            let change = room.projected(who, to: to)
+        {
+            forecast = change
+            // Include neighbours who remain satisfied. They still participated
+            // in the hypothetical exchange. Long-distance changes are included below.
+            for index in [from.raw, to.raw] + room.graph.links(from) + room.graph.links(to) {
+                if let rider = room.seating.occupant(SeatID(index)) { affected.insert(rider) }
+            }
+        }
+        let projected = forecast ?? room
+        var lights = [Bool]()
+        var mask: UInt64 = 0
+        var projectedHappy = 0
+        var all = Array(repeating: [RuleLine](), count: Species.allCases.count)
+        for who in stage.cast {
+            let seated = room.seating.seat(of: who) != nil
+            let moving = room.swaps.contains { $0.move.touches(who) }
+            let pending = !seated || moving || (inFlight && who == selected && forecast == nil)
+            let rules = room.rules(who)
+            var metAll = true
+            var wouldMeetAll = true
+            let ordered = rules.filter(\.need) + rules.filter { !$0.need }
+            let results = ordered.map { rule -> (Bool, Bool) in
+                let met = seated && room.satisfied(rule.preference, for: who)
+                let next = forecast == nil ? met : projected.satisfied(rule.preference, for: who)
+                if next != met { affected.insert(who) }
+                return (met, next)
+            }
+            let preview = affected.contains(who) && !pending
+            for (index, rule) in ordered.enumerated() {
+                let (met, next) = results[index]
+                if rule.need {
+                    if met { mask |= UInt64(1) << (who.rawValue * 8 + index) }
+                    if !met { metAll = false }
+                    if !next { wouldMeetAll = false }
+                }
+                let glyph = RuleGlyph(rule.preference)
+                let status: RuleStatus = pending ? .pending : (next ? .satisfied : .violated)
+                let text = glyph.phrase(in: stage.venue) + (rule.need ? "" : " (bonus)")
+                all[who.rawValue].append(
+                    RuleLine(text: text, glyph: glyph, need: rule.need, status: status, preview: preview))
+            }
+            if seated {
+                lights.append(metAll)
+                if wouldMeetAll { projectedHappy += 1 }
+            }
+        }
+        rows = all
+        pips = lights
+        happy = lights.filter { $0 }.count
+        previewHappy = forecast == nil ? nil : projectedHappy
+        satisfiedMask = mask
+        let world = Today(room)
+        if let who = selected {
+            name = who.riderName
+            if let roles = stage.roles, roles.indices.contains(who.rawValue), !roles[who.rawValue].isEmpty {
+                role = roles[who.rawValue]
+            } else {
+                role = who.riderName
+            }
+            cue = world.context(room.rules(who))
+            lines = all[who.rawValue]
+        } else {
+            name = "Today at " + world.venue
+            role = ""
+            cue = nil
+            lines = world.checklist(room)
+        }
+    }
+}
+
+/// The direction names match the two long rails of the roof-off plan.
+private struct Today {
+    let venue: String
+    let twist: String
+    let glyph: RuleGlyph
+    let active: String
+    let symbol: RuleGlyph
+    let family: Family
+    let cueFamily: Family
+    init(_ room: State) {
+        let stage = room.stage
+        switch stage.venue {
+        case .bus:
+            venue = "the bus"
+            if stage.isTutorial {
+                (twist, glyph, family) = ("Sit Duckling with Mum", .near(.parentDuck), .proximity)
+            } else if stage.cast.contains(where: { who in
+                room.rules(who).contains { if case .avoid = $0.preference { return true }; return false }
+            }) {
+                (twist, glyph, family) = ("Keep rivals apart", .alone, .proximity)
+            } else {
+                (twist, glyph, family) = ("Find the window seats", .window, .view)
+            }
+        case .cafe:
+            venue = "the café"
+            (twist, glyph, family) = ("Match the bakery seats", .bakery, .smell)
+        case .theater:
+            venue = "the theater"
+            (twist, glyph, family) = ("Keep the screen in view", .sightline, .view)
+        case .wedding:
+            venue = "the wedding"
+            if stage.twists.contains("speakers") {
+                (twist, glyph, family) = ("Seat music fans by the band", .likesNoise, .noise)
+            } else {
+                (twist, glyph, family) = ("Seat friends together", .nearGroup, .proximity)
+            }
+        case .ferry:
+            venue = "the ferry"
+            (twist, glyph, family) = ("Find fresh air and shelter", .sheltered, .smell)
+        case .concert:
+            venue = "the concert"
+            (twist, glyph, family) = ("Keep the stage in view", .sightline, .view)
+        }
+        let view = room.exterior
+        let side: String
+        switch view.side {
+        case .left: side = " at the top"
+        case .right: side = " at the bottom"
+        case .front: side = " ahead"
+        case .both: side = " on both sides"
+        case .none: side = ""
+        }
+        if let sun = room.litWindow {
+            active = sun == 0 ? "Sun at the top" : "Sun at the bottom"
+            symbol = .openView
+            cueFamily = .view
+        } else if let noise = room.noisyRow {
+            active = noise == 0 ? "Noise in front" : "Noise in back"
+            symbol = .quiet
+            cueFamily = .noise
+        } else {
+            cueFamily = view.cue.family
+            switch view.cue {
+            case .landmark:
+                let place = view.scenery == .nature ? "Hills" : view.scenery.rawValue.prefix(1).uppercased()
+                    + view.scenery.rawValue.dropFirst()
+                (active, symbol) = (place + side, .scenery(view.scenery))
+            case .tunnel: (active, symbol) = ("Tunnel" + side, .scenery(.tunnel))
+            case .glare: (active, symbol) = ("Sunlight" + side, .openView)
+            case .band: (active, symbol) = ("Band" + side, .likesNoise)
+            case .construction: (active, symbol) = ("Road work" + side, .quiet)
+            case .horn: (active, symbol) = ("Horn" + side, .quiet)
+            case .bakery: (active, symbol) = ("Bakery cart" + side, .bakery)
+            case .fishmarket: (active, symbol) = ("Fish market" + side, .freshAir)
+            case .flowers: (active, symbol) = ("Flowers" + side, .freshAir)
+            }
+        }
+    }
+
+    func context(_ rules: [Rule]) -> String? {
+        if rules.contains(where: { $0.preference.family == cueFamily }) { return active }
+        return rules.contains { $0.preference.family == family } ? twist : nil
+    }
+
+    func checklist(_ room: State) -> [RuleLine] {
+        func familyHappy(_ category: Family) -> Bool {
+            room.stage.cast.allSatisfy { who in
+                guard room.seating.seat(of: who) != nil else { return true }
+                return room.rules(who).allSatisfy { rule in
+                    !rule.need || rule.preference.family != category || room.satisfied(rule.preference, for: who)
+                }
+            }
+        }
+        return [
+            RuleLine(
+                text: twist, glyph: glyph, need: true,
+                status: familyHappy(family) ? .satisfied : .violated, preview: false),
+            RuleLine(
+                text: active, glyph: symbol, need: true,
+                status: familyHappy(cueFamily) ? .satisfied : .violated, preview: false),
+        ]
+    }
+}

@@ -23,7 +23,15 @@ final class WindowDelegate: UIResponder, UIWindowSceneDelegate {
         let controller = RideController()
         self.window = window
         self.controller = controller
-        window.rootViewController = controller
+        #if DEBUG
+            if controller.frameAudit.enabled && ProcessInfo.processInfo.arguments.contains("-qaSE") {
+                window.rootViewController = SEFrameHost(ride: controller)
+            } else {
+                window.rootViewController = controller
+            }
+        #else
+            window.rootViewController = controller
+        #endif
         window.makeKeyAndVisible()
     }
     func sceneDidBecomeActive(_ scene: UIScene) { controller?.setRunning(true) }

@@ -195,6 +195,7 @@ final class StoryControls: UIView {
             bounds, [night, night.withAlphaComponent(0.83), night.withAlphaComponent(0.76)], horizontal: true)
         heading("Settings")
         let margin = min(36 * u, safe.width * 0.05)
+        signChoices(right: safe.maxX - margin, scale: u)
         let width = (safe.width - 4 * margin) / 2
         let top = safe.minY + max(64, 72 * u)
         let row = min(58 * u, (safe.height - max(64, 72 * u) - max(78, 98 * u)) / 3)
@@ -250,6 +251,36 @@ final class StoryControls: UIView {
                 "Restore purchases", "arrow.clockwise", night, cream, 17 * u
             ) { [weak self] in self?.restore?() }
         }
+    }
+
+    private func signChoices(right: CGFloat, scale u: CGFloat) {
+        let modes: [SignMode] = [.always, .unhappy, .tap]
+        let control = UISegmentedControl(items: ["Always", "When unhappy", "On tap"])
+        let width = min(safe.width * 0.54, max(316, 328 * u))
+        let y = safe.minY + 11 * u
+        let height = max(44, 46 * u)
+        let x = right - width
+        label(
+            "Signs", CGRect(x: x - 66 * u, y: y, width: 54 * u, height: height), max(15, 17 * u),
+            .bold, cream, align: .right)
+        control.apportionsSegmentWidthsByContent = true
+        control.frame = CGRect(x: x, y: y, width: width, height: height)
+        control.backgroundColor = night
+        control.selectedSegmentTintColor = honey
+        let face = font(max(13, 14 * u), .bold)
+        control.setTitleTextAttributes([.foregroundColor: cream, .font: face], for: .normal)
+        control.setTitleTextAttributes([.foregroundColor: night, .font: face], for: .selected)
+        control.accessibilityIdentifier = "journey.signs"
+        control.accessibilityLabel = "Rider signs"
+        control.selectedSegmentIndex = modes.firstIndex(of: options.signs) ?? 0
+        control.addAction(
+            UIAction { [weak self, weak control] _ in
+                guard let self, let index = control?.selectedSegmentIndex, modes.indices.contains(index)
+                else { return }
+                self.options.signs = modes[index]
+                self.select?(.change(self.options))
+            }, for: .valueChanged)
+        addSubview(control)
     }
 
     private func goal() {

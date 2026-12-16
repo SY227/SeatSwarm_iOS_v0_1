@@ -64,6 +64,7 @@ def verify(report):
         key=lambda item: item["id"])
     assert [s["id"] for s in stages] == list(range(1, 49))
     used, openings, paced = set(), [], 0
+    pars = []
     for stage in stages:
         sid, duration = stage["id"], stage["duration"]
         _, low, high, wmin, wmax, near, far, greedy, gap = max(x for x in BANDS if x[0] <= sid)
@@ -98,12 +99,20 @@ def verify(report):
             assert not stage.get("tutorial") and near <= expected <= far, (sid, expected)
             gold = int(expected)
         assert stage["lanterns"] == dict(silver=gold - 5, gold=gold, moves=sum(moves)), sid
+        # INV-52. The untimed one-drag tutorial is checked above. For integer
+        # pars, successive ratios <= 3/2 starting at 1 could never reach 2.
+        if not stage.get("tutorial"):
+            par = sum(moves)
+            if pars:
+                assert abs(par - pars[-1]) <= 2, (sid, pars[-1], par)
+                assert 2 * max(par, pars[-1]) <= 3 * min(par, pars[-1]), (sid, pars[-1], par)
+            pars.append(par)
         if report:
             cols = report[sid]
             random, informed, minimum = map(float, cols[3:6])
             assert int(cols[2]) * 60 == duration and abs(minimum - expected) < 0.006, (sid, cols)
             assert informed >= greedy and informed - random >= gap, (sid, cols)
-    assert paced >= 40, paced
+    assert paced >= 44, paced
     assert used == CUES, used ^ CUES
     art = (ROOT / "app/Render/Gameplay/ScenicArt.swift").read_text(encoding="utf-8")
     binding = art.split("func binding(_ cue: WorldCue", 1)[1].split("\n    }", 1)[0]

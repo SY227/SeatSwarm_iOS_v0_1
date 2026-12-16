@@ -25,6 +25,18 @@ jobs:
           persist-credentials: false
       - run: apt-get update -qq && apt-get install -y --no-install-recommends make python3
       - run: swift --version | grep -F "Swift version $(cat .swift-version)"
+      - name: Intentionally refresh authored solution witnesses
+        if: contains(github.event.head_commit.message, '[record]') && github.ref == 'refs/heads/v0.4'
+        run: |
+          swift run -c release SeatReplay --record-stages all
+          swift run -c release SeatCampaign --record
+          make stages
+          make campaign
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always() && contains(github.event.head_commit.message, '[record]')
+        with:
+          name: witnesses
+          path: replays/golden
       - run: make verify
       - name: Collect independent compiler diagnostics on failure
         if: failure()
@@ -53,6 +65,7 @@ jobs:
             $(find app core stageio flow -name '*.swift' -print)
 
   simulator:
+    if: "!contains(github.event.head_commit.message, '[compile]')"
     name: G1 and G5 · simulator builds, replay checks and captures
     runs-on: macos-latest
     timeout-minutes: 30
@@ -66,31 +79,43 @@ jobs:
           xcodebuild -version
           ls -d /Applications/Xcode*.app
           python3 -V
-      - name: Measure Build 3 entry with the original card and camera
+      - name: Build both configurations from a clean source archive
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p=Path("app/RideController.swift")
-          s=p.read_text().replace('if tour { beginTour(); return }', 'if tour { presentPage(.stage(1)); return }').replace('if storyFlow && !tour && !restored {', 'if storyFlow && !restored {')
-          s=s.replace("banner = entry", """banner = entry
-                          for delay in [0.25, 1.0, 1.95, 2.5] {
-                              DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
-                                  guard let self else { return }
-                                  let panel = self.banner?.subviews.first?.frame ?? .zero
-                                  let url = self.progressFile.deletingLastPathComponent().appendingPathComponent("Baseline-\(delay).txt")
-                                  try? "Build3 t=\(delay) view=\(self.view.bounds) panel=\(panel) zoom=\(self.game.cabin.zoom) glide=\(self.game.cabin.isEstablishing)".write(to:url, atomically:true, encoding:.utf8)
-                              }
-                          }""")
-          p.write_text(s)
-          PY
-          ROOT="$PWD"
-          source ci/xcode-common.sh
-          seat_setup qa
-          seat_install Debug
-          seat_launch -qaTour
-          data="$(xcrun simctl get_app_container "$SIM_ID" "$BUNDLE_ID" data)"
-          for i in {1..60}; do test -f "$data/Documents/Baseline-2.5.txt" && break; sleep 1; done
-          for f in "$data"/Documents/Baseline-*.txt; do cat "$f"; echo; done
+          make zip
+          ditto -x -k dist/SeatSwarm_iOS_v0.4.zip "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/SeatSwarm_iOS_v0.4"
+          shasum -a 256 -c SHA256SUMS > "$RUNNER_TEMP/archive-check.txt"
+          tail -1 "$RUNNER_TEMP/archive-check.txt"
+          make ios-qa
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: simulator-review
+          path: ${{ runner.temp }}/SeatSwarm_iOS_v0.4/.ios-build/qa-*/
+          include-hidden-files: true
+          if-no-files-found: warn
+
+  tablet:
+    name: iPad layout and drag review
+    if: contains(github.event.head_commit.message, '[tablet]') || github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Inspect at three zooms and three moments
+        env:
+          SIMULATOR_DEVICE: iPad Pro 13-inch
+          SEAT_FRAMES_ONLY: "1"
+        run: make ios-qa
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: tablet-review
+          path: .ios-build/qa-*/
+          include-hidden-files: true
+          if-no-files-found: warn
 
   nightly:
     name: Nightly · ${{ matrix.gate }}

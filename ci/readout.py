@@ -8,7 +8,7 @@ control = (app/'RideController.swift').read_text()
 gallery = '\n'.join(p.read_text() for p in (app/'Render/Gameplay').glob('*.swift'))
 checks = {
     '44': 'RuleReadout(' in scene,
-    '45': 'RiderSigns' in gallery and 'avoid' in (root/'core/Types.swift').read_text(),
+    '45': 'RiderSigns' in gallery and 'case .avoid' in (root/'flow/RuleReadout.swift').read_text(),
     '46': 'playFrame' in gallery,
     '47': 'satisfiedMask' in scene and 'satisfiedMask' not in (root/'core/Types.swift').read_text(),
     '48': 'target: hand?.target' in scene,

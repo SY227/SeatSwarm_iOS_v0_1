@@ -33,13 +33,9 @@ final class RiderFeel {
     private static let upright: [CGFloat] = [1, 1, 1, 1, 1, 1.07, 1, 1]
     private static let shade = UIColor(red: 0.18, green: 0.17, blue: 0.40, alpha: 1)
     private static let violet = UIColor(red: 0.71, green: 0.60, blue: 1, alpha: 1)
-    private static let leaf = UIColor(red: 0.31, green: 0.84, blue: 0.44, alpha: 1)
 
     private var seats: [SKSpriteNode] = []
-    private var reactions: [SKSpriteNode] = []
     private var tracks: [SKSpriteNode] = []
-    private let thought = SKSpriteNode()
-    private let icon = SKSpriteNode()
     private let target = SKSpriteNode()
     private let ghost = SKSpriteNode()
     private let thread = SKSpriteNode()
@@ -50,7 +46,6 @@ final class RiderFeel {
     func install(in root: SKNode) {
         for _ in Species.allCases {
             seats.append(root.sprite(Art.light, Art.gold, 224, 65, 4))
-            reactions.append(root.sprite(Art.star, Art.cream, 65, 65, 34))
         }
         for _ in 0..<7 {
             let paw = root.sprite(Self.paw, .white, 54, 54, 42)
@@ -61,12 +56,6 @@ final class RiderFeel {
         thread.zPosition = 8
         join.zPosition = 33
         join.size = CGSize(width: 53, height: 53)
-        thought.texture = Self.cloud
-        thought.size = CGSize(width: 192, height: 176)
-        thought.zPosition = 58
-        icon.position = CGPoint(x: 0, y: 14)
-        icon.zPosition = 1
-        thought.addChild(icon)
         target.texture = Art.light
         target.color = Art.gold
         target.colorBlendFactor = 1
@@ -76,12 +65,12 @@ final class RiderFeel {
         ghost.zPosition = 41
         ghost.color = Art.spray
         ghost.colorBlendFactor = 0.30
-        for node in [thread, join, target, ghost, thought] { root.addChild(node) }
+        for node in [thread, join, target, ghost] { root.addChild(node) }
         reset()
     }
 
     func reset() {
-        for node in seats + reactions + tracks + [thread, join, target, ghost, thought] {
+        for node in seats + tracks + [thread, join, target, ghost] {
             node.isHidden = true
         }
         concernSeat = nil
@@ -104,10 +93,8 @@ final class RiderFeel {
         for p in cabin.passengers {
             let index = p.who.rawValue
             let seat = seats[index]
-            let reaction = reactions[index]
             guard let id = bus.seating.seat(of: p.who), !p.body.isHidden else {
                 seat.isHidden = true
-                reaction.isHidden = true
                 continue
             }
             let mood = Mood(room, p.who)
@@ -115,32 +102,15 @@ final class RiderFeel {
             posture(p, mood: mood, t: t, reduced: reduced || moving)
             let troubled = mood == .upset || mood == .uneasy
             let emphasis = hint?.from == id.raw ? accent : 0
+            let selected = focus == p.who || cabin.peekRider == index
             seat.isHidden = moving
-            seat.position = cabin.feet(id).adding(0, -3)
-            seat.texture = troubled ? Self.ring : Self.solid
-            seat.color = troubled ? Self.violet : Art.gold
-            seat.alpha = troubled ? 0.70 + pulse * 0.29 : 0.73
-            seat.setScale(troubled ? 0.96 + pulse * 0.05 + emphasis * 0.15 : 1)
-            reaction.isHidden = moving || cabin.peekRider != nil || mood == .content
-            if reaction.isHidden { continue }
-            let side: CGFloat = p.body.position.x < Art.center.x ? -1 : 1
-            reaction.position = p.body.position.adding(side * p.height * 0.36, p.height * 0.76 + pulse * 8)
-            if let reason = room.concern(p.who) {
-                reaction.texture = Self.emote(reason)
-                reaction.colorBlendFactor = 0
-                reaction.setScale((mood == .upset ? 1 : 0.83) + emphasis * 0.5)
-                reaction.alpha = mood == .upset ? 1 : 0.85
-            } else {
-                reaction.texture = Art.star
-                reaction.color = Art.cream
-                reaction.colorBlendFactor = 1
-                let glint = reduced ? 0.5 : max(0, sin(2.6 * t + CGFloat(index)))
-                reaction.alpha = glint
-                reaction.setScale(0.33 + glint * 0.36)
-            }
+            seat.position = cabin.feet(id).adding(0, 26)
+            seat.texture = selected || troubled ? Self.ring : Self.solid
+            seat.color = selected ? Art.cream : (troubled ? Self.violet : Art.gold)
+            seat.alpha = selected ? 1 : (troubled ? 0.60 + pulse * 0.24 : 0.53)
+            seat.setScale(selected ? 1.12 : 0.88 + pulse * 0.035 + emphasis * 0.18)
         }
         tether(room, cabin: cabin, show: lift == nil && bus.swaps.isEmpty, pulse: pulse)
-        peek(bus, cabin: cabin)
         for track in tracks { track.isHidden = true }
         target.isHidden = true
         ghost.isHidden = true
@@ -223,41 +193,6 @@ final class RiderFeel {
         join.setScale(0.93 + pulse * 0.15)
         join.isHidden = false
     }
-
-    private func peek(_ bus: State, cabin: Cabin) {
-        thought.isHidden = true
-        guard let index = cabin.peekRider, let who = Species(rawValue: index),
-            bus.seating.seat(of: who) != nil,
-            let wish = bus.concern(who) ?? bus.rules(who).first?.preference
-        else { return }
-        let p = cabin.passenger(who)
-        if case .near(let friend) = wish {
-            icon.texture = cabin.passenger(friend).smiles.texture
-            icon.size = CGSize(width: 131, height: 131)
-        } else {
-            icon.texture = Self.preference(wish)
-            icon.size = CGSize(width: 110, height: 110)
-        }
-        let root = cabin.root
-        let scale = max(0.05, root.xScale / (root.scene?.camera?.xScale ?? 1))
-        thought.setScale(min(1.5, max(0.61, 54 / (scale * 192))))
-        let inset = 98 * thought.xScale
-        var anchor = p.body.position.adding(0, p.height + inset * 0.72)
-        if let scene = root.scene, let view = scene.view {
-            let bounds = view.bounds.inset(by: view.safeAreaInsets)
-            let lo = root.convert(
-                scene.convertPoint(fromView: CGPoint(x: bounds.minX, y: bounds.maxY)), from: scene)
-            let hi = root.convert(
-                scene.convertPoint(fromView: CGPoint(x: bounds.maxX, y: bounds.minY)), from: scene)
-            if anchor.y + inset > hi.y {
-                anchor.x += p.body.position.x < (lo.x + hi.x) / 2 ? inset * 2 : -inset * 2
-            }
-            anchor.x = min(hi.x - inset, max(lo.x + inset, anchor.x))
-            anchor.y = min(hi.y - inset, max(lo.y + inset, anchor.y))
-        }
-        thought.position = anchor
-        thought.isHidden = false
-    }
 }
 
 private extension RiderFeel {
@@ -270,22 +205,6 @@ private extension RiderFeel {
     static let solid = Art.make(CGSize(width: 288, height: 96)) { c in
         c.setFillColor(UIColor.white.cgColor)
         c.fillEllipse(in: CGRect(x: 12, y: 12, width: 264, height: 72))
-    }
-
-    static let cloud = Art.make(CGSize(width: 288, height: 264)) { c in
-        c.setShadow(
-            offset: CGSize(width: 0, height: 6), blur: 7, color: Art.shadow.withAlphaComponent(0.38).cgColor)
-        c.setFillColor(Art.teal.cgColor)
-        c.fillEllipse(in: CGRect(x: 14, y: 5, width: 260, height: 207))
-        c.setShadow(offset: .zero, blur: 0, color: nil)
-        c.setFillColor(Art.ivory.cgColor)
-        c.fillEllipse(in: CGRect(x: 20, y: 11, width: 248, height: 195))
-        for (x, y, d) in [(108, 194, 40), (147, 232, 21)] {
-            c.setFillColor(Art.teal.cgColor)
-            c.fillEllipse(in: CGRect(x: x, y: y, width: d, height: d))
-            c.setFillColor(Art.ivory.cgColor)
-            c.fillEllipse(in: CGRect(x: x + 4, y: y + 4, width: d - 8, height: d - 8))
-        }
     }
 
     static let tether = Art.make(CGSize(width: 640, height: 24)) { c in
@@ -326,55 +245,4 @@ private extension RiderFeel {
     static let paw = symbol("pawprint.fill", Art.cream, rim: true)
     static let paired = symbol("heart.fill", Art.rose, rim: true)
     static let apart = symbol("heart.slash.fill", Art.rose, rim: true)
-    static let wisps = symbol("wind", leaf, rim: true)
-    static let waves = symbol("waveform", Art.spray, rim: true)
-    static let glare = symbol("sun.max.fill", Art.gold, rim: true)
-    static let quiet = symbol("speaker.slash.fill", Art.teal)
-    static let music = symbol("music.note", Art.teal)
-    static let alone = symbol("leaf.fill", Art.teal)
-    static let near = symbol("heart.fill", Art.coral)
-    static let open = symbol("sun.max.fill", Art.teal)
-    static let window = symbol("square.split.2x2.fill", Art.teal)
-    static let view = symbol("eye.fill", Art.teal)
-    static let forward = symbol("arrow.right", Art.teal)
-    static let fresh = symbol("wind", Art.teal)
-    static let shelter = symbol("umbrella.fill", Art.teal)
-    static let nature = symbol("leaf.fill", Art.teal)
-    static let water = symbol("water.waves", Art.teal)
-    static let city = symbol("building.2.fill", Art.teal)
-    static let theater = symbol("film.fill", Art.teal)
-
-    static func emote(_ wish: Preference) -> SKTexture {
-        switch wish.family {
-        case .smell: return wisps
-        case .noise: return waves
-        case .view: return glare
-        case .proximity: return apart
-        }
-    }
-
-    static func preference(_ wish: Preference) -> SKTexture {
-        switch wish {
-        case .quiet: return quiet
-        case .likesNoise: return music
-        case .alone: return alone
-        case .near, .company, .nearGroup: return near
-        case .openView: return open
-        case .window: return window
-        case .sightline, .clearSightline: return view
-        case .faceTravel: return forward
-        case .bakery: return ScenicArt.bakery
-        case .freshAir: return fresh
-        case .sheltered: return shelter
-        case .scenery(let landscape):
-            switch landscape {
-            case .water: return water
-            case .nature: return nature
-            case .screen: return theater
-            case .stage: return music
-            case .landmark, .street: return city
-            case .tunnel, .wall: return view
-            }
-        }
-    }
 }

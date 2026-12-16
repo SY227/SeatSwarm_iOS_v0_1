@@ -10,62 +10,34 @@ final class SpokenSeat: UIAccessibilityElement {
 final class SeatAccess {
     private var elements: [SpokenSeat] = []
     private var stage: Int?
-    private let names = ["Cat", "Owl", "Parrot", "Skunk", "Bunny", "Duckling", "Parent duck", "Dog"]
+    private var included: [ObjectIdentifier] = []
 
-    private func reason(_ bus: State, _ who: Species) -> String {
-        guard let concern = bus.concern(who) ?? bus.rules(who).first?.preference else { return "content" }
-        if bus.concern(who) == nil {
-            if concern == .bakery { return "content, enjoying the smell of fresh bread" }
-            switch concern.family {
-            case .smell: return "content, cares about fresh air"
-            case .noise: return "content, cares about sound"
-            case .view: return "content, cares about the view"
-            case .proximity: return "content, cares about nearby riders"
-            }
-        }
-        switch concern {
-        case .window:
-            if bus.stage.venue == .concert || bus.stage.venue == .theater {
-                return "wants a clear view from a side section"
-            }
-            if let sun = bus.litWindow {
-                return sun == 0 ? "wants the left window" : "wants the right window"
-            }
-            return "wants a window"
-        case .openView:
-            let blocked = bus.exterior.scenery == .wall || bus.exterior.scenery == .tunnel
-            let side = bus.exterior.side
-            if side == .left || side == .right {
-                return "wants an open view" + direction(blocked ? (side == .left ? .right : .left) : side)
-            }
-            return "wants an open view"
-        case .scenery(let scene): return "wants a view of the " + scene.rawValue
-        case .bakery: return "wants to smell fresh bread by the kitchen"
-        case .freshAir: return "needs fresh air"
-        case .sightline: return "the dog blocks the view"
-        case .clearSightline:
-            if let seat = bus.seating.seat(of: who) {
-                if bus.graph[seat].tags.contains("pillar") { return "the pillar blocks the view" }
-                if let front = bus.graph[seat].front, let other = bus.seating.occupant(SeatID(front)) {
-                    return names[other.rawValue] + " blocks the view"
+    private func detail(_ room: State, _ who: Species) -> String {
+        var words = RuleReadout(room, selected: who).spoken
+        guard let id = room.seating.seat(of: who) else { return words }
+        let seat = room.graph[id]
+        for rule in room.rules(who) where !room.satisfied(rule.preference, for: who) {
+            switch rule.preference {
+            case .clearSightline, .sightline:
+                if seat.tags.contains("pillar") && rule.preference == .clearSightline {
+                    words += " A pillar blocks the view."
+                } else if let front = seat.front, let other = room.seating.occupant(SeatID(front)) {
+                    words += " " + other.riderName + " blocks the view."
                 }
+            case .freshAir:
+                if room.graph.links(id).contains(where: { room.seating.occupant(SeatID($0)) == .skunk }) {
+                    words += " Skunk is next door."
+                }
+            default: break
             }
-            return "needs a clear sightline"
-        case .alone: return "wants an empty place beside them on each side"
-        case .near(let friend): return "wants to sit beside the " + names[friend.rawValue]
-        case .nearGroup: return "wants to sit with the ducks"
-        case .quiet: return "needs quiet"
-        case .company: return "wants some company"
-        case .likesNoise: return "wants a livelier spot"
-        case .sheltered: return "wants shelter from the breeze"
-        case .faceTravel: return "wants to face the direction of travel"
         }
+        return words
     }
 
     private func direction(_ side: Side) -> String {
         switch side {
-        case .left: return " on the left"
-        case .right: return " on the right"
+        case .left: return " at the top"
+        case .right: return " at the bottom"
         case .front: return " ahead"
         case .both: return " on both sides"
         case .none: return ""
@@ -102,8 +74,12 @@ final class SeatAccess {
         return name
     }
 
-    private func controls(_ canvas: SKView) -> [Any] {
-        canvas.subviews.compactMap { $0 as? RideTicket }.filter { !$0.isHidden }.map { $0 as Any }
+    private func controls(_ canvas: SKView) -> [UIView] {
+        canvas.subviews.filter {
+            !$0.isHidden && $0.alpha > 0
+                && ($0 is RideTicket || $0.accessibilityIdentifier == "ride.note"
+                    || $0.accessibilityIdentifier == "ride.completion")
+        }
     }
     func refresh(_ scene: RideScene, selected: Species?) {
         guard let canvas = scene.view else { return }
@@ -120,9 +96,14 @@ final class SeatAccess {
                 item.choose = { [weak scene] in scene?.chooseSpoken(seat) ?? false }
                 return item
             }
-            canvas.accessibilityElements = controls(canvas) + elements.map { $0 as Any }
-        } else if canvas.accessibilityElements == nil {
-            canvas.accessibilityElements = controls(canvas) + elements.map { $0 as Any }
+            included.removeAll()
+            canvas.accessibilityElements = nil
+        }
+        let current = controls(canvas)
+        let ids = current.map { ObjectIdentifier($0) }
+        if ids != included || canvas.accessibilityElements == nil {
+            included = ids
+            canvas.accessibilityElements = current.map { $0 as Any } + elements.map { $0 as Any }
         }
         for id in bus.graph.ids {
             let item = elements[id.raw]
@@ -138,7 +119,7 @@ final class SeatAccess {
             let label = seatName(bus.graph[id], in: bus)
             let rider = bus.seating.occupant(id)
             let detail =
-                rider.map { names[$0.rawValue] + ", " + reason(bus, $0) }
+                rider.map { self.detail(bus, $0) }
                 ?? (bus.seating.locked(id) ? "reserved" : "empty")
             item.accessibilityLabel = bus.ended ? "Stop complete" : label + ". " + detail
             item.accessibilityTraits = .button
@@ -151,7 +132,7 @@ final class SeatAccess {
                     item.accessibilityTraits.insert(.selected)
                     item.accessibilityHint = "Double tap to deselect."
                 } else if bus.canMove(selected, to: id) {
-                    item.accessibilityHint = "Double tap to move " + names[selected.rawValue] + " here."
+                    item.accessibilityHint = "Double tap to move " + selected.riderName + " here."
                 } else {
                     item.accessibilityHint = "Unavailable for this move."
                 }

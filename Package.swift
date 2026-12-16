@@ -18,5 +18,5 @@ let package = Package(
         .executableTarget(name: "SeatSwarm", dependencies: ["SeatCore", "StageIO"], path: "swarm/Sources"),
         .executableTarget(
             name: "SeatReplay", dependencies: ["SeatCore", "StageIO"], path: "tools/SeatReplay"),
-        .testTarget(name: "SeatCoreTests", dependencies: ["SeatCore", "StageIO", "SeatFlow"], path: "tests"),
+        .testTarget(name: "SeatCoreTests", dependencies: ["SeatCore", "StageIO", "SeatFlow"], path: "tests", exclude: ["regressions/test_calm.py"]),
     ])

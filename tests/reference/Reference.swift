@@ -48,6 +48,7 @@ struct Reference {
             func respondsTo(_ rule: Preference) -> Bool {
                 switch rule {
                 case .near(let species): return company.contains(species)
+                case .avoid(let species): return !company.contains(species)
                 case .alone: return company.isEmpty
                 case .company: return !company.isEmpty
                 case .bakery:

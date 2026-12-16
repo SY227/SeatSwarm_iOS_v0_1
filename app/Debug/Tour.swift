@@ -11,7 +11,7 @@ private enum TourStop: String, CaseIterable {
 
     var zoom: CGFloat {
         if rawValue.hasSuffix("Z1") { return 1.55 }
-        if rawValue.hasSuffix("Z2") { return 0.65 }
+        if rawValue.hasSuffix("Z2") { return 1.8 }
         return 1
     }
     var venue: Venue? {
@@ -54,6 +54,18 @@ extension RideController {
                 return failTour("Cannot restore the preview menu", documents)
             }
             journey = preview
+            #if DEBUG
+                if frameAudit.enabled {
+                    Task { @MainActor in
+                        do {
+                            try await self.runFrameAudit(documents)
+                        } catch {
+                            self.failTour(String(describing: error), documents)
+                        }
+                    }
+                    return
+                }
+            #endif
             if ProcessInfo.processInfo.arguments.contains("-qaShowcase") {
                 prepareShowcase(documents)
                 return
@@ -120,6 +132,9 @@ extension RideController {
         guard let canvas = viewIfLoaded as? SKView, canvas.scene != nil, !canvas.bounds.isEmpty else {
             return failTour("Missing layout at " + stop.rawValue, documents)
         }
+        if (stop == .pause || stop == .result) && !canvas.isPaused {
+            return failTour("INV-59 playing behind modal " + stop.rawValue, documents)
+        }
         if let venue = stop.venue {
             guard canvas.scene === game, game.bus.stage.venue == venue else {
                 return failTour("Wrong scene at " + stop.rawValue, documents)
@@ -143,7 +158,17 @@ extension RideController {
             if stop.zoom == 1 && !game.cabin.verifyGeometry(bus: game.bus) {
                 return failTour("Geometry failed at " + stop.rawValue, documents)
             }
-            if stop == .bus { RideLog.runQA(clean: clean) }
+            if stop.zoom == 1 {
+                do {
+                    try frameAudit.recordGallery(self, at: documents)
+                } catch { return failTour(error.localizedDescription, documents) }
+            }
+            if stop == .bus {
+                guard RuleArt.badgesReadable() else {
+                    return failTour("INV-55 badge rendering", documents)
+                }
+                RideLog.runQA(clean: clean)
+            }
             guard clean else {
                 return failTour("Label, meter or missing cabin at " + stop.rawValue, documents)
             }
@@ -172,14 +197,23 @@ extension RideController {
         } catch { failTour(error.localizedDescription, documents) }
     }
 
-    private func noHUD(in host: UIView) -> Bool {
+    // INV-56 narrows the text exemption to the actual controller-owned
+    // views. A fake overlay with a copied identifier still fails this walk.
+    func noHUD(in host: UIView, textIn: UIView? = nil) -> Bool {
         if host.isHidden || host.alpha == 0 { return true }
-        if host is UILabel || host is UITextView || host is UITextField || host is UIProgressView
-            || host is UISlider
-        {
+        let region = (host === note || host === completionTicket || host === banner) ? host : textIn
+        if let label = host as? UILabel {
+            guard let region else { return false }
+            if region !== completionTicket && region !== banner,
+                label.text?.contains(where: { $0.isNumber }) == true
+            {
+                return false
+            }
+        }
+        if host is UITextView || host is UITextField || host is UIProgressView || host is UISlider {
             return false
         }
-        return host.subviews.allSatisfy { noHUD(in: $0) }
+        return host.subviews.allSatisfy { noHUD(in: $0, textIn: region) }
     }
 
     private func waitForCapture(_ stop: TourStop, _ documents: URL) {

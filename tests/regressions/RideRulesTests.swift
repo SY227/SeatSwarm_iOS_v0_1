@@ -15,7 +15,10 @@ final class RideRulesTests: XCTestCase {
         last["at"] = Ride.hz * 45
         data["timeline"] = [phases[0], last]
         data["events"] = []
-        if control { data["rules"] = Species.allCases.map { _ in ["sheltered!"] } }
+        if control {
+            data["rules"] = Species.allCases.map { _ in ["sheltered!"] }
+            data.removeValue(forKey: "today")
+        }
         return try StageCatalog.decode(StageFixtures.bytes(data))
     }
 

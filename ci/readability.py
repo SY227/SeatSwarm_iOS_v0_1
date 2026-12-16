@@ -127,7 +127,7 @@ class ReadabilityTests(unittest.TestCase):
         source = (GAME / 'RiderFeel.swift').read_text()
         cabin = (GAME / 'Cabin.swift').read_text()
         camera = (GAME / 'DioramaCamera.swift').read_text()
-        for bound in ('max(236,', 'height *= 0.963', 'sin(phase) * 0.016'):
+        for bound in ('var height: CGFloat = 236', 'height *= 0.963', 'sin(phase) * 0.016'):
             self.assertIn(bound, cabin, 'Update the SE silhouette fixture to match the actual rider geometry.')
         self.assertIn('0.66', camera)
         art = (GAME / 'Art.swift').read_text()

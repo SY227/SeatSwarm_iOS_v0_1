@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Validate the UI tree samples and emit one reviewable INV-57/59 CSV per device."""
+import argparse
+import copy
+import csv
+import itertools
+import json
+import math
+from pathlib import Path
+import sys
+
+VENUES = ('bus', 'cafe', 'theater', 'wedding', 'ferry', 'concert')
+ZOOMS = (1, 1.55, 1.8)
+MOMENTS = ('entry', 'drag', 'happy')
+FIXED = {'ride.note', 'ride.completion', 'journey.pause'}
+ENTRY = 'journey.entry'
+GAP = 8
+EPSILON = .001
+
+
+def self_test():
+    row = dict(venue='bus', zoom=1, moment='drag', canvas=[0, 0, 667, 375],
+               safe=[0, 0, 667, 375], play=[110, 62, 447, 291], held=True, happy=False,
+               locked=False, elapsed=0.04, clean=True, controls={
+                   'ride.note': [0, 205, 102, 170], 'ride.completion': [565, 296, 95, 57],
+                   'journey.pause': [4, 3, 58, 48]})
+    assert inspect(row)[:2] == (8, 0)
+    for field, value in [('ride.note', [1, 205, 102, 170]), ('ride.note', [9, 205, 102, 170]),
+                         ('ride.completion', [565, 306, 105, 57]), ('toast', [350, 150, 30, 30]),
+                         ('ride.note', [0, 0, 0, 170]), ('ride.note', [0, 0, math.nan, 102]),
+                         ('journey.entry', [161, 6, 345, 48])]:
+        sample = copy.deepcopy(row)
+        sample['controls'][field] = value
+        try:
+            inspect(sample)
+        except ValueError:
+            continue
+        raise ValueError(f"Unexpected acceptance of {field}: {value}")
+    entry = dict(row, moment='entry', held=False, locked=True)
+    entry['controls'][ENTRY] = [161, 6, 345, 48]
+    unavailable = dict(entry, moment='active', locked=False, elapsed=2.01)
+    unavailable['controls'] = {k: v for k, v in row['controls'].items() if k != ENTRY}
+    assert inspect(entry)[:2] == (8, 0)
+    for sample in [unavailable, dict(entry, locked=False), dict(row, clean=False),
+                   dict(row, moment='happy', held=False)]:
+        try:
+            inspect(sample)
+        except ValueError:
+            continue
+        raise ValueError(f"Unexpected acceptance of invalid state {sample}")
+    print('INV-56/57/59 frame harness rejected clipped controls, 7pt gaps, overlays and late banners.')
+
+
+def rect(a):
+    x, y, width, height = a
+    if not all(math.isfinite(v) for v in a) or min(width, height) <= 0:
+        raise ValueError(f"Invalid bounds {a}")
+    return (x, y, x + width, y + height)
+
+
+def within(a, b):
+    return all(v >= -EPSILON for v in (a[0]-b[0], a[1]-b[1], b[2]-a[2], b[3]-a[3]))
+
+
+def inspect(row):
+    play = rect(row['play'])
+    safe = rect(row['safe'])
+    canvas = rect(row['canvas'])
+    controls = row['controls']
+    moment = row['moment']
+    if not (row['clean'] and within(safe, canvas) and within(play, safe) and FIXED <= set(controls)):
+        raise ValueError("Invalid viewport, missing controls or gameplay label")
+    visible = ENTRY in controls
+    if (moment == 'entry') != visible or visible != row['locked']:
+        raise ValueError("Banner and input state disagree")
+    if (moment == 'drag') != row['held'] or (moment == 'happy' and not row['happy']):
+        raise ValueError("Unexpected rider gesture or unresolved seating")
+    if moment == 'active' and not 0 <= row['elapsed'] <= 2:
+        raise ValueError(f"Late entry release at {row['elapsed']} s")
+    gap = math.inf
+    overlap = 0.0
+    for name, box in controls.items():
+        item = rect(box)
+        if not within(item, safe):
+            raise ValueError(f"{name} outside safe bounds {box} vs {row['safe']}")
+        dx = max(item[0]-play[2], play[0]-item[2])
+        dy = max(item[1]-play[3], play[1]-item[3])
+        # Square expansion is slightly stricter at a diagonal than a radial margin.
+        clearance = max(dx, dy)
+        if clearance < GAP - EPSILON:
+            raise ValueError(f"{name} clearance {clearance:.3f}pt < {GAP}pt, {box} vs {row['play']}")
+        gap = min(gap, clearance)
+        overlap += max(0, GAP-dx-EPSILON) * max(0, GAP-dy-EPSILON)
+    return gap, overlap
+
+
+def review(path):
+    rows = json.loads(path.read_text(encoding='utf-8'))
+    expected = set(itertools.product(VENUES, ZOOMS, MOMENTS + ('active',)))
+    details = {}
+    for row in rows:
+        key = row['venue'], round(row['zoom'], 3), row['moment']
+        if key not in expected:
+            raise ValueError(f"Duplicate/unexpected frame {key}")
+        expected.remove(key)
+        try:
+            gap, overlap = inspect(row)
+        except ValueError as exc:
+            raise ValueError(f"{path}: {key}: {exc}") from exc
+        width, height = row['canvas'][2:]
+        if width <= height or (path.stem == 'SE' and (width, height) != (667, 375)):
+            raise ValueError(f"Unexpected landscape viewport {width}×{height}")
+        details[key] = (width, height, gap, overlap, row)
+    if expected:
+        raise ValueError(f"Missing {len(expected)} frames including {min(expected)}")
+    output = path.with_suffix('.csv')
+    with output.open('w', newline='', encoding='utf-8') as stream:
+        csv_rows = csv.writer(stream)
+        csv_rows.writerow(['profile', 'width_pt', 'height_pt', 'venue', 'zoom', 'moment', 'stage',
+                           'tick', 'UI_controls', 'minimum_gap_pt', 'overlap_pt2', 'banner_release_ms'])
+        for key in itertools.product(VENUES, ZOOMS, MOMENTS):
+            w, h, gap, overlap, row = details[key]
+            released = details[key[:2] + ('active',)][-1]['elapsed']
+            csv_rows.writerow([path.stem, w, h, *key, row['stage'], row['tick'],
+                               ' '.join(sorted(row['controls'])), round(gap, 3), overlap, round(1000*released)])
+    print(f"{path.stem}: {w}×{h}pt. INV-57 54/54 frames. Minimum gap "
+          f"{min(detail[2] for detail in details.values()):.2f}pt. INV-59 18/18 entry releases.")
+
+
+if __name__ == '__main__':
+    args = argparse.ArgumentParser(description=__doc__)
+    args.add_argument('--self-test', action='store_true')
+    args.add_argument('frames', nargs='*', type=Path)
+    options = args.parse_args()
+    if options.self_test:
+        self_test()
+    for path in options.frames:
+        try:
+            review(path)
+        except (ValueError, KeyError, OSError) as exc:
+            sys.exit(str(exc))

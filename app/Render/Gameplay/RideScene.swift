@@ -16,6 +16,10 @@ final class RideScene: SKScene {
     var awaitingAdvance: Bool { finished && onFinish != nil && playback == nil }
     var onFastAvailable: ((Bool) -> Void)?
     var onEntrySkipped: (() -> Void)?
+    var entryHeld = false
+    var onReading: ((RuleReadout, Bool) -> Void)?
+    private var signTrace: [RideLog.SignSample] = []
+    private var lastMask: UInt64?
     private var fast = false
     private var lastFastAvailable = false
     private var pressed: CGFloat = 0
@@ -53,7 +57,7 @@ final class RideScene: SKScene {
     }
 
     private var canSkipTime: Bool {
-        !finished && playback == nil && !cabin.isEstablishing && session.canFastForward
+        !finished && playback == nil && !entryHeld && !cabin.isEstablishing && session.canFastForward
     }
     func speed(_ held: Bool) { fast = held && canSkipTime }
     func requestHint() { manualHint = true }
@@ -72,8 +76,8 @@ final class RideScene: SKScene {
     }
     func clearCheckpoint() { if !isolated { session.clearSnapshot() } }
     func pinch(_ gesture: UIPinchGestureRecognizer) {
-        guard !finished, !cabin.isEstablishing else { return }
-        if gesture.state == .began { cancelTouch() }
+        guard !finished, !entryHeld, !cabin.isEstablishing else { return }
+        if gesture.state == .began { cancelTouch(keepSelection: true) }
         cabin.pinch(scale: gesture.scale, at: gesture.location(in: view), began: gesture.state == .began)
     }
     private let spoken = SeatAccess()
@@ -90,14 +94,12 @@ final class RideScene: SKScene {
     private var lastInteraction = 0
     private var hand: Lift?
     private var chosen: Species?
-    private var selectedTick = 0
     private var finger: UITouch?
     private var origin = CGPoint.zero
     private var previous = CGPoint.zero
     private var push = CGVector.zero
     private var tracking: Species?
     private var retouch: Species?
-    private var startedWithSelection = false
     private var multi = false
     private var recovery: [Int?] = [nil]
     private var disrupted = 0
@@ -125,13 +127,13 @@ final class RideScene: SKScene {
     }
     func running(_ enabled: Bool) {
         previousFrame = nil
-        if !enabled { fast = false; cancelTouch() }
+        if !enabled { fast = false; cancelTouch(keepSelection: true) }
     }
     func saveProgress() {
         guard !isolated, playback == nil, bus.tick > 0 else { return }
         let replay = session.trace(commands)
         let summary = RideLog.Summary(
-            seed: bus.seed, tick: bus.tick, finished: finished, counters: bus.metrics,
+            signTrace: signTrace, seed: bus.seed, tick: bus.tick, finished: finished, counters: bus.metrics,
             recoveryTicks: recovery, finalHash: String(bus.hash, radix: 16),
             peakFrameMilliseconds: peakFrame, slowFrames: slowFrames,
             invariantViolations: session.invariantViolations)
@@ -145,6 +147,8 @@ final class RideScene: SKScene {
         removeAction(forKey: "tourSwap")
         previewDrag = false
         nextSpokenTick = 0
+        signTrace.removeAll(keepingCapacity: true)
+        lastMask = nil
         frameSamples.removeAll(keepingCapacity: true)
         playback = nil
         playbackIndex = 0
@@ -189,7 +193,7 @@ final class RideScene: SKScene {
             finish(bus.stage.id, bus.metrics.happyTicks)
             return
         }
-        if cabin.isEstablishing {
+        if entryHeld || cabin.isEstablishing {
             redraw()
             return
         }
@@ -212,14 +216,29 @@ final class RideScene: SKScene {
         redraw()
     }
     private func redraw() {
-        if bus.tick - selectedTick > 220 && hand == nil && !UIAccessibility.isVoiceOverRunning {
-            chosen = nil
-        }
         if canSkipTime != lastFastAvailable {
             lastFastAvailable = canSkipTime
             onFastAvailable?(lastFastAvailable)
         }
         cabin.peekRider = !multi && hand == nil && runningTime - pressed >= 0.30 ? tracking?.rawValue : nil
+        if cabin.peekRider != nil, let tracking { chosen = tracking }
+        let focus = hand?.rider ?? chosen
+        let reading = RuleReadout(bus, selected: focus, target: hand?.target, inFlight: hand != nil)
+        onReading?(reading, reduced)
+        if let lastMask {
+            let flips = (reading.satisfiedMask & ~lastMask).nonzeroBitCount
+            if flips > 0 { sound.signsSatisfied(flips) }
+        }
+        lastMask = reading.satisfiedMask
+        let sample = signTrace.last
+        if sample?.satisfiedMask != reading.satisfiedMask || sample?.selected != focus?.rawValue
+            || sample?.happy != reading.happy || sample?.preview != reading.previewHappy
+        {
+            if signTrace.count >= 1024 { signTrace.removeFirst(256) }
+            signTrace.append(.init(tick: bus.tick, selected: focus?.rawValue, satisfiedMask: reading.satisfiedMask, happy: reading.happy, preview: reading.previewHappy))
+        }
+        cabin.signs.mode = preferences.signs
+        cabin.signs.reading = reading
         cabin.hint = nil
         if playback == nil && finger == nil && !cabin.isEstablishing && !finished,
             let hint = session.hint(
@@ -230,7 +249,7 @@ final class RideScene: SKScene {
             cabin.hint = (step, from.raw, hint.target?.raw ?? -1)
         }
         cabin.draw(
-            bus, lift: hand, focus: chosen, time: runningTime, idle: bus.tick - lastInteraction,
+            bus, lift: hand, focus: focus, time: runningTime, idle: bus.tick - lastInteraction,
             reduced: reduced)
         if bus.tick >= nextSpokenTick || bus.ended && nextSpokenTick <= bus.stage.duration {
             spoken.refresh(self, selected: chosen)
@@ -282,8 +301,8 @@ final class RideScene: SKScene {
             if bus.happy {
                 sound.cue("happy")
                 if !reduced {
-                    cabin.burst(at: Art.center.adding(-280, 35), celebrate: true)
-                    cabin.burst(at: Art.center.adding(280, 35), celebrate: true)
+                    cabin.burst(at: Art.planCenter.adding(-280, 35), celebrate: true)
+                    cabin.burst(at: Art.planCenter.adding(280, 35), celebrate: true)
                 }
             }
         }
@@ -305,14 +324,14 @@ final class RideScene: SKScene {
             endTime = runningTime
             sound.cue("door")
             cancelTouch()
-            if !reduced { cabin.burst(at: Art.center, celebrate: true) }
+            if !reduced { cabin.burst(at: Art.planCenter, celebrate: true) }
             saveProgress()
         } else if bus.tick.isMultiple(of: 1800) {
             saveProgress()
         }
     }
 
-    // A tap selects a passenger. A second tap, or a continuous drag, queues an exchange.
+    // Tap to inspect or deselect. Drag to exchange, or use the two spoken choices.
     // A quick follow-up at the original seat retracts it before the handoff.
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         if finished {
@@ -324,10 +343,9 @@ final class RideScene: SKScene {
             }
             return
         }
-        if cabin.isEstablishing {
-            cabin.skipEstablishing()
+        if entryHeld || cabin.isEstablishing {
             onEntrySkipped?()
-            return
+            guard !entryHeld else { return }
         }
         if playback != nil { reset(seed: 227); return }
         manualHint = false
@@ -335,15 +353,18 @@ final class RideScene: SKScene {
         pressed = runningTime
         if finger != nil || touches.count > 1 {
             multi = true
-            hand = nil; tracking = nil; chosen = nil
+            hand = nil; tracking = nil
             return
         }
         guard let touch = touches.first else { return }
+        guard let view, cabin.playFrame.contains(touch.location(in: view)) else {
+            chosen = nil
+            return
+        }
         finger = touch
         multi = false
         origin = touch.location(in: cabin.root)
         previous = origin; push = .zero
-        startedWithSelection = chosen != nil
         retouch = bus.retouch(at: cabin.hit(origin))
         tracking = cabin.nearestRider(origin, in: bus)
         if let retouch { tracking = retouch }
@@ -364,7 +385,8 @@ final class RideScene: SKScene {
         let dx = (current.x - previous.x) * 1.45
         let dy = (current.y - previous.y) * 1.45
         push = CGVector(dx: max(-88, min(88, dx)), dy: max(-80, min(80, dy)))
-        let hit = cabin.hit(current)
+        let within = view.map { cabin.playFrame.contains(touch.location(in: $0)) } ?? false
+        let hit = within ? cabin.hit(current) : nil
         let target = hit.flatMap { bus.canMove(rider, to: $0) ? $0 : nil }
         let neutral = reduced ? 0 : (cabin.passenger(rider).height * 0.19)
         let y = cabin.feet(seat).y - origin.y + neutral
@@ -378,7 +400,8 @@ final class RideScene: SKScene {
         lastInteraction = bus.tick
         if hand == nil && cabin.peekRider != nil { cabin.peekRider = nil; return }
         let point = touch.location(in: cabin.root)
-        let target = cabin.hit(point)
+        let within = view.map { cabin.playFrame.contains(touch.location(in: $0)) } ?? false
+        let target = within ? cabin.hit(point) : nil
         if let who = retouch {
             guard let swap = bus.swaps.last(where: { $0.move.mover == who }) else { return }
             if target == swap.move.from || (hand == nil && target == nil) {
@@ -394,35 +417,24 @@ final class RideScene: SKScene {
             return
         }
         if let hand {
-            chosen = nil
+            chosen = hand.rider
             guard let target else { pending.append(.outside); return }
             if bus.canMove(hand.rider, to: target) {
                 cabin.dropped(hand.rider, vector: push)
                 pending.append(.drop(hand.rider, target))
-            } else if bus.seating.seat(of: hand.rider) != target && !bus.seating.locked(target) {
-                // A gesture over a guarded seat settles in place, without a false flight.
-                chosen = hand.rider; selectedTick = bus.tick
-            }
-        } else if startedWithSelection, let source = chosen, let target {
-            if bus.canMove(source, to: target) {
-                pending.append(.drop(source, target))
-                chosen = nil
-            } else {
-                chosen = source == tracking ? nil : tracking
-                selectedTick = bus.tick
             }
         } else {
-            chosen = tracking
-            selectedTick = bus.tick
-            lastInteraction = bus.tick
+            // Inspection never silently exchanges the previous selection.
+            chosen = chosen == tracking ? nil : tracking
             if let chosen {
                 sound.cue(bus.concern(chosen) == nil ? "lift" : Art.names[chosen.rawValue])
             }
         }
+        nextSpokenTick = 0
     }
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { cancelTouch() }
     func chooseSpoken(_ seat: SeatID) -> Bool {
-        if awaitingAdvance || cabin.isEstablishing { return false }
+        if awaitingAdvance || entryHeld || cabin.isEstablishing { return false }
         if finished { reset(seed: bus.seed &+ 1, tuning: bus.tuning, guarded: bus.commitGuard); return true }
         if playback != nil { reset(seed: 227); return true }
         if let source = chosen {
@@ -434,7 +446,6 @@ final class RideScene: SKScene {
         } else {
             guard let who = bus.seating.occupant(seat) else { return false }
             chosen = who
-            selectedTick = bus.tick
         }
         lastInteraction = bus.tick
         nextSpokenTick = 0
@@ -442,14 +453,29 @@ final class RideScene: SKScene {
     }
     func refreshAccess() { if cabin.ready { spoken.refresh(self, selected: nil) } }
     func undo() {
-        if playback == nil && !finished && !cabin.isEstablishing {
-            cancelTouch()
+        if playback == nil && !finished && !entryHeld && !cabin.isEstablishing {
+            cancelTouch(keepSelection: true)
             pending.append(.undo)
         }
     }
-    private func cancelTouch() {
+    private func cancelTouch(keepSelection: Bool = false) {
         cabin.peekRider = nil
         finger = nil; hand = nil; tracking = nil; retouch = nil; multi = false
-        chosen = nil
+        if !keepSelection { chosen = nil }
+    }
+
+    var qaDragging: Bool { isolated && hand?.target != nil }
+    func qaFrame(_ lift: Lift?, solution: [Move] = []) {
+        guard isolated else { return }
+        hand = lift
+        chosen = lift?.rider
+        for move in solution {
+            session.dispatch([.drop(move.mover, move.to)])
+            for _ in 0..<90 {
+                if bus.swaps.isEmpty && bus.buffered.isEmpty { break }
+                session.dispatch([])
+            }
+        }
+        redraw()
     }
 }

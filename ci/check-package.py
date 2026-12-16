@@ -95,7 +95,7 @@ riders = "cat owl parrot skunk bunny duckling parentDuck dog".split()
 for rider in riders:
     for pose in (0, 1):
         assert png(assets / "Cast" / f"{rider}{pose}.png", 443, 443) in (4, 6)
-sounds = riders + "lift land door happy breeze journey sunshine".split()
+sounds = riders + "lift land door happy breeze ruleTick ruleChord stamp journey sunshine".split()
 for name in sounds:
     assert (assets / "Sound" / (name + ".wav")).is_file(), f"Missing audio for {name}"
 clips = sorted(assets.rglob("*.wav"))

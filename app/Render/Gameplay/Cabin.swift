@@ -11,6 +11,11 @@ struct Lift {
 final class Cabin {
     let root = SKNode()
     let sky = SKNode()
+    let signs = RiderSigns()
+    private let backdrop = SKNode()
+    private var door = Art.door
+    private var pitch: CGFloat = 236
+    var playFrame: CGRect { camera.playFrame }
     private(set) var ready = false
     let passengers = Species.allCases.map { Puppet($0) }
     private let scenery = SKNode()
@@ -30,9 +35,7 @@ final class Cabin {
     func capture(zoom: CGFloat) { camera.capture(zoom: zoom) }
     private var plan: Int?
     private var cushions: [CGPoint] = []
-    private var targets: [CGSize] = []
     private var centers: [CGPoint] = []
-    private var scales: [CGFloat] = []
     private var flecks = [SKSpriteNode]()
     private var nextFleck = 0
     private var pools = [SKSpriteNode]()
@@ -51,19 +54,19 @@ final class Cabin {
     private var unit: CGFloat = 1
 
     func install(in scene: SKScene) {
-        camera.install(in: scene)
-        scene.addChild(root)
+        camera.install(in: scene, root: root, backdrop: backdrop)
         root.addChild(sky)
         root.addChild(scenery)
         for p in passengers { root.addChild(p.body); root.addChild(p.base) }
         glow = root.sprite(Art.light, Art.gold, 2160, 1210, 60)
-        glow.position = Art.center
+        glow.position = Art.planCenter
         glow.blendMode = .add
         reserve = root.sprite(Art.light, Art.cream, 220, 510, 2)
         reserve.position = Art.door
         reserve.blendMode = .add
         air.install(in: sky)
         feel.install(in: root)
+        signs.install(in: root)
         for _ in 0..<42 {
             let fleck = root.sprite(Art.star, Art.gold, 30, 30, 51)
             fleck.alpha = 0
@@ -79,34 +82,33 @@ final class Cabin {
         guard plan != bus.stage.id else { return }
         plan = bus.stage.id
         scenery.removeAllChildren()
-        world = VenueLayers(in: scenery, stage: bus.stage)
+        backdrop.removeAllChildren()
+        world = VenueLayers(in: scenery, exterior: backdrop, stage: bus.stage)
+        pitch = CGFloat(bus.stage.layout?.pitch ?? 236)
+        if let entry = bus.stage.layout?.doors.first {
+            door = CGPoint(
+                x: CGFloat(entry.x) + CGFloat(entry.width) / 2,
+                y: Art.planSize.height - CGFloat(entry.y) - CGFloat(entry.height) / 2)
+        } else {
+            door = Art.door
+        }
+        reserve.position = door
         for node in pools + locks { node.removeFromParent() }
         pools.removeAll()
         locks.removeAll()
-        scales.removeAll()
-        targets.removeAll()
-        centers.removeAll()
         let graph = bus.graph
-        cushions = graph.seats.map { seat in
-            let row = graph.seats.filter { $0.row == seat.row }
-            let pitch = 1490 / CGFloat(max(1, row.count - 1))
-            let ideal = Art.center.x + (CGFloat(seat.column) - CGFloat(row.count - 1) / 2) * pitch
-            let x = ideal * 0.7 + CGFloat(seat.x) * 0.3
-            let reference: CGFloat = seat.row == 0 ? 452 : 150
-            let y = reference + (Art.size.height - CGFloat(seat.y) - reference) * 0.16
-            return CGPoint(x: x, y: y)
+        // No row interpolation. Collision, cloth, floor and face anchors all
+        // start from the same authored center and the same inverted Y axis.
+        centers = graph.seats.map { seat in
+            CGPoint(x: CGFloat(seat.x), y: Art.planSize.height - CGFloat(seat.y))
         }
+        cushions = centers.map { $0.adding(0, -112) }
         for seat in graph.ids {
-            let front = graph[seat].row == 0
-            let point = feet(seat)
-            let spacing = graph.ids.filter { $0 != seat }.map { point.distance(to: feet($0)) }.min() ?? 320
-            let scale = min(1, spacing / 285)
-            scales.append(scale)
-            centers.append(point.adding(0, 78))
-            targets.append(CGSize(width: 288 * scale, height: 282))
+            let point = head(seat).adding(0, -74)
+            let scale = pitch / 306
             world?.seat(graph[seat], at: point, scale: scale)
-            let pool = root.sprite(Art.light, Art.cream, (front ? 295 : 368) * scale, 153 * scale, 0)
-            pool.position = point.adding(0, 4)
+            let pool = root.sprite(Art.light, Art.cream, 278 * scale, 183 * scale, 0)
+            pool.position = point.adding(0, 64)
             pool.blendMode = .add
             pools.append(pool)
             let sprig = root.sprite(Art.feather, Art.gold, 86 * scale, 54 * scale, 2)
@@ -115,7 +117,7 @@ final class Cabin {
         }
     }
     func layout(_ size: CGSize) {
-        unit = camera.layout(size, root: root)
+        unit = camera.layout(size, root: root, backdrop: backdrop)
     }
     func reset() {
         landing.removeAll(); momentum.removeAll(); footfalls.removeAll()
@@ -124,6 +126,7 @@ final class Cabin {
         peekRider = nil; hint = nil
         endTick = 0; warmth = 0; shown = false
         feel.reset()
+        signs.reset()
         for node in flecks { node.removeAllActions(); node.alpha = 0 }
         for puppet in passengers { puppet.reset() }
     }
@@ -135,9 +138,8 @@ final class Cabin {
     }
     func feet(_ seat: SeatID) -> CGPoint { cushions[seat.raw] }
     func targetSize(_ seat: SeatID) -> CGSize {
-        let natural = targets[seat.raw]
-        let minimum = 64 / unit
-        return CGSize(width: max(minimum, natural.width), height: max(minimum, natural.height))
+        let side = max(56 / unit, pitch)
+        return CGSize(width: side, height: side)
     }
     func head(_ seat: SeatID) -> CGPoint { centers[seat.raw] }
     func hit(_ finger: CGPoint) -> SeatID? {
@@ -149,7 +151,7 @@ final class Cabin {
             let size = targetSize(seat)
             let width = size.width / 2, height = size.height / 2
             let dx = abs(finger.x - center.x), dy = abs(finger.y - center.y)
-            let magnet = 0.75 * min(315, targets[raw].width)
+            let magnet = 0.75 * pitch
             if (dx <= width && dy <= height) || hypot(dx, dy) <= magnet {
                 let distance = hypot(dx, dy)
                 if distance < best { nearest = seat; best = distance }
@@ -206,7 +208,8 @@ final class Cabin {
             guard let seat = bus.seating.seat(of: hand.rider) else { return nil }
             return head(seat).mixed(hand.target.map(head) ?? hand.position, 0.5)
         }
-        camera.update(root: root, focus: aim, pending: !bus.swaps.isEmpty, reduced: reduced)
+        camera.update(
+            root: root, focus: aim, pending: !bus.swaps.isEmpty, reduced: reduced, seatSize: pitch * unit)
         world?.draw(bus, light: daylight, reduced: reduced, opacity: shellAlpha, time: time)
         let t = reduced ? 0 : time
         let pulse = 0.5 + 0.5 * sin(t * 4)
@@ -247,7 +250,7 @@ final class Cabin {
                 if prior != .departed && prior != nil { p.exit = time; p.exitPoint = p.body.position }
                 if let exit = p.exit, time - exit < 1.45 && !reduced {
                     let f = min(1, (time - exit) / 1.45)
-                    let destination = CGPoint(x: 2030, y: 90)
+                    let destination = door
                     let origin = p.exitPoint ?? p.body.position
                     p.body.position = origin.mixed(destination, f).adding(0, abs(sin(f * .pi * 2)) * 125)
                     p.body.alpha = min(1, (1 - f) * 4)
@@ -262,14 +265,11 @@ final class Cabin {
             p.body.isHidden = false
             p.base.isHidden = location == .waiting
             guard let seat = bus.seating.seat(of: who) else {
-                p.body.position = CGPoint(x: 2030, y: 90)
-                p.body.alpha = 0.95
-                p.body.setScale(0.52)
-                p.body.zPosition = 32
-                p.pose(content: true, instant: true)
+                p.body.position = door
+                p.body.isHidden = true
                 continue
             }
-            let row = CGFloat(min(1, bus.graph[seat].row))
+            let row = CGFloat(bus.graph[seat].y) / Art.planSize.height
             let reason = bus.concern(who)
             let phase =
                 bus.happy
@@ -278,7 +278,7 @@ final class Cabin {
             var rotation = sin(phase) * 0.022
             var depth: CGFloat = 10 + row * 6
             var grow: CGFloat = 1
-            var height = min(274, max(236, p.fullHeight * 0.935 * scales[seat.raw]))
+            var height: CGFloat = 236
             var facing: CGFloat = 1
             let swap = bus.swaps.first(where: { $0.move.touches(who) })
             let hand = lift?.rider == who
@@ -286,7 +286,7 @@ final class Cabin {
             let smile = affected ? preview?.concern(who) == nil : reason == nil
             if who == .cat {
                 let view = bus.preferredView
-                let left = view == .left || (view != .right && feet(seat).x < Art.center.x)
+                let left = view == .left || (view != .right && feet(seat).x < Art.planCenter.x)
                 facing = left ? -1 : 1
                 foot.x += facing * 9
                 if reason != nil { rotation += -facing * 0.045 }
@@ -297,7 +297,7 @@ final class Cabin {
                     let dir: CGFloat = feet(friend).x > foot.x ? 1 : -1
                     facing = who == .duckling && !smile ? dir : -dir
                     rotation -= dir * (smile ? 0.068 : 0.038)
-                    foot.x += dir * (smile ? (row == 1 ? 24 : 18) : 12)
+                    foot.x += dir * (smile ? 9 : 5)
                     if !smile { foot.y += max(0, sin(phase * 2)) * 8 }
                 }
             }
@@ -308,7 +308,7 @@ final class Cabin {
             }
             if reason == .sightline || reason == .clearSightline { foot.x += 16 * sin(phase) }
             if reason == .sheltered || reason == .faceTravel {
-                rotation += foot.x > Art.center.x ? 0.09 : -0.09
+                rotation += foot.x > Art.planCenter.x ? 0.09 : -0.09
             }
             if let warning = bus.warning, warning.rider == who { foot.y += pulse * 8 }
             if !smile { height *= 0.963 }
@@ -340,22 +340,22 @@ final class Cabin {
                     let age = CGFloat(bus.tick - landed)
                     if age < 18 && !reduced { grow -= 0.047 * sin(age * 0.42) * exp(-age * 0.13) }
                 }
-                if chosen == who { foot.y += 12 + pulse * 7; grow = 1.055 }
+                if chosen == who && !reduced { foot.y += 3 + pulse * 3 }
             }
-            if let before = prior, before == .waiting { p.body.position = Art.door; p.arrival = time }
+            if let before = prior, before == .waiting { p.body.position = door; p.arrival = time }
             if let start = p.arrival {
                 let f = min(1, (time - start) / 0.64)
                 if f == 1 || reduced || hand || swap != nil {
                     p.arrival = nil
                 } else {
-                    let start = CGPoint(x: 2030, y: 90)
+                    let start = door
                     foot = start.mixed(foot, 1 - (1 - f) * (1 - f)).adding(0, 147 * sin(f * .pi))
                     depth = 39; grow *= 0.65 + 0.35 * f
                 }
             }
-            let xLimit: CGFloat = p.arrival == nil ? 1764 : 2030
             let clamped = CGPoint(
-                x: max(85, min(xLimit, foot.x)), y: max(12, min(823 - height * grow, foot.y)))
+                x: max(85, min(Art.planSize.width - 85, foot.x)),
+                y: max(0, min(Art.planSize.height - height * grow, foot.y)))
             p.body.position =
                 (!shown || reduced || hand || swap != nil) ? clamped : p.body.position.mixed(clamped, 0.35)
             p.body.alpha = 1
@@ -388,6 +388,7 @@ final class Cabin {
         feel.draw(
             bus, cabin: self, preview: preview, lift: lift, focus: focus, idle: idle, time: time,
             reduced: reduced)
+        signs.draw(bus, cabin: self, lift: lift, focus: focus, time: time, reduced: reduced)
     }
 }
 
@@ -395,7 +396,6 @@ final class Puppet {
     let who: Species
     let body = SKNode()
     let base = SKSpriteNode(texture: Art.light, color: Art.shadow, size: CGSize(width: 286, height: 67))
-    let fullHeight: CGFloat
     var height: CGFloat = 0
     var exitPoint: CGPoint?
     var exit: CGFloat?
@@ -405,7 +405,6 @@ final class Puppet {
     private var content: Bool?
     init(_ rider: Species) {
         who = rider
-        fullHeight = [276, 266, 269, 259, 304, 210, 273, 312][rider.rawValue]
         let name = Art.names[rider.rawValue]
         smiles = SKSpriteNode(texture: Art.load(name + "0", "Assets/Cast"))
         frowns = SKSpriteNode(texture: Art.load(name + "1", "Assets/Cast"))
@@ -447,10 +446,8 @@ extension Cabin {
         let safe = view.bounds.inset(by: view.safeAreaInsets)
         let overview = abs(zoom - 1) < 0.001
         if overview {
-            let fraction = unit * Art.size.width / safe.width
-            let tablet = view.traitCollection.userInterfaceIdiom == .pad
-            let target: CGFloat = tablet ? 0.50 : (view.bounds.width <= 700 ? 0.66 : 0.61)
-            guard abs(target - fraction) < 0.01 else { return false }
+            let window = PlayWindow(safe: safe, tablet: view.traitCollection.userInterfaceIdiom == .pad)
+            guard abs(unit - window.unit) < 0.001, playFrame == window.frame else { return false }
         }
         for seat in bus.graph.ids {
             let point = head(seat)
@@ -464,7 +461,9 @@ extension Cabin {
             let width = target.width * unit, height = target.height * unit
             let area = CGRect(
                 x: screen.x - width / 2, y: screen.y - height / 2, width: width, height: height)
-            guard min(width, height) >= 63.99, safe.contains(area) else { return false }
+            guard min(width, height) >= 55.99, safe.contains(area),
+                playFrame.insetBy(dx: -0.1, dy: -0.1).contains(area)
+            else { return false }
             if let who = bus.seating.occupant(seat), passenger(who).height * unit < 44 { return false }
         }
         return true

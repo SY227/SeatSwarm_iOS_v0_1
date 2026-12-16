@@ -7,7 +7,7 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
     private static let passengers = [
         "cat", "owl", "parrot", "skunk", "bunny", "duckling", "parentDuck", "dog",
     ]
-    private static let foley = ["lift", "land", "door", "happy", "breeze"]
+    private static let foley = ["lift", "land", "door", "happy", "breeze", "ruleTick", "ruleChord", "stamp"]
     private static let folder = "Assets/Sound/Drive"
     private static let leadLevels: [Float] = [0.42, 0.61, 0.28]
     private let duckGain: Float
@@ -32,6 +32,8 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
     private var audible = false
     private var happy = false
     private var ducked = false
+    private var accent = false
+    private var accentID = 0
     private var share: Float = 0
     private var variation = 0
     private var lastBeat: TimeInterval = 0
@@ -236,6 +238,8 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
         playing.removeAll()
         waiting.removeAll()
         ducked = false
+        accent = false
+        accentID &+= 1
     }
 
     @objc private func interrupted(_ note: Notification) {
@@ -331,7 +335,7 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
     /// 48-bar score. The joy layer responds continuously to rider comfort.
     private func mix(fade: TimeInterval) {
         let underlay: Float = ducked ? duckGain : 1
-        let music: Float = musicEnabled ? underlay : 0
+        let music: Float = musicEnabled ? underlay * (accent ? 0.7943282 : 1) : 0
         let gain: Float = theme == "firstBus" ? 0.18 : Self.leadLevels[variation]
         let lead: Float = color == nil ? 0 : gain
         let warmth: Float = joy == nil ? 0 : 0.48 * share
@@ -345,7 +349,25 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
         }
     }
 
+    func signsSatisfied(_ count: Int) {
+        guard count > 0 else { return }
+        cue(count >= 3 ? "ruleChord" : "ruleTick")
+    }
+
+    private func duckAccent() {
+        accentID &+= 1
+        let id = accentID
+        accent = true
+        mix(fade: 0.012)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+            guard let self, self.accentID == id else { return }
+            self.accent = false
+            self.mix(fade: 0.045)
+        }
+    }
+
     private func priority(_ name: String) -> Int {
+        if name == "ruleTick" || name == "ruleChord" || name == "stamp" { return 4 }
         if Self.passengers.contains(name) { return 3 }
         if name == "door" || name == "happy" || name.hasPrefix("cue-") { return 2 }
         return 1
@@ -355,6 +377,12 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
         guard audible, effectsEnabled, voices[name] != nil || banks[name] != nil,
             !playing.contains(name), !waiting.contains(name)
         else { return }
+        if priority(name) == 4 && playing.count >= maxVoices,
+            let index = playing.firstIndex(where: { priority($0) < 4 })
+        {
+            let old = playing.remove(at: index)
+            voices[old]?.stop()
+        }
         if playing.count == maxVoices && (name == "lift" || name == "land") { return }
         let index = waiting.firstIndex { priority($0) < priority(name) } ?? waiting.endIndex
         waiting.insert(name, at: index)
@@ -380,7 +408,10 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
             guard let sound = voices[name] else { continue }
             if name.hasPrefix("cue-") { sound.volume = ducked ? 0.82 * duckGain : 0.82 }
             sound.currentTime = 0
-            if sound.play() { playing.append(name) }
+            if sound.play() {
+                playing.append(name)
+                if priority(name) == 4 { duckAccent() }
+            }
         }
         let pressing = playing.contains { Self.passengers.contains($0) }
         if pressing != ducked {
