@@ -17,14 +17,12 @@ jobs:
   portable:
     name: G0–G5 and E1 · Swift 6.0.3
     runs-on: ubuntu-24.04
-    container: swift:6.0.3-jammy@sha256:ae8eacc602559b7060d5aabdfcdf69f79a9fcaac778162ec1be291b71c018331
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=15 update -qq && apt-get install -y --no-install-recommends make python3
-      - run: swift --version | grep -F "Swift version $(cat .swift-version)"
+      - run: swift --version
       - name: Refresh edited stops and route witnesses
         if: contains(github.event.head_commit.message, '[record]')
         run: |
@@ -35,6 +33,8 @@ jobs:
         with:
           name: witnesses
           path: replays/golden/
+      - run: bash ci/swift-linux.sh
+      - run: swift --version | grep -F "Swift version $(cat .swift-version)"
       - run: make verify
       - name: Collect independent compiler diagnostics on failure
         if: failure()
@@ -127,7 +127,6 @@ jobs:
     name: Nightly · ${{ matrix.gate }}
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.ref == 'refs/heads/v0.5' && contains(github.event.head_commit.message, '[gates]'))
     runs-on: ubuntu-24.04
-    container: swift:6.0.3-jammy@sha256:ae8eacc602559b7060d5aabdfcdf69f79a9fcaac778162ec1be291b71c018331
     timeout-minutes: 75
     strategy:
       fail-fast: false
@@ -137,7 +136,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=15 update -qq && apt-get install -y --no-install-recommends make python3
+      - run: bash ci/swift-linux.sh
       - name: Refresh edited stops and route witnesses
         if: contains(github.event.head_commit.message, '[record]')
         run: |
@@ -160,13 +159,12 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.milestone
     needs: [nightly, simulator]
     runs-on: ubuntu-24.04
-    container: swift:6.0.3-jammy@sha256:ae8eacc602559b7060d5aabdfcdf69f79a9fcaac778162ec1be291b71c018331
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=15 update -qq && apt-get install -y --no-install-recommends make python3
+      - run: bash ci/swift-linux.sh
       - run: make milestone
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

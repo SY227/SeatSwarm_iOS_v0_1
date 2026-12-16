@@ -92,3 +92,23 @@ The selected engine, title, guard, orientation and no-recap ending are the manif
 The first iPhone 17 Pro gallery showed that a front-row concert rider could sit partly behind the sensor opening. The center of the outside cushion moved from 165 to 252 art units from the left edge. The right side mirrors that reserve. The adjacent centers moved inward by 48 units. Replays were regenerated because positions belong to the stage fingerprint. The map and the painted story plates now share a width-fitted frame so a tablet keeps the outer landmarks.
 
 The final hop takes 1.6 seconds to settle. VoiceOver used to take the classic restart path during that pause, which could take the same rider back to tick zero. Touch, spoken selection and the map gesture now all honor the pending campaign advance. Finishing a normal stage leads to its successor. The closing lanterns now rise above the family faces.
+
+## v0.5 · D12 · Preview until landing
+
+A legal drag over a seat displays an outlined count only if the exchange can finish under the current rules. The safety window is `confirmTicks + animTicks`, 36 ticks with the default tuning. A scheduled event or scenery change on the last tick is included. With fewer than 36 ticks left, a competing input, a buffered command or an outstanding undo, the ticket retains the current count and appends `→ ~`. VoiceOver reads the reason. Badges affected by the move stay pending. A fresh retarget can replace its own original move during the confirm window.
+
+### S-C comparison
+
+The report provides the totals for the 145 v0.4 failures. The original input traces were unavailable. The [replacement corpus](../replays/seeds/preview-v04.json) records 145 distinct single drops from the archived v0.4 layouts across 39 unchanged rooms, 86 with the guard enabled. There are 123 late drops and 22 mid-stop exterior changes with the guard off. Each record includes the tick, seed, guard, rider, target seat, previous forecast and resulting count.
+
+Three temporary text formatters ran against those records. The numeric check compares the displayed numerator with the actual count, including numbers qualified as “maybe”.
+
+| Display on a risky hover | Hovers showing an arrow | Numeric predictions | Wrong numbers |
+| --- | ---: | ---: | ---: |
+| A · outlined tilde | 145 | 0 | 0 |
+| B · arrow hidden | 0 | 0 | 0 |
+| C · dotted number plus “maybe” | 145 | 145 | 145 |
+
+A preserves visible feedback and withholds the unsafe number. The comparison measures text output only. Player comprehension and visual clarity require H1.
+
+`READOUT_SAMPLES=100000 swift test -c release --filter ReadingPreviewTests` replays the replacement corpus and checks fresh swaps across all 48 stops with both guard settings. Only numeric predictions count toward the requested sample size. Each is checked at landing against the committed rider, destination, and a direct count of seated riders whose mandatory requests are met. The prediction assumes release to the shown seat without a subsequent cancellation, retarget or independent gesture. If a numeric check fails the test writes a replay under `replays/seeds/`.

@@ -35,12 +35,34 @@ final class RampTests: XCTestCase {
         defer { try? fs.removeItem(at: root) }
         let file = root.appendingPathComponent("bus/02.json")
         var raw = try StageFixtures.object(Data(contentsOf: file))
+        // Restore a normal-length, structurally valid ride to isolate
+        // adjacency validation from the shortened two-move exception.
+        var phases = try XCTUnwrap(raw["timeline"] as? [[String: Any]])
+        var next = try XCTUnwrap(phases.first)
+        next["at"] = 45 * Ride.hz
+        phases.append(next)
+        raw["timeline"] = phases
+        raw["duration"] = 120 * Ride.hz
         var targets = try XCTUnwrap(raw["lanterns"] as? [String: Int])
         targets["moves"] = 8
         raw["lanterns"] = targets
-        try StageFixtures.bytes(raw).write(to: file)
+        let bytes = try StageFixtures.bytes(raw)
+        XCTAssertNoThrow(try StageCatalog.decode(bytes))
+        try bytes.write(to: file)
         let stages = try StageCatalog.load(at: root) { _, _ in }
         XCTAssertEqual(stages.map(\.id), (1...48).filter { $0 != 2 })
+    }
+
+    func testRejectCrowdedTutorialExit() throws {
+        let file = StageFixtures.root.appendingPathComponent("content/stages/bus/02.json")
+        var raw = try StageFixtures.object(Data(contentsOf: file))
+        var layout = try XCTUnwrap(raw["initial"] as? [Any])
+        layout.swapAt(7, 8)
+        raw["initial"] = layout
+        let next = try StageCatalog.decode(StageFixtures.bytes(raw))
+        let intro = try XCTUnwrap(StageCatalog.load().first)
+        XCTAssertGreaterThan(RuleReadout(State(stage: next)).pips.filter { !$0 }.count, 2)
+        XCTAssertThrowsError(try StageCurve.validate(next, after: intro))
     }
 
     func testINV62OneNewWishAtATime() throws {

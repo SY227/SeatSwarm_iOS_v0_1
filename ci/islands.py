@@ -45,7 +45,7 @@ def alpha(path):
     return output
 
 
-def verify(rear, front):
+def verify(rear, front, *, ferry=False):
     """The deck must be a single connected silhouette. Glass may have holes
     but every opaque pane must be attached to that shared deck mask."""
     h, w = len(rear), len(rear[0])
@@ -56,6 +56,15 @@ def verify(rear, front):
         for x, value in enumerate(row):
             if front[y][x] >= 224 and value < 128:
                 raise ValueError(f'Glass outside the shell at ({x}, {y})')
+            if ferry and value >= 128:
+                # Compare against the original 1849×1200 plan independently
+                # of the sampled component. Include its 20-point lower rim
+                # and one resampling pixel around the rounded hull.
+                px, py = (x+.5)*1849/w, (y+.5)*1200/h
+                dx = max(186-px, px-1663, 0)
+                dy = max(192-py, py-1010, 0)
+                if dx*dx + dy*dy > (180+max(1849/w, 1200/h))**2:
+                    raise ValueError(f'Paint outside the rounded ferry hull at ({x}, {y})')
             if value >= 128:
                 mask[(y + 1)*step + x + 1] = 1
     anchor = (h//2 + 1)*step + w//2 + 1
@@ -104,7 +113,9 @@ if __name__ == '__main__':
         self_test()
     if options.samples:
         for venue in VENUES:
-            verify(*(alpha(options.samples / f'Palette-{venue}-{kind}.png') for kind in ('interior', 'glass')))
+            layers = [alpha(options.samples / f'Palette-{venue}-{kind}.png')
+                      for kind in ('interior', 'glass')]
+            verify(*layers, ferry=venue == 'ferry')
             print(f'INV-76 {venue} passed shell and glazing connected-component checks.')
     if not options.samples and not options.self_test:
         parser.error('Provide a palette directory or --self-test.')

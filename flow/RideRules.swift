@@ -17,10 +17,21 @@ public struct RideHint: Equatable {
         return last == Level.cause.rawValue ? .trail : .cause
     }
 
-    /// A missing legal suggestion can only ever explain the cause.
-    public func showing(_ requested: Level?) -> RideHint {
-        guard let requested, requested.rawValue < level.rawValue else { return self }
-        return RideHint(level: requested, rider: rider, target: requested == .cause ? nil : target)
+    fileprivate static func automatic(_ ticks: Int, tutorial: Bool) -> Level? {
+        if ticks >= 30 * Ride.hz { return .ghost }
+        if ticks >= 16 * Ride.hz || (tutorial && ticks >= 5 * Ride.hz / 2) { return .trail }
+        if ticks >= 8 * Ride.hz { return .cause }
+        return nil
+    }
+
+    /// A request cannot suppress the later idle trail or invent a target.
+    public func showing(_ requested: Level?, idle: Int = 0, tutorial: Bool = false) -> RideHint {
+        guard var shown = requested else { return self }
+        if let timed = Self.automatic(idle, tutorial: tutorial), timed.rawValue > shown.rawValue {
+            shown = timed
+        }
+        guard shown.rawValue < level.rawValue else { return self }
+        return RideHint(level: shown, rider: rider, target: shown == .cause ? nil : target)
     }
 
     public func seats(in room: State) -> (level: Int, from: Int, to: Int)? {
@@ -94,17 +105,8 @@ public struct RideRules {
     ) -> RideHint? {
         guard enabled, !finished(room), room.swaps.isEmpty, room.buffered.isEmpty else { return nil }
         let ticks = min(idle, needsHelpTicks)
-        let tutorial = room.stage.isTutorial
-        let level: RideHint.Level
-        if requested || ticks >= 30 * Ride.hz {
-            level = .ghost
-        } else if ticks >= 16 * Ride.hz || (tutorial && ticks >= 5 * Ride.hz / 2) {
-            level = .trail
-        } else if ticks >= 8 * Ride.hz {
-            level = .cause
-        } else {
-            return nil
-        }
+        guard let level = requested ? RideHint.Level.ghost : RideHint.automatic(ticks, tutorial: room.stage.isTutorial)
+        else { return nil }
         guard !Self.allContent(room),
             let worried = room.stage.cast.lazy.filter({
                 room.seating.seat(of: $0) != nil && room.concern($0) != nil

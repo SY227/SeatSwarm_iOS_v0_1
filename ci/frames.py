@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the UI tree samples and emit one reviewable INV-57/59 CSV per device."""
+"""Validate the UI tree samples and emit one reviewable frame CSV per device."""
 import argparse
 import copy
 import csv
@@ -14,17 +14,22 @@ ZOOMS = (1, 1.55, 1.8)
 MOMENTS = ('entry', 'drag', 'happy')
 FIXED = {'ride.note', 'ride.completion', 'journey.pause'}
 ENTRY = 'journey.entry'
+TEXT_SIZES = ('type-large', 'type-xxxl', 'type-ax1', 'type-ax5')
+EXTRA = TEXT_SIZES + ('voice-swap', 'undo')
+TOOLS = ('ride.hint', 'ride.undo')
+MARKER = 'rider.marker.'
 GAP = 8
 EPSILON = .001
 
 
 def self_test():
-    row = dict(venue='bus', zoom=1, moment='drag', canvas=[0, 0, 667, 375],
+    row = dict(venue='bus', stage=1, commits=0, verb=True, markers=[], riderHeight=48,
+               previewVoice='Preview. 2 of 2 riders happy', tablet=False, zoom=1, moment='drag', canvas=[0, 0, 667, 375],
                safe=[0, 0, 667, 375], play=[110, 62, 447, 291], held=True, happy=False,
                locked=False, elapsed=0.04, clean=True, count='1/2 → 2/2', expected='1/2 → 2/2',
                voice='1 of 2 riders happy', signs=[[133, 143, 28, 22]], expectedSigns=1, controls={
                    'ride.note': [0, 205, 102, 170], 'ride.completion': [565, 296, 95, 57],
-                   'journey.pause': [4, 3, 58, 48]})
+                   'journey.pause': [4, 3, 58, 48], 'ride.hint': [5, 325, 90, 44]})
     assert inspect(row)[:2] == (8, 0)
     for field, value in [('ride.note', [1, 205, 102, 170]), ('ride.note', [9, 205, 102, 170]),
                          ('ride.completion', [565, 306, 105, 57]), ('toast', [350, 150, 30, 30]),
@@ -37,12 +42,20 @@ def self_test():
         except ValueError:
             continue
         raise ValueError(f"Unexpected acceptance of {field}: {value}")
-    entry = copy.deepcopy(dict(row, moment='entry', held=False, locked=True, count='1/2', expected='1/2'))
+    entry = copy.deepcopy(dict(row, moment='entry', held=False, locked=True, count='1/2', expected='1/2', previewVoice=''))
     entry['controls'][ENTRY] = [161, 6, 345, 48]
     unavailable = dict(entry, moment='active', locked=False, elapsed=2.01)
     unavailable['controls'] = {k: v for k, v in row['controls'].items() if k != ENTRY}
     assert inspect(entry)[:2] == (8, 0)
-    for sample in [unavailable, dict(entry, locked=False), dict(row, clean=False),
+    uncertain = dict(row, count='1/2 → ~', expected='1/2 → ~', previewVoice='Preview uncertain. Weather')
+    assert inspect(uncertain)[:2] == (8, 0)
+    short = copy.deepcopy(row)
+    short['controls']['ride.hint'][2] = 43
+    no_hint = copy.deepcopy(row)
+    del no_hint['controls']['ride.hint']
+    for sample in [short, no_hint, dict(row, verb=False), dict(row, commits=1),
+                   dict(row, markers=['rider.marker.3']), dict(row, riderHeight=59),
+                   dict(row, tablet=True), dict(uncertain, previewVoice=''), unavailable, dict(entry, locked=False), dict(row, clean=False),
                    dict(row, count='1/2 → 1/2'), dict(row, voice='2 of 2 riders happy'),
                    dict(entry, signs=[]), dict(row, signs=[[133, 143, 28, 19]]),
                    dict(row, signs=[[133, 143, 28, 22], [143, 150, 28, 22]]),

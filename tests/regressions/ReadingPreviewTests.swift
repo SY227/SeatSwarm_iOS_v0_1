@@ -57,6 +57,12 @@ final class ReadingPreviewTests: XCTestCase {
             }
             room.advance([.drop(example.rider, seat)])
             room.waitTicks(room.tuning.animTicks)
+            if example.reason == "exterior" {
+                XCTAssertTrue(room.lastCommits.contains { $0.mover == example.rider && $0.to == seat }, context)
+            } else {
+                XCTAssertTrue(room.ended, context)
+                XCTAssertEqual(room.metrics.committed, 0, context)
+            }
             let result = count(room)
             XCTAssertEqual(result, example.actual, context)
             if legacy != result { oldMismatches += 1 }
@@ -92,6 +98,39 @@ final class ReadingPreviewTests: XCTestCase {
         room.advance()
         XCTAssertEqual(
             RuleReadout(room, selected: who, target: seat).preview, .uncertain(reason: .stopEnding))
+    }
+
+    func testINV64ForcedDriftHonoursTheActiveTuning() throws {
+        let file = try XCTUnwrap(StageFixtures.files.first)
+        var raw = try StageFixtures.object(Data(contentsOf: file))
+        let source = try XCTUnwrap(raw["timeline"] as? [[String: Any]])
+        var drift = try XCTUnwrap(source.last)
+        let fast = try Tuning(
+            bufferTicks: 9, confirmTicks: 7, cancelTicks: 9, seatGraceTicks: 7, animTicks: 18)
+        let slow = try Tuning(
+            bufferTicks: 9, confirmTicks: 18, cancelTicks: 21, seatGraceTicks: 7, animTicks: 30)
+        for tuning in [fast, slow] {
+            let start = Ride.perCharTicks
+            let horizon = tuning.confirmTicks + tuning.animTicks
+            for distance in [1, tuning.animTicks, horizon, horizon + 1] {
+                drift["at"] = start + distance
+                raw["timeline"] = [try XCTUnwrap(source.first), drift]
+                let stage = try StageCatalog.decode(StageFixtures.bytes(raw))
+                for guardOn in flags {
+                    var room = State(stage: stage, tuning: tuning, commitGuard: guardOn)
+                    room.waitTicks(start)
+                    let seat = try XCTUnwrap(room.seating.seat(of: .owl))
+                    let reading = RuleReadout(room, selected: .duckling, target: seat)
+                    if distance <= horizon {
+                        XCTAssertEqual(reading.preview, .uncertain(reason: .exterior))
+                    } else {
+                        room.advance([.drop(.duckling, seat)])
+                        room.waitTicks(tuning.animTicks)
+                        XCTAssertEqual(reading.preview, .exact(count(room)))
+                    }
+                }
+            }
+        }
     }
 
     func testStopAndBusyPrompts() throws {
@@ -232,6 +271,8 @@ final class ReadingPreviewTests: XCTestCase {
             stage: room.stage, seed: room.seed, tuning: room.tuning, commitGuard: room.commitGuard,
             inputs: commands, ticks: room.tick)
         let destination = StageFixtures.root.appendingPathComponent("replays/seeds/preview-\(room.seed).json")
-        try JSONEncoder().encode(replay).write(to: destination, options: .atomic)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        try encoder.encode(replay).write(to: destination, options: .atomic)
     }
 }

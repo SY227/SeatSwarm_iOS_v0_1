@@ -275,9 +275,9 @@ enum RuleArt {
     /// INV-55 samples the generated masters, including antialiasing. Check
     /// the grayscale average and the silhouettes of the two white marks.
     static func badgesReadable() -> Bool {
-        func grays(_ status: RuleStatus) -> [UInt8] {
+        func grays(_ status: RuleStatus, preview: Bool = false) -> [UInt8] {
             var bytes = [UInt8](repeating: 255, count: 64 * 64)
-            guard let master = badge(status, preview: false).cgImage else { return [] }
+            guard let master = badge(status, preview: preview).cgImage else { return [] }
             bytes.withUnsafeMutableBytes { buffer in
                 guard
                     let context = CGContext(
@@ -309,6 +309,23 @@ enum RuleArt {
         let a = half(yes), b = half(no)
         let blurred = zip(a, b).reduce(0) { $0 + $1.1 - $1.0 }
         let marks = zip(a, b).filter { ($0.0 > 220) != ($0.1 > 220) }
-        return delta >= 18 * yes.count && changed.count > 200 && blurred >= 18 * a.count && marks.count > 45
+        guard delta >= 18 * yes.count && changed.count > 200 && blurred >= 18 * a.count && marks.count > 45
+        else { return false }
+        // A dotted pending mark must also survive the filter, including
+        // the dark-on-paper silhouettes used by the preview.
+        for preview in [false, true] {
+            var masters = [[UInt8]]()
+            for status in [RuleStatus.satisfied, .violated, .pending] {
+                let pixels = grays(status, preview: preview)
+                guard pixels.count == 4096 else { return false }
+                for previous in masters {
+                    let full = zip(previous, pixels).filter { abs(Int($0.0) - Int($0.1)) > 30 }
+                    let small = zip(half(previous), half(pixels)).filter { abs($0.0 - $0.1) > 30 }
+                    guard full.count > 150 && small.count > 32 else { return false }
+                }
+                masters.append(pixels)
+            }
+        }
+        return true
     }
 }

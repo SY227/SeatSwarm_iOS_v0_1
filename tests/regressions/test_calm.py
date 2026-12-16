@@ -26,6 +26,10 @@ class CalmBackdrop(unittest.TestCase):
                 self.assertGreater(x - 118, 78)
                 self.assertLess(x + 118, 1771)
 
+    def test_release_gallery_rejects_stale_or_untracked_images(self):
+        evidence = runpy.run_path(str(root / 'ci' / 'evidence.py'))
+        evidence['self_test']()
+
     def test_ferry_corner_and_isolated_foreground(self):
         islands = runpy.run_path(str(root / 'ci' / 'islands.py'))
         # A gangway painted to the bottom of the old 1200-point door leaks

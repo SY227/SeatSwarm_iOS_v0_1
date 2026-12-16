@@ -123,6 +123,13 @@ def metrics(first, second):
 
 
 class ReadabilityTests(unittest.TestCase):
+    def test_badge_render_gate(self):
+        source = (GAME / 'RuleArt.swift').read_text().split('static func badgesReadable()', 1)[1]
+        for check in ('CGColorSpaceCreateDeviceGray()', 'func half(', 'RuleStatus.satisfied, .violated, .pending',
+                      'for preview in [false, true]', 'small.count > 32'):
+            self.assertIn(check, source)
+        self.assertIn('RuleArt.badgesReadable()', (ROOT / 'app/Debug/Tour.swift').read_text())
+
     def test_static_poses(self):
         source = (GAME / 'RiderFeel.swift').read_text()
         cabin = (GAME / 'Cabin.swift').read_text()

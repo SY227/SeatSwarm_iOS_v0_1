@@ -9,7 +9,13 @@ import XCTest
 final class StopViewRegression: XCTestCase {
     func testGuardCanImproveAfterSkunkDeparture() throws {
         let commands = try JSONDecoder().decode([Command].self, from: Data(recordedCommands.utf8))
-        let stage = try XCTUnwrap(StageCatalog.load().first { $0.id == 6 })
+        // Stop 6 now teaches a shorter lesson without a departure. Replay
+        // this trace against the original boarding and lighting schedule.
+        let file = StageFixtures.root.appendingPathComponent("content/stages/bus/06.json")
+        var source = try StageFixtures.object(Data(contentsOf: file))
+        let original = try StageFixtures.object(Data(originalRoute.utf8))
+        source.merge(original) { _, prior in prior }
+        let stage = try StageCatalog.decode(StageFixtures.bytes(source))
         let tuning = try Tuning(
             bufferTicks: 9, confirmTicks: 12, cancelTicks: 15,
             seatGraceTicks: 7, animTicks: 24)
@@ -32,6 +38,27 @@ final class StopViewRegression: XCTestCase {
         XCTAssertGreaterThan(world.score, prior)
     }
 }
+
+private let originalRoute = #"""
+    {
+      "duration":8100,
+      "initial":[3,null,null,null,6,7,null,0,4,5,1,2],
+      "events":[
+        {"at":1785,"change":2,"cue":"horn"},
+        {"at":3570,"change":3,"cue":"horn"},
+        {"at":5355,"change":6,"cue":"flowers"},
+        {"at":7140,"change":7,"cue":"flowers"}
+      ],
+      "timeline":[
+        {"at":0,"scenery":"water","side":"left","light":78,"cue":"landmark"},
+        {"at":1785,"scenery":"street","side":"right","light":82,"cue":"glare"},
+        {"at":3570,"scenery":"landmark","side":"left","light":86,"cue":"landmark"},
+        {"at":5355,"scenery":"nature","side":"both","light":90,"cue":"glare"},
+        {"at":7140,"scenery":"water","side":"left","light":94,"cue":"landmark"}
+      ],
+      "twists":["stops"]
+    }
+    """#
 
 private let recordedCommands = #"""
     [
