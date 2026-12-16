@@ -104,3 +104,33 @@ public struct FloorPlan: Decodable, Equatable {
         }
     }
 }
+
+/// The only droppable and drawable seats are the validated graph's slots.
+/// Props have no SeatID. Unit rectangles stay in integer floor-plan coordinates.
+public struct SeatSlot: Equatable {
+    public let id: SeatID
+    public let frame: PlanRect
+    public let tags: Set<String>
+}
+
+public enum Prop: Equatable {
+    case table(PlanRect), cart(PlanRect), speaker(PlanRect), cab(PlanRect)
+}
+
+public struct VenueLayout: Equatable {
+    public let slots: [SeatSlot]
+    public let props: [Prop]
+
+    // SeatGraph validates at least two positions and all references first.
+    init(_ seats: [Cushion], plan: FloorPlan?) {
+        let pitch = plan?.pitch ?? 236
+        slots = seats.enumerated().map { index, point in
+            let frame = PlanRect(
+                x: point.x - pitch / 2, y: point.y - pitch / 2, width: pitch, height: pitch)
+            return SeatSlot(id: SeatID(index), frame: frame, tags: Set(point.tags))
+        }
+        var objects = plan?.tables.map(Prop.table) ?? []
+        if let plan, plan.travel, let cab = plan.focus.first { objects.append(.cab(cab)) }
+        props = objects
+    }
+}

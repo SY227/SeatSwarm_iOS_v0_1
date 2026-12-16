@@ -125,8 +125,7 @@ struct Player {
                 burst.append(Command(tick: t + 1, event: .drop(who, other)))
             }
             if mode == 4 {
-                let locked = s.graph.ids.first { s.seating.locked($0) }
-                let invalid = locked ?? s.seating.seat(of: peer) ?? target
+                let invalid = s.seating.seat(of: peer) ?? target
                 burst.append(Command(tick: t + 2, event: .drop(peer, invalid)))
             }
             if mode == 5 {

@@ -2,20 +2,7 @@ import UIKit
 
 /// The album persists independently of the journey, paid entitlement and room checkpoint.
 /// Store a description of the moment so rendering a postcard never stalls a move.
-private struct StickerAlbum: Codable {
-    struct Moment: Codable {
-        let rider: Species
-        let venue: Venue
-        let stop: String
-        let seat: Int
-    }
-    struct Sticker: Codable {
-        let name: String
-        let icon: Data
-    }
-    var moments = [Moment]()
-    var postcards = [Venue]()
-    var stickers = [String: Sticker]()
+private extension StickerAlbum {
     static let key = "seatSwarm.album.v1"
     static func read() -> Self {
         guard let bytes = UserDefaults.standard.data(forKey: key),
@@ -32,21 +19,27 @@ private struct StickerAlbum: Codable {
             changed = true
         }
         for rider in room.stage.cast {
-            guard let seat = room.seating.seat(of: rider), room.concern(rider) == nil else { continue }
-            if !moments.contains(where: { $0.rider == rider }) {
+            guard let seat = room.seating.seat(of: rider) else { continue }
+            if room.concern(rider) == nil && !moments.contains(where: { $0.rider == rider }) {
                 moments.append(Moment(rider: rider, venue: venue, stop: room.stage.title, seat: seat.raw + 1))
                 changed = true
             }
-            for rule in room.rules(rider) {
+            for rule in room.rules(rider) where room.satisfied(rule.preference, for: rider) {
                 let key = String(String(describing: rule.preference).prefix { $0 != "(" })
                 guard stickers[key] == nil else { continue }
                 let glyph = RuleGlyph(rule.preference)
                 guard let image = RuleArt.icon(glyph).pngData() else { continue }
-                stickers[key] = Sticker(name: glyph.phrase(in: venue), icon: image)
+                stickers[key] = Sticker(
+                    name: glyph.phrase(in: venue), icon: image,
+                    route: "\(room.stage.title) · \(rider.riderName)")
                 changed = true
             }
         }
-        if changed, let bytes = try? PropertyListEncoder().encode(self) {
+        if changed { save() }
+    }
+
+    func save() {
+        if let bytes = try? PropertyListEncoder().encode(self) {
             UserDefaults.standard.set(bytes, forKey: Self.key)
         }
     }
@@ -54,14 +47,31 @@ private struct StickerAlbum: Codable {
 
 @MainActor
 final class DailyJournal {
-    private let policy = EngagementPolicy(dailySeat: ProcessInfo.processInfo.arguments.contains("-dailySeat"))
-    var enabled: Bool { policy.dailySeat }
+    static var visible: Bool {
+        get { !UserDefaults.standard.bool(forKey: "seatSwarm.hideJournal") }
+        set { UserDefaults.standard.set(!newValue, forKey: "seatSwarm.hideJournal") }
+    }
+    static func collectedStops(_ venue: Venue) -> Set<Int> {
+        StickerAlbum.read().collectedStops(venue)
+    }
+    var albumEnabled: Bool { BuildOptions.album && Self.visible }
+    var dailyEnabled: Bool { BuildOptions.dailySeat && Self.visible }
+    var enabled: Bool { dailyEnabled || albumEnabled }
+    private var family: DailyFamily?
+
+    func awardGold(_ stage: StageDefinition) {
+        if albumEnabled && album.acceptGold(stage) { album.save() }
+    }
+
+    func recordChain(_ count: Int, in room: State) {
+        if albumEnabled && album.acceptChain(count, in: room) { album.save() }
+    }
     private lazy var album = StickerAlbum.read()
     private var previous: State?
     private var selected = ""
 
     func observe(_ room: State) {
-        guard enabled else { return }
+        guard albumEnabled else { return }
         if let old = previous, old.stage.fingerprint == room.stage.fingerprint,
             old.phase == room.phase, old.metrics.committed == room.metrics.committed,
             old.metrics.undos == room.metrics.undos, old.sun == room.sun, old.noisyRow == room.noisyRow,
@@ -77,9 +87,12 @@ final class DailyJournal {
         guard enabled, host.presentedViewController == nil else { return }
         let archive = DailyArchive(style: .insetGrouped)
         archive.album = album
+        archive.hasDaily = dailyEnabled
+        archive.hasAlbum = albumEnabled
         archive.play = { [weak self] date, stage in
+            self?.family = stage.family
             self?.selected = date
-            play(stage)
+            play(stage.stage)
         }
         let book = UINavigationController(rootViewController: archive)
         book.modalPresentationStyle = .formSheet
@@ -89,6 +102,8 @@ final class DailyJournal {
     func result(from host: UIViewController, stage: StageDefinition, room: State, then: @escaping () -> Void)
     {
         observe(room)
+        if albumEnabled, let family, album.acceptFamily(family, in: room) { album.save() }
+        family = nil
         let grid = Dictionary(grouping: stage.graph.ids) { stage.graph[$0].row }
         let pattern = grid.keys.sorted().map { row in
             (grid[row] ?? []).sorted { stage.graph[$0].column < stage.graph[$1].column }.map { id in
@@ -121,7 +136,10 @@ private final class DailyArchive: UITableViewController {
     private lazy var today = max(0, Int(Date().timeIntervalSince(epoch) / 86_400))
     private let calendar = EngagementPolicy(dailySeat: true)
     private let pages = UISegmentedControl(items: ["Daily Seat", "Sticker album"])
-    private var collecting: Bool { pages.selectedSegmentIndex == 1 }
+    var hasDaily = true
+    var hasAlbum = true
+    private var collecting: Bool { !hasDaily || pages.selectedSegmentIndex == 1 }
+    private lazy var stamps = StoryLedger.book.stamps.sorted { $0.route < $1.route }
     private let format: DateFormatter = {
         let display = DateFormatter()
         display.timeZone = TimeZone(secondsFromGMT: 0)
@@ -129,28 +147,37 @@ private final class DailyArchive: UITableViewController {
         return display
     }()
     var album = StickerAlbum()
-    var play: ((String, StageDefinition) -> Void)?
+    var play: ((String, ValidatedStage) -> Void)?
 
     override func viewDidLoad() {
         super.viewDidLoad()
         pages.selectedSegmentIndex = 0
         pages.addAction(UIAction { [weak self] _ in self?.tableView.reloadData() }, for: .valueChanged)
-        navigationItem.titleView = pages
+        if hasDaily && hasAlbum {
+            navigationItem.titleView = pages
+        } else {
+            title = hasDaily ? "Daily Seat" : "Sticker album"
+        }
         navigationItem.rightBarButtonItem = UIBarButtonItem(
             systemItem: .done, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 68
     }
 
-    override func numberOfSections(in tableView: UITableView) -> Int { collecting ? 3 : 2 }
+    override func numberOfSections(in tableView: UITableView) -> Int { collecting ? 5 : 2 }
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        if collecting { return [album.moments.count, album.postcards.count, album.stickers.count][section] }
+        if collecting {
+            return [
+                album.moments.count, album.postcards.count, album.stickers.count,
+                album.awards.count, stamps.count,
+            ][section]
+        }
         return section == 0 ? 1 : today
     }
 
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
         if !collecting { return section == 0 ? "Today · UTC" : "Earlier rides · always open" }
-        return ["Happy moments", "Venue postcards", "Wishes fulfilled"][section]
+        return ["Happy moments", "Venue postcards", "Wishes fulfilled", "Journey stickers", "Story stamps"][section]
     }
 
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
@@ -183,7 +210,10 @@ private final class DailyArchive: UITableViewController {
         cell.accessoryType = collecting ? .none : .disclosureIndicator
         cell.selectionStyle = collecting ? .none : .default
         if !collecting {
-            row.text = date(day(path))
+            let dateKey = day(path)
+            row.text = date(dateKey)
+            let family = DailySeat.family(date: dateKey)
+            row.secondaryText = family.name + " · " + family.clue
             row.image = UIImage(systemName: path.section == 0 ? "sun.max.fill" : "calendar")
         } else if path.section == 0 {
             let moment = album.moments[path.row]
@@ -194,10 +224,22 @@ private final class DailyArchive: UITableViewController {
             let venue = album.postcards[path.row]
             row.text = venue.rawValue.capitalized
             row.image = picture(venue)
-        } else {
+            row.secondaryText = "Visit the " + venue.rawValue
+        } else if path.section == 2 {
             let sticker = album.stickers.values.sorted { $0.name < $1.name }[path.row]
             row.text = sticker.name
             row.image = UIImage(data: sticker.icon)
+            row.secondaryText = sticker.route ?? "Fulfil this wish in a room"
+        } else if path.section == 3 {
+            let award = album.awards[path.row]
+            row.text = award.title
+            row.secondaryText = award.route
+            row.image = UIImage(systemName: award.symbol)
+        } else {
+            let beat = stamps[path.row]
+            row.text = beat.text
+            row.secondaryText = beat.route
+            row.image = picture(beat.venue, rider: beat.riders.first)
         }
         cell.contentConfiguration = row
         return cell
@@ -209,7 +251,7 @@ private final class DailyArchive: UITableViewController {
         do {
             let chosen = try DailySeat().generate(date: day(path))
             let label = date(day(path))
-            dismiss(animated: true) { [play] in play?(label, chosen.stage) }
+            dismiss(animated: true) { [play] in play?(label, chosen) }
         } catch {
             let error = UIAlertController(
                 title: "Couldn’t open this ride", message: "Try another date.", preferredStyle: .alert)

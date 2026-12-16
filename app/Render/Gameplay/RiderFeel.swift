@@ -249,7 +249,11 @@ private extension RiderFeel {
 
 extension Cabin {
     /// A single translucent duplicate demonstrates the motion. Never emit a move.
-    func teachDrag(_ rider: Species, from start: SeatID, to end: SeatID) {
+    func clearDemonstration() {
+        for node in root.children where node.name == "tutorialEcho" { node.removeFromParent() }
+    }
+
+    func teachDrag(_ rider: Species, from start: SeatID, to end: SeatID, still: Bool = false) {
         let puppet = passenger(rider)
         let copy = SKSpriteNode(texture: puppet.smiles.texture)
         copy.name = "tutorialEcho"
@@ -258,6 +262,12 @@ extension Cabin {
         copy.position = feet(start).adding(0, puppet.height / 2)
         copy.alpha = 0
         root.addChild(copy)
+        if still {
+            copy.alpha = 0.57
+            copy.position = feet(end).adding(0, puppet.height / 2)
+            copy.run(.sequence([.wait(forDuration: 1.2), .removeFromParent()]))
+            return
+        }
         let move = SKAction.move(to: feet(end).adding(0, puppet.height / 2), duration: 0.82)
         move.timingMode = .easeInEaseOut
         copy.run(

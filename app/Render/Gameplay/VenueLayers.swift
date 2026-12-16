@@ -155,9 +155,20 @@ final class VenueLayers {
         }
     }
 
+    private var seatNodes = [SKSpriteNode]()
+    var seatCount: Int { seatNodes.filter { $0.parent != nil && !$0.isHidden }.count }
+
+    func dip(_ slot: SeatID) {
+        guard seatNodes.indices.contains(slot.raw) else { return }
+        let pad = seatNodes[slot.raw]
+        pad.run(.sequence([.scaleY(to: 0.91, duration: 0.045), .scaleY(to: 1, duration: 0.075)]), withKey: "dip")
+    }
+
     func seat(_ seat: Cushion, at point: CGPoint, scale: CGFloat) {
         let center = point.adding(0, 74)
         let node = SKSpriteNode(texture: atlas.textureNamed(seat.side != .none ? "seat" : "bench"))
+        node.name = "seat.slot.\(seatNodes.count)"
+        seatNodes.append(node)
         node.size = CGSize(width: 262 * scale, height: 223 * scale)
         node.position = center
         switch venue {

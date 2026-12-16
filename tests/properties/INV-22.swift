@@ -22,7 +22,7 @@ final class SystemicViewTests: XCTestCase {
                     case .scenery(let desired): bright = desired; dark = desired == .nature ? .water : .nature
                     default: continue
                     }
-                    let available = stage.graph.ids.filter { !stage.reserved.contains($0.raw) }
+                    let available = stage.graph.ids
                     let split =
                         available.contains { stage.graph[$0].side == .left }
                         && available.contains { stage.graph[$0].side == .right }

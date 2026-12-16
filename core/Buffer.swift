@@ -36,14 +36,14 @@ extension State {
         case .retarget(let who, let to):
             guard let i = swaps.firstIndex(where: { $0.move.mover == who }),
                 tick - swaps[i].released <= tuning.confirmTicks,
-                let m = Move(who, to: to, in: seating),
+                archived?.didHold(to) != true, let m = Move(who, to: to, in: seating),
                 !swaps.indices.contains(where: { $0 != i && swaps[$0].move.conflicts(m) })
             else { return }
             swaps[i] = Swap(move: m, released: swaps[i].released, confirmed: true)
             metrics.retargeted += 1
         case .drop(let who, let to):
             metrics.drops += 1
-            guard let m = Move(who, to: to, in: seating) else { return }
+            guard archived?.didHold(to) != true, let m = Move(who, to: to, in: seating) else { return }
             // Conflicts in the interruptible period replace an older intent. Once
             // the two grace windows close the request can only wait or expire.
             let window = max(tuning.cancelTicks, tuning.confirmTicks)

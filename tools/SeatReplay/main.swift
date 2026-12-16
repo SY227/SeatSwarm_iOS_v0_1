@@ -39,11 +39,11 @@ func read(_ file: URL) throws -> Replay {
 
 func trace(
     _ run: Replay, _ label: String, _ record: Bool = false, _ check: Bool = false,
-    stage: StageDefinition? = nil
+    stage: StageDefinition? = nil, oldMask: [Int] = []
 ) throws {
     try run.validate(stage: stage)
-    let hashes = run.hashes(stage: stage)
-    guard hashes == run.hashes(stage: stage), hashes.count == run.ticks else { throw Validation.input }
+    let hashes = run.hashes(stage: stage, oldMask: oldMask)
+    guard hashes == run.hashes(stage: stage, oldMask: oldMask), hashes.count == run.ticks else { throw Validation.input }
     if let stage, record || check {
         let witness = try validateWitness(run, stage: stage, expected: hashes)
         print("Stage \(stage.id) • \(stage.venue.rawValue) • swaps by interval \(witness)")
@@ -91,10 +91,15 @@ do {
         guard args.count == 2 else { throw Validation.input }
         let run = try read(URL(fileURLWithPath: args[1]))
         if let id = run.stageId {
-            guard let stage = try StageCatalog.load().first(where: { $0.id == id }) else {
-                throw Validation.input
+            if let stage = try StageCatalog.load().first(where: { $0.id == id }),
+                stage.fingerprint == run.stageHash
+            {
+                try trace(run, "local", stage: stage)
+            } else {
+                let file = URL(fileURLWithPath: "replays/seeds/routes-v05.json")
+                guard let prior = try StageCatalog.archiveV5(at: file)[id] else { throw Validation.input }
+                try trace(run, "local", stage: prior.stage, oldMask: prior.mask)
             }
-            try trace(run, "local", stage: stage)
         } else {
             try trace(run, "local")
         }

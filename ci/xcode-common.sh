@@ -106,9 +106,27 @@ seat_setup() {
     if [[ "${GITHUB_ACTIONS:-}" == true ]]; then return 0; fi
     local developer
     developer="${DEVELOPER_DIR:-$(seat_limit 8 xcode-select -p 2>/dev/null || true)}"
-    if ! seat_limit 10 open -a "$developer/Applications/Simulator.app" --args -CurrentDeviceUDID "$SIM_ID" 2>/dev/null &&
-       ! seat_limit 10 open -a Simulator --args -CurrentDeviceUDID "$SIM_ID" 2>/dev/null; then
-        echo "The iPhone is booted. Open Simulator from Xcode > Open Developer Tool to show its window. Continuing the build." >&2
+    seat_show_device "$developer" "$SIM_ID"
+}
+
+# Run only after bootstatus has completed. Device Hub needs a device URL,
+# especially when multiple simulator windows are open in different Xcodes.
+seat_show_device() {
+    local developer="${1%/}" udid="$2" hub
+    local url="devices://device/open?id=$udid"
+    if [[ "$developer" == *.app ]]; then developer="$developer/Contents/Developer"; fi
+    for hub in "$developer/../Applications/DeviceHub.app" "$developer/Applications/DeviceHub.app"; do
+        if [[ -d "$hub" ]]; then
+            if seat_limit 12 open -a "$hub" "$url" || seat_limit 12 open "$url"; then return 0; fi
+            seat_limit 12 open "$hub" || true
+            echo "Select the booted iPhone in Device Hub. Its ID is $udid." >&2
+            return 0
+        fi
+    done
+    if [[ -d "$developer/Applications/Simulator.app" ]] &&
+        seat_limit 12 open "$developer/Applications/Simulator.app" --args -CurrentDeviceUDID "$udid"; then return 0; fi
+    if ! seat_limit 12 open "$url" && ! seat_limit 12 open -a Simulator --args -CurrentDeviceUDID "$udid"; then
+        echo "The phone is running. In Xcode > Open Developer Tool choose Device Hub (Xcode 27+) or Simulator, then select $udid." >&2
     fi
 }
 

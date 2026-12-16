@@ -1,9 +1,11 @@
 import AVFoundation
+import os.signpost
 import Foundation
 
 /// All stems start on one hardware clock. Audio only observes the simulation.
 /// In particular a relaxed ride or fast forward does not change musical tempo.
 final class BusAudio: NSObject, AVAudioPlayerDelegate {
+    private static let trace = OSLog(subsystem: "SeatSwarm", category: .pointsOfInterest)
     private static let passengers = [
         "cat", "owl", "parrot", "skunk", "bunny", "duckling", "parentDuck", "dog",
     ]
@@ -88,6 +90,13 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
     private func prepareCues() {
         guard voices.isEmpty else { return }
         for name in Self.passengers { banks[name] = bank(name) }
+        for name in ["hmm"] + (2...8).map({ "chain" + String($0) }) {
+            if let effect = load(name, "wav", "Assets/Sound/Six") {
+                effect.delegate = self
+                effect.prepareToPlay()
+                voices[name] = effect
+            }
+        }
         for name in Self.foley + WorldCue.allCases.map({ "cue-" + $0.rawValue }) {
             let player = name.hasPrefix("cue-") ? load(name) : load(name, "wav", "Assets/Sound")
             guard let sound = player else { continue }
@@ -175,6 +184,8 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
     }
 
     private func playScore() {
+        os_signpost(.begin, log: Self.trace, name: "Music and crossing sting")
+        defer { os_signpost(.end, log: Self.trace, name: "Music and crossing sting") }
         if base == nil {
             base = load(theme == "firstBus" ? "opening" : theme)
             if theme == "firstBus" { color = load("sting-bus") }
@@ -284,6 +295,8 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
         if room.tick.isMultiple(of: 30), let base {
             let beat = base.currentTime
             if beat + 1 < lastBeat {
+                os_signpost(.begin, log: Self.trace, name: "Music loop")
+                defer { os_signpost(.end, log: Self.trace, name: "Music loop") }
                 variation = (variation + 1) % Self.leadLevels.count
                 mix(fade: 1.6)
             }
@@ -346,9 +359,18 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
         color?.setVolume(lead * music, fadeDuration: fade)
         joy?.setVolume(warmth * music, fadeDuration: fade)
         ambience?.setVolume(effectsEnabled ? underlay : 0, fadeDuration: fade)
+        let callActive = mixer.active.contains { Self.passengers.contains($0.name) }
+        for cue in mixer.active where cue.name.hasPrefix("chain") {
+            voices[cue.name]?.setVolume(callActive ? 0.38 : 0.8, fadeDuration: min(attack, fade))
+        }
         for cue in mixer.active where cue.name.hasPrefix("cue-") {
             voices[cue.name]?.setVolume(0.82 * underlay, fadeDuration: fade)
         }
+    }
+
+    func chain(_ count: Int) {
+        guard count >= 2 else { return }
+        cue("chain" + String(min(count, 8)))
     }
 
     func signsSatisfied(_ count: Int) {
@@ -360,7 +382,8 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
         guard audible, effectsEnabled, voices[name] != nil || banks[name] != nil else { return }
         let request: VoiceAllocator.Cue
         switch name {
-        case "ruleTick", "ruleChord", "stamp": request = .stamp(name)
+        case "ruleTick", "ruleChord", "stamp", "hmm": request = .stamp(name)
+        case _ where name.hasPrefix("chain"): request = .stamp(name)
         case "happy": request = .swell
         case "door": request = .world(name)
         default:
@@ -375,6 +398,8 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
     }
 
     private func fillVoices() {
+        os_signpost(.begin, log: Self.trace, name: "Rider calls and stamps")
+        defer { os_signpost(.end, log: Self.trace, name: "Rider calls and stamps") }
         while let request = mixer.start() {
             let name = request.name
             if let clips = banks[name] {
@@ -396,12 +421,16 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
                 mixer.finish(name)
                 continue
             }
-            if name.hasPrefix("cue-") {
+            if name.hasPrefix("chain") {
+                let speaking = mixer.active.contains { Self.passengers.contains($0.name) }
+                sound.volume = speaking ? 0.38 : 0.8
+            } else if name.hasPrefix("cue-") {
                 sound.volume = 0.82 * pow(Float(10), Float(mixer.attenuation) / 20)
             }
             sound.currentTime = 0
             if !sound.play() { mixer.finish(name) }
         }
+        if mixer.active.contains(where: { $0.name.hasPrefix("chain") }) { mix(fade: 0.04) }
         let pressing = mixer.attenuation < 0
         if pressing != ducked {
             ducked = pressing

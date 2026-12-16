@@ -189,30 +189,12 @@
         "column": 2,
         "group": 0,
         "neighbors": [
-          1,
-          3
+          1
         ],
         "front": null,
         "across": null,
         "side": "left",
         "tags": [
-          "window"
-        ]
-      },
-      {
-        "x": 1308,
-        "y": 290,
-        "row": 0,
-        "column": 3,
-        "group": 0,
-        "neighbors": [
-          2
-        ],
-        "front": null,
-        "across": null,
-        "side": "left",
-        "tags": [
-          "loud",
           "window"
         ]
       },
@@ -221,9 +203,9 @@
         "y": 670,
         "row": 1,
         "column": 0,
-        "group": 4,
+        "group": 3,
         "neighbors": [
-          5
+          4
         ],
         "front": 0,
         "across": null,
@@ -235,10 +217,10 @@
         "y": 670,
         "row": 1,
         "column": 1,
-        "group": 4,
+        "group": 3,
         "neighbors": [
-          4,
-          6
+          3,
+          5
         ],
         "front": 1,
         "across": null,
@@ -250,10 +232,10 @@
         "y": 670,
         "row": 1,
         "column": 2,
-        "group": 4,
+        "group": 3,
         "neighbors": [
-          5,
-          7
+          4,
+          6
         ],
         "front": 2,
         "across": null,
@@ -265,11 +247,11 @@
         "y": 670,
         "row": 1,
         "column": 3,
-        "group": 4,
+        "group": 3,
         "neighbors": [
-          6
+          5
         ],
-        "front": 3,
+        "front": null,
         "across": null,
         "side": "none",
         "tags": [
@@ -277,32 +259,15 @@
         ]
       },
       {
-        "x": 480,
-        "y": 1050,
-        "row": 2,
-        "column": 0,
-        "group": 8,
-        "neighbors": [
-          9
-        ],
-        "front": 4,
-        "across": null,
-        "side": "right",
-        "tags": [
-          "window"
-        ]
-      },
-      {
         "x": 756,
         "y": 1050,
         "row": 2,
         "column": 1,
-        "group": 8,
+        "group": 7,
         "neighbors": [
-          8,
-          10
+          8
         ],
-        "front": 5,
+        "front": 4,
         "across": null,
         "side": "right",
         "tags": [
@@ -314,12 +279,12 @@
         "y": 1050,
         "row": 2,
         "column": 2,
-        "group": 8,
+        "group": 7,
         "neighbors": [
-          9,
-          11
+          7,
+          9
         ],
-        "front": 6,
+        "front": 5,
         "across": null,
         "side": "right",
         "tags": [
@@ -331,11 +296,11 @@
         "y": 1050,
         "row": 2,
         "column": 3,
-        "group": 8,
+        "group": 7,
         "neighbors": [
-          10
+          8
         ],
-        "front": 7,
+        "front": 6,
         "across": null,
         "side": "right",
         "tags": [
@@ -348,11 +313,9 @@
     1,
     3,
     0,
-    null,
     6,
     5,
     4,
-    null,
     null,
     2,
     null,
@@ -445,10 +408,6 @@
     "tall",
     "speakers",
     "stops"
-  ],
-  "reserved": [
-    8,
-    3
   ],
   "cast": [
     0,

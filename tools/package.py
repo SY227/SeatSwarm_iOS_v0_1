@@ -7,7 +7,7 @@ import stat
 import subprocess
 import zipfile
 
-NAME = "SeatSwarm_iOS_v0.5"
+NAME = "SeatSwarm_iOS_v0.6"
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "SHA256SUMS"
 OUTPUT = ROOT / "dist"

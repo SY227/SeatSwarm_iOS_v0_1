@@ -148,3 +148,10 @@ Run the production-engine comparison with `swift test -c release --filter 'RampT
 | D20, D21 | Keep the existing campaign and Relax option. Defer unhurried play and all new venues and rule types. | [Content check](../ci/scope.py). Revisit after the human gate. |
 
 The static second stop has only its opening challenge. The previous swarm reported zero opportunities and zero recoveries even when every minimum-swap run solved it. The S2 check now requires a first solve within 30 seconds on at least 95% of seeds for a static room. Rooms with disruptions retain the original return metric. `make static-room` reruns the previously failing case using both guard settings.
+
+## Build 6 · Every Seat Counts
+
+D22 preserves the bundle ID and save container while shortening the public title to Seat Swarm.
+D23 revises INV-18. A valid move can make someone unhappy. The readout, sound and undo explain the outcome. Historical traces may request the old contract, whereas live play always uses advisory feedback.
+D24–26 remove the four locked slots and the departed rider reservation. Slots are the only hit targets. Returning passengers choose a free seat near the entrance. The conductor stands behind the cab partition.
+D27 uses a human timing sample for awards. Stop 2 now has a one-minute cap. At par two its full-cap pace is two moves per minute. The teaching exception takes precedence over the previous four-move floor.

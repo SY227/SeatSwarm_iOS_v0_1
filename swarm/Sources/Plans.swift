@@ -3,19 +3,15 @@ import SeatCore
 
 /// A RunSpec owns exactly one graph, set of rider profiles, exterior timeline,
 /// tuning and guard. The solver freezes time. Within this isolated configuration,
-/// all remaining inputs to projection are the seating, locked seats and active
+/// all remaining inputs to projection are the seating and active
 /// environment. The seed affects the visual parallax offset, never the score.
 private struct Position: Hashable {
     let seats: UInt64
-    let locked: UInt16
     let phase: Int
     let sun, noise: Int?
 
     init(_ s: State) {
         seats = s.seating.key
-        var mask: UInt16 = 0
-        for seat in s.graph.ids where s.seating.locked(seat) { mask |= 1 << seat.raw }
-        locked = mask
         phase = s.phase
         sun = s.sun
         noise = s.noisyRow

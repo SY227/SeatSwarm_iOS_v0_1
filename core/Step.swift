@@ -4,6 +4,9 @@ public struct State {
     public let stage: StageDefinition
     public let exteriorSystemic: Bool
     public let scenicOffset: Int
+    public var venueLayout: VenueLayout { graph.venueLayout }
+    var archived: ReplayRules?
+    public internal(set) var lastMoods: [Mood] = []
     public var graph: SeatGraph { stage.graph }
     public private(set) var phase = 0
     public var exterior: Segment { stage.timeline[phase] }
@@ -50,7 +53,15 @@ public struct State {
         tick += 1
         event = nil
         if !lastCommits.isEmpty { lastCommits.removeAll(keepingCapacity: true) }
-        if phase + 1 < stage.timeline.count && tick == stage.timeline[phase + 1].at {
+        if !lastMoods.isEmpty { lastMoods.removeAll(keepingCapacity: true) }
+        // Settle any accepted release before a passenger can leave or the
+        // weather can change its meaning. New input sees the new board.
+        let changeDue = cursor < stage.events.count && stage.events[cursor].at == tick
+        let exteriorDue = phase + 1 < stage.timeline.count && tick == stage.timeline[phase + 1].at
+        if stage.id != 0 && archived == nil && (changeDue || exteriorDue) {
+            settleReleases()
+        }
+        if exteriorDue {
             // A simultaneous scenery and stop change is atomic for player inputs.
             for rider in stage.cast where rules(rider).contains(where: { $0.preference.family == .view }) {
                 interrupt(rider, priority: .system)
@@ -91,11 +102,18 @@ public struct State {
         }
         if happy { metrics.happyTicks += 1 }
         if ended {
+            if stage.id != 0 && archived == nil { settleReleases() }
             metrics.cancelled += swaps.count
             swaps.removeAll()
             intents.removeAll()
         }
         assert(violations().isEmpty)
+    }
+    private mutating func settleReleases() {
+        while !swaps.isEmpty {
+            let pending = swaps.removeFirst()
+            finish(pending)
+        }
     }
     private mutating func apply(_ change: Change) {
         switch change {
@@ -124,7 +142,7 @@ public struct State {
             if seen & bit != 0 { issues.append("INV-01") }
             seen |= bit
             if seating.seat(of: who) != seat { issues.append("INV-02") }
-            if seating.locked(seat) { issues.append("INV-04") }
+            if graph.venueLayout.slots[seat.raw].id != seat { issues.append("INV-04") }
         }
         for who in Species.allCases {
             if (seen & (1 << who.rawValue) != 0) != (seating.seat(of: who) != nil) { issues.append("INV-03") }

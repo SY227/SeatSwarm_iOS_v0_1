@@ -24,6 +24,7 @@ EPSILON = .001
 
 def self_test():
     row = dict(venue='bus', stage=1, commits=0, verb=True, markers=[], riderHeight=48,
+               slots=[0, 1], drawn=[0, 1], pulses=1,
                previewVoice='Preview. 2 of 2 riders happy', tablet=False, zoom=1, moment='drag', canvas=[0, 0, 667, 375],
                safe=[0, 0, 667, 375], play=[110, 62, 447, 291], held=True, happy=False,
                locked=False, elapsed=0.04, clean=True, count='1/2 → 2/2', expected='1/2 → 2/2',
@@ -53,7 +54,8 @@ def self_test():
     short['controls']['ride.hint'][2] = 43
     no_hint = copy.deepcopy(row)
     del no_hint['controls']['ride.hint']
-    for sample in [short, no_hint, dict(row, verb=False), dict(row, commits=1),
+    for sample in [short, no_hint, dict(row, drawn=[1, 1]), dict(row, drawn=[0]),
+                   dict(row, drawn=[0, 1, 2]), dict(row, verb=False), dict(row, commits=1),
                    dict(row, markers=['rider.marker.3']), dict(row, riderHeight=59),
                    dict(row, tablet=True), dict(uncertain, previewVoice=''), unavailable, dict(entry, locked=False), dict(row, clean=False),
                    dict(row, count='1/2 → 1/2'), dict(row, voice='2 of 2 riders happy'),
@@ -87,6 +89,8 @@ def inspect(row):
     moment = row['moment']
     if not (row['clean'] and within(safe, canvas) and within(play, safe) and FIXED <= set(controls)):
         raise ValueError("Invalid viewport, missing controls or gameplay label")
+    if not row['slots'] or row['slots'] != row['drawn'] or len(row['slots']) != len(set(row['slots'])):
+        raise ValueError(f"INV-81 Seat art differs from model {row['drawn']} vs {row['slots']}")
     if row['verb'] != (row['stage'] == 1 and row['commits'] == 0):
         raise ValueError('Drag instruction disagrees with first commit')
     if ('ride.undo' in controls) != (row['commits'] > 0):
@@ -98,6 +102,8 @@ def inspect(row):
     if moment == 'undo' and (row['commits'] or row['happy']):
         raise ValueError('Undo did not restore the opening state')
     markers = sorted(key for key in controls if key.startswith(MARKER))
+    if any(min(controls[key][2:]) < 22 for key in markers):
+        raise ValueError("INV-87 marker smaller than 22 pt")
     if markers != sorted(row['markers']):
         raise ValueError(f"Missing, stray or duplicate gutter markers {markers} vs {row['markers']}")
     for name in TOOLS:
@@ -191,18 +197,49 @@ def review(path):
     if any(row['markers'] and row['moment'] == 'active' for row in rows) and not any(
             row.get('panned') for row in rows):
         raise ValueError('Missing marker tap and pan')
+    slots = rows[-1]['allSeats']
+    if len(slots) != 48 or any(s['stage'] != i or s['drawn'] != s['slots'] or not s['slots']
+                              or s['hit'] != s['slots'] for i, s in enumerate(slots, 1)):
+        raise ValueError('INV-81 incomplete or incorrect rendered seat inventory')
+    if path.stem == 'iPad':
+        sizes = rows[-1]['splits']
+        if len(sizes) != 3:
+            raise ValueError('INV-87 missing iPad test sizes')
+        for sample in sizes:
+            safe = rect(sample['safe'])
+            play = rect(sample['play'])
+            boxes = sample['buttons']
+            if len(boxes) != 8:
+                raise ValueError('INV-87 missing split-view marker')
+            for i, box in enumerate(boxes):
+                b = rect(box)
+                if min(box[2:]) < 22 or not within(b, safe):
+                    raise ValueError('INV-87 clipped split-view marker')
+                if sample['compact'] and b[3] > play[1] - GAP + EPSILON:
+                    raise ValueError('INV-87 narrow strip missing')
+                if max(b[0]-play[2],play[0]-b[2],b[1]-play[3],play[1]-b[3]) < GAP - EPSILON:
+                    raise ValueError('INV-87 split marker entered the play aperture')
+                for other in boxes[:i] + [sample['note'], sample['ticket'], sample['header']]:
+                    a = rect(other)
+                    if all(min(a[j+2], b[j+2]) - max(a[j], b[j]) > EPSILON for j in range(2)):
+                        raise ValueError('INV-87 split marker covers another control')
+        if not any(s['compact'] for s in sizes):
+            raise ValueError('INV-87 compact route not exercised')
+        print('INV-87 three iPad UIKit widths, 24 clipped target controls')
+    print(f"INV-81 {sum(len(s['slots']) for s in slots)} seat sprites across 48 stops")
     output = path.with_suffix('.csv')
     with output.open('w', newline='', encoding='utf-8') as stream:
         csv_rows = csv.writer(stream, lineterminator="\n")
         csv_rows.writerow(['profile', 'width_pt', 'height_pt', 'venue', 'zoom', 'moment', 'stage',
                            'tick', 'ticket', 'UI_controls', 'minimum_gap_pt', 'overlap_pt2', 'banner_release_ms',
-                           'note_font_pt', 'commits', 'drag_instruction', 'marker_tapped'])
+                           'note_font_pt', 'commits', 'drag_instruction', 'marker_tapped', 'slots', 'drawn', 'lesson_pulses'])
         for key in details:
             w, h, gap, overlap, row = details[key]
             released = details[key[:2] + ('active',)][-1]['elapsed']
             csv_rows.writerow([path.stem, w, h, *key, row['stage'], row['tick'], row['count'],
                                ' '.join(sorted(row['controls'])), round(gap, 3), overlap, round(1000*released),
-                               row.get('pointSize', ''), row['commits'], row['verb'], row.get('panned', False)])
+                               row.get('pointSize', ''), row['commits'], row['verb'], row.get('panned', False),
+                               len(row['slots']), len(row['drawn']), row['pulses']])
     print(f"{path.stem}: {w}×{h}pt. INV-57 54/54 frames. Minimum gap "
           f"{min(detail[2] for detail in details.values()):.2f}pt. INV-59 18/18 entry releases. "
           f"Note sizes {fonts}pt. VoiceOver action and undo verified.")

@@ -455,7 +455,6 @@
     "tall",
     "speakers"
   ],
-  "reserved": [],
   "cast": [
     0,
     1,
@@ -483,7 +482,7 @@
       "clearSightline!"
     ],
     [
-      "parent!"
+      "near(dog)!"
     ],
     [
       "company!"

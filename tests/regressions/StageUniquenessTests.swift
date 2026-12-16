@@ -17,7 +17,7 @@ final class StageUniquenessTests: XCTestCase {
                     String(describing: rule.preference) + (rule.need ? "!" : "")
                 }.sorted().joined(separator: ",")
             }
-            let empty = stage.reserved.contains(i) ? "reserved" : "empty"
+            let empty = "empty"
             return seat.side.rawValue + "|" + (occupant ?? empty)
         }
         var signature = labels.sorted()
@@ -49,7 +49,7 @@ final class StageUniquenessTests: XCTestCase {
         let concert = try XCTUnwrap(files.first { $0.lastPathComponent == "41.json" })
         let source = try StageFixtures.object(Data(contentsOf: theater))
         var copy = try StageFixtures.object(Data(contentsOf: concert))
-        for field in ["graph", "initial", "rules", "today", "cast", "reserved", "events"] {
+        for field in ["graph", "initial", "rules", "today", "cast", "events"] {
             copy[field] = source[field]
         }
         copy["timeline"] = source["timeline"]
@@ -67,7 +67,8 @@ final class DailySeatTests: XCTestCase {
         XCTAssertTrue(policy.offers(day: 5000, today: 5000))
         XCTAssertFalse(policy.offers(day: -1, today: 5000))
         XCTAssertFalse(policy.offers(day: 5001, today: 5000))
-        XCTAssertFalse(EngagementPolicy().offers(day: 0, today: 0))
+        XCTAssertTrue(EngagementPolicy().offers(day: 0, today: 0))
+        XCTAssertFalse(EngagementPolicy(dailySeat: false).offers(day: 0, today: 0))
         let encoded = try JSONEncoder().encode(policy)
         let keys = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Bool])
         XCTAssertEqual(keys, ["dailySeat": true])
@@ -121,6 +122,43 @@ final class DailySeatTests: XCTestCase {
         XCTAssertTrue(reachedMenu && observedGate)
     }
 
+    func testINV86FamiliesAndLessons() throws {
+        for model in DailySeat.Model.allCases {
+            let generator = try DailySeat(model: model)
+            var families = Set<DailyFamily>()
+            var pars = Set<Int>()
+            for day in 0..<30 {
+                let puzzle = try generator.generate(date: day)
+                let room = State(stage: puzzle.stage)
+                families.insert(puzzle.family)
+                pars.insert(puzzle.solution.count)
+                XCTAssertEqual(puzzle.stage.storyBeat, puzzle.family.clue)
+                XCTAssertEqual(puzzle.family, generator.family(date: day))
+                let seekers = room.stage.cast.filter {
+                    room.rules($0).contains { rule in
+                        switch rule.preference {
+                        case .openView, .scenery: return true
+                        default: return false
+                        }
+                    }
+                }
+                XCTAssertEqual(seekers.count, 2)
+                let focus = seekers.flatMap { room.rules($0) }.map(\.preference)
+                XCTAssertTrue(focus.contains(where: puzzle.family.teaches))
+                let novel = focus.filter {
+                    switch $0 {
+                    case .openView, .scenery: return false
+                    default: return true
+                    }
+                }
+                XCTAssertTrue(novel.allSatisfy(puzzle.family.teaches))
+            }
+            XCTAssertEqual(families.count, model == .four ? 4 : 6)
+            XCTAssertEqual(pars, Set(6...12))
+            print("S-H \(model) solved 30/30 opening dates, \(families.count) families.")
+        }
+    }
+
     func testDailyValidity() throws {
         let environment = ProcessInfo.processInfo.environment
         let requested = Int(environment["DAILY_DAYS"] ?? "") ?? 0
@@ -128,12 +166,26 @@ final class DailySeatTests: XCTestCase {
         let generator = try DailySeat()
         var seen = Set<[String]>()
         var visited = Set<Venue>()
+        var pars = Set<Int>()
+        var families = [DailyFamily]()
+        var counts = [DailyFamily: Int]()
         for source in try StageCatalog.load() {
             seen.insert(StageUniquenessTests.signature(source))
         }
         for date in 0..<days {
             let daily = try generator.generate(date: date)
             let stage = daily.stage
+            let family = daily.family
+            families.append(family)
+            counts[family, default: 0] += 1
+            if date >= 365 { counts[families[date - 365], default: 0] -= 1 }
+            if date >= 364 { XCTAssertLessThanOrEqual(counts.values.max() ?? 0, 127) }
+            if date >= 4 { XCTAssertGreaterThanOrEqual(Set(families.suffix(5)).count, 3) }
+            XCTAssertFalse(stage.events.contains { $0.change.isTransit })
+            XCTAssertEqual(family, generator.family(date: date))
+            XCTAssertTrue(stage.profiles.flatMap { $0 }.contains { family.teaches($0.preference) })
+            XCTAssertLessThanOrEqual(stage.storyBeat.split(separator: " ").count, 8)
+            pars.insert(stage.lanterns.moves)
             XCTAssertEqual(stage.fingerprint, try generator.generate(date: date).stage.fingerprint)
             XCTAssertTrue(seen.insert(StageUniquenessTests.signature(stage)).inserted, "date \(date)")
             XCTAssertTrue((6...12).contains(stage.lanterns.moves))
@@ -145,13 +197,61 @@ final class DailySeatTests: XCTestCase {
                 room.advance([command.event])
                 for _ in 0..<room.tuning.animTicks { room.advance() }
                 XCTAssertTrue(room.violations().isEmpty)
-                if room.metrics.committed.isMultiple(of: 2) { XCTAssertTrue(room.happy, "date \(date)") }
+                if (stage.lanterns.moves - room.metrics.committed).isMultiple(of: 2) { XCTAssertTrue(room.happy, "date \(date)") }
             }
             XCTAssertEqual(room.metrics.committed, daily.solution.count)
             XCTAssertTrue(room.happy)
             XCTAssertGreaterThanOrEqual(room.tick, stage.lastWaveTick)
         }
         XCTAssertEqual(visited, Set(Venue.allCases))
-        print("INV-73 checked \(days) UTC dates twice. Unique INV-33 signatures and guarded solutions.")
+        XCTAssertEqual(pars, Set(6...12))
+        XCTAssertGreaterThanOrEqual(Set(families).count, 4)
+        print("INV-73/86/91 checked \(days) UTC dates twice. \(Set(families).count) families, pars \(pars.sorted()).")
+    }
+}
+
+final class StickerAlbumTests: XCTestCase {
+    func testINV96PermanentAlbum() throws {
+        var album = StickerAlbum()
+        let bus = try XCTUnwrap(StageCatalog.load().first)
+        let stage = try DailySeat().generate(date: 0)
+        let room = State(stage: bus)
+        XCTAssertFalse(album.acceptChain(2, in: room))
+        XCTAssertFalse(album.acceptGold(stage.stage))
+        XCTAssertTrue(album.acceptGold(bus))
+        XCTAssertFalse(album.acceptGold(bus))
+        XCTAssertEqual(album.collectedStops(.bus), [bus.id])
+        XCTAssertFalse(album.acceptFamily(stage.family, in: State(stage: stage.stage)))
+        var daily = State(stage: stage.stage)
+        for move in stage.solution {
+            while daily.tick + 1 < move.tick { daily.advance() }
+            daily.advance([move.event])
+            for _ in 0..<daily.tuning.animTicks { daily.advance() }
+        }
+        XCTAssertTrue(album.acceptFamily(stage.family, in: daily))
+        XCTAssertFalse(album.acceptFamily(stage.family, in: daily))
+        XCTAssertFalse(album.acceptChain(2, in: daily))
+        XCTAssertTrue(album.acceptChain(3, in: daily))
+        XCTAssertFalse(album.acceptChain(3, in: daily))
+        XCTAssertEqual(album.awards.count, 3)
+        let data = try PropertyListEncoder().encode(album)
+        let saved = try PropertyListDecoder().decode(StickerAlbum.self, from: data)
+        XCTAssertTrue(saved.awards.allSatisfy { !$0.route.isEmpty })
+        XCTAssertEqual(saved.awards, album.awards)
+    }
+
+    func testINV99PreviousAlbumSurvives() throws {
+        let legacy: [String: Any] = [
+            "moments": [["rider": 0, "venue": "bus", "stop": "A Place Together", "seat": 2]],
+            "postcards": ["bus"],
+            "stickers": ["company": ["name": "A neighbour", "icon": Data([10, 20])]],
+        ]
+        let bytes = try PropertyListSerialization.data(
+            fromPropertyList: legacy, format: .binary, options: 0)
+        let saved = try PropertyListDecoder().decode(StickerAlbum.self, from: bytes)
+        XCTAssertEqual(saved.firstRider, .cat)
+        XCTAssertEqual(saved.postcardVenues, [.bus])
+        XCTAssertEqual(saved.stickerData("company"), Data([10, 20]))
+        XCTAssertTrue(saved.awards.isEmpty)
     }
 }

@@ -1,4 +1,4 @@
-# Preference Seat Swarm
+# Seat Swarm
 
 Start with `core/Types.swift`, `tests/properties/` and `tuning/default.json`.
 

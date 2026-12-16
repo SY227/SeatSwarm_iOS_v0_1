@@ -277,30 +277,13 @@
         ]
       },
       {
-        "x": 480,
-        "y": 1050,
-        "row": 2,
-        "column": 0,
-        "group": 8,
-        "neighbors": [
-          9
-        ],
-        "front": 4,
-        "across": null,
-        "side": "right",
-        "tags": [
-          "window"
-        ]
-      },
-      {
         "x": 756,
         "y": 1050,
         "row": 2,
         "column": 1,
         "group": 8,
         "neighbors": [
-          8,
-          10
+          9
         ],
         "front": 5,
         "across": null,
@@ -316,8 +299,8 @@
         "column": 2,
         "group": 8,
         "neighbors": [
-          9,
-          11
+          8,
+          10
         ],
         "front": 6,
         "across": null,
@@ -333,7 +316,7 @@
         "column": 3,
         "group": 8,
         "neighbors": [
-          10
+          9
         ],
         "front": 7,
         "across": null,
@@ -351,7 +334,6 @@
     1,
     null,
     7,
-    null,
     null,
     null,
     2,
@@ -445,9 +427,6 @@
     "tall",
     "speakers",
     "stops"
-  ],
-  "reserved": [
-    8
   ],
   "cast": [
     0,

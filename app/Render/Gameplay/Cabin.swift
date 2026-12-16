@@ -1,5 +1,6 @@
 import SpriteKit
 import UIKit
+import os.signpost
 
 struct Lift {
     let rider: Species
@@ -49,7 +50,15 @@ final class Cabin {
     private var flecks = [SKSpriteNode]()
     private var nextFleck = 0
     private var pools = [SKSpriteNode]()
-    private var locks = [SKSpriteNode]()
+    private var dust = [SKSpriteNode]()
+    private var depressed = [Species: CGFloat]()
+    private var rising = [Species: CGFloat]()
+    private var liftTime: CGFloat?
+    private var resolveStart: CGFloat?
+    private var now: CGFloat = 0
+    private var lean: CGFloat = 0
+    private var priorX: CGFloat?
+
     private var footfalls = [Species: CGPoint]()
     private var momentum = [Species: CGVector]()
     private var landing = [Species: Int]()
@@ -57,7 +66,7 @@ final class Cabin {
     private var warmth: CGFloat = 0
     private let air = Air()
     private var glow: SKSpriteNode!
-    private var reserve: SKSpriteNode!
+    private var doorLight: SKSpriteNode!
     private var ribbon: [SKSpriteNode] = []
     private var endTick: CGFloat = 0
     private var shown = false
@@ -71,12 +80,17 @@ final class Cabin {
         glow = root.sprite(Art.light, Art.gold, 2160, 1210, 60)
         glow.position = Art.planCenter
         glow.blendMode = .add
-        reserve = root.sprite(Art.light, Art.cream, 220, 510, 2)
-        reserve.position = Art.door
-        reserve.blendMode = .add
+        doorLight = root.sprite(Art.light, Art.cream, 220, 510, 2)
+        doorLight.position = Art.door
+        doorLight.blendMode = .add
         air.install(in: sky)
         feel.install(in: root)
         signs.install(in: root)
+        for _ in 0..<4 {
+            let puff = root.sprite(Art.light, Art.cream, 68, 42, 8)
+            puff.alpha = 0
+            dust.append(puff)
+        }
         for _ in 0..<42 {
             let fleck = root.sprite(Art.star, Art.gold, 30, 30, 51)
             fleck.alpha = 0
@@ -90,6 +104,8 @@ final class Cabin {
     // Geometry is built once on stage entry. No per-frame texture generation.
     private func configure(_ bus: State) {
         guard plan != bus.stage.id else { return }
+        os_signpost(.begin, log: Art.trace, name: "Texture prewarm")
+        defer { os_signpost(.end, log: Art.trace, name: "Texture prewarm") }
         plan = bus.stage.id
         scenery.removeAllChildren()
         backdrop.removeAllChildren()
@@ -103,10 +119,9 @@ final class Cabin {
         } else {
             door = Art.door
         }
-        reserve.position = door
-        for node in pools + locks { node.removeFromParent() }
+        doorLight.position = door
+        for node in pools { node.removeFromParent() }
         pools.removeAll()
-        locks.removeAll()
         let graph = bus.graph
         // No row interpolation. Collision, cloth, floor and face anchors all
         // start from the same authored center and the same inverted Y axis.
@@ -114,7 +129,8 @@ final class Cabin {
             CGPoint(x: CGFloat(seat.x), y: Art.planSize.height - CGFloat(seat.y))
         }
         cushions = centers.map { $0.adding(0, -112) }
-        for seat in graph.ids {
+        for slot in bus.venueLayout.slots {
+            let seat = slot.id
             let point = head(seat).adding(0, -74)
             let scale = pitch / 306
             world?.seat(graph[seat], at: point, scale: scale)
@@ -122,9 +138,6 @@ final class Cabin {
             pool.position = point.adding(0, 64)
             pool.blendMode = .add
             pools.append(pool)
-            let sprig = root.sprite(Art.feather, Art.gold, 86 * scale, 54 * scale, 2)
-            sprig.position = point.adding(0, 8)
-            locks.append(sprig)
         }
     }
     func layout(_ size: CGSize) {
@@ -133,6 +146,13 @@ final class Cabin {
     func reset() {
         landing.removeAll(); momentum.removeAll(); footfalls.removeAll()
         former.removeAll()
+        depressed.removeAll()
+        rising.removeAll()
+        liftTime = nil
+        priorX = nil
+        resolveStart = nil
+        signs.graceUntil = 0
+        for node in dust { node.removeAllActions(); node.alpha = 0 }
         camera.reset()
         peekRider = nil; hint = nil
         endTick = 0; warmth = 0; shown = false
@@ -187,7 +207,49 @@ final class Cabin {
         landing[m.mover] = tick
         if let who = m.displaced { landing[who] = tick }
         momentum[m.mover] = nil; footfalls[m.mover] = nil
-        if !reduced { burst(at: feet(m.to).adding(0, 74), celebrate: false) }
+        if !reduced && BuildOptions.juice {
+            world?.dip(m.to)
+            if m.displaced != nil { world?.dip(m.from) }
+            for (index, puff) in dust.enumerated() {
+                let side: CGFloat = index.isMultiple(of: 2) ? -1 : 1
+                let p = feet(m.to).adding(0, 40)
+                puff.position = p.adding(side * CGFloat(29 + index * 7), 0)
+                puff.alpha = 0.74
+                puff.run(.group([.moveBy(x: side * 46, y: 28, duration: 2.0 / 60),
+                                .fadeOut(withDuration: 2.0 / 60)]), withKey: "dust")
+            }
+        }
+    }
+
+    func grumble(_ who: Species) { depressed[who] = now }
+    func resolve() { resolveStart = now }
+    func wave(_ riders: [Species], delay: CGFloat = 0) {
+        for (i, who) in riders.enumerated() {
+            rising[who] = now + delay + CGFloat(i) * 0.09
+        }
+    }
+    func skipCelebration() {
+        resolveStart = nil
+        rising.removeAll()
+        for node in flecks { node.removeAllActions(); node.alpha = 0 }
+    }
+    func sweep(_ riders: [Species], _ room: State) {
+        let points = riders.compactMap { room.seating.seat(of: $0) }.map(head)
+        guard let first = points.first, let last = points.last else { return }
+        for i in 0..<12 {
+            let fleck = flecks[nextFleck]
+            nextFleck = (nextFleck + 1) % flecks.count
+            fleck.removeAllActions()
+            let f = CGFloat(i) / 11
+            fleck.position = first.mixed(last, f).adding(0, sin(f * .pi) * 104)
+            fleck.texture = Art.star
+            fleck.size = CGSize(width: 36, height: 36)
+            fleck.color = i.isMultiple(of: 2) ? Art.coral : Art.gold
+            fleck.setScale(1)
+            fleck.alpha = 0
+            fleck.run(.sequence([.wait(forDuration: Double(f) * 0.31), .fadeIn(withDuration: 0.05),
+                                  .group([.moveBy(x: 0, y: 54, duration: 0.25), .fadeOut(withDuration: 0.25)])]))
+        }
     }
     func burst(at point: CGPoint, celebrate: Bool) {
         for n in 0..<(celebrate ? 14 : 7) {
@@ -217,6 +279,17 @@ final class Cabin {
     }
     func draw(_ bus: State, lift: Lift?, focus: Species?, time: CGFloat, idle: Int, reduced: Bool) {
         configure(bus)
+        now = time
+        if let hand = lift {
+            if liftTime == nil { liftTime = time }
+            let delta = hand.position.x - (priorX ?? hand.position.x)
+            if abs(delta) > 0.5 { lean = delta > 0 ? -.pi / 30 : .pi / 30 }
+            priorX = hand.position.x
+        } else {
+            liftTime = nil
+            priorX = nil
+            lean = 0
+        }
         let daylight = WindowLight(bus)
         let aim = lift.flatMap { hand -> CGPoint? in
             guard let seat = bus.seating.seat(of: hand.rider) else { return nil }
@@ -240,14 +313,12 @@ final class Cabin {
         }
         for id in bus.graph.ids {
             let pool = pools[id.raw]
-            let locked = bus.seating.locked(id)
-            locks[id.raw].isHidden = !locked
             var light: CGFloat = 0
-            if let who = chosen, bus.canMove(who, to: id) {
+            if let who = chosen, bus.seating.seat(of: who) != id {
                 light = hover == id ? 1 : 0.36
                 pool.color = hover == id ? Art.gold : Art.cream
             }
-            pool.alpha = locked ? 0 : light
+            pool.alpha = light
         }
         for p in passengers {
             let who = p.who
@@ -346,17 +417,39 @@ final class Cabin {
                 foot = lift.position
                 depth = 47
                 grow = reduced ? 1 : 1.11
-                rotation = reduced ? 0 : 0.035 * sin(t * 5)
+                rotation = reduced ? 0 : lean
+                if BuildOptions.juice, !reduced, let liftTime {
+                    let progress = min(1, (time - liftTime) / 0.08)
+                    height *= 1 - 0.08 * sin(progress * .pi)
+                }
             } else {
                 momentum[who] = nil
                 footfalls[who] = nil
                 if let landed = landing[who] {
                     let age = CGFloat(bus.tick - landed)
-                    if age < 18 && !reduced { grow -= 0.047 * sin(age * 0.42) * exp(-age * 0.13) }
+                    if !reduced && BuildOptions.juice {
+                        let f = min(1, age / (0.12 * CGFloat(Ride.hz)))
+                        foot.y += 16 * sin(f * .pi)
+                        height *= 1 - 0.08 * sin(f * .pi * 2)
+                    }
+                }
+                if !reduced, let start = depressed[who] {
+                    let f = min(1, max(0, (time - start) / 0.44))
+                    height *= 1 - 0.09 * sin(f * .pi)
+                    rotation -= 0.07 * sin(f * .pi)
+                }
+                if !reduced, let start = rising[who] {
+                    let f = min(1, max(0, (time - start) / 0.45))
+                    foot.y += 49 * sin(f * .pi)
+                }
+                if !reduced, let start = resolveStart {
+                    let f = min(1, max(0, (time - start) / 1.2))
+                    foot.y += 22 * sin(f * .pi) * (1 - f)
+                    grow *= 1 + 0.045 * sin(f * .pi)
                 }
                 if chosen == who && !reduced { foot.y += 3 + pulse * 3 }
             }
-            if let before = prior, before == .waiting { p.body.position = door; p.arrival = time }
+            if let before = prior, before == .waiting || before == .departed { p.body.position = door; p.arrival = time }
             if let start = p.arrival {
                 let f = min(1, (time - start) / 0.64)
                 if f == 1 || reduced || hand || swap != nil {
@@ -387,8 +480,9 @@ final class Cabin {
         shown = true
         warmth += ((bus.happy ? 1 : 0) - warmth) * 0.04
         if bus.ended { endTick = min(1, endTick + 0.01) }
-        glow.alpha = 0.02 + warmth * 0.09 + endTick * 0.28
-        reserve.alpha = bus.warning?.isTransit == true ? 0.32 + 0.22 * pulse : 0
+        let resolve = resolveStart.map { sin(min(1, max(0, (time - $0) / 1.2)) * CGFloat.pi) } ?? 0
+        glow.alpha = 0.02 + warmth * 0.09 + endTick * 0.28 + 0.16 * resolve
+        doorLight.alpha = bus.warning?.isTransit == true ? 0.32 + 0.22 * pulse : 0
         for (n, fleck) in ribbon.enumerated() {
             guard let lift, let seat = lift.target, preview != nil else { fleck.isHidden = true; continue }
             let f = (CGFloat(n) + (t * 4).truncatingRemainder(dividingBy: 1)) / CGFloat(ribbon.count)
@@ -402,6 +496,7 @@ final class Cabin {
         feel.draw(
             bus, cabin: self, preview: preview, lift: lift, focus: focus, idle: idle, time: time,
             reduced: reduced)
+        if BuildOptions.surprises { storyVisit(bus, reduced: reduced) }
         signs.draw(bus, cabin: self, lift: lift, focus: focus, time: time, reduced: reduced)
     }
 }
@@ -455,7 +550,7 @@ extension Cabin {
     /// of the offline model. At overview every target must clear the insets.
     func verifyGeometry(bus: State) -> Bool {
         guard ready, let scene = root.scene, let view = scene.view, scene.camera != nil,
-            bus.graph.count == cushions.count, shellAlpha <= 0.2
+            bus.graph.count == cushions.count, world?.seatCount == bus.venueLayout.slots.count, shellAlpha <= 0.2
         else { return false }
         let safe = view.bounds.inset(by: view.safeAreaInsets)
         let overview = abs(zoom - 1) < 0.001

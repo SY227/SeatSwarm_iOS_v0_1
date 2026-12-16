@@ -62,15 +62,11 @@ final class GraphTests: XCTestCase {
                 }
             }
             let start = State(stage: stage)
-            for index in stage.reserved {
-                XCTAssertTrue(graph.contains(SeatID(index)), label)
-                XCTAssertTrue(start.seating.locked(SeatID(index)), label)
-                XCTAssertNil(start.seating.occupant(SeatID(index)), label)
-            }
+            XCTAssertEqual(graph.ids, stage.venueLayout.slots.map(\.id))
             for rider in stage.cast where start.rules(rider).contains(where: { $0.preference == .window }) {
                 XCTAssertTrue(
                     graph.ids.contains { id in
-                        !start.seating.locked(id) && graph[id].side != .none
+                        graph[id].side != .none
                     }, "No available window for \(rider) in " + label)
             }
         }
@@ -110,7 +106,6 @@ extension GraphTests {
         var raw = try StageFixtures.object(data)
         let cast = try XCTUnwrap(raw["cast"] as? [Int])
         raw["graph"] = ["seats": seats]
-        raw["reserved"] = [Int]()
         raw["events"] = [[String: Any]]()
         raw["timeline"] = [
             ["at": 0, "scenery": "nature", "side": "both", "light": 80],

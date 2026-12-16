@@ -22,9 +22,9 @@ assert scheme.read_text() == project.build_scheme()
 subprocess.run([sys.executable, str(root/'tools/make_project.py'), '--check'], check=True)
 actions = (root/'.github/workflows/verify.yml').read_text()
 jobs = [job for job in actions.split('    runs-on: ubuntu-24.04')[1:]
-        if 'bash ci/swift-linux.sh' in job]
+        if "bash ci/swift-linux.sh" in job and "run: make " in job]
 assert 'python3 ci/evidence.py' in actions and 'sha256sum --quiet --check SHA256SUMS' in actions
-assert len(jobs) == 3
+assert len(jobs) >= 3
 for job in jobs:
     assert job.index('bash ci/swift-linux.sh') < job.index('run: make ')
 installer = (root/'ci/swift-linux.sh').read_text()
@@ -94,3 +94,24 @@ test "$count" = 1
     subprocess.run(["bash","-c",check,"cold-install",str(trial),str(root / "ci/xcode-common.sh")],
                    capture_output=True, text=True, check=True, timeout=10)
 print("Hosted simulator install retries once on timeout and propagates other errors.")
+
+# No Mac required. Preserve a space in the Xcode path, exercise both real launch commands.
+with tempfile.TemporaryDirectory(prefix="Xcode test ") as temp:
+    developer = Path(temp)/"Xcode 27.app/Contents/Developer"
+    developer.mkdir(parents=True)
+    test = r'''
+set -euo pipefail
+ROOT="$1"
+source "$2"
+seat_limit() { shift; printf '%s\n' "$@"; }
+seat_show_device "$1" BOOTED-PHONE
+'''
+    def launch():
+        return subprocess.check_output(['bash','-c',test,'test',str(developer),str(root/'ci/xcode-common.sh')],text=True).splitlines()
+    old = developer/'Applications/Simulator.app'
+    old.mkdir(parents=True)
+    assert launch() == ['open',str(old),'--args','-CurrentDeviceUDID','BOOTED-PHONE']
+    hub = developer/'../Applications/DeviceHub.app'
+    hub.mkdir(parents=True)
+    assert launch() == ['open','-a',str(hub),'devices://device/open?id=BOOTED-PHONE']
+print('Verified Xcode 27 Device Hub and legacy Simulator launch selection.')

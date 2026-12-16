@@ -95,6 +95,15 @@ public struct Journey {
         return id > 0 && id <= current
     }
 
+    private var firstHappyTick: Int?
+
+    /// A transient observation belongs to one stop, including on replay.
+    /// Never put the current result or an in-progress clock in a journey save.
+    public mutating func recordFirstHappy(_ tick: Int?) {
+        guard case .stage = screen else { return }
+        firstHappyTick = tick
+    }
+
     private mutating func finish(_ id: Int, happy: Int, elapsed: Int, swaps: Int) -> Bool {
         guard let stage = stages.first(where: { $0.id == id }),
             elapsed > 0, elapsed <= stage.duration, (0...elapsed).contains(happy), swaps >= 0
@@ -107,6 +116,19 @@ public struct Journey {
         } else {
             lastAward = happy * 100 >= elapsed * target.silver ? 2 : 1
         }
+        // The percentage score above handles old .finish records that predate
+        // first-happy telemetry. New runs also record the first solved board.
+        if let first = firstHappyTick, let bar = target.bar {
+            guard (0...elapsed).contains(first), happy > 0 else { return false }
+            #if SW_G_A
+                lastAward = LanternBar.stretched(happy: happy, elapsed: elapsed, target: target)
+            #elseif SW_G_B
+                lastAward = LanternBar.byMoves(swaps: swaps, target: target)
+            #else
+                lastAward = bar.award(firstHappy: first)
+            #endif
+        }
+        firstHappyTick = nil
         awards?[id] = max(best, lastAward)
         if best > 0 {
             screen = .map
@@ -135,6 +157,12 @@ public struct Journey {
     public mutating func send(_ event: FlowEvent) -> Bool {
         if awards != nil {
             switch (screen, event) {
+            case (.opening, .back), (.menu, .back):
+                screen = .menu
+                return true
+            case (.transition, .back):
+                screen = .map
+                return true
             case (.opening, .skip), (.opening, .elapsed):
                 if !hasSave && unlocked(current) {
                     screen = .stage(current)
@@ -159,7 +187,12 @@ public struct Journey {
             case (.opening, .change(let options)), (.stage, .change(let options)):
                 preferences = options
                 return true
+            case (.stage, .back):
+                firstHappyTick = nil
+                screen = .map
+                return true
             case (.stage, .showMap), (.transition, .showMap), (.ending, .showMap), (.map, .showMap):
+                firstHappyTick = nil
                 screen = .map
                 return true
             case (.stage(let id), .finish(let happy, let elapsed, let swaps)):

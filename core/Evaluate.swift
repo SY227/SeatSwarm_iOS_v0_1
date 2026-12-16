@@ -29,6 +29,7 @@ extension Rule {
         case "alone": kind = .alone
         case "parent": kind = .near(.parentDuck)
         case "child": kind = .near(.duckling)
+        case "near(dog)": kind = .near(.dog)
         case "company": kind = .company
         case "quiet": kind = .quiet
         case "sheltered": kind = .sheltered

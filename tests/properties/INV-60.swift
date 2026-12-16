@@ -43,7 +43,7 @@ final class RampTests: XCTestCase {
         phases.append(next)
         raw["timeline"] = phases
         raw["duration"] = 120 * Ride.hz
-        var targets = try XCTUnwrap(raw["lanterns"] as? [String: Int])
+        var targets = try XCTUnwrap(raw["lanterns"] as? [String: Any])
         targets["moves"] = 8
         raw["lanterns"] = targets
         let bytes = try StageFixtures.bytes(raw)

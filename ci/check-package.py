@@ -18,8 +18,8 @@ project = root / "SeatSwarm.xcodeproj"
 pbx = (project / "project.pbxproj").read_text()
 scheme = xml.parse(project / "xcshareddata/xcschemes/SeatSwarm.xcscheme")
 assert all(r.get("BlueprintIdentifier") in pbx for r in scheme.iter("BuildableReference"))
-assert pbx.count('CURRENT_PROJECT_VERSION = "5";') == 2
-assert pbx.count('MARKETING_VERSION = "0.5.0";') == 2
+assert pbx.count('CURRENT_PROJECT_VERSION = "6";') == 2
+assert pbx.count('MARKETING_VERSION = "0.6.0";') == 2
 
 
 def phase_members(phase):

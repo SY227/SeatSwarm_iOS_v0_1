@@ -31,11 +31,13 @@ final class ReadingPreviewTests: XCTestCase {
         let corpus = try JSONDecoder().decode(Corpus.self, from: Data(contentsOf: path))
         XCTAssertEqual(corpus.baseline, "32f746d")
         XCTAssertEqual(corpus.samples.count, 145)
-        let rooms = try StageCatalog.load()
+        let archive = StageFixtures.root.appendingPathComponent("replays/seeds/routes-v05.json")
+        let rooms = try StageCatalog.archiveV5(at: archive)
         var last = 0, drift = 0, oldMismatches = 0
         for example in corpus.samples {
-            let stage = try XCTUnwrap(rooms.first { $0.id == example.stage })
+            let (stage, mask) = try XCTUnwrap(rooms[example.stage])
             var room = State(stage: stage, seed: example.seed, commitGuard: example.guardOn)
+            room.archived = ReplayRules(guarded: example.guardOn, mask: mask)
             room.waitTicks(example.tick)
             let seat = SeatID(example.seat)
             let before = try XCTUnwrap(room.projected(example.rider, to: seat))

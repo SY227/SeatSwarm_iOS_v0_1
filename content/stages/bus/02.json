@@ -3,7 +3,7 @@
   "venue": "bus",
   "title": "The Orchard Road",
   "storyBeat": "Dog needs a little space from Skunk.",
-  "duration": 1800,
+  "duration": 3600,
   "target": 80,
   "graph": {
     "layout": {
@@ -322,7 +322,6 @@
     }
   ],
   "twists": [],
-  "reserved": [],
   "cast": [
     0,
     1,

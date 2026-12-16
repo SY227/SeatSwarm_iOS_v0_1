@@ -30,6 +30,8 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
     private var showingResult = false
     private var storeGate = false
     private var continueRide = false
+    private var discard = DiscardConfirmation()
+    private var crossingBack: UIButton?
     private let store = PassStore()
     private let radio = RideTicket("Sound settings", symbol: "radio.fill", id: "journey.radio")
     let ticket = RideTicket("Pause journey", symbol: "pause.fill", id: "journey.pause")
@@ -93,6 +95,11 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             if self.game.entryHeld { self.dismissEntry() }
             self.game.requestHint()
         }
+        game.onWorse = { [weak self] _ in self?.note.showWorse() }
+        game.onChain = { [weak self] count in
+            guard let self, !self.tour, self.journal.albumEnabled else { return }
+            self.journal.recordChain(count, in: self.game.bus)
+        }
         game.onReading = { [weak self] reading, reduced in
             guard let self, self.inRoom else { return }
             os_signpost(.begin, log: self.clocks, name: "Rule note")
@@ -105,6 +112,10 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             self.completionTicket.update(reading, reduced: reduced)
             os_signpost(.end, log: self.clocks, name: "Ticket")
             if !self.tour && self.journal.enabled { self.journal.observe(self.game.bus) }
+            if self.storyFlow && !self.tour && self.daily == nil && BuildOptions.story {
+                let speakers = StoryLedger.observe(self.game.bus)
+                if !speakers.isEmpty { self.game.vignette(speakers) }
+            }
         }
         completionTicket.onStamp = { [weak self] in self?.game.sound.cue("stamp") }
         #if DEBUG
@@ -124,7 +135,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         guard view.bounds.height > 0, view.bounds.width > 0 else { return }
-        guard view.bounds.width > view.bounds.height else {
+        guard view.bounds.width > view.bounds.height || (traitCollection.userInterfaceIdiom == .pad && view.bounds.width >= 320) else {
             if rotate == nil {
                 let page = RideCard(frame: view.bounds)
                 page.backgroundColor = RideCard.ink
@@ -140,6 +151,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         }
         let safe = view.bounds.inset(by: view.safeAreaInsets)
         ticket.frame = CGRect(x: safe.minX + 6, y: safe.minY + 3, width: 58, height: 48)
+        crossingBack?.frame = ticket.frame
         hurry.frame = CGRect(x: safe.maxX - 64, y: safe.minY + 3, width: 58, height: 48)
         radio.frame = hurry.frame.offsetBy(dx: -62, dy: 0)
         if inRoom { placeInMargins() }
@@ -153,7 +165,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         launched = true
         game.size = view.bounds.size
         if tour { beginTour(); return }
-        let direct = ["-classic", "-demo", "-replayLast", "-stage", "-qaReplay", "-noStory"]
+        let direct = ["-classic", "-demo", "-replayLast", "-stage", "-qaReplay", "-directRide"]
         #if DEBUG
             storyFlow = !direct.contains(where: arguments.contains) && !stages.isEmpty
         #else
@@ -179,14 +191,38 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
     }
     private func saveJourney() {
         guard !tour else { return }
+        os_signpost(.begin, log: clocks, name: "Journey write")
+        defer { os_signpost(.end, log: clocks, name: "Journey write") }
         do {
             try journey.encoded().write(to: progressFile, options: .atomic)
         } catch {
             print("Could not save journey", error)
         }
     }
-    private func receive(_ event: FlowEvent) {
+    private func receive(_ event: FlowEvent, replacing: Bool = false) {
         guard !tour else { return }
+        if case .play(let id) = event, !replacing, let saved = RideSession.savedStageID,
+            journey.unlocked(saved), id <= 8 || store.full
+        {
+            let page = RideCard(frame: view.bounds)
+            discard.ask()
+            page.line(saved == id ? "Restart this stop?" : "Replace your paused ride?")
+            page.action("Keep playing", "play.fill", primary: true) { [weak self] in
+                guard let self else { return }
+                self.discard.keep()
+                self.removeCard()
+                self.continueRide = true
+                self.receive(.play(saved), replacing: true)
+            }
+            page.action(saved == id ? "Restart" : "Start selected stop", "arrow.counterclockwise") {
+                [weak self] in
+                guard let self, self.discard.confirm() else { return }
+                self.continueRide = false
+                self.receive(event, replacing: true)
+            }
+            show(page)
+            return
+        }
         var choice = event
         if event == .resume, let saved = RideSession.savedStageID, journey.unlocked(saved) {
             choice = .play(saved)
@@ -260,7 +296,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             frame: view.bounds, page: page, journey: journey, stages: stages, focus: focus)
         overlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         overlay.unlocked = store.full
-        if journal.enabled && page == .menu && !tour {
+        if journal.enabled && page == .menu {
             overlay.daily = { [weak self] in
                 guard let self else { return }
                 self.journal.present(from: self) { [weak self] route in
@@ -285,6 +321,9 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
     }
     func presentPage(_ page: AppScreen, focus: Int? = nil) {
         let canvas = catalogue
+        discard.keep()
+        crossingBack?.removeFromSuperview()
+        crossingBack = nil
         controls?.removeFromSuperview()
         controls = nil
         dismissEntry()
@@ -318,7 +357,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             hurry.isHidden = true
             game.size = canvas.bounds.size
             game.reset(
-                seed: 227, guarded: !arguments.contains("-free"), stage: route,
+                seed: 227, guarded: false, stage: route,
                 systemic: !arguments.contains("-visualOnly"))
             let restored = continueRide && game.restorePausedRide()
             continueRide = false
@@ -348,12 +387,28 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             game.sound.story(page, next: destination)
             let scene = Postcard(
                 size: canvas.bounds.size, page: page, next: destination, reduced: reduced, still: tour)
+            scene.lanternsByVenue = Venue.allCases.map { venue in
+                self.stages.filter { $0.venue == venue }.reduce(0) { $0 + self.journey.lanterns(for: $1.id) }
+            }
             scene.onEvent = { [weak self, weak scene] event in
                 guard let self, let scene, self.catalogue.scene === scene else { return }
                 self.receive(event)
             }
             scene.playCue = { [weak self] name in self?.game.sound.cue(name) }
             canvas.presentScene(scene)
+            if case .transition = page {
+                let back = UIButton(type: .system)
+                back.frame = ticket.frame
+                back.accessibilityLabel = "Back to map"
+                back.accessibilityIdentifier = "postcard.back"
+                back.setImage(UIImage(systemName: "chevron.left"), for: .normal)
+                back.tintColor = Art.ivory
+                back.backgroundColor = RideCard.ink.withAlphaComponent(0.92)
+                back.layer.cornerRadius = 19
+                back.addAction(UIAction { [weak self] _ in self?.receive(.back) }, for: .touchUpInside)
+                canvas.addSubview(back)
+                crossingBack = back
+            }
             if [.map, .menu, .settings].contains(page) { addControls(page, focus: focus) }
         }
         setRunning(active)
@@ -400,10 +455,12 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             }
             return
         }
+        journey.recordFirstHappy(game.firstHappyTick)
         guard journey.screen == .stage(id), !showingResult,
             journey.send(
                 .finish(happyTicks: happy, elapsed: game.bus.tick, swaps: game.bus.metrics.committed))
         else { return }
+        if journey.lastAward == 3 && journal.albumEnabled { journal.awardGold(game.bus.stage) }
         saveJourney()
         game.clearCheckpoint()
         let replay = journey.screen == .map
@@ -429,25 +486,23 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         page.lanterns(journey.lastAward)
         page.line("Journey total  ·  \(journey.totalLanterns) / 144", size: 16, detail: true)
         page.festivalGoal()
-        page.line("Tap to continue", size: 14, detail: true)
-        show(page)
-        if tour { return }
-        page.after(3, skippable: true) { [weak self] in
-            guard let self else { return }
-            if replay { self.presentPage(.map, focus: id) } else { self.nextStop() }
+        let ending = id == stages.last?.id
+        let destination = stages.first { $0.id == id + 1 }
+        if !replay || (destination != nil && journey.unlocked(id + 1)) {
+            let icons = ["bus.fill", "cup.and.saucer.fill", "film", "heart.fill", "ferry.fill", "music.note"]
+            let index = destination.flatMap { Venue.allCases.firstIndex(of: $0.venue) } ?? 5
+            page.action(ending ? "See the ending" : "Next stop", icons[index], primary: true) {
+                [weak self] in
+                guard let self, !self.tour else { return }
+                if self.journey.screen == .map {
+                    self.receive(.play(id + 1))
+                } else {
+                    self.presentPage(self.journey.screen)
+                }
+            }
         }
-    }
-    private func nextStop() {
-        let page = RideCard(frame: view.bounds)
-        page.line("Ready to roll?")
-        let next = { [weak self] in
-            guard let self else { return }
-            self.presentPage(self.journey.screen)
-        }
-        page.action("Next stop", "arrow.right", primary: true, work: next)
         page.action("Map", "map") { [weak self] in self?.backToMap() }
         show(page)
-        page.after(4, then: next)
     }
     func checkpoint() {
         guard daily == nil, inRoom, storyFlow, !tour, !game.awaitingAdvance else { return }
@@ -474,10 +529,20 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         page.action("Resume", "play.fill", primary: true) { [weak self] in self?.resumeRide() }
         page.action("Restart stop", "arrow.counterclockwise") { [weak self] in
             guard let self else { return }
-            let id = self.game.bus.stage.id
-            self.game.clearCheckpoint()
-            self.continueRide = false
-            self.presentPage(.stage(id))
+            self.discard.ask()
+            let confirm = RideCard(frame: self.view.bounds)
+            confirm.line("Restart this stop?")
+            confirm.action("Keep playing", "play.fill", primary: true) { [weak self] in
+                self?.resumeRide()
+            }
+            confirm.action("Restart", "arrow.counterclockwise") { [weak self] in
+                guard let self, self.paused, self.discard.confirm() else { return }
+                let id = self.game.bus.stage.id
+                self.game.clearCheckpoint()
+                self.continueRide = false
+                self.presentPage(.stage(id))
+            }
+            self.show(confirm)
         }
         page.action("Map", "map") { [weak self] in self?.backToMap() }
         page.action("Settings", "gearshape") { [weak self] in
@@ -489,6 +554,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         show(page)
     }
     func resumeRide() {
+        discard.keep()
         controls?.removeFromSuperview()
         controls = nil
         removeCard()
@@ -541,6 +607,12 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
     override func accessibilityPerformEscape() -> Bool {
         if storeGate || showingResult { backToMap(); return true }
         if paused { resumeRide(); return true }
+        if discard.pending {
+            discard.keep()
+            removeCard()
+            return true
+        }
+        if case .transition = journey.screen { receive(.back); return true }
         if inRoom { openPause(); return true }
         if journey.screen == .map || journey.screen == .settings { receive(.back); return true }
         return false

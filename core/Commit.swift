@@ -1,18 +1,12 @@
-/// Inverse tables are changed in one transaction. A reserved cushion belongs to a
-/// rider who has stepped off the bus and is unavailable until they reboard.
+/// Every point in the graph is available to the player. Departure removes a
+/// rider from both inverse tables, leaving an ordinary empty slot.
 public struct Seating: Equatable {
     public let graph: SeatGraph
-    private let excluded: [Int]
     private var places: [Species?]
     private var locations: [Location]
-    private var reserved: (Species, SeatID)?
-    public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.places == rhs.places && lhs.excluded == rhs.excluded && lhs.graph == rhs.graph
-            && lhs.locations == rhs.locations && lhs.reserved?.0 == rhs.reserved?.0
-            && lhs.reserved?.1 == rhs.reserved?.1
-    }
+
     init(seed: UInt64, stage: StageDefinition) {
-        graph = stage.graph; excluded = stage.reserved
+        graph = stage.graph
         var layout = stage.initial
         if stage.id == 0 && seed != 227 {
             var rng = RNG(seed: seed)
@@ -38,9 +32,6 @@ public struct Seating: Equatable {
         if case .seated(let seat) = location(who) { return seat }
         return nil
     }
-    public func locked(_ seat: SeatID) -> Bool {
-        !graph.contains(seat) || reserved?.1 == seat || excluded.contains(seat.raw)
-    }
     fileprivate func exchanged(_ move: Move) -> Seating {
         var result = self
         result.places.swapAt(move.from.raw, move.to.raw)
@@ -49,19 +40,30 @@ public struct Seating: Equatable {
         return result
     }
     fileprivate mutating func leave(_ rider: Species) {
-        guard let id = seat(of: rider), reserved == nil else { return }
+        guard let id = seat(of: rider) else { return }
         places[id.raw] = nil
         locations[rider.rawValue] = .departed
-        reserved = (rider, id)
     }
     fileprivate mutating func wait(_ rider: Species) {
-        if reserved?.0 == rider { locations[rider.rawValue] = .waiting }
+        if location(rider) == .departed { locations[rider.rawValue] = .waiting }
     }
-    fileprivate mutating func board(_ rider: Species) {
-        guard let (who, id) = reserved, rider == who else { return }
+    func firstFreeFromDoor() -> SeatID? {
+        func distance(_ id: SeatID) -> Int {
+            let seat = graph[id]
+            if let doors = graph.layout?.doors {
+                return doors.map { $0.distanceSquared(to: seat) }.min() ?? Int.max
+            }
+            let x = seat.x - Ride.door[0], y = seat.y - Ride.door[1]
+            return x * x + y * y
+        }
+        return graph.ids.filter { occupant($0) == nil }.min {
+            (distance($0), $0.raw) < (distance($1), $1.raw)
+        }
+    }
+    fileprivate mutating func board(_ rider: Species, at id: SeatID) {
+        guard seat(of: rider) == nil, occupant(id) == nil else { return }
         places[id.raw] = rider
         locations[rider.rawValue] = .seated(id)
-        reserved = nil
     }
     public var key: UInt64 {
         var v: UInt64 = 0
@@ -70,20 +72,36 @@ public struct Seating: Equatable {
     }
 }
 
+public enum Mood: Equatable { case better, same, worse }
+public typealias Forecast = State
+public enum DropOutcome { case lands(Forecast, Mood) }
+
 extension State {
+    /// The UI supplies a seated rider and a different slot. A stale or
+    /// same-seat query is a neutral identity, never a fabricated exchange.
+    public func drop(_ who: Species, on slot: SeatID) -> DropOutcome {
+        guard let move = Move(who, to: slot, in: seating) else { return .lands(self, .same) }
+        let result = forecast(move)
+        return .lands(result, grade(move, result))
+    }
     public func canMove(_ who: Species, to: SeatID) -> Bool {
-        projected(who, to: to) != nil
+        Move(who, to: to, in: seating) != nil
     }
     public func projected(_ who: Species, to: SeatID) -> State? {
         guard let move = Move(who, to: to, in: seating) else { return nil }
+        return forecast(move)
+    }
+    private func forecast(_ move: Move) -> State {
         var result = self
         result.seating = seating.exchanged(move)
         result.evaluateRoom()
-        if commitGuard {
-            guard result.score >= score, result.satisfaction(who) >= satisfaction(who) else { return nil }
-            if let other = move.displaced, result.satisfaction(other) < satisfaction(other) { return nil }
-        }
         return result
+    }
+    private func grade(_ move: Move, _ result: State) -> Mood {
+        let who = move.mover
+        guard result.score >= score, result.satisfaction(who) >= satisfaction(who) else { return .worse }
+        if let other = move.displaced, result.satisfaction(other) < satisfaction(other) { return .worse }
+        return result.score > score ? .better : .same
     }
     mutating func finish(_ swap: Swap) {
         let m = swap.move
@@ -91,7 +109,10 @@ extension State {
             metrics.cancelled += 1
             return
         }
-        guard let after = projected(m.mover, to: m.to) else { metrics.guardRejected += 1; return }
+        let after = forecast(m)
+        let mood = grade(m, after)
+        if archived?.rejects(mood) == true { metrics.guardRejected += 1; return }
+        lastMoods.append(mood)
         history.append(seating)
         if history.count > 32 { history.removeFirst() }
         seating = after.seating
@@ -129,9 +150,15 @@ extension State {
             let seat = seating.seat(of: who)
             interrupt(who, priority: .system)
             intents.removeAll { $0.who == who || $0.to == seat }
+            archived?.returnSeat = seat
             seating.leave(who)
         case .dogOn, .skunkOn:
-            if warningOnly { seating.wait(who) } else { seating.board(who) }
+            if warningOnly {
+                seating.wait(who)
+            } else if let id = archived?.returnSeat ?? seating.firstFreeFromDoor() {
+                seating.board(who, at: id)
+                archived?.returnSeat = nil
+            }
         default: break
         }
     }

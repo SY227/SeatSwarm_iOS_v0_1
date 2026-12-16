@@ -2,8 +2,10 @@ import Dispatch
 import Foundation
 import SeatCore
 import StageIO
+import SeatPersonas
 
 private let usage = """
+    SeatSwarm --personas
     SeatSwarm [--sessions 100] [--seed 227] [--ticks 18000] [--guard on|off|both]
               [--variants | --variant V1|V2|V3|V4] [--probe] [--strict] [--jobs N]
               [--report swarm/reports/latest.md] [--csv path]
@@ -181,6 +183,11 @@ private func save(_ lines: [String], to path: String) throws {
 }
 
 do {
+    if Array(CommandLine.arguments.dropFirst()) == ["--personas"] {
+        let report = try LanternSurvey.run(seeds: 200)
+        try report.csv.write(toFile: "swarm/reports/lantern-samples.csv", atomically: true, encoding: .utf8)
+        exit(report.pass ? 0 : 1)
+    }
     let o = try Options()
     var report = Report(
         first: o.first, count: o.groupSize, ticks: o.ticks, probe: o.probe, csvRequested: o.csv != nil)

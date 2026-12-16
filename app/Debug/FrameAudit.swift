@@ -9,6 +9,17 @@ private extension CGRect {
 /// rectangle is conservative even if a zoomed vehicle only fills part of it.
 @MainActor
 final class FrameAudit: NSObject {
+    struct Inventory: Encodable {
+        let stage: Int
+        let slots, drawn, hit: [Int]
+    }
+
+    struct Split: Encodable {
+        let compact: Bool
+        let safe, play, note, ticket, header: [CGFloat]
+        let buttons: [[CGFloat]]
+    }
+
     struct Sample: Encodable {
         let venue: String
         let stage: Int
@@ -28,6 +39,8 @@ final class FrameAudit: NSObject {
         let verb: Bool
         let tablet: Bool
         let riderHeight: Int
+        let slots, drawn: [Int]
+        let pulses: Int
         let markers: [String]
         let signs: [[CGFloat]]
         let expectedSigns: Int
@@ -37,6 +50,8 @@ final class FrameAudit: NSObject {
         let controls: [String: [CGFloat]]
         var pointSize: CGFloat?
         var panned: Bool?
+        var allSeats: [Inventory]?
+        var splits: [Split]?
     }
 
     private var gallery = [String: Sample]()
@@ -90,6 +105,26 @@ final class FrameAudit: NSObject {
         return boxes
     }
 
+    /// Require a textured and visible SKSpriteNode, rather than trusting
+    /// the model count. Also hit-test each slot through the real room.
+    func inventory(_ cabin: Cabin, state: State) -> Inventory {
+        var drawn = [Int]()
+        func walk(_ node: SKNode) {
+            guard !node.isHidden && node.alpha > 0 else { return }
+            if let name = node.name, name.hasPrefix("seat.slot."),
+                let sprite = node as? SKSpriteNode, sprite.texture != nil,
+                sprite.size.width > 0, sprite.size.height > 0
+            {
+                drawn.append(Int(name.dropFirst("seat.slot.".count)) ?? -1)
+            }
+            for child in node.children { walk(child) }
+        }
+        walk(cabin.root)
+        let ids = state.venueLayout.slots.map { $0.id }
+        let hit = ids.map { cabin.hit(cabin.head($0))?.raw ?? -1 }
+        return Inventory(stage: state.stage.id, slots: ids.map(\.raw), drawn: drawn.sorted(), hit: hit)
+    }
+
     func sample(
         _ owner: RideController, moment: String, elapsed: Double = 0, hovering: Move? = nil
     ) -> Sample {
@@ -121,6 +156,7 @@ final class FrameAudit: NSObject {
         let named = owner.riderMarkers.visible.allSatisfy { marker in
             marker.isAccessibilityElement && !(marker.accessibilityLabel ?? "").isEmpty
         }
+        let seats = inventory(game.cabin, state: game.bus)
         return Sample(
             venue: game.bus.stage.venue.rawValue, stage: game.bus.stage.id, tick: game.bus.tick,
             moment: moment, zoom: game.cabin.zoom, elapsed: elapsed, locked: game.entryHeld,
@@ -132,6 +168,7 @@ final class FrameAudit: NSObject {
             commits: game.bus.metrics.committed, verb: owner.note.verbVisible,
             tablet: canvas.traitCollection.userInterfaceIdiom == .pad,
             riderHeight: Int(ceil(236 * game.cabin.root.xScale * game.cabin.zoom)),
+            slots: seats.slots, drawn: seats.drawn, pulses: signs.pulseCount,
             markers: missing.map { "rider.marker.\($0.rawValue)" },
             signs: game.cabin.signs.frames.map { $0.coordinates },
             expectedSigns: game.bus.stage.cast.filter { who in
@@ -297,6 +334,34 @@ final class FrameAudit: NSObject {
             throw FrameFailure.banner("Gutter tap failed to center rider")
         }
 
+        /// Exercise actual UIKit buttons at full, two-thirds and one-third
+        /// widths. Synthetic clipped targets stress the maximum occupancy.
+        private func splitStudy(_ canvas: SKView) -> [FrameAudit.Split] {
+            let attached = RiderMarkers()
+            let cabin = Cabin()
+            return [3, 2, 1].map { fraction in
+                let width = floor(canvas.bounds.width * CGFloat(fraction) / 3)
+                let safe = CGRect(x: 0, y: 0, width: width, height: canvas.bounds.height)
+                let host = SECanvas(frame: safe)
+                let plan = PlayWindow(safe: safe, tablet: true)
+                let compact = PlayWindow.compact(safe, tablet: true)
+                let viewport = Viewport(width: Int(plan.frame.width), height: Int(plan.frame.height))
+                let targets = Species.allCases.map {
+                    MarkerTarget(rider: $0, x: -2, y: 88, unhappy: true)
+                }
+                attached.install(in: host, cabin: cabin)
+                let lane = compact ? 0 : Int(plan.frame.minX) - 13
+                let markers = viewport.markers(for: targets, lane: lane)
+                cabin.signs.markerUpdate?(markers, plan.frame, true)
+                let buttons = attached.visible.map { $0.frame.coordinates }
+                attached.remove()
+                return FrameAudit.Split(
+                    compact: compact, safe: safe.coordinates, play: plan.frame.coordinates,
+                    note: plan.left.coordinates, ticket: plan.right.coordinates, header: plan.top.coordinates,
+                    buttons: buttons)
+            }
+        }
+
         /// Each sample comes from the real scene and UIKit subviews, never an
         /// inferred rectangle from the offline model. Run only in isolated QA.
         func runFrameAudit(_ documents: URL) async throws {
@@ -406,6 +471,22 @@ final class FrameAudit: NSObject {
                     try JSONEncoder().encode(rows).write(to: output, options: .atomic)
                 }
             }
+            guard !rows.isEmpty else { throw FrameFailure.noCanvas }
+            // Read the actual draw path, including irregular rooms 15, 23
+            // and 24. This isolated camera audit never changes saved rides.
+            var rooms = [FrameAudit.Inventory]()
+            for stage in stages {
+                let state = State(stage: stage)
+                game.cabin.reset()
+                game.cabin.draw(state, lift: nil, focus: nil, time: 0, idle: 0, reduced: true)
+                rooms.append(frameAudit.inventory(game.cabin, state: state))
+            }
+            rows[rows.count - 1].allSeats = rooms
+            if canvas.traitCollection.userInterfaceIdiom == .pad {
+                rows[rows.count - 1].splits = splitStudy(canvas)
+            }
+            game.qaFrame(nil)
+            try JSONEncoder().encode(rows).write(to: output, options: .atomic)
             try signal("done")
         }
     }

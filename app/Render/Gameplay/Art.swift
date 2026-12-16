@@ -1,5 +1,6 @@
 import SpriteKit
 import UIKit
+import os.signpost
 
 extension CGPoint {
     func adding(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: self.x + x, y: self.y + y) }
@@ -10,6 +11,7 @@ extension CGPoint {
 }
 
 enum Art {
+    static let trace = OSLog(subsystem: "SeatSwarm", category: .pointsOfInterest)
     static let size = CGSize(width: 1849, height: 851)
     static let center = CGPoint(x: size.width / 2, y: size.height / 2)
     static let planSize = CGSize(width: 1849, height: 1200)
@@ -30,6 +32,8 @@ enum Art {
     static func load(_ name: String, _ folder: String = "Assets", _ suffix: String = "png") -> SKTexture {
         let key = (folder + "/" + name + "." + suffix) as NSString
         if let texture = cache.object(forKey: key) { return texture }
+        os_signpost(.begin, log: trace, name: "Texture load")
+        defer { os_signpost(.end, log: trace, name: "Texture load") }
         let image = painting(name, folder, suffix)
         let texture = SKTexture(image: image)
         texture.filteringMode = .linear

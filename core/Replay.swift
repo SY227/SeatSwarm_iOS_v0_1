@@ -1,8 +1,20 @@
+/// Only decoding a pre-Build-6 recording creates this compatibility state.
+/// Interactive rooms have no route to the former refusal policy.
+struct ReplayRules {
+    let guarded: Bool
+    var mask: [Int] = []
+    var returnSeat: SeatID?
+    func didHold(_ seat: SeatID) -> Bool { seat == returnSeat || mask.contains(seat.raw) }
+    func rejects(_ mood: Mood) -> Bool { guarded && mood == .worse }
+}
+
 public struct Replay: Codable {
     public let version: Int, seed: UInt64, venueId: String, tuning: Tuning, commitGuard: Bool
     public let stageId: Int?, exteriorSystemic: Bool?, stageHash: UInt64?
     public let inputs: [Command], ticks: Int
+    let advisory: Bool?
     public init(seed: UInt64, tuning: Tuning, commitGuard: Bool, inputs: [Command], ticks: Int) {
+        advisory = true
         version = 1; venueId = "bus"; stageId = nil; exteriorSystemic = nil; stageHash = nil
         self.seed = seed; self.tuning = tuning; self.commitGuard = commitGuard
         self.inputs = inputs; self.ticks = ticks
@@ -11,6 +23,7 @@ public struct Replay: Codable {
         stage: StageDefinition, seed: UInt64, tuning: Tuning, commitGuard: Bool, inputs: [Command],
         ticks: Int, exteriorSystemic: Bool = true
     ) {
+        advisory = true
         self.version = 2; self.stageId = stage.id; self.venueId = stage.venue.rawValue;
         self.stageHash = stage.fingerprint
         self.seed = seed; self.tuning = tuning; self.commitGuard = commitGuard; self.inputs = inputs;
@@ -62,11 +75,12 @@ public struct Replay: Codable {
             }
         }
     }
-    public func hashes(stage: StageDefinition? = nil) -> [UInt64] {
+    public func hashes(stage: StageDefinition? = nil, oldMask: [Int] = []) -> [UInt64] {
         guard (try? validate(stage: stage)) != nil else { return [] }
         var s = State(
             stage: stage ?? .legacy, seed: seed, tuning: tuning, commitGuard: commitGuard,
             exteriorSystemic: exteriorSystemic ?? true)
+        if advisory == nil { s.archived = ReplayRules(guarded: commitGuard, mask: oldMask) }
         var log = [UInt64](), index = 0
         log.reserveCapacity(ticks)
         while s.tick < ticks {
@@ -106,7 +120,7 @@ extension State {
             }
             add(Int(satisfaction(who)))
         }
-        for i in graph.ids { add(seating.locked(i) ? 1 : 0); add(recent[i.raw]) }
+        for i in graph.ids { add(archived?.didHold(i) == true ? 1 : 0); add(recent[i.raw]) }
         add(swaps.count)
         for s in swaps {
             add(s.move.mover.rawValue); add(s.move.from.raw); add(s.move.to.raw)

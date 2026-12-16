@@ -1,6 +1,6 @@
-# Preference Seat Swarm
+# Seat Swarm
 
-**Smooth, Honest & Seen** · iOS 0.5.0 · Build 5
+**Every Seat Counts** · iOS 0.6.0 · Build 6
 
 ![The countryside bus in the iPhone simulator](docs/Captures/Release-bus.jpg)
 
@@ -10,17 +10,17 @@ There are six venues and 48 stops. Each room ends when the last change has passe
 
 ## Start on a Mac
 
-Install full Xcode and open it once to finish setup, including an iOS Simulator runtime. This project supports iOS 16 and later. Download `SeatSwarm_iOS_v0.5.zip` to Downloads. Paste this block into Terminal at a normal shell prompt. Press Control-C first if zsh is waiting at `dquote>`.
+Install full Xcode and open it once to finish setup, including an iOS Simulator runtime. This project supports iOS 16 and later. Download `SeatSwarm_iOS_v0.6.zip` to Downloads. Paste this block into Terminal at a normal shell prompt. Press Control-C first if zsh is waiting at `dquote>`.
 
 ```bash
-dest="$(mktemp -d "$HOME/Desktop/SeatSwarm-Build5.XXXXXX")" &&
-ditto -x -k "$HOME/Downloads/SeatSwarm_iOS_v0.5.zip" "$dest" &&
-cd "$dest/SeatSwarm_iOS_v0.5" &&
+dest="$(mktemp -d "$HOME/Desktop/SeatSwarm-Build6.XXXXXX")" &&
+ditto -x -k "$HOME/Downloads/SeatSwarm_iOS_v0.6.zip" "$dest" &&
+cd "$dest/SeatSwarm_iOS_v0.6" &&
 shasum -a 256 --quiet -c SHA256SUMS &&
 make run-sim
 ```
 
-Inside an extracted folder or a checkout of the `v0.5` branch, use `make run-sim`. The launcher looks for full Xcode even when the selected developer directory points at Command Line Tools. It picks a compatible iPhone, preferring a booted one, and builds, installs and opens the game. It does not change your system-wide developer directory. To choose another installed simulator, use its name or UDID.
+Inside an extracted folder or a checkout of the `v0.6` branch, use `make run-sim`. The launcher looks for full Xcode even when the selected developer directory points at Command Line Tools. It picks a compatible iPhone, preferring a booted one, and builds, installs and opens the game. It does not change your system-wide developer directory. To choose another installed simulator, use its name or UDID.
 
 ```bash
 xcrun simctl list devices available
@@ -74,7 +74,7 @@ Use `bash Run_Seat_Swarm.sh` followed by one or more arguments. Use the default 
 
 Open `SeatSwarm.xcodeproj`, select the SeatSwarm target, choose your team in **Signing & Capabilities**, select the paired iPhone and press Run. The shipped bundle ID is `ai.foxforgestudio.SeatSwarmPrototype`. A different signing ID uses a separate app container.
 
-In **Files → On My iPhone → Preference Seat Swarm**, copy `Journey.json` and `PausedRide.json` (when present) to retain unlocks, best stage results and settings. The app periodically writes `CurrentRide.json` and saves `LastRide.json` when a ride finishes. Each trace has a matching metrics file. Copy the files before further testing because they roll over. Truncated, corrupt or future journey saves fall back to a fresh start. Use the following commands to locate the simulator container and check a copied trace against its final hash.
+In **Files → On My iPhone → Seat Swarm**, copy `Journey.json` and `PausedRide.json` (when present) to retain unlocks, best stage results and settings. The app periodically writes `CurrentRide.json` and saves `LastRide.json` when a ride finishes. Each trace has a matching metrics file. Copy the files before further testing because they roll over. Truncated, corrupt or future journey saves fall back to a fresh start. Use the following commands to locate the simulator container and check a copied trace against its final hash.
 
 ```bash
 xcrun simctl get_app_container booted ai.foxforgestudio.SeatSwarmPrototype data
@@ -102,7 +102,7 @@ From the project directory use Make, Python 3.9 or later and Swift 6.0.3 for the
 | `make run-sim` | Build and start the game in the iOS Simulator. |
 | `make ios-qa` | Build Debug and Release, check the live scene and replay, capture 27 screens per build, and sample concert frame intervals and measure clearances on iPhone and an SE-sized viewport. For the tablet matrix run `SEAT_FRAMES_ONLY=1 SIMULATOR_DEVICE="iPad Pro 13-inch" make ios-qa`. See `.ios-build/qa-*/`. |
 | `make store-captures` | Record an isolated tutorial exchange and a venue tour at native resolution. Select a device with `SIMULATOR_DEVICE`. Captures go in `.ios-build/showcase-*/`. |
-| `make zip` | Write and recheck `dist/SeatSwarm_iOS_v0.5.zip` and `.zip.sha256`. Git checkouts include tracked paths. Extracted copies use the embedded file list. |
+| `make zip` | Write and recheck `dist/SeatSwarm_iOS_v0.6.zip` and `.zip.sha256`. Git checkouts include tracked paths. Extracted copies use the embedded file list. |
 
 Direct portable equivalents follow. Adding `--strict` makes the swarm return a failure status for an unmet acceptance threshold.
 
@@ -140,6 +140,6 @@ xcrun simctl launch --terminate-running-process "$UDID" ai.foxforgestudio.SeatSw
 | `production/` | Blender scene and scripts, GLB and FBX props, optional Unity and Unreal import helpers. |
 | `tools/`, `tests/`, `ci/` | Generation, test harnesses, content checks and packaging. |
 | `replays/`, `swarm/reports/` | Golden recordings, diagnostic seeds and measured bot results. |
-| `docs/` | [Verification](docs/Verification-v0.5.md), [Build 5 gallery](docs/Captures/), [design decisions](docs/decisions.md), [invariants](docs/invariants.md) and [phone playtest](docs/Playtest.md). |
+| `docs/` | [Verification](docs/Verification-v0.6.md), [Build 6 gallery](docs/Captures/), [design decisions](docs/decisions.md), [invariants](docs/invariants.md) and [phone playtest](docs/Playtest.md). |
 
 Regenerate the project after adding Swift sources with `python3 tools/make_project.py`. After intentional stage edits, inspect the solver results before using `swift run -c release SeatReplay --record-stages all` and `swift run -c release SeatCampaign --record`. For classic tuning, edit `tuning/default.json` and run `python3 tools/bake.py`. See the [changelog](CHANGELOG.md) for compatibility and [production notes](production/README.md) for editable assets.

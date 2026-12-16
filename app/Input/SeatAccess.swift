@@ -165,10 +165,10 @@ final class SeatAccess {
                 x: p.x - w / 2, y: p.y - h / 2, width: w, height: h)
             let label = seatName(bus.graph[id], in: bus)
             let rider = bus.seating.occupant(id)
-            let detail = rider.map { self.detail(bus, $0) } ?? (bus.seating.locked(id) ? "reserved" : "empty")
+            let detail = rider.map { self.detail(bus, $0) } ?? "empty"
             item.accessibilityLabel = bus.ended ? "Stop complete" : label + ". " + detail
             item.accessibilityTraits = .button
-            let legal = selected.map { bus.canMove($0, to: id) } ?? (rider != nil)
+            let legal = selected.map { $0 != rider } ?? (rider != nil)
             item.offerMove(interactive && legal)
             if bus.ended {
                 item.accessibilityHint =
@@ -178,11 +178,9 @@ final class SeatAccess {
                 if rider == selected {
                     item.accessibilityTraits.insert(.selected)
                     item.accessibilityHint = "Double tap to deselect."
-                } else if legal {
+                } else {
                     item.accessibilityHint =
                         "Double tap or use Move to seat to move " + selected.riderName + " here."
-                } else {
-                    item.accessibilityHint = "Unavailable for this move."
                 }
             } else {
                 item.accessibilityHint =

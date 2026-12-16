@@ -30,6 +30,63 @@ final class OffscreenTests: XCTestCase {
         XCTAssertEqual(viewport.markers(for: samples, lane: 100).map(\.rider), [.duckling])
     }
 
+    func testINV87EveryGutterAndClippedRider() {
+        // Exercise each edge and each cardinality, including eight clipped
+        // riders on the same side and columns with no available width.
+        var count = 0
+        for lane in 0...400 {
+            for width in [88, 175, 176, 211, 320, 441, 904] {
+                let viewport = Viewport(width: width, height: 310)
+                let play = SignBox(x: 0, y: 0, width: width, height: 310)
+                for n in 1...Species.allCases.count {
+                    let list = Species.allCases.prefix(n).map { rider in
+                        MarkerTarget(rider: rider, x: -1, y: 10, unhappy: true)
+                    }
+                    let markers = viewport.markers(for: list, lane: lane)
+                    XCTAssertEqual(markers.count, n)
+                    XCTAssertEqual(Set(markers.map(\.rider)), Set(list.map(\.rider)))
+                    for (index, marker) in markers.enumerated() {
+                        let b = marker.gutter.box
+                        XCTAssertGreaterThanOrEqual(min(b.width, b.height), 22)
+                        XCTAssertEqual(play.overlap(b), 0)
+                        if lane < 88 {
+                            XCTAssertTrue(b.x >= 0 && b.right <= width)
+                            XCTAssertTrue(b.y >= -52 && b.bottom <= -8)
+                        } else {
+                            XCTAssertTrue(b.right <= -8 && b.x >= -8 - lane)
+                            XCTAssertTrue(b.y >= 0 && b.bottom <= 54)
+                        }
+                        for other in markers.prefix(index) {
+                            XCTAssertEqual(b.overlap(other.gutter.box), 0)
+                        }
+                    }
+                    count += 1
+                }
+            }
+        }
+        XCTAssertEqual(count, 22_456)
+        print("INV-87 \(count) arrangements at 401 gutter widths.")
+    }
+
+    func testINV87NarrowRegressionSweep() {
+        // The v0.5 scan supplied only the failure count. Recreate the
+        // missing-lane class with a deterministic independent corpus.
+        var random = RNG(seed: 3383)
+        for _ in 0..<3383 {
+            let width = 176 + random.next(800)
+            let viewport = Viewport(width: width, height: 310)
+            let lane = random.next(88)
+            let list = Species.allCases.map { rider in
+                MarkerTarget(
+                    rider: rider, x: random.next(width + 240) - 120, y: random.next(550) - 120,
+                    unhappy: random.next(2) == 0)
+            }
+            let expected = list.filter { $0.unhappy && !viewport.includes($0) }
+            let actual = viewport.markers(for: list, lane: lane)
+            XCTAssertEqual(actual.map(\.rider), expected.map(\.rider))
+        }
+    }
+
     func testSignScaleAndDirtyCache() {
         XCTAssertEqual(SignLayout.height(for: 56, tablet: false), 24)
         XCTAssertEqual(SignLayout.height(for: 56, tablet: true), 30)

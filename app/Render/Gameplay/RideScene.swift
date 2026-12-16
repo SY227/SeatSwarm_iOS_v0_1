@@ -1,5 +1,6 @@
 import UIKit
 import SpriteKit
+import os.signpost
 
 final class RideScene: SKScene {
     let cabin = Cabin()
@@ -22,20 +23,26 @@ final class RideScene: SKScene {
     var entryHeld = false
     var onReading: ((RuleReadout, Bool) -> Void)?
     private var signTrace: [RideLog.SignSample] = []
-    private var lastMask: UInt64?
     private var fast = false
     private var lastFastAvailable = false
     private var pressed: CGFloat = 0
     private var manualHint: RideHint.Level?
     var canUndo: Bool { session.canUndo && !finished && playback == nil }
-    private var taughtDrag = false
+    var onWorse: ((Species) -> Void)?
+    var onChain: ((Int) -> Void)?
+    var firstHappyTick: Int? { session.firstHappyTick }
+    private var lesson = GlyphLesson()
+    private var introduce = true
+    private var noteConcern: Species?
+    private var renderTrace: OSSignpostID?
+    private(set) var demoCount = 0
     private var previewDrag = false
 
     // Only the isolated simulator tour drives this gesture. Production moves
     // still pass through the input queue, guard, animations and scoring.
     func previewSwap() {
         guard isolated, bus.stage.isTutorial, let start = bus.seating.seat(of: .duckling),
-            let end = bus.seating.seat(of: .owl), bus.canMove(.duckling, to: end)
+            let end = bus.seating.seat(of: .owl)
         else { return }
         previewDrag = true
         let a = cabin.feet(start)
@@ -75,6 +82,8 @@ final class RideScene: SKScene {
     }
     func snapshot() {
         guard !isolated, playback == nil, !finished else { return }
+        os_signpost(.begin, log: Art.trace, name: "Checkpoint")
+        defer { os_signpost(.end, log: Art.trace, name: "Checkpoint") }
         session.saveSnapshot(commands, pending: pending)
     }
     func restorePausedRide() -> Bool {
@@ -143,6 +152,8 @@ final class RideScene: SKScene {
     }
     func saveProgress() {
         guard !isolated, playback == nil, bus.tick > 0 else { return }
+        os_signpost(.begin, log: Art.trace, name: "Save ride")
+        defer { os_signpost(.end, log: Art.trace, name: "Save ride") }
         let replay = session.trace(commands)
         let summary = RideLog.Summary(
             signTrace: signTrace, seed: bus.seed, tick: bus.tick, finished: finished, counters: bus.metrics,
@@ -152,17 +163,18 @@ final class RideScene: SKScene {
         RideLog.save(replay, summary: summary)
     }
     func reset(
-        seed: UInt64, tuning: Tuning = Tuning(), guarded: Bool = true, stage: StageDefinition? = nil,
+        seed: UInt64, tuning: Tuning = Tuning(), guarded: Bool = false, stage: StageDefinition? = nil,
         systemic: Bool? = nil
     ) {
         saveProgress()
         removeAction(forKey: "tourSwap")
         previewDrag = false
-        taughtDrag = false
-        cabin.root.childNode(withName: "tutorialEcho")?.removeFromParent()
+        introduce = true
+        demoCount = 0
+        noteConcern = nil
+        cabin.clearDemonstration()
         nextSpokenTick = 0
         signTrace.removeAll(keepingCapacity: true)
-        lastMask = nil
         frameSamples.removeAll(keepingCapacity: true)
         playback = nil
         playbackIndex = 0
@@ -195,7 +207,23 @@ final class RideScene: SKScene {
         reset(seed: film.seed, tuning: film.tuning, guarded: film.commitGuard, stage: .legacy)
         playback = film
     }
+    override func didFinishUpdate() {
+        if let id = renderTrace {
+            os_signpost(.end, log: Art.trace, name: "SKView render preparation", signpostID: id)
+            renderTrace = nil
+        }
+    }
+
     override func update(_ currentTime: TimeInterval) {
+        let id = OSSignpostID(log: Art.trace)
+        os_signpost(.begin, log: Art.trace, name: "Frame update", signpostID: id)
+        defer {
+            os_signpost(.end, log: Art.trace, name: "Frame update", signpostID: id)
+            if view?.scene === self {
+                renderTrace = id
+                os_signpost(.begin, log: Art.trace, name: "SKView render preparation", signpostID: id)
+            }
+        }
         if profileClock != nil { profileClock?.append(ProcessInfo.processInfo.systemUptime) }
         let dt = max(0, currentTime - (previousFrame ?? currentTime))
         previousFrame = currentTime
@@ -243,11 +271,10 @@ final class RideScene: SKScene {
             pendingInput: !pending.isEmpty
                 || (retouch != nil && bus.swaps.allSatisfy { $0.move.mover != retouch }))
         onReading?(reading, reduced)
-        if let lastMask {
-            let flips = (reading.satisfiedMask & ~lastMask).nonzeroBitCount
-            if flips > 0 { sound.signsSatisfied(flips) }
+        if let affected = noteConcern {
+            noteConcern = nil
+            onWorse?(affected)
         }
-        lastMask = reading.satisfiedMask
         let sample = signTrace.last
         if sample?.satisfiedMask != reading.satisfiedMask || sample?.selected != focus?.rawValue
             || sample?.happy != reading.happy || sample?.preview != reading.previewHappy
@@ -269,22 +296,76 @@ final class RideScene: SKScene {
         {
             let step = hint.level == .cause ? 1 : (hint.level == .trail ? 2 : 3)
             cabin.hint = (step, from.raw, hint.target?.raw ?? -1)
-            if bus.stage.isTutorial && !taughtDrag && bus.metrics.committed == 0
-                && bus.tick - lastInteraction >= 4 * Ride.hz, let end = hint.target
-            {
-                taughtDrag = true
-                if !reduced { cabin.teachDrag(hint.rider, from: from, to: end) }
-            }
         }
         cabin.draw(
             bus, lift: hand, focus: focus, time: runningTime, idle: bus.tick - lastInteraction,
             reduced: reduced)
+        if BuildOptions.lessons, preferences.hints, playback == nil, bus.tick > 0, !entryHeld,
+            !cabin.isEstablishing, !finished {
+            introduceGlyphs()
+        }
         if bus.tick >= nextSpokenTick || bus.ended && nextSpokenTick <= bus.stage.duration {
             spoken.refresh(self, selected: chosen)
             nextSpokenTick = bus.tick + 12
         }
 
     }
+    private func introduceGlyphs() {
+        if introduce {
+            lesson.begin(bus)
+            introduce = false
+            for item in lesson.pending {
+                cabin.signs.accent(item.rider, worse: false, delay: 0, duration: 0.60, reduced: reduced)
+            }
+        }
+        guard !lesson.pending.isEmpty, finger == nil, hand == nil, bus.swaps.isEmpty else { return }
+        for item in lesson.demonstrations(idle: bus.tick - lastInteraction) {
+            guard let from = bus.seating.seat(of: item.rider) else { continue }
+            let to = item.example(in: bus) ?? from
+            cabin.teachDrag(item.rider, from: from, to: to, still: reduced || to == from)
+            demoCount += 1
+        }
+    }
+
+    func vignette(_ speakers: [Species]) {
+        guard !speakers.isEmpty else { return }
+        cabin.wave(speakers, delay: 1.2)
+        for rider in speakers {
+            cabin.signs.accent(rider, worse: false, delay: 1.2, duration: 2, reduced: reduced)
+        }
+    }
+
+    private func react(_ effect: LandingFeel) {
+        cabin.commit(effect.move, tick: bus.tick, reduced: reduced)
+        if let rider = effect.concern {
+            #if SW_F_A
+                // Count-only comparison, no additional negative cue.
+            #else
+                chosen = rider
+                noteConcern = rider
+                #if !SW_F_C
+                    cabin.grumble(rider)
+                    sound.cue("hmm")
+                    cabin.signs.accent(rider, worse: true, delay: 0, duration: 0.12, reduced: reduced)
+                #endif
+            #endif
+        }
+        if !effect.chain.isEmpty {
+            for (n, rider) in effect.chain.enumerated() {
+                cabin.signs.accent(rider, worse: false, delay: Double(n) * 0.09, duration: 0.09, reduced: reduced)
+            }
+            #if SW_K_C
+                cabin.wave(effect.chain)
+            #else
+                sound.chain(effect.chain.count)
+                #if !SW_K_A
+                    if effect.sweep && !reduced { cabin.sweep(effect.chain, bus) }
+                #endif
+            #endif
+            if !isolated && playback == nil { onChain?(effect.chain.count) }
+        }
+    }
+
     private func advance() {
         if let playback {
             while playbackIndex < playback.inputs.count && playback.inputs[playbackIndex].tick == bus.tick + 1
@@ -298,10 +379,19 @@ final class RideScene: SKScene {
             lastInteraction = bus.tick
         }
         let oldHappy = bus.happy
+        let prior = bus.swaps.isEmpty ? nil : bus
+        let expired = bus.metrics.expired
+        let cancelled = bus.metrics.cancelled
         let beforeUndo = bus.metrics.undos
         session.dispatch(pending)
         pending.removeAll(keepingCapacity: true)
         sound.observe(bus)
+        if bus.metrics.expired > expired || (bus.disruption && bus.metrics.cancelled > cancelled) {
+            sound.cue("breeze")
+        }
+        if (2...4).contains(bus.stage.id), bus.phase > 0, bus.exterior.at == bus.tick {
+            cabin.signs.graceUntil = bus.tick + 3 * Ride.hz / 2
+        }
         if bus.disruption || !bus.lastCommits.isEmpty { manualHint = nil }
         if bus.disruption {
             disrupted = bus.tick
@@ -315,7 +405,15 @@ final class RideScene: SKScene {
             recovery[recovery.count - 1] = bus.tick - disrupted
         }
         if !bus.lastCommits.isEmpty {
-            for m in bus.lastCommits { cabin.commit(m, tick: bus.tick, reduced: reduced) }
+            os_signpost(.begin, log: Art.trace, name: "Landing effects")
+            if let prior {
+                let events = LandingFeel.events(from: prior, to: bus, chains: BuildOptions.chains)
+                for event in events { react(event) }
+                if events.allSatisfy({ $0.chain.isEmpty }) && BuildOptions.juice {
+                    sound.signsSatisfied(1)
+                }
+            }
+            os_signpost(.end, log: Art.trace, name: "Landing effects")
             if preferences.haptics && Ride.haptics && playback == nil {
                 onLand.impactOccurred(intensity: 0.67)
             }
@@ -326,7 +424,8 @@ final class RideScene: SKScene {
         }
         if oldHappy != bus.happy {
             sound.setHappy(bus.happy)
-            if bus.happy {
+            if bus.happy && BuildOptions.completion {
+                cabin.resolve()
                 if !reduced {
                     cabin.burst(at: Art.planCenter.adding(-280, 35), celebrate: true)
                     cabin.burst(at: Art.planCenter.adding(280, 35), celebrate: true)
@@ -376,7 +475,8 @@ final class RideScene: SKScene {
         }
         if playback != nil { reset(seed: 227); return }
         manualHint = nil
-        cabin.root.childNode(withName: "tutorialEcho")?.removeFromParent()
+        cabin.skipCelebration()
+        cabin.clearDemonstration()
         lastInteraction = bus.tick
         pressed = runningTime
         if finger != nil || touches.count > 1 {
@@ -415,7 +515,7 @@ final class RideScene: SKScene {
         push = CGVector(dx: max(-88, min(88, dx)), dy: max(-80, min(80, dy)))
         let within = view.map { cabin.playFrame.contains(touch.location(in: $0)) } ?? false
         let hit = within ? cabin.hit(current) : nil
-        let target = hit.flatMap { bus.canMove(rider, to: $0) ? $0 : nil }
+        let target = hit == seat ? nil : hit
         let neutral = reduced ? 0 : (cabin.passenger(rider).height * 0.19)
         let y = cabin.feet(seat).y - origin.y + neutral
         hand = Lift(rider: rider, position: current.adding(0, max(-145, min(12, y))), target: target)
@@ -430,26 +530,30 @@ final class RideScene: SKScene {
         let point = touch.location(in: cabin.root)
         let within = view.map { cabin.playFrame.contains(touch.location(in: $0)) } ?? false
         let target = within ? cabin.hit(point) : nil
-        if let who = retouch {
-            guard let swap = bus.swaps.last(where: { $0.move.mover == who }) else { return }
-            if target == swap.move.from || (hand == nil && target == nil) {
+        if let who = retouch, let swap = bus.swaps.last(where: { $0.move.mover == who }) {
+            if target == swap.move.from || target == nil {
                 pending.append(.cancel(who))
+                sound.cue("breeze")
             } else if target == swap.move.to {
                 pending.append(.confirm(who))
-            } else if let target, bus.canMove(who, to: target) {
-                pending.append(.retarget(who, target))
-            } else {
-                pending.append(.cancel(who))
+            } else if let target {
+                let quick = bus.tick + 1 - swap.released <= bus.tuning.confirmTicks
+                pending.append(quick ? .retarget(who, target) : .drop(who, target))
             }
             chosen = nil
             return
         }
-        if let hand {
+        if let hand, let origin = bus.seating.seat(of: hand.rider) {
             chosen = hand.rider
-            guard let target else { pending.append(.outside); return }
-            if bus.canMove(hand.rider, to: target) {
+            switch SeatRelease(origin: origin, target: target) {
+            case .outside:
+                pending.append(.outside)
+                sound.cue("breeze")
+            case .cancel:
+                sound.cue("breeze")
+            case .land(let destination):
                 cabin.dropped(hand.rider, vector: push)
-                pending.append(.drop(hand.rider, target))
+                pending.append(.drop(hand.rider, destination))
             }
         } else {
             // Inspection never silently exchanges the previous selection.
@@ -467,7 +571,6 @@ final class RideScene: SKScene {
         if playback != nil { reset(seed: 227); return true }
         if let source = chosen {
             if bus.seating.seat(of: source) != seat {
-                guard bus.canMove(source, to: seat) else { return false }
                 pending.append(.drop(source, seat))
             }
             chosen = nil
@@ -487,7 +590,6 @@ final class RideScene: SKScene {
             if session.undo(&commands) {
                 signTrace.removeAll { $0.tick > bus.tick }
                 endTime = nil
-                lastMask = nil
                 lastInteraction = bus.tick
                 nextSpokenTick = 0
                 accumulated = 0

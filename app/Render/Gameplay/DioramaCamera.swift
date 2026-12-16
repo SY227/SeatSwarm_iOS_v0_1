@@ -10,12 +10,31 @@ struct PlayWindow {
     let frame: CGRect
     let unit: CGFloat
 
+    static func compact(_ safe: CGRect, tablet: Bool) -> Bool {
+        tablet && safe.width < 600 && safe.height >= 430
+    }
+
     init(safe: CGRect, tablet: Bool) {
         let ratio: CGFloat = tablet ? 0.66 : (safe.width <= 700 ? 0.66 : 0.61)
         let topHeight: CGFloat = 54
         let edge: CGFloat = 5
         let pad: CGFloat = 8
         top = CGRect(x: safe.minX, y: safe.minY, width: safe.width, height: topHeight)
+        if Self.compact(safe, tablet: tablet) {
+            // Use the long axis in narrow Split View. The title keeps its
+            // own band and the note can scroll without touching the room.
+            let start = top.maxY + 44 + pad
+            let footer = min(240, floor(safe.height * 0.34))
+            let bottom = safe.maxY - edge - footer
+            let width = ceil(safe.width * ratio)
+            let height = max(1, bottom - pad - start)
+            let paper = min(150, (safe.width - 2 * edge - pad) / 2)
+            frame = CGRect(x: safe.midX - width / 2, y: start, width: width, height: height)
+            left = CGRect(x: safe.minX + edge, y: bottom, width: paper, height: footer)
+            right = CGRect(x: safe.maxX - edge - paper, y: bottom, width: paper, height: footer)
+            unit = max(0.05, min(width / Art.planSize.width, height / Art.planSize.height))
+            return
+        }
         let first = safe.minY + topHeight + pad
         let last = safe.maxY - edge
         let depth = max(1, last - first)

@@ -43,6 +43,7 @@ public struct RideHint: Equatable {
 /// Observe exactly one sample per simulation tick. The camera, audio, UI
 /// clock and frame rate have no part in the outcome or the replay hash.
 public struct RideRules {
+    public private(set) var firstHappyTick: Int?
     public private(set) var settledTicks = 0
     private var needsHelpTicks = 0
     private var priorUndos = 0
@@ -73,6 +74,7 @@ public struct RideRules {
     }
 
     public mutating func observe(_ room: State) {
+        if room.happy && firstHappyTick == nil { firstHappyTick = room.tick }
         if room.disruption || !room.lastCommits.isEmpty || priorUndos != room.metrics.undos {
             priorUndos = room.metrics.undos
             suggestion = nil

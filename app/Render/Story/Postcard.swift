@@ -6,6 +6,7 @@ import UIKit
 final class Postcard: SKScene {
     var onEvent: ((FlowEvent) -> Void)?
     var playCue: ((String) -> Void)?
+    var lanternsByVenue = [Int]()
     private let page: AppScreen
     private let stop: Venue?
     private let reduced: Bool
@@ -46,8 +47,10 @@ final class Postcard: SKScene {
             flecks(36)
         case .map:
             plate("Map")
+            lanternRoute()
         case .transition:
             perform(stop ?? .concert)
+            if let stop, BuildOptions.story { crossing(to: stop) }
             flecks(24)
         case .ending(let ending):
             duration = 18
@@ -130,7 +133,7 @@ final class Postcard: SKScene {
     }
     private struct Vignette: Decodable {
         enum Beat: String, Decodable {
-            case blockedView, oneOfEach, reservedSeat, peekaboo, wrongWay, earmuffs
+            case blockedView, oneOfEach, sharedBlanket, peekaboo, wrongWay, earmuffs
         }
         let venue: Venue
         let beat: Beat
@@ -162,7 +165,7 @@ final class Postcard: SKScene {
         switch story.beat {
         case .blockedView: blockedView()
         case .oneOfEach: oneOfEach()
-        case .reservedSeat: reservedSeat()
+        case .sharedBlanket: sharedBlanket()
         case .peekaboo: peekaboo()
         case .wrongWay: wrongWay()
         case .earmuffs: earmuffs()
@@ -222,14 +225,9 @@ final class Postcard: SKScene {
         }
     }
 
-    private func reservedSeat() {
+    private func sharedBlanket() {
         plate("Stop1")
-        let cushion = SKShapeNode(rectOf: CGSize(width: 315, height: 142), cornerRadius: 50)
-        cushion.position = CGPoint(x: 1108, y: 139)
-        cushion.fillColor = UIColor(red: 0.56, green: 0.11, blue: 0.16, alpha: 1)
-        cushion.strokeColor = Art.gold
-        cushion.lineWidth = 6
-        stage.addChild(cushion)
+        _ = piece("cat", 1095, 92, 300, 3, cast: true)
         let bunny = piece("bunny", 784, 88, 326, 3, cast: true)
         let rug = piece("Blanket", 1108, 140, 246, 5)
         _ = piece("Ticket", 638, 65, 175, 4)
@@ -245,15 +243,15 @@ final class Postcard: SKScene {
 
     private func peekaboo() {
         plate("Stop2")
-        let parent = piece("parentDuck", 938, 300, 197, 3, cast: true)
-        let chick = piece("duckling", 747, 89, 245, 4, cast: true)
+        let parent = piece("cat", 1056, 92, 300, 3, cast: true)
+        let chick = piece("bunny", 747, 89, 312, 4, cast: true)
         let heart = stage.sprite(Art.heart, Art.coral, 78, 76, 5)
         heart.position = CGPoint(x: 809, y: 357)
         guard !reduced else { return }
         moves.append { t in
             let found = Self.ease(t, 1.6, 0.46)
             parent.alpha = found
-            parent.position.y = 213 + 87 * found + sin(found * .pi) * 64
+            parent.position.y = 88 + sin(found * .pi) * 67
             chick.zRotation = sin(t * 5) * 0.17 * (1 - found)
             chick.position.x = 627 + 175 * Self.ease(t, 2.12, 0.74)
             heart.alpha = Self.ease(t, 2.16, 0.38)
@@ -340,6 +338,85 @@ final class Postcard: SKScene {
             owl.texture = handoff < 0.98 ? wince : awake
         }
     }
+    private func crossing(to next: Venue) {
+        guard let index = Venue.allCases.firstIndex(of: next), index > 0 else { return }
+        let previous = Venue.allCases[index - 1]
+        let book = StoryLedger.book
+        let dog = piece("dog", 395, 107, 227, 12, cast: true)
+        let collar = SKShapeNode(rectOf: CGSize(width: 129, height: 13), cornerRadius: 6)
+        collar.fillColor = Art.coral
+        collar.strokeColor = Art.gold
+        collar.position = CGPoint(x: dog.position.x, y: 174)
+        collar.zPosition = 14
+        stage.addChild(collar)
+        let charms = Venue.allCases.prefix(index).filter { book.stamps.contains(ArcBeat($0, .regular)) }
+        for i in charms.indices {
+            let lamp = piece("Lantern", 349 + CGFloat(i) * 22, 151, 22, 15)
+            if i == charms.count - 1 && !reduced {
+                moves.append { t in lamp.setScale(Self.ease(t, 0.60, 0.50)) }
+            }
+        }
+        for (i, stamp) in book.goals(in: previous).enumerated() {
+            let x = CGFloat(752 + i * 160)
+            let earned = book.stamps.contains(stamp)
+            let medal = SKShapeNode(circleOfRadius: 63)
+            medal.position = CGPoint(x: x, y: 664)
+            medal.fillColor = Art.shadow
+            medal.strokeColor = earned ? Art.gold : Art.cream
+            medal.lineWidth = earned ? 8 : 3
+            medal.zPosition = 38
+            stage.addChild(medal)
+            let symbol = SKSpriteNode(texture: Art.load(Art.names[stamp.riders[0].rawValue] + "0", "Assets/Cast"))
+            symbol.size = CGSize(width: 100, height: 100)
+            symbol.alpha = earned ? 1 : 0.32
+            symbol.zPosition = 1
+            medal.addChild(symbol)
+            if earned && !reduced {
+                let start = 0.45 + 0.12 * CGFloat(i)
+                moves.append { t in medal.setScale(1 + 0.15 * sin(.pi * Self.ease(t, start, 0.40))) }
+            }
+        }
+    }
+
+    private func lanternRoute() {
+        guard BuildOptions.story else { return }
+        let anchors: [(CGFloat, CGFloat)] = [
+            (0.142, 0.524), (0.366, 0.477), (0.514, 0.296), (0.602, 0.51), (0.779, 0.60), (0.857, 0.171),
+        ]
+        let points = anchors.map { CGPoint(x: Art.size.width * $0.0, y: Art.size.height * (1 - $0.1)) }
+        let string = CGMutablePath()
+        for (i, mark) in points.enumerated() {
+            let count = lanternsByVenue.indices.contains(i) ? lanternsByVenue[i] : 0
+            let next = i + 1 < points.count ? points[i + 1] : mark.adding(188, 0)
+            string.move(to: mark)
+            for n in 1...24 {
+                let t = CGFloat(n) / 24
+                let point = mark.mixed(next, t).adding(0, -47 * sin(t * .pi))
+                string.addLine(to: point)
+                if n <= count && n.isMultiple(of: 3) && (n < 21 || i == points.count - 1) {
+                    _ = piece("Lantern", point.x, point.y - 35, 24, 2)
+                }
+            }
+            if StoryLedger.delivery == .diorama {
+                let venue = Venue.allCases[i]
+                let stamps = StoryLedger.book.goals(in: venue).filter { StoryLedger.book.stamps.contains($0) }
+                for (j, stamp) in stamps.enumerated() {
+                    let x = mark.x + CGFloat(j * 53) - 36
+                    let who = stamp.riders[0]
+                    let rider = piece(Art.names[who.rawValue], x, mark.y + 72, 60, 8, cast: true)
+                    if !reduced {
+                        moves.append { t in rider.position.y = mark.y + 72 + 6 * sin(t * 2 + x) }
+                    }
+                }
+            }
+        }
+        let route = SKShapeNode(path: string)
+        route.strokeColor = Art.gold
+        route.lineWidth = 4
+        route.zPosition = 0
+        stage.addChild(route)
+    }
+
     private func lanterns(_ count: Int) {
         for index in 0..<count {
             let width = CGFloat(33 + (index * 29) % 65)

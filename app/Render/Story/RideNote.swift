@@ -125,11 +125,17 @@ private final class WishRow: UIView {
         if check.line?.glyph != line.glyph { icon.image = RuleArt.icon(line.glyph) }
         let changed = check.line?.status != line.status
         check.line = line
+        copy.textColor = Stationery.ink
         copy.text = line.text
         accessibilityLabel = line.spoken
         isAccessibilityElement = true
         accessibilityTraits = .staticText
         if animated && changed { Stationery.squash(check, beat: 0.08, follow: line.status == .satisfied) }
+    }
+
+    func showLoss(_ on: Bool) {
+        guard !on || check.line?.status == .violated else { return }
+        copy.textColor = on ? Stationery.red : Stationery.ink
     }
 
     /// Large text gets the full column under the shape and portrait.
@@ -228,6 +234,20 @@ final class RideNote: UIView {
         button.largeContentImage = UIImage(systemName: symbol)
         button.addInteraction(UILargeContentViewerInteraction())
         addSubview(button)
+    }
+
+    private var highlight = 0
+    func showWorse() {
+        highlight += 1
+        let key = highlight
+        rows.forEach { $0.showLoss(true) }
+        if !UIAccessibility.isReduceMotionEnabled {
+            Stationery.squash(undoButton, beat: 0.12, follow: true)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+            guard let self, self.highlight == key else { return }
+            self.rows.forEach { $0.showLoss(false) }
+        }
     }
 
     func setTools(hints: Bool, canUndo: Bool) {

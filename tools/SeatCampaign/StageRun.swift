@@ -41,12 +41,12 @@ func runStage(_ stage: StageDefinition, route: Route, root: URL) throws -> Stage
         log = fixture
     } else {
         log = Replay(
-            stage: stage, seed: fixture.seed, tuning: fixture.tuning, commitGuard: true, inputs: [],
+            stage: stage, seed: fixture.seed, tuning: fixture.tuning, commitGuard: fixture.commitGuard, inputs: [],
             ticks: stage.duration)
     }
     let expected = log.hashes(stage: stage)
     guard expected.count == stage.duration else { throw CampaignError("Short replay for stage \(stage.id)") }
-    var state = State(stage: stage, seed: log.seed, tuning: log.tuning, commitGuard: true)
+    var state = State(stage: stage, seed: log.seed, tuning: log.tuning, commitGuard: fixture.commitGuard)
     var index = 0, happy = 0
     let basis: UInt64 = 14695981039346656037
     let prime: UInt64 = 1099511628211

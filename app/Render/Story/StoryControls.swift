@@ -148,18 +148,15 @@ final class StoryControls: UIView {
             bounds, [night.withAlphaComponent(0.48), night.withAlphaComponent(0.08), .clear], horizontal: true
         )
         label(
-            "Preference", CGRect(x: x, y: mid - 152 * u, width: width, height: 45 * u), 32 * u, .bold, cream,
-            serif: true)
-        label(
-            "Seat Swarm", CGRect(x: x, y: mid - 119 * u, width: width, height: 81 * u), 65 * u, .black, honey,
+            "Seat Swarm", CGRect(x: x, y: mid - 138 * u, width: width, height: 85 * u), 70 * u, .black, honey,
             serif: true)
         label(
             "The Long Way to the Lantern Festival",
-            CGRect(x: x, y: mid - 36 * u, width: width, height: 26 * u), 15 * u, .medium, cream)
+            CGRect(x: x, y: mid - 50 * u, width: width, height: 26 * u), 15 * u, .medium, cream)
         let buttonWidth = min(width - 10 * u, 237 * u)
         let height = max(44, 51 * u)
         let hasSave = journey.hasSave
-        let y = mid + 12 * u
+        let y = mid - 4 * u
         _ = button(
             CGRect(x: center - buttonWidth / 2, y: y, width: buttonWidth, height: height),
             "Play", "play.fill", honey, night, 20 * u
@@ -210,7 +207,7 @@ final class StoryControls: UIView {
         signChoices(right: safe.maxX - margin, scale: u)
         let width = (safe.width - 4 * margin) / 2
         let top = safe.minY + max(64, 72 * u)
-        let row = min(58 * u, (safe.height - max(64, 72 * u) - max(78, 98 * u)) / 3)
+        let row = min(58 * u, (safe.height - max(64, 72 * u) - max(98, 108 * u)) / 3)
         let rows: [(String, WritableKeyPath<Preferences, Bool>)] = [
             ("Sound", \.sound), ("Music", \.music), ("Haptics", \.haptics),
             ("Reduce Motion", \.reduced), ("Hints", \.hints), ("Relax · 30% slower", \.relax),
@@ -240,11 +237,23 @@ final class StoryControls: UIView {
         }
         let left = safe.minX + margin
         let buttons = top + row * 3 + 6 * u
-        label(
-            "Tap with two fingers to undo. Pinch to zoom. Tap the ticket to pause.",
-            CGRect(x: left, y: buttons, width: safe.width - margin * 2, height: 26 * u), 15 * u, .medium,
-            cream, align: .left)
-        let y = buttons + 29 * u
+        let rowHeight = max(34, 35 * u)
+        if BuildOptions.dailySeat || BuildOptions.album {
+            let toggle = UISwitch()
+            toggle.isOn = DailyJournal.visible
+            toggle.center = CGPoint(x: left + width - 27, y: buttons + rowHeight / 2)
+            toggle.accessibilityLabel = "Daily Seat and album"
+            toggle.addAction(UIAction { [weak toggle] _ in
+                DailyJournal.visible = toggle?.isOn ?? true
+            }, for: .valueChanged)
+            addSubview(toggle)
+            label("Daily Seat & album", CGRect(x: left, y: buttons, width: width - 62, height: rowHeight),
+                18 * u, .semibold, cream, align: .left)
+        }
+        label("Two fingers to undo · Pinch to zoom",
+            CGRect(x: safe.maxX - margin - width, y: buttons, width: width, height: rowHeight),
+            14 * u, .medium, cream, align: .left)
+        let y = buttons + rowHeight + 2
         let height = max(44, 48 * u)
         if unlock != nil && !unlocked {
             _ = button(
@@ -391,9 +400,19 @@ final class StoryControls: UIView {
         let startX = safe.midX - span / 2
         let earned = options.reduce(0) { $0 + journey.lanterns(for: $1.id) }
         let title = names[index] + "   ·   \(earned) / \(options.count * 3)"
-        label(
-            title, CGRect(x: startX, y: rail - 35 * u, width: span, height: 34 * u), 24 * u, .bold,
-            cream, serif: true)
+        let showGoals = BuildOptions.story && safe.width > 470
+        label(title, CGRect(x: startX, y: rail - 42 * u, width: span * (showGoals ? 0.56 : 1),
+            height: 38 * u), 22 * u, .bold, cream, serif: true)
+        if BuildOptions.story {
+            let caption = StoryLedger.summary(in: selected, lanterns: earned)
+            let frame = CGRect(x: startX + span * 0.57, y: showGoals ? rail - 47 : rail - 92,
+                width: span * 0.43, height: 44)
+            _ = button(frame, caption, "envelope.fill", night.withAlphaComponent(0.91), mint, 14 * u) {
+                [weak self] in
+                guard let self else { return }
+                StoryLedger.showGoals(in: self.selected, lanterns: earned, from: self.window?.rootViewController)
+            }
+        }
         let slot = span / CGFloat(max(1, options.count))
         for (i, stage) in options.enumerated() {
             let x = startX + (CGFloat(i) + 0.5) * slot

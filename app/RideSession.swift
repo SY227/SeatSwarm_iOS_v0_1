@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// Sole owner of the evolving room. SpriteKit receives snapshots and emits commands.
 final class RideSession {
@@ -12,6 +13,7 @@ final class RideSession {
         (state, rules) = point
         return true
     }
+    var firstHappyTick: Int? { rules.firstHappyTick }
     var finished: Bool { rules.finished(state) }
     var swaps: Int { state.metrics.committed }
     var canFastForward: Bool { RideRules.canFastForward(state) }
@@ -73,6 +75,8 @@ extension RideSession {
     /// Write synchronously at the pause boundary, before iOS can suspend the process.
     func saveSnapshot(_ commands: [Command], pending: [InputEvent] = []) {
         guard state.stage.id != 0, !finished else { return }
+        os_signpost(.begin, log: BuildOptions.log, name: "Checkpoint write")
+        defer { os_signpost(.end, log: BuildOptions.log, name: "Checkpoint write") }
         do {
             let bytes = try RideSnapshot.capture(state, trace: trace(commands), pending: pending)
             try bytes.write(to: Self.snapshotURL, options: .atomic)

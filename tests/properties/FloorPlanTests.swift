@@ -50,7 +50,7 @@ final class FloorPlanTests: XCTestCase {
             raw["graph"] = graph
             XCTAssertThrowsError(try StageCatalog.decode(StageFixtures.bytes(raw)))
         }
-        XCTAssertEqual(plans.count, Venue.allCases.count)
+        XCTAssertEqual(plans.count, Venue.allCases.count + 3)
     }
 
     func testINV50PathsAndTouchTargets() throws {

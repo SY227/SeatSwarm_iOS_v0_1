@@ -1,7 +1,7 @@
 // swift-tools-version: 5.9
 import PackageDescription
 let package = Package(
-    name: "PreferenceSeatSwarm",
+    name: "SeatSwarmKit",
     products: [
         .library(name: "SeatCore", targets: ["SeatCore"]),
         .executable(name: "SeatSwarm", targets: ["SeatSwarm"]),
@@ -15,10 +15,13 @@ let package = Package(
             name: "SeatCampaign", dependencies: ["SeatCore", "StageIO", "SeatFlow"],
             path: "tools/SeatCampaign"),
         .target(name: "StageIO", dependencies: ["SeatCore"], path: "stageio"),
-        .executableTarget(name: "SeatSwarm", dependencies: ["SeatCore", "StageIO"], path: "swarm/Sources"),
+        .target(
+            name: "SeatPersonas", dependencies: ["SeatCore", "StageIO", "SeatFlow"], path: "swarm/Personas"),
+        .executableTarget(
+            name: "SeatSwarm", dependencies: ["SeatCore", "StageIO", "SeatPersonas"], path: "swarm/Sources"),
         .executableTarget(
             name: "SeatReplay", dependencies: ["SeatCore", "StageIO"], path: "tools/SeatReplay"),
         .testTarget(
-            name: "SeatCoreTests", dependencies: ["SeatCore", "StageIO", "SeatFlow"], path: "tests",
+            name: "SeatCoreTests", dependencies: ["SeatCore", "StageIO", "SeatFlow", "SeatPersonas"], path: "tests",
             exclude: ["regressions/test_calm.py"]),
     ])

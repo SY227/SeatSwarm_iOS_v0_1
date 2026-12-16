@@ -2,7 +2,7 @@
   "id": 1,
   "venue": "bus",
   "title": "A Place Together",
-  "storyBeat": "Tap Duckling. Drag to Owl’s seat beside Mum.",
+  "storyBeat": "Drag Duckling to the seat beside Mum",
   "duration": 7920,
   "target": 100,
   "graph": {
@@ -329,7 +329,6 @@
     }
   ],
   "twists": [],
-  "reserved": [],
   "cast": [
     0,
     1,

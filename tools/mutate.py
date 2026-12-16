@@ -19,12 +19,13 @@ let package = Package(name: "MutationSuite", targets: [
     .target(name: "SeatCore", path: "core", exclude: ["Venues"]),
     .target(name: "StageIO", dependencies: ["SeatCore"], path: "stageio"),
     .target(name: "SeatFlow", dependencies: ["SeatCore"], path: "flow"),
-    .testTarget(name: "SeatCoreTests", dependencies: ["SeatCore", "StageIO", "SeatFlow"], path: "tests")
+    .target(name: "SeatPersonas", dependencies: ["SeatCore", "SeatFlow", "StageIO"], path: "swarm/Personas"),
+    .testTarget(name: "SeatCoreTests", dependencies: ["SeatCore", "StageIO", "SeatFlow", "SeatPersonas"], path: "tests")
 ])
 """
 EVALUATE = "testPureEvaluationAndProjection"
 GUARD = "testPreviewAndCommitAgreeWithBothPartsOfTheGuard"
-RETURN = "testAReservedSeatSurvivesArrivalPreviewAndUndo"
+RETURN = "testFreedSeatSurvivesArrivalPreviewAndUndo"
 MALFORMED = "testTruncationAndMalformedRecords"
 VALIDATION = "testMalformedStageValidation"
 TRANSITIONS = "testTransitionTable"
@@ -75,8 +76,7 @@ EDITS = [
      "seats[index].neighbors.isEmpty || seats[index].neighbors.contains(i)", VALIDATION),
     ("Stage", "Accept a happiness target over 100 percent", "(1...100).contains(f.target)",
      "(1...101).contains(f.target)", VALIDATION),
-    ("Stage", "Allow an occupied reservation", "f.reserved.allSatisfy({f.initial[$0] == nil})",
-     "f.reserved.allSatisfy({ $0 >= 0 })", VALIDATION),
+    ("Stage", "Accept retired data", "!old.contains(.reserved)", "true", VALIDATION),
     ("Stage", "Accept an invalid light level", "(0...100).contains(seg.light)",
      "(0...101).contains(seg.light)", VALIDATION),
     ("stageio/StageCatalog", "Leak raw decoding errors", "catch { throw StageError.malformed }",
@@ -191,7 +191,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="seat-mutate-") as tmp:
         base = Path(tmp)
         (base / "Package.swift").write_text(PACKAGE, encoding="utf-8")
-        for folder in ("core", "stageio", "flow", "tests", "content/stages", "replays/golden", "replays/seeds", "tuning"):
+        for folder in ("core", "stageio", "flow", "tests", "content/stages", "replays/golden", "replays/seeds", "tuning", "swarm/Personas"):
             shutil.copytree(ROOT / folder, base / folder)
         methods = sorted(set(item[-1] for item in EDITS))
         rc, log = test(base, "|".join(methods))

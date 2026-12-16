@@ -6,6 +6,14 @@ import os.signpost
 /// sprites under the same aperture as the cabin, including while pinching.
 final class RiderSigns {
     var mode: SignMode = .always
+    var graceUntil = 0
+    private(set) var pulseCount = 0
+
+    func accent(_ rider: Species, worse: Bool, delay: TimeInterval, duration: TimeInterval, reduced: Bool) {
+        if !worse && duration >= 0.59 { pulseCount += 1 }
+        signs[rider.rawValue].accent(worse: worse, delay: delay, duration: duration, reduced: reduced)
+    }
+
     var reading: RuleReadout?
     private(set) var positions = [Species: CGRect]()
     private(set) var offscreen = [Species]()
@@ -31,6 +39,7 @@ final class RiderSigns {
 
     func reset() {
         reading = nil
+        graceUntil = 0
         positions.removeAll(keepingCapacity: true)
         offscreen.removeAll(keepingCapacity: true)
         for bubble in signs { bubble.reset() }
@@ -111,7 +120,8 @@ final class RiderSigns {
             let bubble = signs[who.rawValue]
             bubble.node.position = root.convert(scene.convertPoint(fromView: center), from: scene)
             bubble.node.setScale(rect.height / (22 * scale))
-            bubble.show(lines, time: time, reduced: reduced)
+            let grace = bus.tick < graceUntil && lift == nil && bus.swaps.isEmpty
+            bubble.show(lines, time: time, reduced: reduced, grace: grace)
         }
         for who in Species.allCases {
             let node = signs[who.rawValue].node
@@ -120,7 +130,8 @@ final class RiderSigns {
         }
         let safe = view.bounds.inset(by: view.safeAreaInsets)
         let margin = Int(min(play.minX - safe.minX, safe.maxX - play.maxX)) - 13
-        let markers = viewport.markers(for: targets, lane: margin)
+        let compact = PlayWindow.compact(safe, tablet: view.traitCollection.userInterfaceIdiom == .pad)
+        let markers = viewport.markers(for: targets, lane: compact ? 0 : margin)
         offscreen = markers.map(\.rider)
         markerUpdate?(markers, play, reduced)
     }
@@ -130,6 +141,7 @@ final class RiderBubble {
     let node = SKNode()
     private let cells = [WishCell(), WishCell()]
     private let more = SKSpriteNode(texture: RiderBubble.overflow)
+    private let accentLight = SKSpriteNode(texture: Art.light)
     // A folded corner with a plus indicates more wishes in the paper note.
     // Keep the in-world mark free of floating numerals.
     private static let overflow = Art.make(CGSize(width: 32, height: 48)) { c in
@@ -148,6 +160,11 @@ final class RiderBubble {
 
     init() {
         node.zPosition = 76
+        accentLight.zPosition = -2
+        accentLight.colorBlendFactor = 1
+        accentLight.alpha = 0
+        accentLight.size = CGSize(width: 62, height: 43)
+        node.addChild(accentLight)
         for cell in cells { node.addChild(cell.node) }
         more.size = CGSize(width: 8, height: 12)
         more.position = CGPoint(x: 26, y: 0)
@@ -155,16 +172,34 @@ final class RiderBubble {
     }
     func reset() {
         node.isHidden = true
+        node.removeAction(forKey: "wishAccent")
+        node.zRotation = 0
+        accentLight.alpha = 0
         for cell in cells { cell.reset() }
     }
-    func show(_ lines: [RuleLine], time: CGFloat, reduced: Bool) {
+    func accent(worse: Bool, delay: TimeInterval, duration: TimeInterval, reduced: Bool) {
+        let pulse = SKAction.customAction(withDuration: duration) { [weak self] _, elapsed in
+            guard let self else { return }
+            let t = min(1, elapsed / CGFloat(max(duration, 0.001)))
+            self.accentLight.color = worse ? Art.coral : Art.gold
+            self.accentLight.alpha = reduced ? 0.94 : 0.24 + 0.76 * sin(.pi * t)
+            self.node.zRotation = worse && !reduced ? sin(t * .pi * 2) * 0.15 : 0
+        }
+        let done = SKAction.run { [weak self] in
+            self?.accentLight.alpha = 0
+            self?.node.zRotation = 0
+        }
+        node.run(.sequence([.wait(forDuration: delay), pulse, done]), withKey: "wishAccent")
+    }
+
+    func show(_ lines: [RuleLine], time: CGFloat, reduced: Bool, grace: Bool = false) {
         more.isHidden = lines.count <= 2
         for (i, cell) in cells.enumerated() {
             cell.node.isHidden = !lines.indices.contains(i)
             guard !cell.node.isHidden else { continue }
             let offset: CGFloat = lines.count <= 1 ? 0 : (i == 0 ? -12 : 12)
             cell.node.position.x = offset - (more.isHidden ? 0 : 4)
-            cell.show(lines[i], time: time, reduced: reduced)
+            cell.show(lines[i], time: time, reduced: reduced, grace: grace)
         }
     }
 }
@@ -184,6 +219,7 @@ private final class WishCell {
     private let icon = SKSpriteNode()
     private let badge = SKSpriteNode()
     private var shown: RuleLine?
+    private var priorGrace = false
     private var changedAt: CGFloat?
 
     init() {
@@ -245,10 +281,12 @@ private final class WishCell {
         SKTexture.preload(pages) {}
     }
 
-    func show(_ line: RuleLine, time: CGFloat, reduced: Bool) {
-        if shown != line {
+    func show(_ line: RuleLine, time: CGFloat, reduced: Bool, grace: Bool) {
+        let tentative = grace && !line.preview && line.status == .violated
+        if shown != line || priorGrace != tentative {
+            priorGrace = tentative
             icon.texture = Self.masters[line.glyph]
-            let style = Style(status: line.status, preview: line.preview)
+            let style = Style(status: tentative ? .pending : line.status, preview: line.preview)
             rim.texture = Self.rims[style]
             badge.texture = Self.badges[style]
             changedAt = shown == nil || line.preview ? nil : time
@@ -257,7 +295,7 @@ private final class WishCell {
         let met = line.status == .satisfied
         let age = changedAt.map { max(0, time - $0) } ?? 1
         halo.alpha = met ? 0.88 * max(0, 1 - age / 0.30) : 0
-        let wobble = line.status == .violated && !line.preview && !reduced
+        let wobble = line.status == .violated && !line.preview && !reduced && !tentative
         node.zRotation = wobble ? sin(4 * .pi * time) * .pi / 120 : 0
         // Update the semantic mark immediately. The squash and follow-through
         // are visual only and do not delay the newly committed answer.

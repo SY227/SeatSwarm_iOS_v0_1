@@ -62,6 +62,7 @@ public struct Cushion: Decodable, Equatable {
 }
 
 public struct SeatGraph: Decodable, Equatable {
+    public let venueLayout: VenueLayout
     public let layout: FloorPlan?
     public let seats: [Cushion], ids: [SeatID]
     let contacts: [[Int]], chatter: [[Int]]
@@ -116,7 +117,9 @@ public struct SeatGraph: Decodable, Equatable {
         guard seats.contains(where: { $0.side != .none }) else { throw StageError.unreachableWindow }
         if let plan, try plan.derive(seats) != seats { throw StageError.links }
         self.seats = seats
-        ids = seats.indices.map(SeatID.init)
+        let inventory = VenueLayout(seats, plan: plan)
+        venueLayout = inventory
+        ids = inventory.slots.map(\.id)
         contacts = contactList
         chatter = seats.indices.map { i in
             Set(contactList[i] + contactList[i].flatMap { contactList[$0] }).subtracting([i]).sorted()
@@ -143,7 +146,10 @@ public enum Lesson: String, Decodable {
 
 public struct LanternTargets: Decodable {
     public let silver: Int, gold: Int, moves: Int
-    static let standard = LanternTargets(silver: 75, gold: 80, moves: 12)
+    // A Daily puzzle or an earlier recording may lack calibration data.
+    public let bar: LanternBar?
+    public let source: String?
+    static let standard = LanternTargets(silver: 75, gold: 80, moves: 12, bar: nil, source: nil)
 }
 
 public struct StageDefinition: Decodable {
@@ -156,8 +162,9 @@ public struct StageDefinition: Decodable {
 
     public let id: Int, venue: Venue, title: String, storyBeat: String, duration: Int, target: Int
     public let graph: SeatGraph, initial: [Species?], events: [Stop], timeline: [Segment], twists: [String],
-        reserved: [Int], cast: [Species]
+        cast: [Species]
     public var layout: FloorPlan? { graph.layout }
+    public var venueLayout: VenueLayout { graph.venueLayout }
     public let profiles: [[Rule]]
     public let today: [[Rule]]
     public let roles: [String]?
@@ -167,7 +174,7 @@ public struct StageDefinition: Decodable {
         id = 0; venue = .bus; title = "Countryside"; storyBeat = "bus"; duration = Ride.duration
         target = Ride.happyPercent; graph = .classic; initial = Ride.initial; events = Ride.events
         timeline = [Segment(at: 0, scenery: .nature, side: .both, light: 82)]
-        twists = []; reserved = []; cast = Species.allCases; profiles = Species.profiles
+        twists = []; cast = Species.allCases; profiles = Species.profiles
         today = Array(repeating: [], count: Species.allCases.count)
         roles = nil
         lanterns = .standard
@@ -178,7 +185,7 @@ public struct StageDefinition: Decodable {
     private struct File: Decodable {
         let id: Int, venue: Venue, title: String, storyBeat: String, duration: Int, target: Int
         let graph: SeatGraph, initial: [Species?], events: [Stop], timeline: [Segment], twists: [String],
-            reserved: [Int], cast: [Species]
+            cast: [Species]
         let rules: [[String]]
         let today: [[String]]?
         let roles: [String]?
@@ -187,11 +194,20 @@ public struct StageDefinition: Decodable {
         let lesson: Lesson?
     }
     public init(from decoder: Decoder) throws {
+        // A retired field must fail closed rather than silently changing a puzzle.
+        enum Removed: String, CodingKey { case reserved }
+        let old = try decoder.container(keyedBy: Removed.self)
+        guard !old.contains(.reserved) else { throw StageError.invalidPlacement }
         let f = try File(from: decoder)
         let targets = f.lanterns ?? .standard
         guard (6...100).contains(targets.gold), targets.silver == targets.gold - 5,
             (1...128).contains(targets.moves)
         else { throw StageError.invalidRule }
+        if let bar = targets.bar {
+            guard bar.gold.ticks > 0, bar.silver.ticks > bar.gold.ticks,
+                bar.silver.ticks <= f.duration, targets.source?.hasPrefix("human-persona@") == true
+            else { throw StageError.invalidRule }
+        }
         lanterns = targets
         lesson = f.lesson ?? .teach
         isTutorial = f.tutorial ?? false
@@ -200,15 +216,13 @@ public struct StageDefinition: Decodable {
             (minimumSeconds * Ride.hz...310 * Ride.hz).contains(f.duration),
             (1...100).contains(f.target)
         else { throw StageError.identity }
-        guard f.initial.count == f.graph.count, f.reserved.allSatisfy({ f.graph.seats.indices.contains($0) })
+        guard f.initial.count == f.graph.count
         else { throw StageError.unknownSeat }
         let onBoard = f.initial.compactMap { $0 }
-        guard Set(onBoard).count == onBoard.count, Set(f.cast).count == f.cast.count,
-            Set(f.reserved).count == f.reserved.count
+        guard Set(onBoard).count == onBoard.count, Set(f.cast).count == f.cast.count
         else { throw StageError.duplicate }
         guard (6...Species.allCases.count).contains(f.cast.count), Set(f.cast) == Set(onBoard),
-            f.initial.count > f.cast.count + f.reserved.count,
-            f.reserved.allSatisfy({ f.initial[$0] == nil })
+            f.initial.count > f.cast.count
         else { throw StageError.cast }
         guard f.rules.count == Species.allCases.count else { throw StageError.invalidRule }
         let extras = f.today ?? Array(repeating: [], count: Species.allCases.count)
@@ -229,7 +243,7 @@ public struct StageDefinition: Decodable {
                 if rule.preference == .bakery {
                     guard f.venue == .cafe, f.twists.contains("scent"),
                         f.graph.ids.contains(where: {
-                            !f.reserved.contains($0.raw) && f.graph[$0].tags.contains("kitchen")
+                            f.graph[$0].tags.contains("kitchen")
                         })
                     else { throw StageError.invalidRule }
                 }
@@ -274,7 +288,6 @@ public struct StageDefinition: Decodable {
             previous = seg.at
             guard
                 f.graph.ids.contains(where: { id in
-                    if f.reserved.contains(id.raw) { return false }
                     let side = f.graph[id].side
                     if seg.scenery == .tunnel || seg.scenery == .wall {
                         return side != .none && !seg.visible(from: side)
@@ -290,7 +303,7 @@ public struct StageDefinition: Decodable {
         id = f.id; venue = f.venue; title = f.title; storyBeat = f.storyBeat; duration = f.duration;
         target = f.target
         graph = f.graph; initial = f.initial; events = f.events; timeline = f.timeline; twists = f.twists;
-        reserved = f.reserved; cast = f.cast; profiles = parsed
+        cast = f.cast; profiles = parsed
         var h: UInt64 = 14695981039346656037
         func mix(_ value: String) {
             for b in value.utf8 { h = (h ^ UInt64(b)) &* 1099511628211 }
@@ -308,7 +321,14 @@ public struct StageDefinition: Decodable {
         for e in f.timeline { mix("s\(e.at),\(e.light)," + e.scenery.rawValue + e.side.rawValue) }
         for group in f.rules { mix(group.joined(separator: ",")) }
         if let additions = f.today { for group in additions { mix(group.joined(separator: ",")) } }
-        for i in f.reserved { mix("b\(i)") }; for t in f.twists { mix("t" + t) }
+        #if SWIFT_PACKAGE
+            if let key = CodingUserInfoKey(rawValue: "archivedSeatMask"),
+                let mask = decoder.userInfo[key] as? [Int]
+            {
+                for id in mask { mix("b\(id)") }
+            }
+        #endif
+        for t in f.twists { mix("t" + t) }
         fingerprint = h
     }
 }

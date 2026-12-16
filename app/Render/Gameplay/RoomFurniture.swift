@@ -142,10 +142,30 @@ extension Cutaway {
     }
 
     private func driver(_ x: CGFloat, _ y: CGFloat) {
-        rect(x - 135, y - 88, 210, 238, 51, ink)
-        rect(x - 128, y - 84, 195, 216, 44, 0x864C38)
-        rect(x - 123, y - 80, 169, 208, 45, 0xE4A660)
-        Art.painting("dog0", "Assets/Cast").draw(in: CGRect(x: x - 132, y: y - 128, width: 256, height: 256))
+        // The conductor and dash are baked into the shell, outside the
+        // passenger plan. No cushion or rider hit target belongs in the cab.
+        rect(x - 144, y - 143, 13, 315, 6, brass)
+        rect(x - 133, y - 138, 9, 302, 4, 0xADFFF9, 0.7)
+        oval(x - 105, y + 16, 203, 129, ink)
+        oval(x - 99, y + 21, 192, 116, trim)
+        shape([(x - 60, y + 58), (x, y + 126), (x + 54, y + 58)], cream)
+        disc(x, y + 98, 14, brass)
+        for ear: CGFloat in [-1, 1] {
+            disc(x + ear * 76, y - 74, 30, ink)
+            disc(x + ear * 76, y - 74, 24, 0xBD7148)
+            disc(x + ear * 76, y - 74, 15, 0x733E31)
+        }
+        rect(x - 106, y - 87, 207, 179, 75, ink)
+        rect(x - 100, y - 83, 195, 167, 69, 0xC77A47)
+        oval(x - 89, y - 62, 178, 132, 0xE8A467)
+        oval(x - 24, y - 29, 136, 105, 0x945239)
+        oval(x - 20, y - 24, 128, 92, 0xB37853)
+        for side: CGFloat in [-1, 1] {
+            disc(x - 8 + side * 61, y - 32, 10, ink)
+            disc(x - 10 + side * 61, y - 36, 3, cream)
+            oval(x + 53 + side * 17, y - 6, 13, 20, ink)
+        }
+        rect(x + 27, y + 33, 55, 6, 3, ink)
         oval(x - 91, y - 151, 187, 75, ink)
         oval(x - 84, y - 147, 173, 63, trim)
         rect(x - 68, y - 114, 141, 25, 12, brass)

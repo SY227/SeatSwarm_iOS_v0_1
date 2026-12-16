@@ -26,6 +26,7 @@ public enum StageCurve {
             throw StageError.invalidRule
         }
         if previous.isTutorial {
+            guard stage.duration >= 60 * Ride.hz else { throw StageError.invalidRule }
             let room = State(stage: stage)
             let unhappy = stage.cast.filter { rider in
                 room.rules(rider).contains { $0.need && !room.satisfied($0.preference, for: rider) }

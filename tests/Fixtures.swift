@@ -41,12 +41,12 @@ enum Audit {
         if !noDoubleOccupancy(after) { return "INV-01 duplicate animal in seats" }
         if !seatingBijection(after) { return "INV-02 inconsistent maps" }
         if !everyCharacterPlaced(after) { return "INV-03 location mismatch" }
-        if !noLockedOccupancy(after) { return "INV-04 locked seat" }
+        if !allSlotsActive(after) { return "INV-04 missing active slot" }
         if !bufferNoConflicts(after) { return "INV-05 overlap" }
         if !commitIsLocal(before, after) { return "INV-06 nonlocal commit" }
         if after.metrics.maxLatency > maxLatency { return "INV-09 late commit" }
         if !matchesReference(after) { return "INV-13 reference disagreement" }
-        if !commitGuardMonotone(before, after) { return "INV-18 harmful commit" }
+        if !advisoryMatchesChange(before, after) { return "INV-18 incorrect mood" }
         return nil
     }
 }

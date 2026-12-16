@@ -39,7 +39,7 @@ final class EvaluationTests: XCTestCase {
 
 extension EvaluationTests {
     /// Visit all unguarded one-move projections at every shipped boundary.
-    /// This reaches reserved edges, side seats, paired tables, speaker zones
+    /// This reaches edge positions, side seats, paired tables, speaker zones
     /// and blocked views even when the optimal plan avoids those seats.
     func testAllStageRulesAgainstReference() throws {
         var checked = 0
@@ -55,7 +55,7 @@ extension EvaluationTests {
                     for rider in stage.cast {
                         let origin = current.seating.seat(of: rider)
                         for seat in stage.graph.ids {
-                            let legal = origin != nil && origin != seat && !current.seating.locked(seat)
+                            let legal = origin != nil && origin != seat
                             let trial = current.projected(rider, to: seat)
                             guard legal == (trial != nil) else {
                                 return XCTFail("Move validation differs at stage \(stage.id), tick \(tick)")

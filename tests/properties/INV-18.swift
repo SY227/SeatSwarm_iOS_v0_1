@@ -3,18 +3,17 @@ import XCTest
 @testable import SeatCore
 
 extension Audit {
-    static func commitGuardMonotone(_ before: State, _ after: State) -> Bool {
-        guard after.commitGuard, !after.disruption, !after.lastCommits.isEmpty,
+    static func advisoryMatchesChange(_ before: State, _ after: State) -> Bool {
+        guard before.metrics.guardRejected == after.metrics.guardRejected,
+            after.lastCommits.count == after.lastMoods.count
+        else { return false }
+        guard !after.disruption, after.lastCommits.count == 1, let move = after.lastCommits.first,
             after.metrics.undos == before.metrics.undos
         else { return true }
-        if after.score < before.score { return false }
-        if after.lastCommits.count == 1, let move = after.lastCommits.first {
-            if after.satisfaction(move.mover) < before.satisfaction(move.mover) { return false }
-            if let other = move.displaced, after.satisfaction(other) < before.satisfaction(other) {
-                return false
-            }
-        }
-        return true
+        let riders = [move.mover] + [move.displaced].compactMap { $0 }
+        let worse = after.score < before.score || riders.contains { after.satisfaction($0) < before.satisfaction($0) }
+        let mood: Mood = worse ? .worse : (after.score > before.score ? .better : .same)
+        return after.lastMoods.first == mood
     }
 }
 
@@ -24,7 +23,7 @@ final class GuardTests: XCTestCase {
         var permitted = 0
         for seed: UInt64 in [0, 227, 19, .max] {
             let free = State(seed: seed, commitGuard: false)
-            let protected = State(seed: seed, commitGuard: true)
+            let protected = State(seed: seed)
             XCTAssertEqual(free.seating, protected.seating)
             for who in animals {
                 for to in free.graph.ids {
@@ -34,12 +33,13 @@ final class GuardTests: XCTestCase {
                     let legal =
                         result.score >= free.score
                         && movers.allSatisfy { result.satisfaction($0) >= free.satisfaction($0) }
-                    XCTAssertEqual(protected.canMove(who, to: to), legal)
+                    XCTAssertTrue(protected.canMove(who, to: to))
                     var trial = protected
                     trial.advance([.drop(who, to)])
-                    trial.waitTicks(maxLatency)
-                    XCTAssertEqual(trial.seating, legal ? result.seating : protected.seating)
-                    XCTAssertEqual(trial.metrics.committed, legal ? 1 : 0)
+                    trial.waitTicks(trial.tuning.animTicks)
+                    XCTAssertEqual(trial.seating, result.seating)
+                    XCTAssertEqual(trial.metrics.committed, 1)
+                    XCTAssertEqual(trial.lastMoods == [.worse], !legal)
                     if legal {
                         permitted += 1
                     } else {

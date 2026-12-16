@@ -77,7 +77,7 @@ public struct Metrics: Codable, Equatable {
 public struct Move: Equatable {
     public let mover: Species, from: SeatID, to: SeatID, displaced: Species?
     init?(_ mover: Species, to: SeatID, in seating: Seating) {
-        guard seating.graph.contains(to), let from = seating.seat(of: mover), from != to, !seating.locked(to)
+        guard seating.graph.contains(to), let from = seating.seat(of: mover), from != to
         else {
             return nil
         }

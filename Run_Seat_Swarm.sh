@@ -6,4 +6,4 @@ source "$ROOT/ci/xcode-common.sh"
 seat_setup run
 seat_install Debug
 seat_launch "$@"
-echo "Preference Seat Swarm launched. Drag one passenger onto another seat."
+echo "Seat Swarm launched. Drag one passenger onto another seat."

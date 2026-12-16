@@ -7,7 +7,7 @@ The links open the corresponding Swift tests. The application also checks its li
 | INV-01 | One occupant per cushion | [INV-01.swift](../tests/properties/INV-01.swift) |
 | INV-02 | Occupant and location agree | [INV-02.swift](../tests/properties/INV-02.swift) |
 | INV-03 | Every passenger accounted for | [INV-03.swift](../tests/properties/INV-03.swift) |
-| INV-04 | Reserved cushions stay empty | [INV-04.swift](../tests/properties/INV-04.swift) |
+| INV-04 | Every slot may hold a rider. Departures free the seat immediately (D24–25) | [INV-04.swift](../tests/properties/INV-04.swift) |
 | INV-05 | No pending overlap | [INV-05.swift](../tests/properties/INV-05.swift) |
 | INV-06 | Exchange changes only its two seats | [INV-06.swift](../tests/properties/INV-06.swift) |
 | INV-07 | Cancellation keeps the original seating | [INV-07.swift](../tests/properties/INV-07.swift) |
@@ -21,7 +21,7 @@ The links open the corresponding Swift tests. The application also checks its li
 | INV-15 | Advance warning and update rate limits | [INV-15.swift](../tests/properties/INV-15.swift) |
 | INV-16 | Undo restores seating and recomputes mood | [INV-16.swift](../tests/properties/INV-16.swift) |
 | INV-17 | Bounded recovery on the scripted route | [INV-17.swift](../tests/properties/INV-17.swift) |
-| INV-18 | Guard protects moved riders and sum | [INV-18.swift](../tests/properties/INV-18.swift) |
+| INV-18 | A drop reports the change in satisfaction and always lands (D23). Legacy replay compatibility only | [INV-18.swift](../tests/properties/INV-18.swift) |
 | INV-19 | No labels or meters inside the SpriteKit play area | [INV-19.swift](../tests/properties/INV-19.swift) |
 | INV-20 | Graph capacity, topology and side tags match the seating | [INV-20.swift](../tests/properties/INV-20.swift) |
 | INV-21 | Scenery timeline and hash are deterministic | [INV-21.swift](../tests/properties/INV-21.swift) |
@@ -55,7 +55,7 @@ The links open the corresponding Swift tests. The application also checks its li
 | INV-49 | The graph follows the floor plan, walls, windows and focus | [Derivation](../tests/properties/FloorPlanTests.swift) |
 | INV-50 | Paths stay open and projected hit areas remain reachable | [Paths](../tests/properties/FloorPlanTests.swift) and [target sizes](../tests/regressions/ProjectionFixture.swift) |
 | INV-51 | Background saturation and edge density stay below the room thresholds | [Raster comparison](../ci/calm.py) and [negative controls](../tests/regressions/test_calm.py) |
-| INV-52 | At least 47 rooms meet the 4–12 swaps per minute pace goal. INV-60 replaces the tutorial exemption | [Curve](../tools/check_curve.py) |
+| INV-52 | At least 46 rooms (first two lessons excepted) meet the 4–12 swaps per minute pace goal. INV-60 replaces the tutorial exemption | [Curve](../tools/check_curve.py) |
 | INV-53 | The persistent note lists ordered wishes or Today | [Readout](../tests/properties/INV-44.swift) and [selection](../tests/regressions/LiveReadoutTests.swift) |
 | INV-54 | The ticket and pips count riders meeting every required wish | [Pips](../tests/properties/INV-44.swift) |
 | INV-55 | Grayscale badges differ by shape and luminance | [Simulator audit](../app/Debug/Tour.swift) |

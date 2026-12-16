@@ -2,7 +2,7 @@ import XCTest
 @testable import SeatCore
 
 final class ScriptEdgeTests: XCTestCase {
-    func testAReservedSeatSurvivesArrivalPreviewAndUndo() throws {
+    func testFreedSeatSurvivesArrivalPreviewAndUndo() throws {
         for flag in flags {
             let leave = try XCTUnwrap(Ride.events.first { $0.change == .dogOff })
             let board = try XCTUnwrap(Ride.events.first { $0.change == .dogOn })
@@ -10,22 +10,20 @@ final class ScriptEdgeTests: XCTestCase {
             let spot = try XCTUnwrap(state.seating.seat(of: .dog))
             state.waitTicks(leave.at)
             XCTAssertEqual(state.seating.location(.dog), .departed)
-            XCTAssertTrue(state.seating.locked(spot))
+            XCTAssertNil(state.seating.occupant(spot))
             state.advance([.drop(.bunny, spot), .drop(.dog, SeatID(1))])
-            XCTAssertTrue(state.idle)
-            XCTAssertEqual(state.metrics.queued, 0)
-            let (mover, to, _) = try firstPair(state)
-            state.advance([.drop(mover, to)])
+            XCTAssertEqual(state.metrics.queued, 1)
             state.waitTicks(maxLatency)
             XCTAssertEqual(state.metrics.committed, 1)
             state.waitTicks(board.at - state.tick - Ride.telegraphTicks)
             XCTAssertEqual(state.seating.location(.dog), .waiting)
             state.advance([.undo])
             XCTAssertEqual(state.seating.location(.dog), .waiting)
-            XCTAssertTrue(state.seating.locked(spot))
+            XCTAssertNil(state.seating.occupant(spot))
+            let next = try XCTUnwrap(state.seating.firstFreeFromDoor())
             state.waitTicks(board.at - state.tick)
-            XCTAssertEqual(state.seating.location(.dog), .seated(spot))
-            XCTAssertFalse(state.seating.locked(spot))
+            XCTAssertEqual(state.seating.location(.dog), .seated(next))
+            XCTAssertEqual(state.seating.occupant(next), .dog)
             let now = state.seating
             state.advance([.undo])
             XCTAssertEqual(state.seating, now)
@@ -44,7 +42,7 @@ final class ScriptEdgeTests: XCTestCase {
         bus.advance()
         XCTAssertEqual(bus.event, .skunkOff)
         XCTAssertEqual(bus.seating.location(.skunk), .departed)
-        XCTAssertTrue(bus.seating.locked(spot))
+        XCTAssertTrue(bus.canMove(.cat, to: spot))
         XCTAssertNil(bus.seating.occupant(spot))
         XCTAssertEqual(bus.seating.occupant(other), .cat)
         XCTAssertTrue(bus.idle)

@@ -238,8 +238,34 @@ public struct RuleReadout: Equatable {
             } else {
                 role = who.riderName
             }
-            cue = world.context(room.rules(who))
-            lines = all[who.rawValue]
+            var caption = world.context(room.rules(who))
+            var note = all[who.rawValue]
+            #if SWIFT_PACKAGE
+                let stories = true
+                let visits = true
+            #else
+                let stories = BuildOptions.story
+                let visits = BuildOptions.surprises
+            #endif
+            if stories && (1...48).contains(stage.id) {
+                if who == .dog && stage.id >= 3 {
+                    caption = "Postcard · Seat Dog at a window"
+                } else if (who == .cat || who == .bunny) && stage.id >= 9 {
+                    caption = "Postcard · Seat Bunny beside Cat"
+                }
+            }
+            if let visit = StoryVisit(stage, enabled: visits), visit.rider == who {
+                if visit.warning(at: room.tick) { caption = "A new wish is coming" }
+                if room.tick >= visit.returnTick {
+                    let mark = RuleGlyph(visit.wish)
+                    let fulfilled = room.satisfied(visit.wish, for: who)
+                    note.append(RuleLine(
+                        text: mark.phrase(in: stage.venue) + " (bonus)", glyph: mark,
+                        need: false, status: fulfilled ? .satisfied : .violated, preview: false))
+                }
+            }
+            cue = caption
+            lines = note
         } else {
             name = "Today at " + world.venue
             role = ""

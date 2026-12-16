@@ -292,33 +292,14 @@
         "tags": []
       },
       {
-        "x": 260,
-        "y": 1036,
-        "row": 2,
-        "column": 0,
-        "group": 8,
-        "neighbors": [
-          9
-        ],
-        "front": 4,
-        "across": 9,
-        "side": "right",
-        "tags": [
-          "draft",
-          "window"
-        ]
-      },
-      {
         "x": 536,
         "y": 1036,
         "row": 2,
         "column": 1,
         "group": 8,
-        "neighbors": [
-          8
-        ],
+        "neighbors": [],
         "front": 5,
-        "across": 8,
+        "across": null,
         "side": "right",
         "tags": [
           "draft",
@@ -330,12 +311,12 @@
         "y": 1036,
         "row": 2,
         "column": 2,
-        "group": 10,
+        "group": 9,
         "neighbors": [
-          11
+          10
         ],
         "front": 6,
-        "across": 11,
+        "across": 10,
         "side": "right",
         "tags": [
           "draft",
@@ -347,12 +328,12 @@
         "y": 1036,
         "row": 2,
         "column": 3,
-        "group": 10,
+        "group": 9,
         "neighbors": [
-          10
+          9
         ],
         "front": 7,
-        "across": 10,
+        "across": 9,
         "side": "right",
         "tags": [
           "draft",
@@ -370,7 +351,6 @@
     7,
     null,
     0,
-    null,
     3,
     4,
     null
@@ -461,9 +441,6 @@
   "twists": [
     "scent",
     "stops"
-  ],
-  "reserved": [
-    8
   ],
   "cast": [
     0,

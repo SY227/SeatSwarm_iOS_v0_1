@@ -45,7 +45,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         run: |
           make evidence
-          test -s docs/Verification-v0.5.md
+          test -s docs/Verification-v0.6.md
           shasum -a 256 --quiet -c SHA256SUMS
       - run: make verify
       - name: Collect independent compiler diagnostics on failure
@@ -78,6 +78,7 @@ jobs:
             $(find app core stageio flow -name '*.swift' -print)
 
   simulator:
+    if: "!contains(github.event.head_commit.message, '[compile]')"
     name: G3 · simulator builds, replay checks and captures
     runs-on: macos-latest
     timeout-minutes: 40
@@ -94,21 +95,21 @@ jobs:
       - name: Build both configurations from a clean source archive
         run: |
           make zip
-          ditto -x -k dist/SeatSwarm_iOS_v0.5.zip "$RUNNER_TEMP"
-          cd "$RUNNER_TEMP/SeatSwarm_iOS_v0.5"
+          ditto -x -k dist/SeatSwarm_iOS_v0.6.zip "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/SeatSwarm_iOS_v0.6"
           shasum -a 256 -c SHA256SUMS > "$RUNNER_TEMP/archive-check.txt"
           tail -1 "$RUNNER_TEMP/archive-check.txt"
           make run-sim
           echo "Started the game from a clean archive."
       - name: Verify Debug and Release replays and capture screens
         run: |
-          cd "$RUNNER_TEMP/SeatSwarm_iOS_v0.5"
+          cd "$RUNNER_TEMP/SeatSwarm_iOS_v0.6"
           make ios-qa
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: simulator-review
-          path: ${{ runner.temp }}/SeatSwarm_iOS_v0.5/.ios-build/qa-*/
+          path: ${{ runner.temp }}/SeatSwarm_iOS_v0.6/.ios-build/qa-*/
           include-hidden-files: true
           if-no-files-found: warn
 
@@ -156,9 +157,44 @@ jobs:
           include-hidden-files: true
           if-no-files-found: warn
 
+  calibrate:
+    name: Calibrate ${{ matrix.task }}
+    if: contains(github.event.head_commit.message, '[record]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [route, bars, survey]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: bash ci/swift-linux.sh
+      - name: Check candidate content
+        run: |
+          if [[ "${{ matrix.task }}" == route ]]; then
+            swift run -c release SeatReplay --record-stages all
+            swift run -c release SeatCampaign --record
+            swift run -c release SeatReplay --check
+          elif [[ "${{ matrix.task }}" == bars ]]; then
+            PERSONA_SEEDS=200 GENERATE_BARS=1 swift test -c release --filter LanternPersonaTests
+          else
+            SW1_ALL=1 DAILY_DAYS=3650 READOUT_SAMPLES=100000 swift test -c release --filter 'EverySeatTests|DailySeatTests|ReadingPreviewTests|NoviceTests|Story|Arc|Surprise'
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: build6-${{ matrix.task }}
+          path: |
+            replays/golden/
+            swarm/reports/lantern-samples.csv
+            replays/seeds/*.json
+          if-no-files-found: warn
+
   nightly:
     name: Nightly · ${{ matrix.gate }}
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.ref == 'refs/heads/v0.5' && contains(github.event.head_commit.message, '[gates]'))
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.ref == 'refs/heads/v0.6' && contains(github.event.head_commit.message, '[gates]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     strategy:
@@ -205,7 +241,7 @@ jobs:
 
   showcase:
     name: Store capture · ${{ matrix.device }}
-    if: github.ref == 'refs/heads/v0.5' && contains(github.event.head_commit.message, '[media]')
+    if: github.ref == 'refs/heads/v0.6' && contains(github.event.head_commit.message, '[media]')
     runs-on: macos-latest
     timeout-minutes: 30
     strategy:

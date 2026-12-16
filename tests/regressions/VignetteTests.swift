@@ -16,7 +16,7 @@ final class VignetteTests: XCTestCase {
         XCTAssertEqual(entries.map(\.venue), Venue.allCases)
         XCTAssertEqual(
             entries.map(\.beat),
-            ["blockedView", "oneOfEach", "reservedSeat", "peekaboo", "wrongWay", "earmuffs"])
+            ["blockedView", "oneOfEach", "sharedBlanket", "peekaboo", "wrongWay", "earmuffs"])
         for entry in entries {
             XCTAssertTrue((2000...4000).contains(entry.milliseconds))
             for name in [entry.voice, entry.answer] {

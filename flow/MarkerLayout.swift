@@ -21,6 +21,18 @@ public struct MarkerTarget: Equatable {
 public struct GutterRect: Equatable {
     public let box: SignBox
 
+    /// The strip has a separate 44-point region below the header.
+    /// In tiny preview widths two rows of 22 pt still fit all eight riders.
+    fileprivate init(topOf port: Viewport, index: Int, count: Int) {
+        let columns = max(1, min(count, port.width / 22))
+        let rows = (count + columns - 1) / columns
+        let side = max(22, min(44 / rows, port.width / columns))
+        let start = (port.width - min(columns, count - index / columns * columns) * side) / 2
+        box = SignBox(
+            x: start + index % columns * side, y: -8 - side * (rows - index / columns),
+            width: side, height: side)
+    }
+
     fileprivate init(_ port: Viewport, left: Bool, lane: Int, index: Int, count: Int) {
         let columns = (count + 1) / 2
         let size = min(count <= 3 ? 44 : 26, lane / max(1, count <= 3 ? count : columns))
@@ -64,7 +76,13 @@ public struct Viewport: Equatable {
     }
 
     public func markers(for targets: [MarkerTarget], lane: Int) -> [OffscreenMarker] {
-        guard lane >= 88 else { return [] }
+        if lane < 88 {
+            let cut = targets.filter { $0.unhappy && !includes($0) }
+            return cut.enumerated().map { index, target in
+                let rect = GutterRect(topOf: self, index: index, count: cut.count)
+                return OffscreenMarker(target: target, viewport: self, rect: rect)
+            }
+        }
         var left = [MarkerTarget]()
         var right = [MarkerTarget]()
         for target in targets where target.unhappy && !includes(target) {

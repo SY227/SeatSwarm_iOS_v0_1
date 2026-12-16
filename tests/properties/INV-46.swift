@@ -10,7 +10,7 @@ final class RiderSignLayoutTests: XCTestCase {
         let play = SEProjection.frame
         for stage in try StageCatalog.load() {
             let room = State(stage: stage)
-            var seats = stage.graph.ids.filter { !stage.reserved.contains($0.raw) }
+            var seats = stage.graph.ids
             for sample in 0..<200 {
                 var anchors = [SignAnchor]()
                 for (i, who) in stage.cast.enumerated() {

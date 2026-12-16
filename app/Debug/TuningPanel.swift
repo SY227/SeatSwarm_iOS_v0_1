@@ -37,16 +37,14 @@ extension RideScene {
                         work(); self?.resumeLab()
                     })
             }
-            choice(s.commitGuard ? "Restart without guard" : "Restart with guard") { [weak self] in
-                self?.game.reset(seed: s.seed, tuning: s.tuning, guarded: !s.commitGuard)
-            }
+
             choice("Restart with shorter grace") { [weak self] in
                 if let t = try? Tuning(
                     bufferTicks: Ride.bufferTicks, confirmTicks: Ride.confirmTicks - 5,
                     cancelTicks: Ride.cancelTicks - 6, seatGraceTicks: Ride.seatGraceTicks,
                     animTicks: Ride.animTicks - 6)
                 {
-                    self?.game.reset(seed: s.seed, tuning: t, guarded: s.commitGuard)
+                    self?.game.reset(seed: s.seed, tuning: t, guarded: false)
                 }
             }
             choice("Restart with defaults") { [weak self] in self?.game.reset(seed: 227) }

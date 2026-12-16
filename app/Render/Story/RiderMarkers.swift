@@ -35,6 +35,11 @@ final class RiderMarkers {
 
     func remove() {
         cabin?.signs.markerUpdate = nil
+        // BEGIN S-I ALTERNATIVES
+        #if SW_I_B
+            canvas?.viewWithTag(6365087)?.removeFromSuperview()
+        #endif
+        // END S-I ALTERNATIVES
         for button in buttons { button.removeFromSuperview() }
         cabin = nil
         canvas = nil
@@ -59,6 +64,30 @@ final class RiderMarkers {
             button.direction = marker.direction
             button.isHidden = false
         }
+        // BEGIN S-I ALTERNATIVES
+        #if SW_I_B
+            canvas?.viewWithTag(6365087)?.removeFromSuperview()
+            if markers.count > 1 && (markers.first?.gutter.box.y ?? 0) < 0, let canvas {
+                let folded = visible
+                for member in folded { member.isHidden = true }
+                let button = UIButton(type: .system)
+                button.tag = 6365087
+                button.setImage(UIImage(systemName: "person.3.fill"), for: .normal)
+                button.frame = CGRect(x: play.midX - 22, y: play.minY - 52, width: 44, height: 44)
+                button.accessibilityLabel = "Show unhappy riders"
+                button.addAction(
+                    UIAction { [weak button] _ in
+                        button?.removeFromSuperview()
+                        for member in folded { member.isHidden = false }
+                    }, for: .touchUpInside)
+                canvas.addSubview(button)
+            }
+        #elseif SW_I_C
+            if let first = markers.first, first.gutter.box.y < 0, let cabin, cabin.zoom > 1 {
+                cabin.pinch(scale: 1 / cabin.zoom, at: CGPoint(x: play.midX, y: play.midY), began: true)
+            }
+        #endif
+        // END S-I ALTERNATIVES
         canvas?.accessibilityElements = nil
     }
 }

@@ -1,295 +1,439 @@
-/// Twelve guarded, two-swap opening patterns per venue. Each row stores
-/// the seat and primary request in cast order followed by the two exchanges.
-/// The day selects additional separation requests and the changing views.
+/// Daily opening boards. Each card stores cast-ordered seats, required wishes,
+/// and the two exchanges between opposite arrangements. All families rotate
+/// through the complete route. Each date is replay-validated on generation.
 extension DailyDeal {
     static let cards: [DailyDeal] = [
         DailyDeal(
-            .bus, [6, 0, 11, 7, 5, 3, 2, 8],
-            "company quiet openView openView freshAir parent child window",
-            [(3, 7), (2, 1)]),
+            .views, .bus, [4, 2, 10, 8, 9, 5, 11, 3],
+            "company company company company company company openView openView",
+            [(6, 0), (7, 3)]),
         DailyDeal(
-            .cafe, [3, 11, 10, 8, 1, 0, 4, 7],
-            "window openView openView quiet company parent child sheltered",
-            [(2, 0), (1, 4)]),
+            .space, .cafe, [1, 0, 3, 8, 6, 4, 9, 2],
+            "company company company openView company company openView,avoid(cat) company",
+            [(6, 2), (3, 1)]),
         DailyDeal(
-            .theater, [3, 9, 1, 8, 11, 7, 6, 10],
-            "window openView freshAir clearSightline openView parent child company",
-            [(1, 0), (4, 2)]),
+            .quiet, .ferry, [6, 9, 5, 3, 0, 4, 8, 1],
+            "company company openView company company company openView,quiet company",
+            [(2, 5), (6, 7)]),
         DailyDeal(
-            .wedding, [0, 1, 7, 9, 8, 5, 4, 6],
-            "freshAir window company openView openView parent child likesNoise",
-            [(3, 0), (4, 1)]),
+            .partners, .ferry, [4, 3, 11, 10, 2, 9, 8, 7],
+            "company company company company company openView,parent openView,child company",
+            [(5, 1), (6, 0)]),
         DailyDeal(
-            .ferry, [9, 7, 3, 5, 4, 11, 10, 2],
-            "openView openView company alone window parent child freshAir",
-            [(1, 4), (0, 7)]),
+            .breeze, .concert, [7, 1, 9, 0, 3, 6, 2, 8],
+            "company company openView company company company company openView,sheltered",
+            [(7, 6), (2, 1)]),
         DailyDeal(
-            .concert, [0, 11, 10, 8, 5, 2, 3, 1],
-            "clearSightline openView openView quiet freshAir parent child company",
-            [(2, 7), (1, 0)]),
+            .windows, .concert, [1, 2, 0, 5, 3, 9, 4, 8],
+            "company company company company company openView,window company openView,window",
+            [(7, 1), (5, 0)]),
         DailyDeal(
-            .bus, [4, 5, 1, 0, 11, 7, 6, 3],
-            "quiet freshAir company window openView parent child openView",
-            [(7, 3), (4, 0)]),
+            .views, .cafe, [11, 0, 2, 6, 4, 8, 10, 9],
+            "openView company company company company company openView company",
+            [(6, 2), (0, 1)]),
         DailyDeal(
-            .cafe, [11, 3, 8, 9, 7, 5, 4, 0],
-            "openView quiet openView company sheltered parent child window",
-            [(2, 1), (0, 7)]),
+            .space, .theater, [8, 3, 6, 4, 5, 1, 2, 9],
+            "openView,avoid(duckling) company company company company company company openView",
+            [(0, 1), (7, 6)]),
         DailyDeal(
-            .theater, [11, 8, 3, 9, 2, 5, 6, 7],
-            "alone openView window openView clearSightline parent child quiet",
-            [(3, 4), (1, 2)]),
+            .quiet, .ferry, [6, 9, 8, 0, 5, 2, 1, 3],
+            "company company openView company openView,quiet company company company",
+            [(2, 3), (4, 7)]),
         DailyDeal(
-            .wedding, [8, 7, 6, 5, 0, 3, 2, 1],
-            "openView likesNoise company openView window parent child quiet",
-            [(0, 4), (3, 7)]),
+            .partners, .ferry, [4, 11, 3, 10, 9, 7, 8, 6],
+            "company company company company company openView,parent openView,child company",
+            [(5, 2), (6, 0)]),
         DailyDeal(
-            .ferry, [9, 0, 6, 11, 4, 8, 7, 3],
-            "openView freshAir openView quiet company parent child window",
-            [(2, 7), (0, 1)]),
+            .breeze, .concert, [7, 4, 6, 1, 10, 0, 5, 11],
+            "company company company company openView,sheltered company company openView",
+            [(4, 3), (7, 5)]),
         DailyDeal(
-            .concert, [3, 1, 8, 2, 9, 5, 4, 11],
-            "company window openView quiet openView parent child alone",
-            [(2, 3), (4, 1)]),
+            .windows, .bus, [0, 10, 8, 11, 2, 1, 3, 9],
+            "company company company openView,window company company openView,window company",
+            [(3, 0), (6, 2)]),
         DailyDeal(
-            .bus, [3, 4, 5, 11, 2, 0, 1, 8],
-            "openView window company openView freshAir parent child quiet",
-            [(3, 1), (0, 7)]),
+            .views, .theater, [5, 2, 10, 1, 4, 8, 3, 9],
+            "company company company company company openView company openView",
+            [(7, 6), (5, 1)]),
         DailyDeal(
-            .cafe, [1, 2, 0, 9, 3, 4, 5, 11],
-            "window sheltered company openView quiet parent child openView",
-            [(3, 4), (7, 0)]),
+            .space, .ferry, [2, 1, 4, 11, 3, 6, 10, 7],
+            "company company company company company openView company openView,avoid(owl)",
+            [(7, 2), (5, 0)]),
         DailyDeal(
-            .theater, [8, 11, 0, 1, 10, 2, 3, 9],
-            "freshAir company clearSightline window openView parent child openView",
-            [(4, 3), (7, 2)]),
+            .quiet, .ferry, [7, 0, 8, 3, 6, 4, 1, 5],
+            "company company openView company company company company openView,quiet",
+            [(2, 3), (7, 1)]),
         DailyDeal(
-            .wedding, [5, 1, 8, 7, 9, 2, 4, 0],
-            "openView quiet company likesNoise openView parent child window",
-            [(0, 1), (4, 7)]),
+            .partners, .concert, [4, 1, 6, 7, 0, 9, 8, 5],
+            "company company company company company openView,parent openView,child company",
+            [(5, 4), (6, 1)]),
         DailyDeal(
-            .ferry, [9, 4, 0, 3, 8, 10, 11, 2],
-            "openView quiet window freshAir openView parent child company",
-            [(0, 7), (4, 2)]),
+            .breeze, .bus, [3, 9, 5, 4, 6, 8, 2, 7],
+            "openView,sheltered company company company company company company openView",
+            [(0, 5), (7, 3)]),
         DailyDeal(
-            .concert, [1, 9, 8, 0, 10, 4, 5, 3],
-            "window freshAir openView company openView parent child alone",
-            [(4, 7), (2, 0)]),
-        DailyDeal(
-            .bus, [3, 4, 11, 2, 10, 6, 7, 8],
-            "openView window openView freshAir company parent child quiet",
-            [(0, 1), (2, 7)]),
-        DailyDeal(
-            .cafe, [7, 3, 10, 8, 9, 0, 1, 2],
-            "company freshAir window openView openView parent child quiet",
-            [(4, 7), (3, 1)]),
-        DailyDeal(
-            .theater, [7, 0, 1, 11, 8, 9, 10, 3],
-            "alone company clearSightline openView openView parent child likesNoise",
-            [(4, 2), (3, 1)]),
-        DailyDeal(
-            .wedding, [5, 1, 4, 9, 7, 6, 8, 0],
-            "openView quiet openView company nearGroup parent child freshAir",
-            [(0, 7), (2, 1)]),
-        DailyDeal(
-            .ferry, [3, 1, 5, 0, 4, 11, 10, 7],
-            "freshAir window openView quiet company parent child openView",
-            [(2, 0), (7, 1)]),
-        DailyDeal(
-            .concert, [11, 2, 7, 3, 9, 5, 4, 10],
-            "openView company freshAir window alone parent child openView",
-            [(0, 1), (7, 3)]),
-        DailyDeal(
-            .bus, [6, 8, 7, 3, 11, 5, 4, 0],
-            "freshAir alone openView openView quiet parent child window",
-            [(3, 1), (2, 7)]),
-        DailyDeal(
-            .cafe, [10, 3, 8, 9, 1, 6, 2, 5],
-            "openView window openView freshAir company parent child bakery",
-            [(2, 4), (0, 1)]),
-        DailyDeal(
-            .theater, [1, 8, 0, 9, 3, 6, 7, 11],
-            "company clearSightline window openView freshAir parent child openView",
+            .windows, .cafe, [0, 9, 1, 11, 3, 8, 2, 10],
+            "company company company openView,window company company company openView,window",
             [(7, 2), (3, 4)]),
         DailyDeal(
-            .wedding, [1, 2, 0, 8, 9, 5, 3, 7],
-            "freshAir quiet company openView openView parent child likesNoise",
-            [(4, 2), (3, 0)]),
+            .views, .ferry, [6, 10, 2, 7, 1, 11, 8, 0],
+            "openView company company company company company openView company",
+            [(0, 4), (6, 2)]),
         DailyDeal(
-            .ferry, [8, 3, 9, 11, 2, 6, 7, 4],
-            "openView freshAir openView alone window parent child company",
-            [(2, 1), (0, 7)]),
+            .space, .ferry, [5, 6, 8, 11, 10, 3, 4, 7],
+            "company openView,avoid(parrot) company company company company company openView",
+            [(1, 5), (7, 6)]),
         DailyDeal(
-            .concert, [3, 10, 0, 2, 8, 5, 4, 7],
-            "clearSightline openView freshAir window openView parent child alone",
-            [(1, 2), (4, 3)]),
+            .quiet, .concert, [1, 0, 8, 3, 10, 2, 11, 9],
+            "company company openView company company company openView,quiet company",
+            [(2, 0), (6, 5)]),
         DailyDeal(
-            .bus, [7, 0, 8, 3, 6, 11, 10, 4],
-            "openView quiet window openView company parent child alone",
-            [(3, 1), (0, 2)]),
+            .partners, .cafe, [1, 0, 7, 2, 4, 9, 8, 6],
+            "company company company company company openView,parent openView,child company",
+            [(5, 1), (6, 0)]),
         DailyDeal(
-            .cafe, [10, 2, 11, 8, 5, 0, 4, 1],
-            "openView quiet company openView sheltered parent child window",
-            [(0, 7), (3, 1)]),
+            .breeze, .theater, [2, 10, 7, 1, 9, 8, 6, 0],
+            "company openView company company openView,sheltered company company company",
+            [(4, 7), (1, 0)]),
         DailyDeal(
-            .theater, [1, 11, 8, 3, 2, 5, 6, 10],
-            "quiet openView openView clearSightline company parent child window",
-            [(1, 4), (2, 0)]),
+            .windows, .theater, [4, 11, 5, 0, 8, 1, 10, 9],
+            "company openView,window company company company company openView,window company",
+            [(6, 3), (1, 5)]),
         DailyDeal(
-            .wedding, [1, 7, 6, 8, 9, 4, 3, 0],
-            "freshAir likesNoise company openView openView parent child window",
-            [(3, 0), (4, 7)]),
+            .views, .ferry, [9, 0, 3, 4, 1, 5, 6, 8],
+            "openView company company company company company company openView",
+            [(7, 2), (0, 4)]),
         DailyDeal(
-            .ferry, [2, 0, 11, 1, 6, 7, 8, 5],
-            "quiet company freshAir window openView parent child openView",
-            [(4, 0), (7, 1)]),
+            .space, .concert, [7, 1, 10, 0, 8, 6, 11, 9],
+            "company company openView company company company company openView,avoid(parentDuck)",
+            [(7, 1), (2, 3)]),
         DailyDeal(
-            .concert, [0, 2, 1, 10, 7, 9, 8, 11],
-            "window clearSightline company openView likesNoise parent child openView",
-            [(7, 1), (3, 0)]),
+            .quiet, .bus, [5, 3, 7, 4, 2, 9, 8, 6],
+            "company openView,quiet openView company company company company company",
+            [(2, 3), (1, 6)]),
         DailyDeal(
-            .bus, [4, 9, 3, 11, 8, 1, 0, 7],
-            "window freshAir openView alone quiet parent child openView",
-            [(2, 4), (7, 0)]),
+            .partners, .cafe, [3, 0, 6, 2, 4, 10, 11, 1],
+            "company company company company company openView,parent openView,child company",
+            [(5, 1), (6, 7)]),
         DailyDeal(
-            .cafe, [2, 1, 4, 10, 11, 7, 6, 9],
-            "company window sheltered quiet openView parent child openView",
-            [(7, 1), (4, 0)]),
-        DailyDeal(
-            .theater, [2, 3, 4, 10, 8, 5, 6, 1],
-            "quiet company nearGroup openView openView parent child window",
-            [(4, 0), (3, 7)]),
-        DailyDeal(
-            .wedding, [8, 4, 5, 9, 0, 7, 6, 1],
-            "window company openView openView freshAir parent child quiet",
-            [(2, 7), (3, 4)]),
-        DailyDeal(
-            .ferry, [3, 7, 8, 9, 0, 5, 6, 2],
-            "window nearGroup openView openView freshAir parent child quiet",
-            [(3, 4), (2, 7)]),
-        DailyDeal(
-            .concert, [0, 2, 6, 11, 7, 5, 4, 9],
-            "window alone company openView likesNoise parent child openView",
-            [(3, 0), (7, 1)]),
-        DailyDeal(
-            .bus, [10, 11, 0, 6, 4, 8, 9, 7],
-            "freshAir openView window company quiet parent child openView",
-            [(7, 2), (1, 4)]),
-        DailyDeal(
-            .cafe, [3, 11, 5, 8, 1, 6, 2, 9],
-            "company openView bakery openView window parent child quiet",
-            [(1, 4), (3, 0)]),
-        DailyDeal(
-            .theater, [3, 8, 0, 10, 6, 2, 1, 11],
-            "freshAir openView window clearSightline alone parent child openView",
-            [(1, 0), (7, 2)]),
-        DailyDeal(
-            .wedding, [5, 0, 9, 8, 6, 3, 4, 1],
-            "openView company window openView likesNoise parent child quiet",
-            [(3, 1), (0, 7)]),
-        DailyDeal(
-            .ferry, [6, 5, 0, 10, 1, 7, 8, 9],
-            "window openView company alone freshAir parent child openView",
-            [(7, 4), (1, 2)]),
-        DailyDeal(
-            .concert, [9, 8, 11, 6, 2, 0, 1, 3],
-            "openView quiet openView clearSightline company parent child freshAir",
-            [(0, 4), (2, 7)]),
-        DailyDeal(
-            .bus, [5, 0, 4, 8, 11, 7, 6, 3],
-            "freshAir alone window quiet openView parent child openView",
-            [(7, 1), (4, 3)]),
-        DailyDeal(
-            .cafe, [7, 4, 0, 11, 9, 6, 2, 3],
-            "nearGroup sheltered window openView openView parent child freshAir",
-            [(3, 2), (4, 7)]),
-        DailyDeal(
-            .theater, [7, 0, 1, 10, 11, 4, 5, 9],
-            "freshAir window clearSightline openView openView parent child company",
-            [(4, 1), (3, 2)]),
-        DailyDeal(
-            .wedding, [1, 8, 0, 3, 4, 7, 9, 5],
-            "company quiet window freshAir openView parent child openView",
-            [(7, 2), (4, 0)]),
-        DailyDeal(
-            .ferry, [4, 3, 0, 7, 10, 2, 1, 9],
-            "quiet window company openView sheltered parent child openView",
-            [(3, 0), (7, 1)]),
-        DailyDeal(
-            .concert, [2, 0, 3, 10, 11, 6, 7, 8],
-            "clearSightline freshAir likesNoise openView quiet parent child openView",
-            [(3, 1), (7, 0)]),
-        DailyDeal(
-            .bus, [3, 8, 6, 1, 7, 5, 4, 0],
-            "openView quiet freshAir company openView parent child window",
-            [(0, 1), (4, 7)]),
-        DailyDeal(
-            .cafe, [11, 8, 0, 5, 1, 3, 7, 2],
-            "openView openView company bakery window parent child quiet",
-            [(0, 7), (1, 4)]),
-        DailyDeal(
-            .theater, [0, 6, 11, 10, 1, 4, 5, 8],
-            "window nearGroup openView freshAir quiet parent child openView",
-            [(7, 0), (2, 4)]),
-        DailyDeal(
-            .wedding, [9, 4, 7, 0, 1, 6, 8, 5],
-            "likesNoise openView company quiet window parent child openView",
-            [(1, 4), (7, 3)]),
-        DailyDeal(
-            .ferry, [3, 0, 11, 6, 5, 2, 1, 4],
-            "company freshAir alone openView openView parent child window",
-            [(3, 1), (4, 0)]),
-        DailyDeal(
-            .concert, [1, 8, 11, 0, 9, 6, 7, 2],
-            "clearSightline openView openView company window parent child freshAir",
-            [(2, 7), (1, 0)]),
-        DailyDeal(
-            .bus, [10, 7, 0, 5, 4, 8, 9, 11],
-            "freshAir openView alone company quiet parent child openView",
-            [(7, 4), (1, 2)]),
-        DailyDeal(
-            .cafe, [11, 9, 2, 1, 3, 7, 6, 5],
-            "openView openView freshAir sheltered window parent child company",
-            [(0, 2), (1, 4)]),
-        DailyDeal(
-            .theater, [9, 3, 8, 1, 2, 6, 5, 7],
-            "openView window openView company clearSightline parent child nearGroup",
-            [(2, 1), (0, 3)]),
-        DailyDeal(
-            .wedding, [2, 1, 3, 8, 4, 6, 7, 0],
-            "company window freshAir openView openView parent child quiet",
-            [(3, 7), (4, 1)]),
-        DailyDeal(
-            .ferry, [3, 9, 6, 4, 11, 0, 1, 2],
-            "company openView openView quiet sheltered parent child window",
-            [(2, 3), (1, 7)]),
-        DailyDeal(
-            .concert, [9, 3, 11, 8, 10, 4, 5, 2],
-            "openView window openView freshAir company parent child clearSightline",
+            .breeze, .theater, [9, 1, 8, 6, 3, 0, 7, 2],
+            "openView,sheltered company openView company company company company company",
             [(0, 1), (2, 7)]),
         DailyDeal(
-            .bus, [8, 2, 4, 3, 11, 1, 0, 7],
-            "quiet company freshAir window openView parent child openView",
-            [(4, 0), (7, 2)]),
+            .windows, .ferry, [7, 1, 8, 10, 2, 6, 9, 11],
+            "company company openView,window company company company openView,window company",
+            [(2, 1), (6, 4)]),
         DailyDeal(
-            .cafe, [8, 10, 0, 1, 9, 4, 5, 3],
-            "openView openView window company quiet parent child sheltered",
-            [(0, 3), (1, 2)]),
+            .views, .concert, [0, 8, 4, 1, 11, 9, 10, 5],
+            "company company company company openView openView company company",
+            [(5, 0), (4, 3)]),
         DailyDeal(
-            .theater, [0, 11, 9, 10, 7, 6, 5, 2],
-            "clearSightline window openView openView company parent child quiet",
-            [(2, 7), (3, 0)]),
+            .space, .bus, [10, 4, 5, 9, 11, 3, 8, 2],
+            "company company company company openView openView,avoid(cat) company company",
+            [(5, 6), (4, 1)]),
         DailyDeal(
-            .wedding, [5, 0, 3, 8, 7, 2, 4, 1],
-            "openView window freshAir openView likesNoise parent child company",
-            [(3, 1), (0, 7)]),
+            .quiet, .cafe, [9, 0, 11, 10, 1, 2, 8, 6],
+            "company company openView company company company openView,quiet company",
+            [(2, 5), (6, 4)]),
         DailyDeal(
-            .ferry, [4, 0, 6, 3, 5, 10, 11, 9],
-            "quiet freshAir openView window company parent child openView",
-            [(7, 3), (2, 1)]),
+            .partners, .theater, [4, 1, 2, 6, 3, 9, 10, 5],
+            "company company company company company openView,parent openView,child company",
+            [(5, 2), (6, 4)]),
         DailyDeal(
-            .concert, [8, 3, 6, 2, 9, 11, 10, 7],
-            "openView window company freshAir openView parent child clearSightline",
-            [(4, 3), (0, 1)]),
+            .breeze, .concert, [1, 0, 9, 7, 8, 2, 3, 6],
+            "company company openView,sheltered company openView company company company",
+            [(2, 0), (4, 1)]),
+        DailyDeal(
+            .windows, .ferry, [9, 5, 2, 7, 8, 6, 0, 1],
+            "openView,window company company company openView,window company company company",
+            [(0, 2), (4, 7)]),
+        DailyDeal(
+            .views, .bus, [1, 2, 7, 4, 5, 3, 0, 6],
+            "company company openView company company openView company company",
+            [(2, 3), (5, 6)]),
+        DailyDeal(
+            .space, .cafe, [1, 3, 9, 7, 8, 10, 11, 0],
+            "company company company company openView openView,avoid(parrot) company company",
+            [(5, 0), (4, 7)]),
+        DailyDeal(
+            .quiet, .ferry, [4, 1, 9, 8, 6, 3, 0, 7],
+            "company company openView company openView,quiet company company company",
+            [(2, 0), (4, 6)]),
+        DailyDeal(
+            .partners, .ferry, [11, 2, 10, 4, 3, 8, 9, 1],
+            "company company company company company openView,parent openView,child company",
+            [(5, 7), (6, 1)]),
+        DailyDeal(
+            .breeze, .concert, [10, 3, 2, 11, 6, 5, 7, 4],
+            "openView company company openView,sheltered company company company company",
+            [(3, 1), (0, 2)]),
+        DailyDeal(
+            .windows, .concert, [0, 4, 9, 6, 7, 1, 8, 5],
+            "company company openView,window company company company openView,window company",
+            [(6, 0), (2, 5)]),
+        DailyDeal(
+            .views, .cafe, [0, 5, 1, 8, 2, 7, 9, 3],
+            "company company company openView company company openView company",
+            [(3, 7), (6, 2)]),
+        DailyDeal(
+            .space, .theater, [3, 10, 7, 2, 9, 6, 11, 8],
+            "company openView company company company company openView,avoid(bunny) company",
+            [(6, 3), (1, 0)]),
+        DailyDeal(
+            .quiet, .ferry, [1, 8, 5, 2, 9, 0, 6, 3],
+            "company company openView company openView,quiet company company company",
+            [(2, 7), (4, 5)]),
+        DailyDeal(
+            .partners, .ferry, [11, 0, 9, 10, 1, 8, 7, 2],
+            "company company company company company openView,parent openView,child company",
+            [(5, 7), (6, 4)]),
+        DailyDeal(
+            .breeze, .concert, [0, 11, 4, 8, 5, 9, 10, 1],
+            "company openView company openView,sheltered company company company company",
+            [(3, 0), (1, 7)]),
+        DailyDeal(
+            .windows, .bus, [9, 11, 8, 3, 2, 1, 0, 10],
+            "company openView,window company openView,window company company company company",
+            [(1, 6), (3, 2)]),
+        DailyDeal(
+            .views, .theater, [4, 2, 1, 5, 10, 0, 6, 11],
+            "company company company company openView company company openView",
+            [(7, 1), (4, 5)]),
+        DailyDeal(
+            .space, .ferry, [6, 2, 7, 3, 5, 11, 10, 4],
+            "openView company openView,avoid(bunny) company company company company company",
+            [(2, 3), (0, 7)]),
+        DailyDeal(
+            .quiet, .ferry, [6, 0, 5, 7, 1, 8, 4, 3],
+            "company company openView company company openView,quiet company company",
+            [(2, 7), (5, 1)]),
+        DailyDeal(
+            .partners, .concert, [4, 2, 3, 7, 6, 10, 11, 5],
+            "company company company company company openView,parent openView,child company",
+            [(5, 1), (6, 2)]),
+        DailyDeal(
+            .breeze, .bus, [9, 2, 5, 4, 3, 8, 6, 7],
+            "company company company company openView,sheltered company company openView",
+            [(4, 3), (7, 5)]),
+        DailyDeal(
+            .windows, .cafe, [2, 11, 10, 3, 8, 9, 4, 5],
+            "company openView,window company company company openView,window company company",
+            [(5, 3), (1, 0)]),
+        DailyDeal(
+            .views, .ferry, [8, 5, 9, 10, 1, 2, 11, 6],
+            "company openView company company company company company openView",
+            [(1, 5), (7, 4)]),
+        DailyDeal(
+            .space, .ferry, [8, 4, 6, 3, 7, 5, 1, 0],
+            "company company openView,avoid(dog) company openView company company company",
+            [(2, 3), (4, 6)]),
+        DailyDeal(
+            .quiet, .concert, [0, 10, 8, 3, 2, 1, 11, 9],
+            "company company openView company company company openView,quiet company",
+            [(2, 3), (6, 0)]),
+        DailyDeal(
+            .partners, .cafe, [2, 3, 7, 4, 1, 8, 9, 5],
+            "company company company company company openView,parent openView,child company",
+            [(5, 1), (6, 0)]),
+        DailyDeal(
+            .breeze, .theater, [4, 3, 2, 5, 10, 8, 6, 9],
+            "company company company company openView,sheltered company company openView",
+            [(4, 1), (7, 2)]),
+        DailyDeal(
+            .windows, .theater, [11, 5, 6, 7, 2, 1, 9, 10],
+            "openView,window company company company company company openView,window company",
+            [(6, 5), (0, 4)]),
+        DailyDeal(
+            .views, .ferry, [7, 3, 4, 8, 10, 6, 11, 5],
+            "openView company company openView company company company company",
+            [(3, 2), (0, 1)]),
+        DailyDeal(
+            .space, .concert, [5, 8, 4, 3, 2, 11, 10, 9],
+            "company company company company company company openView,avoid(owl) openView",
+            [(6, 4), (7, 3)]),
+        DailyDeal(
+            .quiet, .bus, [1, 6, 7, 4, 0, 10, 5, 11],
+            "company company openView company company company company openView,quiet",
+            [(2, 3), (7, 4)]),
+        DailyDeal(
+            .partners, .cafe, [5, 7, 6, 0, 1, 11, 10, 3],
+            "company company company company company openView,parent openView,child company",
+            [(5, 3), (6, 4)]),
+        DailyDeal(
+            .breeze, .theater, [4, 2, 6, 1, 10, 5, 9, 11],
+            "company company company company openView company company openView,sheltered",
+            [(7, 3), (4, 1)]),
+        DailyDeal(
+            .windows, .ferry, [0, 10, 11, 2, 1, 3, 7, 6],
+            "company company company company company company openView,window openView,window",
+            [(6, 4), (7, 5)]),
+        DailyDeal(
+            .views, .concert, [10, 1, 0, 6, 11, 4, 5, 7],
+            "openView company company company openView company company company",
+            [(4, 2), (0, 1)]),
+        DailyDeal(
+            .space, .bus, [5, 0, 6, 2, 4, 1, 7, 3],
+            "company company company company company company openView openView,avoid(cat)",
+            [(7, 1), (6, 4)]),
+        DailyDeal(
+            .quiet, .cafe, [3, 2, 8, 11, 0, 10, 9, 1],
+            "company company openView company company openView,quiet company company",
+            [(2, 1), (5, 4)]),
+        DailyDeal(
+            .partners, .theater, [0, 5, 4, 2, 1, 11, 10, 3],
+            "company company company company company openView,parent openView,child company",
+            [(5, 4), (6, 3)]),
+        DailyDeal(
+            .breeze, .concert, [10, 7, 9, 6, 11, 0, 1, 8],
+            "openView,sheltered company openView company company company company company",
+            [(0, 6), (2, 5)]),
+        DailyDeal(
+            .windows, .ferry, [5, 10, 6, 2, 3, 4, 11, 7],
+            "company company openView,window company company company company openView,window",
+            [(7, 4), (2, 5)]),
+        DailyDeal(
+            .views, .bus, [7, 8, 9, 6, 0, 2, 3, 1],
+            "openView company company company company company openView company",
+            [(0, 1), (6, 4)]),
+        DailyDeal(
+            .space, .cafe, [6, 7, 8, 1, 4, 0, 9, 3],
+            "company company openView company company company openView,avoid(skunk) company",
+            [(6, 7), (2, 5)]),
+        DailyDeal(
+            .quiet, .ferry, [3, 5, 6, 1, 2, 0, 9, 8],
+            "company company openView company company company openView,quiet company",
+            [(2, 0), (6, 5)]),
+        DailyDeal(
+            .partners, .ferry, [7, 11, 1, 10, 3, 6, 5, 2],
+            "company company company company company openView,parent openView,child company",
+            [(5, 2), (6, 7)]),
+        DailyDeal(
+            .breeze, .concert, [11, 2, 4, 0, 5, 3, 10, 1],
+            "openView company company company company company openView,sheltered company",
+            [(6, 7), (0, 1)]),
+        DailyDeal(
+            .windows, .concert, [8, 4, 1, 3, 0, 5, 2, 9],
+            "openView,window company company company company company company openView,window",
+            [(7, 2), (0, 6)]),
+        DailyDeal(
+            .views, .cafe, [0, 2, 4, 9, 11, 8, 6, 10],
+            "company company company company company openView company openView",
+            [(7, 0), (5, 1)]),
+        DailyDeal(
+            .space, .theater, [8, 4, 3, 2, 5, 0, 9, 1],
+            "openView,avoid(parrot) company company company company company openView company",
+            [(0, 5), (6, 3)]),
+        DailyDeal(
+            .quiet, .ferry, [4, 9, 8, 6, 5, 0, 1, 3],
+            "company company openView company openView,quiet company company company",
+            [(2, 6), (4, 0)]),
+        DailyDeal(
+            .partners, .ferry, [0, 6, 10, 9, 11, 7, 8, 1],
+            "company company company company company openView,parent openView,child company",
+            [(5, 0), (6, 7)]),
+        DailyDeal(
+            .breeze, .concert, [2, 8, 3, 9, 0, 10, 1, 11],
+            "company openView,sheltered company company company company company openView",
+            [(1, 0), (7, 4)]),
+        DailyDeal(
+            .windows, .bus, [3, 9, 10, 2, 11, 4, 8, 5],
+            "openView,window company company company openView,window company company company",
+            [(4, 5), (0, 6)]),
+        DailyDeal(
+            .views, .theater, [0, 10, 5, 7, 1, 11, 4, 6],
+            "company openView company company company openView company company",
+            [(5, 0), (1, 4)]),
+        DailyDeal(
+            .space, .ferry, [8, 1, 11, 9, 10, 7, 0, 6],
+            "openView company company company company openView,avoid(skunk) company company",
+            [(5, 6), (0, 1)]),
+        DailyDeal(
+            .quiet, .ferry, [3, 9, 6, 0, 1, 8, 4, 5],
+            "company openView,quiet openView company company company company company",
+            [(2, 0), (1, 3)]),
+        DailyDeal(
+            .partners, .concert, [3, 7, 2, 5, 4, 9, 8, 6],
+            "company company company company company openView,parent openView,child company",
+            [(5, 0), (6, 2)]),
+        DailyDeal(
+            .breeze, .bus, [2, 5, 1, 0, 6, 7, 3, 4],
+            "company company company company company openView openView,sheltered company",
+            [(6, 7), (5, 3)]),
+        DailyDeal(
+            .windows, .cafe, [8, 5, 3, 9, 1, 7, 11, 10],
+            "openView,window company company openView,window company company company company",
+            [(3, 2), (0, 4)]),
+        DailyDeal(
+            .views, .ferry, [1, 3, 7, 0, 6, 10, 2, 11],
+            "company company openView company openView company company company",
+            [(4, 0), (2, 6)]),
+        DailyDeal(
+            .space, .ferry, [4, 3, 0, 11, 7, 8, 1, 10],
+            "company company company company openView openView,avoid(parrot) company company",
+            [(5, 0), (4, 6)]),
+        DailyDeal(
+            .quiet, .concert, [1, 2, 9, 8, 10, 11, 0, 3],
+            "company company openView company openView,quiet company company company",
+            [(2, 7), (4, 0)]),
+        DailyDeal(
+            .partners, .cafe, [3, 9, 8, 5, 2, 11, 10, 4],
+            "company company company company company openView,parent openView,child company",
+            [(5, 0), (6, 4)]),
+        DailyDeal(
+            .breeze, .theater, [7, 2, 1, 11, 9, 0, 6, 10],
+            "company company company company openView,sheltered company company openView",
+            [(4, 1), (7, 2)]),
+        DailyDeal(
+            .windows, .theater, [6, 0, 9, 8, 1, 7, 2, 10],
+            "company company company openView,window company company company openView,window",
+            [(7, 4), (3, 6)]),
+        DailyDeal(
+            .views, .ferry, [2, 10, 6, 5, 11, 1, 3, 0],
+            "company company openView openView company company company company",
+            [(2, 5), (3, 0)]),
+        DailyDeal(
+            .space, .concert, [9, 3, 8, 1, 0, 10, 11, 2],
+            "company company openView company company openView,avoid(dog) company company",
+            [(5, 4), (2, 1)]),
+        DailyDeal(
+            .quiet, .bus, [7, 5, 3, 0, 6, 2, 4, 1],
+            "openView,quiet company openView company company company company company",
+            [(2, 6), (0, 3)]),
+        DailyDeal(
+            .partners, .cafe, [4, 0, 7, 5, 3, 11, 10, 2],
+            "company company company company company openView,parent openView,child company",
+            [(5, 4), (6, 7)]),
+        DailyDeal(
+            .breeze, .theater, [8, 1, 7, 5, 4, 2, 6, 9],
+            "openView company company company company company company openView,sheltered",
+            [(7, 1), (0, 5)]),
+        DailyDeal(
+            .windows, .ferry, [8, 6, 7, 10, 11, 3, 2, 1],
+            "openView,window openView,window company company company company company company",
+            [(0, 6), (1, 7)]),
+        DailyDeal(
+            .views, .concert, [4, 10, 2, 11, 9, 8, 5, 3],
+            "company company company openView company openView company company",
+            [(5, 2), (3, 7)]),
+        DailyDeal(
+            .space, .bus, [10, 5, 0, 11, 3, 2, 1, 4],
+            "company company company openView openView,avoid(parentDuck) company company company",
+            [(4, 7), (3, 2)]),
+        DailyDeal(
+            .quiet, .cafe, [0, 7, 10, 3, 8, 11, 9, 1],
+            "company company openView company company company openView,quiet company",
+            [(2, 3), (6, 0)]),
+        DailyDeal(
+            .partners, .theater, [5, 4, 10, 1, 6, 8, 9, 0],
+            "company company company company company openView,parent openView,child company",
+            [(5, 3), (6, 7)]),
+        DailyDeal(
+            .breeze, .concert, [4, 6, 10, 1, 0, 7, 11, 5],
+            "company company openView,sheltered company company company openView company",
+            [(2, 3), (6, 4)]),
+        DailyDeal(
+            .windows, .ferry, [6, 11, 2, 10, 7, 5, 3, 1],
+            "company company company company openView,window openView,window company company",
+            [(5, 2), (4, 6)]),
     ]
 }
