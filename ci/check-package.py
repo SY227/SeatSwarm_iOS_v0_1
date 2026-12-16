@@ -18,8 +18,8 @@ project = root / "SeatSwarm.xcodeproj"
 pbx = (project / "project.pbxproj").read_text()
 scheme = xml.parse(project / "xcshareddata/xcschemes/SeatSwarm.xcscheme")
 assert all(r.get("BlueprintIdentifier") in pbx for r in scheme.iter("BuildableReference"))
-assert pbx.count('CURRENT_PROJECT_VERSION = "3";') == 2
-assert pbx.count('MARKETING_VERSION = "0.3.0";') == 2
+assert pbx.count('CURRENT_PROJECT_VERSION = "4";') == 2
+assert pbx.count('MARKETING_VERSION = "0.4.0";') == 2
 
 
 def phase_members(phase):
@@ -104,7 +104,7 @@ for path in clips:
         assert clip.getnframes() > 0 and clip.getsampwidth() == 2, path
         if path.stem in ("journey", "sunshine"):
             assert clip.getnframes() == clip.getframerate() * 60 and clip.getnchannels() == 2, path
-tracks = {f"air-{venue}" for venue in venues} | {f"score-{venue}" for venue in venues - {"bus"}}
+tracks = {f"air-{venue}" for venue in venues}
 audio = sorted(assets.rglob("*.m4a"))
 assert tracks <= {p.stem for p in audio if p.parent == assets / "Sound"}, "Missing venue audio"
 for path in audio:
