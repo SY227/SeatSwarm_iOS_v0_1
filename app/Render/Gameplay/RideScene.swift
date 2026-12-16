@@ -415,10 +415,12 @@ final class RideScene: SKScene {
         #endif
         cabin.commit(effect.move, tick: bus.tick, reduced: reduced)
         if let rider = effect.concern {
-            chosen = rider
-            noteConcern = rider
-            cabin.grumble(rider)
             sound.cue("hmm")
+            if bus.seating.seat(of: rider) != nil {
+                chosen = rider
+                noteConcern = rider
+            }
+            cabin.grumble(rider)
             cabin.signs.accent(rider, worse: true, delay: 0, duration: 0.12, reduced: reduced)
         }
         if !effect.chain.isEmpty {
@@ -445,8 +447,9 @@ final class RideScene: SKScene {
             lastInteraction = bus.tick
         }
         let oldHappy = bus.happy
-        // Pending drops can settle immediately on the final tick.
-        let prior = bus.swaps.isEmpty && bus.tick + 1 < bus.stage.duration ? nil : bus
+        // Drops can settle immediately on departure or on the final tick.
+        let idle = pending.isEmpty && bus.swaps.isEmpty && bus.tick + 1 < bus.stage.duration
+        let prior = idle ? nil : bus
         let expired = bus.metrics.expired
         let cancelled = bus.metrics.cancelled
         let beforeUndo = bus.metrics.undos

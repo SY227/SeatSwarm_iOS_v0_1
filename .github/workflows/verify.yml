@@ -171,6 +171,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          ref: 9287b9bd577d4797957c5fd73e444d84d63c60ee
       - run: bash ci/compare-native.sh "${{ matrix.variant }}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

@@ -82,3 +82,24 @@ The links open the corresponding Swift tests. The application also checks its li
 | INV-76 | No stray opaque components outside vehicle layers | [Island check](../ci/islands.py) |
 | INV-77 | Named riders, signs, gutter controls, note and ticket. Custom actions commit a swap | [Simulator](../app/Debug/FrameAudit.swift) and [H3](Playtest.md) |
 | INV-78 | The note stays out of play at four sizes through AX5 | [Frame audit](../ci/frames.py) |
+| INV-79 | Seat Swarm is the public title, SeatSwarmKit is the package | [L1](../ci/build6.py) |
+| INV-80 | Every seated rider can go to every other slot | [SW-1](../tests/regressions/EverySeatTests.swift) |
+| INV-81 | Slot, hit and render inventories agree | [Scene inventory](../app/Debug/FrameAudit.swift) |
+| INV-82 | Each release lands or gives one cancellation or outside cue | [Release table](../tests/regressions/LandingFeelTests.swift) |
+| INV-83 | No departed seat is held. The closest free slot receives the returning rider | [Returns](../tests/regressions/EverySeatTests.swift) and [races](../tests/regressions/ReboardingRaces.swift) |
+| INV-84 | Completion earns bronze, first all-happy time sets silver and gold at human speed | [Survey](../tests/properties/INV-84.swift) and [calibration](lanterns.md) |
+| INV-85 | Every physical-device interval over 33 ms overlaps a named interval. Record all unattributed gaps | [Trace import](../ci/device_trace.py) |
+| INV-86 | Daily Seat has at least four families, distributed over rolling years, and seven par values | [Calendar](../tests/regressions/StageUniquenessTests.swift) |
+| INV-87 | A strip above the board covers even zero-width side gutters. Minimum marker size is 22 pt | [Narrow view tests](../tests/regressions/OffscreenTests.swift) |
+| INV-88 | One request is insufficient to restart. The primary action keeps play | [Flow](../tests/regressions/BuildSixTests.swift) and [controls](../app/RideController.swift) |
+| INV-89 | Back works on the crossing, keeps awards and returns to the map | [Transition checks](../tests/regressions/Lantern6Tests.swift) |
+| INV-90 | The first appearance of a wish presents a pulse and a four-second idle demonstration | [Lessons](../tests/regressions/LandingFeelTests.swift) |
+| INV-91 | Introduce one new required idea per stage over a shared baseline and teach one family at a time | [Stages](../tests/properties/INV-60.swift) and [Daily Seat](../tests/regressions/StageUniquenessTests.swift) |
+| INV-92 | Committed changes drive the effects. Dispatch a stamp within 100 ms | [Effects](../flow/LandingFeel.swift) and [simulator](../app/Debug/FrameAudit.swift) |
+| INV-93 | Chains change cosmetics and album entries only | [Effect purity](../tests/regressions/LandingFeelTests.swift) |
+| INV-94 | Stop 9 onward has one optional change with a 144-tick lead. Existing solutions still work | [Surprise coverage](../tests/regressions/StoryTests.swift) |
+| INV-95 | Next and Map each take one action. Entry unlocks within 3 s | [Journey controls](../app/RideController.swift) |
+| INV-96 | Album awards are permanent, earned and traceable to a route | [Human-speed routes](../tests/properties/INV-96.swift) |
+| INV-97 | Each of three arcs per venue is unlocked by seating, with ≥90% novice coverage | [Story outcomes](../tests/regressions/StoryTests.swift) |
+| INV-98 | Skipping a crossing preserves story stamps | [Skip checks](../tests/regressions/StoryTests.swift) |
+| INV-99 | The same app ID reads prior saves and replays and preserves earned stickers | [Paused saves](../tests/regressions/PausedV5Tests.swift) and [album](../tests/regressions/StageUniquenessTests.swift) |

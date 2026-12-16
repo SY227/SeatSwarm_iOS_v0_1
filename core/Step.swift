@@ -62,8 +62,12 @@ public struct State {
         // Classic rides also need a stable board for arrivals, since
         // a pending release may be aimed at the nearest empty slot.
         let returning = changeDue && [Change.dogOn, .skunkOn].contains(stage.events[cursor].change)
+        var consumed: Int?
         if archived == nil && (returning || (stage.id != 0 && (changeDue || exteriorDue))) {
             settleReleases()
+            if changeDue && stage.id != 0 {
+                consumed = lastRelease(inputs, before: stage.events[cursor].change)
+            }
         }
         if exteriorDue {
             // A simultaneous scenery and stop change is atomic for player inputs.
@@ -92,7 +96,7 @@ public struct State {
                 apply(stop.change)
             }
         }
-        for input in inputs { handle(input) }
+        for index in inputs.indices where index != consumed { handle(inputs[index]) }
         if !swaps.isEmpty || !intents.isEmpty || undoPending { drain() }
         if cursor < stage.events.count {
             let stop = stage.events[cursor]
@@ -113,6 +117,22 @@ public struct State {
         }
         assert(violations().isEmpty)
     }
+    /// A release made on the last displayed frame still belongs to the
+    /// departing rider. Land it before removing that rider from the room.
+    private mutating func lastRelease(_ inputs: [InputEvent], before change: Change) -> Int? {
+        guard change == .dogOff || change == .skunkOff else { return nil }
+        for index in inputs.indices.reversed() {
+            guard case .drop(let who, let slot) = inputs[index], who == change.rider,
+                let move = Move(who, to: slot, in: seating)
+            else { continue }
+            metrics.drops += 1
+            metrics.queued += 1
+            finish(Swap(move: move, released: tick))
+            return index
+        }
+        return nil
+    }
+
     private mutating func settleReleases() {
         while !swaps.isEmpty {
             let pending = swaps.removeFirst()

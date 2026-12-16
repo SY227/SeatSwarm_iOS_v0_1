@@ -4,7 +4,7 @@
 
 ![The countryside bus in the iPhone simulator](docs/Captures/Release-bus.jpg)
 
-Help eight animal friends find seats on their way to the Lantern Festival. A bend in the road can put the sun on the wrong side of the bus. The bakery smells delicious to one rider and overwhelms another. Keep the ducks together, watch the scenery and let the passengers tell you what they need.
+Help eight animal friends find seats on their way to the Lantern Festival. Every passenger seat is open to every rider. A bend in the road can put the sun on the wrong side of the bus. The bakery smells delicious to one rider and overwhelms another. Keep the ducks together, watch the scenery and let the passengers tell you what they need.
 
 There are six venues and 48 stops. Each room ends when the last change has passed and the riders settle, or at its time limit. Everyone gets to the festival. Your best lanterns at each stop count toward the ending.
 
@@ -20,7 +20,7 @@ shasum -a 256 --quiet -c SHA256SUMS &&
 make run-sim
 ```
 
-Inside an extracted folder or a checkout of the `v0.6` branch, use `make run-sim`. The launcher looks for full Xcode even when the selected developer directory points at Command Line Tools. It picks a compatible iPhone, preferring a booted one, and builds, installs and opens the game. It does not change your system-wide developer directory. To choose another installed simulator, use its name or UDID.
+Inside an extracted folder or a checkout of the `v0.6` branch, use `make run-sim`. The launcher looks for full Xcode even when the selected developer directory points at Command Line Tools. It picks a compatible iPhone, preferring a booted one, and builds, installs and opens the game. It does not change your system-wide developer directory. On Xcode 27 the launcher opens Device Hub for the selected phone after boot completes. On earlier Xcode versions it uses Simulator. To choose another installed simulator, use its name or UDID.
 
 ```bash
 xcrun simctl list devices available
@@ -29,23 +29,34 @@ SIMULATOR_DEVICE="iPhone 17 Pro" bash Run_Seat_Swarm.sh
 
 For a renamed Xcode installation outside the usual locations, set `DEVELOPER_DIR` to that app’s `Contents/Developer` folder in your shell. The launcher needs Python 3. No package manager, external services or paid developer membership are required to use the simulator.
 
+If you hear music before a window appears, open Device Hub from Xcode’s Open Developer Tool menu and select the running iPhone. The following command also opens the first booted iPhone on Xcode 27. It leaves the game running.
+
+```bash
+phone="$(xcrun simctl list devices booted | sed -nE 's/.*iPhone.*\(([A-F0-9-]{36})\) \(Booted\).*/\1/p' | head -n 1)"
+test -n "$phone" && open "devices://device/open?id=$phone"
+```
+
 ## First ride
 
 1. On the first launch, watch the short opening or tap to skip. Tap Duckling to inspect the sign and read the paper note. Drag Duckling onto Owl to sit with Mum. Four seconds of comfort complete the first room.
-2. Tap a different rider to change the note. Tap the same rider or empty space to return to Today. Drag over a legal seat to preview the checkboxes and happy count. Release to commit. Watch for the paw trail. Tap the curved arrow after a swap or use the two-finger shortcut to undo. Tap the hint on the note for a clue, a trail and then a destination. Pinch to zoom. Tap a rider in the margin to bring them back into view. A quick tap on the original cushion can retract a pending swap.
+2. Tap a different rider to change the note. Tap the same rider or empty space to return to Today. Drag over a seat to preview the checkboxes and happy count. Release to commit. Watch for the paw trail. Tap the curved arrow after a swap or use the two-finger shortcut to undo. Tap the hint on the note for a clue, a trail and then a destination. Pinch to zoom. Tap a rider in the margin to bring them back into view. A quick tap on the original cushion can retract a pending swap.
 3. Tap the yellow ticket at the top left to pause. Resume, restart the stop, open Settings or return to the map. VoiceOver Escape opens this same menu. The fast-forward ticket appears while the riders are comfortable and another change is coming. Hold it to travel at triple speed.
-4. A stop always awards a lantern. Earn a second by keeping the room happy, and a third by reaching the higher comfort goal within two swaps of the solver. A replay can improve your record and takes you back to the map. Collect 100 of the 144 lanterns for Lantern Night. The other ending is Quiet Ride Home.
-5. The pause ticket and backgrounding save a checkpoint. From the map, go back to the title screen and tap **Play** to continue. Picking the room directly from the map starts a fresh attempt. The latest checkpoint replaces the preceding one. Existing v0.2 saves retain one lantern per completed stop and keep the player's settings.
+4. A stop always awards a lantern. The first time everyone settles sets the silver or gold award. See the [timing model](docs/lanterns.md) for the calibration behind each threshold. On the result card choose Next stop or return to the map. A replay can improve your record. Collect 100 of the 144 lanterns for Lantern Night. The other ending is Quiet Ride Home.
+5. The pause ticket and backgrounding save a checkpoint. From the map, go back to the title screen and tap **Play** to continue. Selecting a different stop asks for confirmation before replacing the paused ride. Restart in Pause defaults to Keep playing. The latest checkpoint replaces the preceding one. Existing v0.2 saves retain one lantern per completed stop and keep the player's settings.
 
 ### Reading the room
 
 The signs show required wishes. A tick means satisfied, a cross means unmet, and dots mean the rider is moving. A number after the arrow predicts the result of a swap. The mark **→ ~** means the count may change before your rider lands. The paper note includes bonus wishes, which never count against the happy total. A crossed-out portrait means the two riders want space. In Settings choose Always, When unhappy or On tap. In VoiceOver, focus the rider and use the Move to seat actions. The note responds to Dynamic Type.
 
-The opening eight stops now take 1, 2, 3, 5, 6, 7, 8 and 10 exchanges on the recorded route. Your completed stops, lanterns and settings use the same saves. A paused stop whose layout or rules changed starts over if its checkpoint no longer verifies.
+The opening eight stops take 1, 2, 3, 5, 6, 7, 8 and 10 exchanges on the recorded route. Stop 2 allows a full minute and finishes early once everyone settles. If a swap makes the seating worse, a short sound and red wish make it clear what changed. Undo returns to the moment before the move. You can use the space when Dog or Skunk steps away. They return to an empty seat by the door. The conductor behind the glass is part of the cab.
 
-### Daily Seat playtest
+The bundle ID is unchanged. Existing progress, settings, album entries and paused rooms are read from the same container. The old room definitions are bundled for replays and migration, including seats that have moved in the new layouts.
 
-From the project folder, run `bash Run_Seat_Swarm.sh -dailySeat`. Go to the menu through the map to see **Daily Seat** and the album. Dates follow UTC. Earlier puzzles stay playable. The album is stored on this device. Leave the flag out for the standard campaign. For an IAP-free build, add `SEAT_ARCADE` to the target’s Active Compilation Conditions.
+### Daily Seat and the album
+
+Open the map and go back to the title screen. Choose **Daily Seat** to play today’s puzzle, return to any earlier date or browse permanent stickers. Dates follow UTC. The album records the moments, locations and ways to earn the stickers. To hide both features, turn off **Daily Seat & album** in Settings. Your progress stays on this device. The journey map also leads to three postcard goals for each venue.
+
+For an IAP-free build, add `SEAT_ARCADE` to Active Compilation Conditions in the app target.
 
 ## Test purchases
 
@@ -62,10 +73,12 @@ Use `bash Run_Seat_Swarm.sh` followed by one or more arguments. Use the default 
 | `-signs off` | Compare the same room with the bubbles hidden. |
 | `-showUIFrames` | Draw the padded room and its UIKit frames in Debug. |
 | `-stage 48` | Enter any stage by its number from 1 to 48. |
-| `-noStory` | Turn story flow off and enter the first room. |
+| `-directRide` | Enter the first room without campaign progression. |
+| `-noStory` | Hide the story stamps and vignettes. |
+| `-noDailySeat` or `-noAlbum` | Hide either part of the journal for a comparison. |
+| `-noChains`, `-noSurprises`, `-noJuice`, `-noCompletion`, `-noLessons` | Turn off the respective cosmetic feedback, wish changes or sign demonstrations. |
 | `-classic` | Play the original 310-second v0.1 bus. |
 | `-demo` or `-replayLast` | Watch the original recorded solution or the most recent completed local ride. |
-| `-free` | Disable the commit guard for a comparison. |
 | `-visualOnly` | Disable the systemic scenery preference while keeping the painted view. |
 | `-store` | Enable StoreKit in Debug. Use the LocalStore scheme for the local product. |
 | `-tools` | In a Debug build, hold three fingers to open the tuning panel during play. |
@@ -89,6 +102,8 @@ From the project directory use Make, Python 3.9 or later and Swift 6.0.3 for the
 | --- | --- |
 | `make verify` | Check formatting, compilation, resources, imports, guide references, tests, reference hashes, all stages, both campaign paths and smoke sessions. |
 | `make test` | Run release XCTest. |
+| `make all-drops` | Try every seated rider at every other seat once per second across 48 stops, with both replay metadata bits. |
+| `make personas` | Recreate the human and novice timing samples across 200 paired runs per stop. |
 | `make stages` | Check the 48 stage definitions, timed solutions, sampled recovery paths and replay witnesses. |
 | `make swarm STAGES=all BOTS=500` | Run 24,000 complete sessions. Write `swarm/reports/stages.md` and counterexamples under `replays/seeds/`. |
 | `make campaign` | Replay both campaigns and compare their 80 flow events per route. |
@@ -97,7 +112,7 @@ From the project directory use Make, Python 3.9 or later and Swift 6.0.3 for the
 | `make performance` | Save a five-minute Release concert profile and enforce the frame budget. |
 | `make stress` | Profile 200 synthetic riders and 48 signs on a separate simulator scene. |
 | `make evidence` | Verify the source fingerprint and the files in the Release gallery. |
-| `make mutate` | Introduce 73 targeted defects in isolated source copies and check detection. |
+| `make mutate` | Introduce at least 100 targeted defects in isolated source copies and check detection. |
 | `make nightly` | Run deep checks, mutation tests, the 10,000-session classic swarm and the stage swarm. |
 | `make run-sim` | Build and start the game in the iOS Simulator. |
 | `make ios-qa` | Build Debug and Release, check the live scene and replay, capture 27 screens per build, and sample concert frame intervals and measure clearances on iPhone and an SE-sized viewport. For the tablet matrix run `SEAT_FRAMES_ONLY=1 SIMULATOR_DEVICE="iPad Pro 13-inch" make ios-qa`. See `.ios-build/qa-*/`. |
@@ -126,7 +141,7 @@ UDID=$(SIMULATOR_DEVICE="$PHONE" python3 ci/simulator.py .ios-build/phones.json 
 xcrun simctl bootstatus "$UDID" -b &&
 xcodebuild -project SeatSwarm.xcodeproj -scheme SeatSwarm -configuration Debug -sdk iphonesimulator -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$PWD/.ios-build/DerivedData" CODE_SIGNING_ALLOWED=NO build &&
 xcrun simctl install "$UDID" "$PWD/.ios-build/DerivedData/Build/Products/Debug-iphonesimulator/SeatSwarm.app" &&
-open -a Simulator &&
+if [[ -d "$(xcode-select -p)/../Applications/DeviceHub.app" ]]; then open "devices://device/open?id=$UDID"; else open -a Simulator --args -CurrentDeviceUDID "$UDID"; fi &&
 xcrun simctl launch --terminate-running-process "$UDID" ai.foxforgestudio.SeatSwarmPrototype
 ```
 

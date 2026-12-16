@@ -70,6 +70,33 @@ final class EverySeatTests: XCTestCase {
         }
     }
 
+    func testINV80ReleaseOnLastFrameBeforeDeparture() throws {
+        var checked = 0
+        for stage in try StageCatalog.load() {
+            for leave in stage.events where leave.change == .dogOff || leave.change == .skunkOff {
+                let rider = try XCTUnwrap(leave.change.rider)
+                for flag in flags {
+                    var room = State(stage: stage, commitGuard: flag)
+                    room.waitTicks(leave.at - 1)
+                    let origin = try XCTUnwrap(room.seating.seat(of: rider))
+                    let destination = try XCTUnwrap(room.seating.seat(of: .bunny))
+                    room.advance([.drop(rider, destination)])
+                    XCTAssertEqual(room.event, leave.change)
+                    XCTAssertEqual(room.metrics.drops, 1)
+                    XCTAssertEqual(room.metrics.committed, 1)
+                    XCTAssertEqual(room.lastCommits.first?.to, destination)
+                    XCTAssertEqual(room.lastMoods.count, 1)
+                    XCTAssertEqual(room.seating.seat(of: .bunny), origin)
+                    XCTAssertEqual(room.seating.location(rider), .departed)
+                    XCTAssertNil(room.seating.occupant(destination))
+                    XCTAssertTrue(room.violations().isEmpty)
+                    checked += 1
+                }
+            }
+        }
+        XCTAssertEqual(checked, 20)
+    }
+
     func testINV83ReturnChoosesClosestEmptySlot() throws {
         var checked = 0
         for stage in try StageCatalog.load() {
