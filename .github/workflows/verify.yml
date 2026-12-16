@@ -14,8 +14,25 @@ permissions:
   contents: read
 
 jobs:
+  review:
+    name: G1 · Scope, release gallery and archive
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python3 ci/scope.py
+          python3 ci/check-package.py
+          python3 ci/evidence.py
+          python3 tools/make_project.py --check
+          bash lint/check-boundaries.sh
+          sha256sum --quiet --check SHA256SUMS
+          make zip
+
   portable:
-    name: G1–G4 · Swift 6.0.3
+    name: G2 and G4 · Swift 6.0.3
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -24,13 +41,13 @@ jobs:
           persist-credentials: false
       - run: bash ci/swift-linux.sh
       - run: swift --version | grep -F "Swift version $(cat .swift-version)"
-      - run: make verify
       - name: Check release evidence
         if: startsWith(github.ref, 'refs/tags/')
         run: |
           make evidence
           test -s docs/Verification-v0.5.md
           shasum -a 256 --quiet -c SHA256SUMS
+      - run: make verify
       - name: Collect independent compiler diagnostics on failure
         if: failure()
         run: swift test -c release
@@ -61,7 +78,6 @@ jobs:
             $(find app core stageio flow -name '*.swift' -print)
 
   simulator:
-    if: "!contains(github.event.head_commit.message, '[compile]')"
     name: G3 · simulator builds, replay checks and captures
     runs-on: macos-latest
     timeout-minutes: 40
@@ -98,7 +114,7 @@ jobs:
 
   tablet:
     name: iPad layout and drag review
-    if: contains(github.event.head_commit.message, '[tablet]') || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || contains(github.event.head_commit.message, '[tablet]') || startsWith(github.ref, 'refs/tags/')
     runs-on: macos-latest
     timeout-minutes: 25
     steps:
@@ -120,7 +136,7 @@ jobs:
 
   profiles:
     name: G6 · ${{ matrix.test }}
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[perf]') || startsWith(github.ref, 'refs/tags/')
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[perf]') || startsWith(github.ref, 'refs/tags/') || startsWith(github.ref, 'refs/heads/release/')
     runs-on: macos-latest
     timeout-minutes: 32
     strategy:

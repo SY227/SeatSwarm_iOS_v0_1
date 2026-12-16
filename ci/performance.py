@@ -11,7 +11,7 @@ def check(times, output):
         raise ValueError('Need two seconds of warm-up plus five minutes of continuous samples')
     slow = [0] * 5
     dt = []
-    writer = csv.writer(output)
+    writer = csv.writer(output, lineterminator="\n")
     writer.writerow(['seconds', 'interval_ms'])
     for a, b in zip(times, times[1:]):
         elapsed = a - times[0] - 2

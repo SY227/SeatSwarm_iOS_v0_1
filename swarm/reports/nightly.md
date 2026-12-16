@@ -14,11 +14,11 @@ Confirm 12, cancel 15, animation 24, buffer 9 ticks. Replace on retouch.
 
 | Persona | Happy | Recovery | Timely returns | Swaps/min | Friction | Outside | Undo | Longest commit | CPU p50 / p99 (µs) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| random | 16.00% | 0.00 s | 24.24% | 6.00 | 0.20% | 0.00% | 0.00% | 24 ticks | 0.55 / 1.43 |
-| greedy | 61.83% | 0.00 s | 72.84% | 1.60 | 0.00% | 0.00% | 0.00% | 24 ticks | 0.54 / 1.07 |
-| min-swap | 92.58% | 1.57 s | 100.00% | 1.80 | 0.00% | 0.00% | 0.00% | 24 ticks | 0.54 / 1.16 |
-| idle | 0.00% | — | 0.00% | 0.00 | — | — | — | — | 0.54 / 1.04 |
-| griefer | 24.88% | 3.53 s | 44.57% | 17.80 | 80.70% | 23.05% | 41.67% | 24 ticks | 0.58 / 26.72 |
+| random | 16.00% | 0.00 s | 24.24% | 6.00 | 0.20% | 0.00% | 0.00% | 24 ticks | 0.89 / 2.93 |
+| greedy | 61.83% | 0.00 s | 72.84% | 1.60 | 0.00% | 0.00% | 0.00% | 24 ticks | 0.88 / 2.85 |
+| min-swap | 92.58% | 1.57 s | 100.00% | 1.80 | 0.00% | 0.00% | 0.00% | 24 ticks | 0.87 / 2.85 |
+| idle | 0.00% | — | 0.00% | 0.00 | — | — | — | — | 0.88 / 2.84 |
+| griefer | 24.88% | 3.53 s | 44.57% | 17.80 | 80.70% | 23.05% | 41.67% | 24 ticks | 0.94 / 12.18 |
 
 ### S2 observations
 
@@ -28,7 +28,7 @@ Confirm 12, cancel 15, animation 24, buffer 9 ticks. Replace on retouch.
 - Pass · Minimum-swap timely returns 13000/13000 (floor 95%)
 - Pass · Griefer happiness 24.88% versus the lower informed median of 61.83%
 - Pass · Greedy sessions with a repeated pair 0.00% (ceiling 1%)
-- Pass · Worst persona p99 26.72 µs (ceiling 1,000 µs)
+- Pass · Worst persona p99 12.18 µs (ceiling 1,000 µs)
 
 554 sessions across all personas repeated a pair three times within 10 s. 1895 shortened windows were excluded.
 
@@ -42,11 +42,11 @@ Confirm 12, cancel 15, animation 24, buffer 9 ticks. Replace on retouch.
 
 | Persona | Happy | Recovery | Timely returns | Swaps/min | Friction | Outside | Undo | Longest commit | CPU p50 / p99 (µs) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| random | 0.00% | 3.02 s | 0.87% | 6.00 | 0.16% | 0.00% | 0.00% | 24 ticks | 0.54 / 1.25 |
-| greedy | 61.83% | 0.00 s | 73.11% | 1.60 | 0.00% | 0.00% | 0.00% | 24 ticks | 0.54 / 1.05 |
-| min-swap | 92.58% | 1.57 s | 100.00% | 1.80 | 0.00% | 0.00% | 0.00% | 24 ticks | 0.54 / 1.06 |
-| idle | 0.00% | — | 0.00% | 0.00 | — | — | — | — | 0.54 / 1.01 |
-| griefer | 0.00% | 5.95 s | 3.62% | 57.40 | 18.91% | 23.05% | 17.85% | 24 ticks | 0.57 / 32.55 |
+| random | 0.00% | 3.02 s | 0.87% | 6.00 | 0.16% | 0.00% | 0.00% | 24 ticks | 0.90 / 2.96 |
+| greedy | 61.83% | 0.00 s | 73.11% | 1.60 | 0.00% | 0.00% | 0.00% | 24 ticks | 0.89 / 2.92 |
+| min-swap | 92.58% | 1.57 s | 100.00% | 1.80 | 0.00% | 0.00% | 0.00% | 24 ticks | 0.89 / 2.93 |
+| idle | 0.00% | — | 0.00% | 0.00 | — | — | — | — | 0.89 / 2.89 |
+| griefer | 0.00% | 5.95 s | 3.62% | 57.40 | 18.91% | 23.05% | 17.85% | 24 ticks | 0.95 / 14.73 |
 
 ### S2 observations
 
@@ -56,7 +56,7 @@ Confirm 12, cancel 15, animation 24, buffer 9 ticks. Replace on retouch.
 - Pass · Minimum-swap timely returns 13000/13000 (floor 95%)
 - Pass · Griefer happiness 0.00% versus the lower informed median of 61.83%
 - Pass · Greedy sessions with a repeated pair 0.00% (ceiling 1%)
-- Pass · Worst persona p99 32.55 µs (ceiling 1,000 µs)
+- Pass · Worst persona p99 14.73 µs (ceiling 1,000 µs)
 
 393 sessions across all personas repeated a pair three times within 10 s. 2934 shortened windows were excluded.
 

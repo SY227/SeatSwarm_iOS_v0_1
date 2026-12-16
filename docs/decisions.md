@@ -134,3 +134,17 @@ The timed bus cap allows fifteen seconds per par move. Stop 2 has no interruptio
 [StageCurve](../stageio/StageCurve.swift) now checks every adjacent pair on load. Integer par can grow to the larger of the prior par plus two and 1.5 times that par. It also rejects a tutorial exit with more than two unhappy riders. [The independent curve check](../tools/check_curve.py) reconstructs the move counts from recorded drops and requires all 47 timed rooms to meet the pacing band.
 
 Run the production-engine comparison with `swift test -c release --filter 'RampTests|NoviceTests'`. The [novice persona](../tests/properties/INV-61.swift) reads the actual ticket and hover previews and sends drops through the simulation. It records seeded first-correct times, first wins, wrong-seat attempts and how many seeds clear all eight rooms. These measurements leave the unaided human playtest open.
+
+## v0.5 · D13–D21 · Room, feedback and release
+
+| Decision | Chosen behavior | Evidence or remaining check |
+| --- | --- | --- |
+| D13, D14 | Use side markers. Pan to the rider in 250 ms. Use 22 pt as the minimum sign height on SE, ×1.25 on iPad. | [S-B and S-D comparisons](zoom-screening.md). Two misreads in H1 trigger a 26 pt trial. |
+| D15 | Show only the stop title at entry. Keep the verb on the note through the first commit. Demonstrate the motion once after four idle seconds. | Test the first swap and its timing in H1. Reduce Motion suppresses the moving duplicate. |
+| D16 | Restore the prior state and replay prefix. Consecutive overlapping drops form one undo group. Store the last 32 groups. Keep restart inside pause. | [Hash and depth checks](../tests/regressions/Build5Undo.swift) and the simulator action sequence. |
+| D17 | Let faces, poses, audio and scenery support visible signs, a note and one numeric ticket. | [Amendment A1](../production/poteto-production-os.md). |
+| D18 | Enable a free archive and album only with `-dailySeat`. Use UTC days from January 1, 2026 and save album moments locally. | [Generator](../stageio/DailySeat.swift). No expiring rewards, push requests or streak penalties. |
+| D19 | Preserve the standard free bus chapter and local $5.99 test product. Exclude purchase logic with `SEAT_ARCADE`. | A second native compile checks the conditional source. Store transactions require separate validation. |
+| D20, D21 | Keep the existing campaign and Relax option. Defer unhurried play and all new venues and rule types. | [Content check](../ci/scope.py). Revisit after the human gate. |
+
+The static second stop has only its opening challenge. The previous swarm reported zero opportunities and zero recoveries even when every minimum-swap run solved it. The S2 check now requires a first solve within 30 seconds on at least 95% of seeds for a static room. Rooms with disruptions retain the original return metric. `make static-room` reruns the previously failing case using both guard settings.

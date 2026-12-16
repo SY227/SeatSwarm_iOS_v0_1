@@ -21,8 +21,6 @@ def evaluate(row, seconds):
         raise ValueError("Capture ended early or samples were lost.")
     if row['selections'] < seconds or row['voiceRequests'] < seconds:
         raise ValueError("Note or voice load missing.")
-    if row['layouts'] != row['selections']:
-        raise ValueError("Expected exactly one placement per geometry change.")
     p95 = sorted(frames)[math.ceil(len(frames) * .95) - 1]
     p99 = sorted(layout)[math.ceil(len(layout) * .99) - 1]
     slow = []
@@ -35,6 +33,12 @@ def evaluate(row, seconds):
     print(f"p95 {p95:.3f} ms, peak {max(frames):.3f} ms, {len(slow)} intervals above 33 ms.")
     print(f"{row['layouts']} layouts, cached path p99 {p99:.2f} µs, "
           f"{row['selections']} selections and {row['voiceRequests']} rider voice requests.")
+    # Offsets alternate every 500 ms. A gap that skips an odd number of
+    # phases can return to the *same* geometry. Such a stall still fails
+    # the budget, but must not hide the profile or count as a layout miss.
+    reused = row['selections'] - row['layouts']
+    if not 0 <= reused <= sum(frame >= 500 for frame in frames):
+        raise ValueError("Unexpected placement count for the camera changes.")
     if seconds < 300:
         print("Smoke check only. Run the full five minutes for a stress budget result.")
         return

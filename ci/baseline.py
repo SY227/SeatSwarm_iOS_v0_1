@@ -21,13 +21,15 @@ assert pbx.read_text() == project.build_project()
 assert scheme.read_text() == project.build_scheme()
 subprocess.run([sys.executable, str(root/'tools/make_project.py'), '--check'], check=True)
 actions = (root/'.github/workflows/verify.yml').read_text()
-jobs = actions.split('    runs-on: ubuntu-24.04')[1:]
+jobs = [job for job in actions.split('    runs-on: ubuntu-24.04')[1:]
+        if 'bash ci/swift-linux.sh' in job]
+assert 'python3 ci/evidence.py' in actions and 'sha256sum --quiet --check SHA256SUMS' in actions
 assert len(jobs) == 3
 for job in jobs:
     assert job.index('bash ci/swift-linux.sh') < job.index('run: make ')
 installer = (root/'ci/swift-linux.sh').read_text()
 assert 'command -v make python3 clang' in installer
-assert installer.index('gpg --batch --verify') < installer.index('tar -xzf')
+assert installer.index('sha256sum --check') < installer.index('tar -xzf')
 mutation = module('mutate')
 trial = next(edit for edit in mutation.EDITS if edit[1] == 'Close cancellation one tick early')
 original = (root/'core/Buffer.swift').read_text()

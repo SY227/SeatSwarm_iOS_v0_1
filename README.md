@@ -1,8 +1,8 @@
 # Preference Seat Swarm
 
-**Roof-Off & Readable** · iOS 0.4.0 · Build 4
+**Smooth, Honest & Seen** · iOS 0.5.0 · Build 5
 
-![The countryside bus in the iPhone simulator](docs/RoofOff/bus.jpg)
+![The countryside bus in the iPhone simulator](docs/Captures/Release-bus.jpg)
 
 Help eight animal friends find seats on their way to the Lantern Festival. A bend in the road can put the sun on the wrong side of the bus. The bakery smells delicious to one rider and overwhelms another. Keep the ducks together, watch the scenery and let the passengers tell you what they need.
 
@@ -10,17 +10,17 @@ There are six venues and 48 stops. Each room ends when the last change has passe
 
 ## Start on a Mac
 
-Install full Xcode and open it once to finish setup, including an iOS Simulator runtime. This project supports iOS 16 and later. Download `SeatSwarm_iOS_v0.4.zip` to Downloads. Paste this block into Terminal at a normal shell prompt. Press Control-C first if zsh is waiting at `dquote>`.
+Install full Xcode and open it once to finish setup, including an iOS Simulator runtime. This project supports iOS 16 and later. Download `SeatSwarm_iOS_v0.5.zip` to Downloads. Paste this block into Terminal at a normal shell prompt. Press Control-C first if zsh is waiting at `dquote>`.
 
 ```bash
-dest="$(mktemp -d "$HOME/Desktop/SeatSwarm-Build4.XXXXXX")" &&
-ditto -x -k "$HOME/Downloads/SeatSwarm_iOS_v0.4.zip" "$dest" &&
-cd "$dest/SeatSwarm_iOS_v0.4" &&
+dest="$(mktemp -d "$HOME/Desktop/SeatSwarm-Build5.XXXXXX")" &&
+ditto -x -k "$HOME/Downloads/SeatSwarm_iOS_v0.5.zip" "$dest" &&
+cd "$dest/SeatSwarm_iOS_v0.5" &&
 shasum -a 256 --quiet -c SHA256SUMS &&
 make run-sim
 ```
 
-Inside an extracted folder or a checkout of the `v0.4` branch, use `make run-sim`. The launcher looks for full Xcode even when the selected developer directory points at Command Line Tools. It picks a compatible iPhone, preferring a booted one, and builds, installs and opens the game. It does not change your system-wide developer directory. To choose another installed simulator, use its name or UDID.
+Inside an extracted folder or a checkout of the `v0.5` branch, use `make run-sim`. The launcher looks for full Xcode even when the selected developer directory points at Command Line Tools. It picks a compatible iPhone, preferring a booted one, and builds, installs and opens the game. It does not change your system-wide developer directory. To choose another installed simulator, use its name or UDID.
 
 ```bash
 xcrun simctl list devices available
@@ -32,16 +32,20 @@ For a renamed Xcode installation outside the usual locations, set `DEVELOPER_DIR
 ## First ride
 
 1. On the first launch, watch the short opening or tap to skip. Tap Duckling to inspect the sign and read the paper note. Drag Duckling onto Owl to sit with Mum. Four seconds of comfort complete the first room.
-2. Tap a different rider to change the note. Tap the same rider or empty space to return to Today. Drag over a legal seat to preview the checkboxes and happy count. Release to commit. Watch for the paw trail. A two-finger tap undoes an exchange. Pinch to zoom. A quick tap on the original cushion can retract a pending swap.
-3. Tap the yellow ticket at the top left to pause. Resume, ask for a hint, open Settings or return to the map. VoiceOver Escape opens this same menu. The fast-forward ticket appears while the riders are comfortable and another change is coming. Hold it to travel at triple speed.
+2. Tap a different rider to change the note. Tap the same rider or empty space to return to Today. Drag over a legal seat to preview the checkboxes and happy count. Release to commit. Watch for the paw trail. Tap the curved arrow after a swap or use the two-finger shortcut to undo. Tap the hint on the note for a clue, a trail and then a destination. Pinch to zoom. Tap a rider in the margin to bring them back into view. A quick tap on the original cushion can retract a pending swap.
+3. Tap the yellow ticket at the top left to pause. Resume, restart the stop, open Settings or return to the map. VoiceOver Escape opens this same menu. The fast-forward ticket appears while the riders are comfortable and another change is coming. Hold it to travel at triple speed.
 4. A stop always awards a lantern. Earn a second by keeping the room happy, and a third by reaching the higher comfort goal within two swaps of the solver. A replay can improve your record and takes you back to the map. Collect 100 of the 144 lanterns for Lantern Night. The other ending is Quiet Ride Home.
 5. The pause ticket and backgrounding save a checkpoint. From the map, go back to the title screen and tap **Play** to continue. Picking the room directly from the map starts a fresh attempt. The latest checkpoint replaces the preceding one. Existing v0.2 saves retain one lantern per completed stop and keep the player's settings.
 
 ### Reading the room
 
-The signs show required wishes. A tick means satisfied, a cross means unmet, and dots mean the rider is moving. An outline during a drag predicts a swap. The paper note includes bonus wishes, which never count against the happy total. A crossed-out portrait means the two riders want space. In Settings choose Always, When unhappy or On tap. VoiceOver users can activate one seat, then the destination, to make a swap.
+The signs show required wishes. A tick means satisfied, a cross means unmet, and dots mean the rider is moving. A number after the arrow predicts the result of a swap. The mark **→ ~** means the count may change before your rider lands. The paper note includes bonus wishes, which never count against the happy total. A crossed-out portrait means the two riders want space. In Settings choose Always, When unhappy or On tap. In VoiceOver, focus the rider and use the Move to seat actions. The note responds to Dynamic Type.
 
-The new layouts change the identity of every campaign puzzle. Completed stops, lanterns and preferences still use the existing journey save. If you paused mid-room on Build 3, the room will restart with its new layout. The old moves cannot be applied to the new seats.
+The opening eight stops now take 1, 2, 3, 5, 6, 7, 8 and 10 exchanges on the recorded route. Your completed stops, lanterns and settings use the same saves. A paused stop whose layout or rules changed starts over if its checkpoint no longer verifies.
+
+### Daily Seat playtest
+
+From the project folder, run `bash Run_Seat_Swarm.sh -dailySeat`. Go to the menu through the map to see **Daily Seat** and the album. Dates follow UTC. Earlier puzzles stay playable. The album is stored on this device. Leave the flag out for the standard campaign. For an IAP-free build, add `SEAT_ARCADE` to the target’s Active Compilation Conditions.
 
 ## Test purchases
 
@@ -88,13 +92,17 @@ From the project directory use Make, Python 3.9 or later and Swift 6.0.3 for the
 | `make stages` | Check the 48 stage definitions, timed solutions, sampled recovery paths and replay witnesses. |
 | `make swarm STAGES=all BOTS=500` | Run 24,000 complete sessions. Write `swarm/reports/stages.md` and counterexamples under `replays/seeds/`. |
 | `make campaign` | Replay both campaigns and compare their 80 flow events per route. |
-| `make deep` | Extend the property, replay, transaction and fuzz checks. |
-| `make mutate` | Introduce 47 targeted defects in isolated source copies and check detection. |
+| `make novice` | Check the curve and 200 novice runs across the opening eight stops. |
+| `make deep` | Extend the property, replay, transaction and fuzz checks, including 100,000 or more exact previews and 3,650 daily puzzles. |
+| `make performance` | Save a five-minute Release concert profile and enforce the frame budget. |
+| `make stress` | Profile 200 synthetic riders and 48 signs on a separate simulator scene. |
+| `make evidence` | Verify the source fingerprint and the files in the Release gallery. |
+| `make mutate` | Introduce 73 targeted defects in isolated source copies and check detection. |
 | `make nightly` | Run deep checks, mutation tests, the 10,000-session classic swarm and the stage swarm. |
 | `make run-sim` | Build and start the game in the iOS Simulator. |
 | `make ios-qa` | Build Debug and Release, check the live scene and replay, capture 27 screens per build, and sample concert frame intervals and measure clearances on iPhone and an SE-sized viewport. For the tablet matrix run `SEAT_FRAMES_ONLY=1 SIMULATOR_DEVICE="iPad Pro 13-inch" make ios-qa`. See `.ios-build/qa-*/`. |
 | `make store-captures` | Record an isolated tutorial exchange and a venue tour at native resolution. Select a device with `SIMULATOR_DEVICE`. Captures go in `.ios-build/showcase-*/`. |
-| `make zip` | Write and recheck `dist/SeatSwarm_iOS_v0.4.zip` and `.zip.sha256`. Git checkouts include tracked paths. Extracted copies use the embedded file list. |
+| `make zip` | Write and recheck `dist/SeatSwarm_iOS_v0.5.zip` and `.zip.sha256`. Git checkouts include tracked paths. Extracted copies use the embedded file list. |
 
 Direct portable equivalents follow. Adding `--strict` makes the swarm return a failure status for an unmet acceptance threshold.
 
@@ -132,6 +140,6 @@ xcrun simctl launch --terminate-running-process "$UDID" ai.foxforgestudio.SeatSw
 | `production/` | Blender scene and scripts, GLB and FBX props, optional Unity and Unreal import helpers. |
 | `tools/`, `tests/`, `ci/` | Generation, test harnesses, content checks and packaging. |
 | `replays/`, `swarm/reports/` | Golden recordings, diagnostic seeds and measured bot results. |
-| `docs/` | [Verification](docs/Verification-v0.4.md), [Build 4 gallery](docs/RoofOff/), [design decisions](docs/decisions.md), [invariants](docs/invariants.md) and [phone playtest](docs/Playtest.md). |
+| `docs/` | [Verification](docs/Verification-v0.5.md), [Build 5 gallery](docs/Captures/), [design decisions](docs/decisions.md), [invariants](docs/invariants.md) and [phone playtest](docs/Playtest.md). |
 
 Regenerate the project after adding Swift sources with `python3 tools/make_project.py`. After intentional stage edits, inspect the solver results before using `swift run -c release SeatReplay --record-stages all` and `swift run -c release SeatCampaign --record`. For classic tuning, edit `tuning/default.json` and run `python3 tools/bake.py`. See the [changelog](CHANGELOG.md) for compatibility and [production notes](production/README.md) for editable assets.

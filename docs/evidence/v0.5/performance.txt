@@ -1,0 +1,2 @@
+17,737 intervals. p95 18.268 ms. Max 1082.109 ms. >33 ms per minute [17, 13, 13, 10, 9].
+INV-68 frame budget exceeded

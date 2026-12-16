@@ -1,10 +1,10 @@
 # Targeted mutation results
 
-**N2 passed.** 47 of 47 changes detected (100.0%). 0 survived. 0 errors. The minimum is 95% with no errors.
+**N2 passed.** 73 of 73 changes detected (100.0%). 0 survived. 0 errors. The minimum is 100% with no errors.
 
 Toolchain · Swift version 6.0.3 (swift-6.0.3-RELEASE) · Target: x86_64-unknown-linux-gnu
 
-The unmodified baseline passed all 25 selected XCTest methods. Each trial changes one expression in a temporary package. A kill requires a successful build followed by a failure of the named test. Tool failures and timeouts receive no credit.
+The unmodified baseline passed all 39 selected XCTest methods. Each trial changes one expression in a temporary package. A kill requires a successful build followed by a failure of the named test. Tool failures and timeouts receive no credit.
 
 This measures detection of the listed hand-selected edits. It does not measure all possible mutations, line coverage, rendering or device behavior. Run `make mutate` to repeat.
 
@@ -57,3 +57,29 @@ This measures detection of the listed hand-selected edits. It does not measure a
 | `flow/Journey.swift` | Exclude the hundredth lantern | `testLanternCutoffAndReplayEnding` | Killed |
 | `flow/Journey.swift` | Deny the last par swap | `testLanternBandsAndPauseOptions` | Killed |
 | `flow/Journey.swift` | Exclude exact silver thresholds | `testLanternBandsAndPauseOptions` | Killed |
+| `Preview.swift` | Guarantee the last drop | `testINV64HorizonBoundaries` | Killed |
+| `Preview.swift` | Ignore the last tick of exterior drift | `testINV64HorizonBoundaries` | Killed |
+| `Preview.swift` | Ignore the last tick of a scheduled event | `testStopAndBusyPrompts` | Killed |
+| `Preview.swift` | Ignore local pending touches | `testStopAndBusyPrompts` | Killed |
+| `Preview.swift` | Drop confirm from prediction horizon | `testINV64HorizonBoundaries` | Killed |
+| `flow/RuleReadout.swift` | Inflate preview count | `testINV64HorizonBoundaries` | Killed |
+| `flow/RuleReadout.swift` | Remove onboarding before the first landing | `testINV70InstructionLivesUntilLanding` | Killed |
+| `flow/MarkerLayout.swift` | Lose pips on lower edge | `testMarkerBoundsAndUnhappyOnly` | Killed |
+| `flow/MarkerLayout.swift` | Allow ticket to touch play | `testMarkerBoundsAndUnhappyOnly` | Killed |
+| `flow/SignLayout.swift` | No tablet scaling | `testSignScaleAndDirtyCache` | Killed |
+| `flow/SignLayout.swift` | Reuse layout after moving a seat | `testSignScaleAndDirtyCache` | Killed |
+| `stageio/DailySeat.swift` | Offer while playing | `testNoPurchaseDuringPlay` | Killed |
+| `stageio/DailySeat.swift` | Lock old entries | `testArchiveNeverExpires` | Killed |
+| `stageio/DailySeat.swift` | Repeat daily deals | `testDailyValidity` | Killed |
+| `flow/RideHistory.swift` | Limit undo to four gestures | `testUndoRestoresExactPreGestureHashes` | Killed |
+| `flow/RideHistory.swift` | Leak gestures into the saved trace | `testUndoRestoresExactPreGestureHashes` | Killed |
+| `flow/RideRules.swift` | Repeat second hint | `testOneTapAdvancesOneRungFromTheVisibleHint` | Killed |
+| `flow/RideRules.swift` | Give answer as first clue | `testOneTapAdvancesOneRungFromTheVisibleHint` | Killed |
+| `flow/VoiceAllocator.swift` | Allow a fourth simultaneous voice | `testINV72DuckingAndVoiceLimit` | Killed |
+| `flow/VoiceAllocator.swift` | Under-duck the music | `testINV72DuckingAndVoiceLimit` | Killed |
+| `flow/VoiceAllocator.swift` | Delay voice priority | `testINV72DuckingAndVoiceLimit` | Killed |
+| `flow/VoiceAllocator.swift` | Repeat settled swell | `testINV72SwellOnlyOncePerSettle` | Killed |
+| `flow/VoiceAllocator.swift` | Let chatter displace stamps | `testINV72BurstRetainsEveryStamp` | Killed |
+| `stageio/StageCurve.swift` | Forbid the two-move growth allowance | `testINV60CurveLawAndOpening` | Killed |
+| `stageio/StageCurve.swift` | Allow a double par jump | `testINV60CurveLawAndOpening` | Killed |
+| `stageio/StageCurve.swift` | Reject the opening pair | `testINV60CurveLawAndOpening` | Killed |

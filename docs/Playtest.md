@@ -1,4 +1,42 @@
-# Build 4 first-use checks
+# Build 5 · Human and device checks
+
+**Blank worksheet.** Use a fresh save on a separate test installation. Record device, OS, build, date and the recording name for each session. Keep raw comments with the measurements. A successful simulator test does not close these checks.
+
+## H1 · Five first-time players
+
+Recruit at least two people who rarely play games. Mix ages. Include an experienced seating-puzzle player if possible. Let each person play stops 1–4, then explore. Ask them to think aloud, without coaching. Start the rule timer at the first interactive frame. Start the swap timer at their first touch. Observe undo discovery before mentioning any controls.
+
+| Player | First rule in their words | Rule time | Correct swap time | Cleared 2 unaided | Found undo unaided | Misread icons and exact comments |
+| --- | --- | --- | --- | --- | --- | --- |
+| A | | | | | | |
+| B | | | | | | |
+| C | | | | | | |
+| D | | | | | | |
+| E | | | | | | |
+
+At least four must name a rule within 30 seconds, four must make a correct swap within 15 seconds, and four must clear stop 2 on their own. At least three must discover undo. If two or more misread the small signs, test the 26 pt alternative and repeat framing checks. After free play, ask what the tilde predicted and how they found a missing rider.
+
+## H2 · Physical devices
+
+- [ ] On an iPhone SE 2 or 3, check all six venues at arm’s length. Photograph signs, check for clipping and verify the 56 pt rider hit targets.
+- [ ] On iPhone 12 or later, save a five-minute concert trace after two seconds of warm-up. Record p95, maximum and counts over 33 ms for each minute. Require ≤16.7 ms, ≤50 ms and ≤1 per minute respectively. Continue for 20 minutes. Log battery change and thermal warnings.
+- [ ] On a landscape iPad 10 or mini, capture each venue. Check the 60–72% framing band, text comfort, edge markers and letterboxing.
+
+## H3 · Assistive controls
+
+- [ ] With VoiceOver enabled, finish stops 1 and 2 using custom actions. Check rider, sign, note, marker and ticket labels. Record missing names and focus order.
+- [ ] Repeat with Reduce Motion and AX3 text. Verify the full note can be read and the controls stay clear of the seats. Check badge shapes in grayscale.
+
+## H4 · Interruptions and sound
+
+- [ ] Test the silent switch and music balance at 50%. Listen for each stamp and one swell when everyone settles.
+- [ ] During a drag, interrupt with a call or Siri and then lock and unlock. Check pause, return, input and audio. Verify no confirmed move is lost or repeated.
+- [ ] Repeat in Low Power Mode, connecting and disconnecting AirPods and switching haptics off and on.
+
+Keep the trace, screenshots and quotes with any defect. Add a regression case and repeat the affected check before external TestFlight.
+
+## Additional checks carried forward from Build 4
+
 
 Use separate sessions with five first-time players and keep timing notes verbatim. Start with a clean Debug installation in landscape and skip the opening. Leave the controls unexplained. Time from the first interactive frame. Show a single room for ten seconds before asking each adjacency question.
 

@@ -1,0 +1,64 @@
+Selected GitHub Actions output · Run 49897463838 · commit 328bfcdb243f98aeb58ccb8db643062384aea872
+
+Job 153774730293
+gpg: Good signature from "Swift 6.x Release Signing Key <swift-infrastructure@forums.swift.org>" [unknown]
+33e923609f6d89ee455af0a017ae4941ce16878c4940882cbf6a1656de294e8b  swift.tar.gz
+Swift version 6.0.3 (swift-6.0.3-RELEASE)
+G0 checked 138 Swift files. Updated 0.
+D21 verified the 48 stops, six venues, preference set and exhaustive forecast switches.
+48 lesson sequences and lantern targets checked. 47/48 in pacing range. 9 cue bindings. Bot timing projected from replay routes.
+G2 inspected 133 files.
+INV-73 checked 100 UTC dates twice. Unique INV-33 signatures and guarded solutions.
+INV-61 stop 1 reached all happy 200/200. Median first correct 169 ticks. Median win 169 ticks.
+INV-61 stop 2 reached all happy 200/200. Median first correct 165 ticks. Median win 341 ticks.
+INV-61 stop 3 reached all happy 199/200. Median first correct 166 ticks. Median win 341 ticks.
+INV-61 stop 4 reached all happy 200/200. Median first correct 166 ticks. Median win 516 ticks.
+INV-61 stop 5 reached all happy 200/200. Median first correct 166 ticks. Median win 519 ticks.
+INV-61 stop 6 reached all happy 200/200. Median first correct 167 ticks. Median win 823 ticks.
+INV-61 stop 7 reached all happy 200/200. Median first correct 166 ticks. Median win 569 ticks.
+INV-61 stop 8 reached all happy 200/200. Median first correct 166 ticks. Median win 519 ticks.
+INV-61 all eight 199/200, wrong seats 830/5220
+INV-65 86400 camera positions. 235949 unhappy riders outside, one pip each.
+INV-63 29493 exact previews (14737 guarded), 745 uncertain, 0 mismatches.
+INV-63 recreated 145 incorrect projections. 123 endings, 22 exterior.
+INV-69 SignLayout.place 2000 draws, up to twelve riders, p99 11397 ns
+Proved improving paths for 1820 sampled unhappy arrangements
+Executed 124 tests, with 0 failures (0 unexpected) in 34.859 (34.859) seconds
+Stage replay count 48
+S2 result · All sampled stages met the checks.
+Campaign golden matched both routes.
+- Pass · 0 sessions with invariant or latency failures, 0 stall or no-move findings, unmeasured unresolved searches
+- Pass · Worst persona p99 13.84 µs (ceiling 1,000 µs)
+
+Job 153774730762
+gpg: Good signature from "Swift 6.x Release Signing Key <swift-infrastructure@forums.swift.org>" [unknown]
+33e923609f6d89ee455af0a017ae4941ce16878c4940882cbf6a1656de294e8b  swift.tar.gz
+INV-73 checked 3650 UTC dates twice. Unique INV-33 signatures and guarded solutions.
+INV-61 stop 1 reached all happy 200/200. Median first correct 169 ticks. Median win 169 ticks.
+INV-61 stop 2 reached all happy 200/200. Median first correct 165 ticks. Median win 341 ticks.
+INV-61 stop 3 reached all happy 199/200. Median first correct 166 ticks. Median win 341 ticks.
+INV-61 stop 4 reached all happy 200/200. Median first correct 166 ticks. Median win 516 ticks.
+INV-61 stop 5 reached all happy 200/200. Median first correct 166 ticks. Median win 519 ticks.
+INV-61 stop 6 reached all happy 200/200. Median first correct 167 ticks. Median win 823 ticks.
+INV-61 stop 7 reached all happy 200/200. Median first correct 166 ticks. Median win 569 ticks.
+INV-61 stop 8 reached all happy 200/200. Median first correct 166 ticks. Median win 519 ticks.
+INV-61 all eight 199/200, wrong seats 830/5220
+INV-65 86400 camera positions. 235949 unhappy riders outside, one pip each.
+INV-63 118033 exact previews (59011 guarded), 2955 uncertain, 0 mismatches.
+INV-63 recreated 145 incorrect projections. 123 endings, 22 exterior.
+INV-69 SignLayout.place 10000 draws, up to twelve riders, p99 13347 ns
+Proved improving paths for 6316 sampled unhappy arrangements
+Executed 124 tests, with 0 failures (0 unexpected) in 122.16 (122.16) seconds
+
+Job 153774730829
+gpg: Good signature from "Swift 6.x Release Signing Key <swift-infrastructure@forums.swift.org>" [unknown]
+33e923609f6d89ee455af0a017ae4941ce16878c4940882cbf6a1656de294e8b  swift.tar.gz
+S2 result · All sampled stages met the checks.
+48 lesson sequences and lantern targets checked. 47/48 in pacing range. 9 cue bindings. Checked guarded swarm medians.
+
+Job 153774730842
+gpg: Good signature from "Swift 6.x Release Signing Key <swift-infrastructure@forums.swift.org>" [unknown]
+33e923609f6d89ee455af0a017ae4941ce16878c4940882cbf6a1656de294e8b  swift.tar.gz
+- Pass · 0 sessions with invariant or latency failures, 0 stall or no-move findings, 0 unresolved searches
+- Pass · Worst persona p99 12.18 µs (ceiling 1,000 µs)
+- Pass · Worst persona p99 14.73 µs (ceiling 1,000 µs)

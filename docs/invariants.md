@@ -55,7 +55,7 @@ The links open the corresponding Swift tests. The application also checks its li
 | INV-49 | The graph follows the floor plan, walls, windows and focus | [Derivation](../tests/properties/FloorPlanTests.swift) |
 | INV-50 | Paths stay open and projected hit areas remain reachable | [Paths](../tests/properties/FloorPlanTests.swift) and [target sizes](../tests/regressions/ProjectionFixture.swift) |
 | INV-51 | Background saturation and edge density stay below the room thresholds | [Raster comparison](../ci/calm.py) and [negative controls](../tests/regressions/test_calm.py) |
-| INV-52 | At least 44 rooms meet the pace goal. Integer par ratio and step checks apply to timed rooms after the single-swap tutorial | [Curve](../tools/check_curve.py) |
+| INV-52 | At least 47 rooms meet the 4–12 swaps per minute pace goal. INV-60 replaces the tutorial exemption | [Curve](../tools/check_curve.py) |
 | INV-53 | The persistent note lists ordered wishes or Today | [Readout](../tests/properties/INV-44.swift) and [selection](../tests/regressions/LiveReadoutTests.swift) |
 | INV-54 | The ticket and pips count riders meeting every required wish | [Pips](../tests/properties/INV-44.swift) |
 | INV-55 | Grayscale badges differ by shape and luminance | [Simulator audit](../app/Debug/Tour.swift) |
@@ -63,3 +63,22 @@ The links open the corresponding Swift tests. The application also checks its li
 | INV-57 | Interactive controls keep an eight-point gap from the clipped room | [Measured frames](../ci/frames.py) |
 | INV-58 | A legal preview predicts the next happy count in the absence of disruption | [Hover checks](../tests/properties/INV-44.swift) |
 | INV-59 | Entry releases input after the banner disappears. Modals pause the simulation | [Frame audit](../app/Debug/FrameAudit.swift) and [input guards](../tests/regressions/LiveReadoutTests.swift) |
+| INV-60 | At every step, next par ≤ max(previous + 2, floor(1.5 × previous)). At most two unhappy riders at stop 2 | [Load-time rule](../stageio/StageCurve.swift) and [counterexamples](../tests/properties/INV-60.swift) |
+| INV-61 | At least 90% of 200 novice seeds solve all eight openings. Median first correct action at stop 2 ≤ 15 seconds | [Novice](../tests/properties/INV-61.swift) |
+| INV-62 | Introduce one new required icon at a time over the baseline neighbour sign | [Lessons](../tests/properties/INV-60.swift) |
+| INV-63 | Every numeric landing prediction agrees with the resulting count | [Preview property](../tests/regressions/ReadingPreviewTests.swift) |
+| INV-64 | Exterior changes through the landing tick prevent exact predictions | [Boundary tests](../tests/regressions/ReadingPreviewTests.swift) |
+| INV-65 | Show one gutter marker per clipped unhappy rider. Tap to centre | [Geometry](../tests/regressions/OffscreenTests.swift) and [taps](../app/Debug/FrameAudit.swift) |
+| INV-66 | Sign height ≥ max(22 pt, 42% of rider), ×1.25 on iPad. Distinct badges survive reduced resolution | [Signs](../tests/regressions/SignBudget.swift) and [art](../app/Render/Gameplay/RuleArt.swift) |
+| INV-67 | Width in safe area is 55–65% on iPhone, ≥64% on SE, 60–72% on iPad. Controls keep an 8 pt gap | [Frames](../ci/frames.py) |
+| INV-68 | Five concert minutes after 2 seconds of warm-up. p95 ≤16.7 ms, peak ≤50 ms, ≤1 frame over 33 ms per minute | [Intervals](../ci/performance.py) |
+| INV-69 | Sign placement p99 ≤1 ms for ≤12 riders. Cache stable geometry | [Layout budget](../tests/regressions/SignBudget.swift) |
+| INV-70 | Keep the drag instruction on the note until the first commit | [Onboarding](../tests/regressions/ReadingPreviewTests.swift) and [frames](../ci/frames.py) |
+| INV-71 | Restore exact pre-gesture hash at least five levels deep. Hint and undo stay outside play | [History](../tests/regressions/Build5Undo.swift) and [frames](../ci/frames.py) |
+| INV-72 | Up to three calls at once. Protect stamps and reduce music by ≥6 dB within 80 ms | [Allocator](../tests/regressions/VoiceAllocatorTests.swift) |
+| INV-73 | Daily puzzles repeat deterministically, with a unique signature and a guarded solution in 6–12 moves | [Daily tests](../tests/regressions/StageUniquenessTests.swift) |
+| INV-74 | No penalty for missing dates, purchase during play, timed rewards or notification request | [Policy](../stageio/DailySeat.swift) and [lint](../ci/evidence.py) |
+| INV-75 | Version and build match the changelog. Each gallery image and its build fingerprint verify | [Manifest checks](../ci/evidence.py) |
+| INV-76 | No stray opaque components outside vehicle layers | [Island check](../ci/islands.py) |
+| INV-77 | Named riders, signs, gutter controls, note and ticket. Custom actions commit a swap | [Simulator](../app/Debug/FrameAudit.swift) and [H3](Playtest.md) |
+| INV-78 | The note stays out of play at four sizes through AX5 | [Frame audit](../ci/frames.py) |

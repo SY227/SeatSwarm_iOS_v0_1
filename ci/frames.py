@@ -193,7 +193,7 @@ def review(path):
         raise ValueError('Missing marker tap and pan')
     output = path.with_suffix('.csv')
     with output.open('w', newline='', encoding='utf-8') as stream:
-        csv_rows = csv.writer(stream)
+        csv_rows = csv.writer(stream, lineterminator="\n")
         csv_rows.writerow(['profile', 'width_pt', 'height_pt', 'venue', 'zoom', 'moment', 'stage',
                            'tick', 'ticket', 'UI_controls', 'minimum_gap_pt', 'overlap_pt2', 'banner_release_ms',
                            'note_font_pt', 'commits', 'drag_instruction', 'marker_tapped'])
