@@ -19,7 +19,8 @@ final class Cabin {
     var footprint: CGRect {
         let width = unit * Art.planSize.width
         let height = unit * Art.planSize.height
-        return CGRect(x: playFrame.midX - width / 2, y: playFrame.midY - height / 2, width: width, height: height)
+        return CGRect(
+            x: playFrame.midX - width / 2, y: playFrame.midY - height / 2, width: width, height: height)
     }
     func pan(to rider: Species, in room: State, reduced: Bool) {
         guard let seat = room.seating.seat(of: rider), centers.indices.contains(seat.raw) else { return }

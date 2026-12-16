@@ -17,6 +17,7 @@ verify:
 	$(MAKE) test
 	$(MAKE) golden
 	$(MAKE) stages
+	$(MAKE) static-room
 	$(MAKE) campaign
 	$(MAKE) smoke
 
@@ -34,6 +35,8 @@ build:
 	python3 ci/readability.py
 	python3 ci/readout.py
 	python3 ci/evidence.py --lint
+	python3 ci/scope.py
+	python3 tools/mutate.py --preflight
 	python3 ci/frames.py --self-test
 	python3 ci/islands.py --self-test
 	python3 tests/regressions/test_calm.py
@@ -131,3 +134,13 @@ performance:
 
 stress:
 	bash ci/stress.sh
+
+.PHONY: novice
+novice:
+	swift test -c release --filter 'RampTests|NoviceTests'
+
+# The opening counts in a room with no subsequent event. This used to
+# report 0/0 timely returns even with 50/50 complete solver certificates.
+.PHONY: static-room
+static-room:
+	swift run -c release SeatSwarm --seed 227 --stages 2 --sessions 500 --strict --report .build/static-room.md

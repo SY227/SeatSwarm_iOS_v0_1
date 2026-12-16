@@ -15,27 +15,22 @@ permissions:
 
 jobs:
   portable:
-    name: G0–G5 and E1 · Swift 6.0.3
+    name: G1–G4 · Swift 6.0.3
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: swift --version
-      - name: Refresh edited stops and route witnesses
-        if: contains(github.event.head_commit.message, '[record]')
-        run: |
-          swift run -c release SeatReplay --record-stages all
-          swift run -c release SeatCampaign --record
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always() && contains(github.event.head_commit.message, '[record]')
-        with:
-          name: witnesses
-          path: replays/golden/
       - run: bash ci/swift-linux.sh
       - run: swift --version | grep -F "Swift version $(cat .swift-version)"
       - run: make verify
+      - name: Check release evidence
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          make evidence
+          test -s docs/Verification-v0.5.md
+          shasum -a 256 --quiet -c SHA256SUMS
       - name: Collect independent compiler diagnostics on failure
         if: failure()
         run: swift test -c release
@@ -67,7 +62,7 @@ jobs:
 
   simulator:
     if: "!contains(github.event.head_commit.message, '[compile]')"
-    name: G1 and G5 · simulator builds, replay checks and captures
+    name: G3 · simulator builds, replay checks and captures
     runs-on: macos-latest
     timeout-minutes: 40
     steps:
@@ -93,7 +88,6 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/SeatSwarm_iOS_v0.5"
           make ios-qa
-          python3 ci/evidence.py --record --commit "$GITHUB_SHA" --gallery .ios-build/qa-*
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -160,11 +154,6 @@ jobs:
         with:
           persist-credentials: false
       - run: bash ci/swift-linux.sh
-      - name: Refresh edited stops and route witnesses
-        if: contains(github.event.head_commit.message, '[record]')
-        run: |
-          swift run -c release SeatReplay --record-stages all
-          swift run -c release SeatCampaign --record
       - run: make "${{ matrix.gate }}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

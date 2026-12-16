@@ -105,7 +105,9 @@ public struct RideRules {
     ) -> RideHint? {
         guard enabled, !finished(room), room.swaps.isEmpty, room.buffered.isEmpty else { return nil }
         let ticks = min(idle, needsHelpTicks)
-        guard let level = requested ? RideHint.Level.ghost : RideHint.automatic(ticks, tutorial: room.stage.isTutorial)
+        guard
+            let level = requested
+                ? RideHint.Level.ghost : RideHint.automatic(ticks, tutorial: room.stage.isTutorial)
         else { return nil }
         guard !Self.allContent(room),
             let worried = room.stage.cast.lazy.filter({

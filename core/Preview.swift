@@ -15,7 +15,8 @@ extension State {
         if cursor < stage.events.count && stage.events[cursor].at - tick <= horizon {
             return .scheduled
         }
-        if pendingInput || undoPending || !intents.isEmpty || swaps.contains(where: { $0.move != replacing }) {
+        if pendingInput || undoPending || !intents.isEmpty || swaps.contains(where: { $0.move != replacing })
+        {
             return .pendingInput
         }
         return nil

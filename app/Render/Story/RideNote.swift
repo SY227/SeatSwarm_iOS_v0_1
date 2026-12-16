@@ -268,8 +268,10 @@ final class RideNote: UIView {
         for (row, line) in zip(rows, next.lines) {
             row.configure(line, animated: !changed && !reduced)
         }
-        let needsLayout = changed || reading?.cue != next.cue || reading?.role != next.role
-            || reading?.instruction != next.instruction || reading?.lines.map(\.text) != next.lines.map(\.text)
+        let needsLayout =
+            changed || reading?.cue != next.cue || reading?.role != next.role
+            || reading?.instruction != next.instruction
+            || reading?.lines.map(\.text) != next.lines.map(\.text)
         reading = next
         if needsLayout { reflow() }
     }
@@ -282,7 +284,9 @@ final class RideNote: UIView {
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
-        if previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
+        if previousTraitCollection?.preferredContentSizeCategory
+            != traitCollection.preferredContentSizeCategory
+        {
             reflow()
         }
     }
@@ -349,14 +353,17 @@ final class RideNote: UIView {
         guard let reading, lane.width > 0, lane.height > 0 else { return }
         let w = min(150, lane.width)
         let body = max(1, w - 10)
-        let traits = auditCategory.map { UITraitCollection(preferredContentSizeCategory: $0) } ?? traitCollection
+        let traits =
+            auditCategory.map { UITraitCollection(preferredContentSizeCategory: $0) } ?? traitCollection
         let size = max(13, UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traits).pointSize)
         let face: CGFloat = w >= 120 ? 34 : 28
         let today = reading.selected == nil
         name.font = Stationery.font(size + (w >= 120 ? 2 : 0), .heavy)
         role.font = Stationery.font(size, .semibold)
-        let stackFace = !today && max(name.intrinsicContentSize.width, role.intrinsicContentSize.width + 4)
-            > body - face - 9
+        let stackFace =
+            !today
+            && max(name.intrinsicContentSize.width, role.intrinsicContentSize.width + 4)
+                > body - face - 9
         let titleX: CGFloat = today || stackFace ? 3 : face + 5
         let titleW = max(1, body - titleX - 3)
         let start: CGFloat = 4 + (stackFace ? face + 1 : 0)

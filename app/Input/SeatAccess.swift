@@ -42,7 +42,9 @@ final class SeatAccess {
                 if room.graph.links(id).contains(where: { room.seating.occupant(SeatID($0)) == .skunk }) {
                     words += " Skunk is next door."
                 }
-            default: break
+            case .near, .avoid, .alone, .bakery, .quiet, .company, .window, .openView, .scenery,
+                .likesNoise, .sheltered, .faceTravel, .nearGroup:
+                break
             }
         }
         return words
@@ -177,12 +179,14 @@ final class SeatAccess {
                     item.accessibilityTraits.insert(.selected)
                     item.accessibilityHint = "Double tap to deselect."
                 } else if legal {
-                    item.accessibilityHint = "Double tap or use Move to seat to move " + selected.riderName + " here."
+                    item.accessibilityHint =
+                        "Double tap or use Move to seat to move " + selected.riderName + " here."
                 } else {
                     item.accessibilityHint = "Unavailable for this move."
                 }
             } else {
-                item.accessibilityHint = rider == nil ? nil : "Choose Move to seat, then choose a destination."
+                item.accessibilityHint =
+                    rider == nil ? nil : "Choose Move to seat, then choose a destination."
             }
             guard let rider else {
                 empty.append(item)

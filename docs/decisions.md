@@ -112,3 +112,25 @@ Three temporary text formatters ran against those records. The numeric check com
 A preserves visible feedback and withholds the unsafe number. The comparison measures text output only. Player comprehension and visual clarity require H1.
 
 `READOUT_SAMPLES=100000 swift test -c release --filter ReadingPreviewTests` replays the replacement corpus and checks fresh swaps across all 48 stops with both guard settings. Only numeric predictions count toward the requested sample size. Each is checked at landing against the committed rider, destination, and a direct count of seated riders whose mandatory requests are met. The prediction assumes release to the shown seat without a subsequent cancellation, retarget or independent gesture. If a numeric check fails the test writes a replay under `replays/seeds/`.
+
+## v0.5 · D10 and D11 · Leaving the tutorial
+
+### S-A comparison
+
+Each candidate used 200 seeded trials (227–426) in a temporary bus model. The model checked adjacent seats and required wishes, applied the normal score and rider guards, and chose among visible improvements for a rider with a red sign. Each attempt took 90–180 reaction ticks plus 24 animation ticks. On 15% of attempts the rider targeted a different seat. A clear means everyone was happy at least once. Times below are medians, measured from the start of Stop 2.
+
+| Candidate | Stop 2 par | First correct swap | First clear | Clears | Stops / lanterns |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A · replace the bus lessons in place | 2 | 2.76 s | 5.69 s | 200/200 | 48 / 144 |
+| B · add three bridge lessons | 2 | 2.76 s | 5.69 s | 200/200 | 51 / 153 |
+| C · bring two riders aboard after 30 s | 8 | 2.82 s | 2.82 s | 200/200 | 48 / 144 |
+
+B inserted two-, four- and six-move lessons before the old eight-move stop. It tied A on the opening and would require migrating 47 existing stop keys and deciding how to round the rescaled 106.25-lantern ending threshold. C held two seats for Mum and Duckling, opening with two unhappy riders. The route took 1, 3, 2 and 2 moves across the four intervals. Only 196/200 trials cleared every interval. Its first easy win hid the original eightfold par jump.
+
+A keeps all stage keys, the 100-lantern ending and the original six venues. The final bus pars are **1, 2, 3, 5, 6, 7, 8, 10**. The tutorial begins with the ordinary neighbour sign already green on the note. The one unmet wish names a particular neighbour, Mum. Stop 2 adds avoidance. Stop 3 introduces the window at one change of light. Stop 4 introduces the open view. Stop 5 combines those two and introduces quiet. Stops 6 and 7 add an empty seat and fresh air. Stop 8 reviews the lessons. Each later new wish has its own introduction and a rider note with a matching icon.
+
+The timed bus cap allows fifteen seconds per par move. Stop 2 has no interruption. The first change in Stops 3 and 4 arrives after 30 seconds, with the usual 144 ticks of advance warning. This preserves tick-exact signs and replay timing. The 30-second two-swap lesson projects to 79.86% happy time in the full-cap timing model, which rounds to the 80% floor. Its lantern targets use the unrounded projection, floored to 79 and 74. The greedy floor stays at 70%.
+
+[StageCurve](../stageio/StageCurve.swift) now checks every adjacent pair on load. Integer par can grow to the larger of the prior par plus two and 1.5 times that par. It also rejects a tutorial exit with more than two unhappy riders. [The independent curve check](../tools/check_curve.py) reconstructs the move counts from recorded drops and requires all 47 timed rooms to meet the pacing band.
+
+Run the production-engine comparison with `swift test -c release --filter 'RampTests|NoviceTests'`. The [novice persona](../tests/properties/INV-61.swift) reads the actual ticket and hover previews and sends drops through the simulation. It records seeded first-correct times, first wins, wrong-seat attempts and how many seeds clear all eight rooms. These measurements leave the unaided human playtest open.

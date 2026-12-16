@@ -154,7 +154,8 @@ public struct RuleReadout: Equatable {
     ) {
         self.selected = selected
         let stage = room.stage
-        instruction = stage.isTutorial && room.metrics.committed == 0
+        instruction =
+            stage.isTutorial && room.metrics.committed == 0
             ? "Drag Duckling to the seat beside Mum" : nil
         var forecast: State?
         var replacing: Move?

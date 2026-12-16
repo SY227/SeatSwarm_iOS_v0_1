@@ -81,12 +81,12 @@ public struct Journey {
     }
 
     #if SWIFT_PACKAGE
-    public init(stages: [StageDefinition], threshold: Int = 70) {
-        // A malformed catalog must not let an ID index another stage.
-        let ordered = stages.enumerated().allSatisfy { $0.element.id == $0.offset + 1 }
-        self.stages = ordered && stages.count == Self.campaignLength ? stages : []
-        self.threshold = min(100, max(0, threshold))
-    }
+        public init(stages: [StageDefinition], threshold: Int = 70) {
+            // A malformed catalog must not let an ID index another stage.
+            let ordered = stages.enumerated().allSatisfy { $0.element.id == $0.offset + 1 }
+            self.stages = ordered && stages.count == Self.campaignLength ? stages : []
+            self.threshold = min(100, max(0, threshold))
+        }
     #endif
     public func unlocked(_ id: Int) -> Bool {
         if let awards {
@@ -123,11 +123,11 @@ public struct Journey {
     }
 
     #if SWIFT_PACKAGE
-    private var ending: EndingKind {
-        let happy = scores.reduce(0, +)
-        let possible = stages.reduce(0) { $0 + $1.duration }
-        return happy * 100 >= possible * threshold ? .lanternNight : .quietRideHome
-    }
+        private var ending: EndingKind {
+            let happy = scores.reduce(0, +)
+            let possible = stages.reduce(0) { $0 + $1.duration }
+            return happy * 100 >= possible * threshold ? .lanternNight : .quietRideHome
+        }
     #endif
     /// An event returns false and leaves state unchanged if it cannot occur
     /// on this screen. A transition carries the ID of the *next* stage.
@@ -188,20 +188,20 @@ public struct Journey {
             screen = .stage(id)
         case (.stage(let id), .complete(let happyTicks)):
             #if SWIFT_PACKAGE
-            let stage = stages[id - 1]
-            guard (0...stage.duration).contains(happyTicks) else { return false }
-            if id == completed + 1 {
-                scores.append(happyTicks)
-            } else {
-                scores[id - 1] = max(scores[id - 1], happyTicks)
-            }
-            if id == stages.count {
-                screen = .ending(ending)
-            } else if stages[id].venue != stage.venue {
-                screen = .transition(id + 1)
-            } else {
-                screen = .stage(id + 1)
-            }
+                let stage = stages[id - 1]
+                guard (0...stage.duration).contains(happyTicks) else { return false }
+                if id == completed + 1 {
+                    scores.append(happyTicks)
+                } else {
+                    scores[id - 1] = max(scores[id - 1], happyTicks)
+                }
+                if id == stages.count {
+                    screen = .ending(ending)
+                } else if stages[id].venue != stage.venue {
+                    screen = .transition(id + 1)
+                } else {
+                    screen = .stage(id + 1)
+                }
             #else
                 return false
             #endif
@@ -281,18 +281,18 @@ extension Journey {
     }
 
     #if SWIFT_PACKAGE
-    public static func load(_ data: Data?, stages: [StageDefinition], threshold: Int = 70) -> Journey {
-        var result = Journey(stages: stages, threshold: threshold)
-        guard let progress = decode(data), progress.awards == nil,
-            progress.scores.count <= result.stages.count,
-            progress.started || progress.scores.isEmpty,
-            zip(progress.scores, result.stages).allSatisfy({ (0...$1.duration).contains($0) })
-        else { return result }
-        result.preferences = progress.preferences
-        result.hasSave = progress.started && !result.stages.isEmpty
-        result.scores = progress.scores
-        return result
-    }
+        public static func load(_ data: Data?, stages: [StageDefinition], threshold: Int = 70) -> Journey {
+            var result = Journey(stages: stages, threshold: threshold)
+            guard let progress = decode(data), progress.awards == nil,
+                progress.scores.count <= result.stages.count,
+                progress.started || progress.scores.isEmpty,
+                zip(progress.scores, result.stages).allSatisfy({ (0...$1.duration).contains($0) })
+            else { return result }
+            result.preferences = progress.preferences
+            result.hasSave = progress.started && !result.stages.isEmpty
+            result.scores = progress.scores
+            return result
+        }
     #endif
 
 }

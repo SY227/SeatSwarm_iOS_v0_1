@@ -11,12 +11,16 @@ name="swift-$version-RELEASE-ubuntu24.04"
 cd "$RUNNER_TEMP"
 export GNUPGHOME
 GNUPGHOME="$(mktemp -d)"
-for attempt in 1 2 3 4; do
-    if curl -fsSL --retry 3 https://www.swift.org/keys/all-keys.asc | gpg --batch --import; then break; fi
-    sleep 3
+key=52BB7E3DE28A71BE22EC05FFEF80A866B47A981F
+for source in "https://www.swift.org/keys/all-keys.asc" \
+        "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x$key" \
+        "https://keys.openpgp.org/vks/v1/by-fingerprint/$key"; do
+    if curl -fsSL --retry 2 --max-time 25 "$source" | gpg --batch --import \
+        && gpg --list-keys "$key" > /dev/null; then break; fi
 done
 curl -fsSL --retry 3 "$base/$name.tar.gz.sig" -o swift.sig
 curl -fsSL --retry 3 "$base/$name.tar.gz" -o swift.tar.gz
-gpg --batch --verify swift.sig swift.tar.gz
+gpg --batch --verify --status-fd 1 swift.sig swift.tar.gz | grep -F "VALIDSIG $key "
+sha256sum swift.tar.gz
 tar -xzf swift.tar.gz
 echo "$RUNNER_TEMP/$name/usr/bin" >> "$GITHUB_PATH"

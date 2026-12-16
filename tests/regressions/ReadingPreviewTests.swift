@@ -58,7 +58,8 @@ final class ReadingPreviewTests: XCTestCase {
             room.advance([.drop(example.rider, seat)])
             room.waitTicks(room.tuning.animTicks)
             if example.reason == "exterior" {
-                XCTAssertTrue(room.lastCommits.contains { $0.mover == example.rider && $0.to == seat }, context)
+                XCTAssertTrue(
+                    room.lastCommits.contains { $0.mover == example.rider && $0.to == seat }, context)
             } else {
                 XCTAssertTrue(room.ended, context)
                 XCTAssertEqual(room.metrics.committed, 0, context)
@@ -240,11 +241,14 @@ final class ReadingPreviewTests: XCTestCase {
                             let value = count(room)
                             guard landed && number == value else {
                                 try saveFailure(room, history)
-                                return XCTFail("Stop \(stage.id), seed \(seed), tick \(room.tick), \(number) vs \(value)")
+                                return XCTFail(
+                                    "Stop \(stage.id), seed \(seed), tick \(room.tick), \(number) vs \(value)"
+                                )
                             }
                             for who in stage.cast {
                                 let lines = reading.signs(for: who, mode: .always)
-                                for (rule, line) in zip(room.rules(who).filter(\.need), lines) where line.preview {
+                                for (rule, line) in zip(room.rules(who).filter(\.need), lines)
+                                where line.preview {
                                     let met = room.satisfied(rule.preference, for: who)
                                     XCTAssertEqual(line.status, met ? .satisfied : .violated)
                                 }

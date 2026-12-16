@@ -96,8 +96,15 @@ struct Report {
                 informed += [row[2], row[4], row[5]]
             }
             if persona == .minimum {
-                recovered = successes
-                attempts = windows
+                // A static room has exactly one challenge, its opening board.
+                // Score each seed against the same 30 s limit as a recovery.
+                if spec.campaign && spec.stage.timeline.count == 1 && spec.stage.events.isEmpty {
+                    recovered = rows.filter { ($0.recoveryTicks.first ?? Int.max) <= 30 * Ride.hz }.count
+                    attempts = rows.count
+                } else {
+                    recovered = successes
+                    attempts = windows
+                }
             }
             if persona == .greedy { oscillation = rows.reduce(0) { $0 + $1.oscillations } }
         }
@@ -255,7 +262,7 @@ extension Report {
             "",
             "Stage count \(stages) × \(perStage) complete sessions = \(stages * perStage) simulations. Each stage uses \(guards) guard configurations × \(Persona.allCases.count) personas × \(seeds) seeds (\(first)–\(first + UInt64(seeds-1))).",
             "",
-            "All runs use the systemic exterior and the default V1 coyote time and input buffering. Each row reports median happy time as a percentage. S2 requires no structural, latency, stall or solver findings, idle ≤30%, greedy ≥20 percentage points above random, at least 95% timely min-swap recoveries, griefer at or below both informed medians, greedy cycles ≤1% and p99 step CPU ≤1 ms.",
+            "All runs use the systemic exterior and the default V1 coyote time and input buffering. Each row reports median happy time as a percentage. S2 requires no structural, latency, stall or solver findings, idle ≤30%, greedy ≥20 percentage points above random, at least 95% timely min-swap recoveries (first solve within 30 s for a static room), griefer at or below both informed medians, greedy cycles ≤1% and p99 step CPU ≤1 ms.",
             "",
             "| Stage | Guard | Seconds | Random | Greedy | Min-swap | Idle | Griefer | S2 |",
             "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",

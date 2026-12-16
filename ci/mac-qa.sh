@@ -112,8 +112,8 @@ seat_frames() {
 }
 
 screens=(opening menu map settings bus cafe theater wedding ferry concert busZ1 busZ2 cafeZ1 cafeZ2 theaterZ1 theaterZ2 weddingZ1 weddingZ2 ferryZ1 ferryZ2 concertZ1 concertZ2 pause result transition lanternNight quietRideHome)
-for config in Debug Release; do
-    if [[ "$config" == Release && "${SEAT_FRAMES_ONLY:-}" == 1 ]]; then break; fi
+for config in Release Debug; do
+    if [[ "$config" == Release && "${SEAT_FRAMES_ONLY:-}" == 1 ]]; then continue; fi
     seat_install "$config"
     app="$DERIVED/Build/Products/$config-iphonesimulator/SeatSwarm.app"
     for resource in bus.json default.json ride.json ride.hashes Assets/Sound/journey.wav PrivacyInfo.xcprivacy; do
@@ -160,6 +160,9 @@ for config in Debug Release; do
     cp "$documents"/Palette-*.png "$LOGS/$config-palette/"
     cat "$LOGS/$config-replay.txt" >&3; echo >&3
     echo "$config replay passed. Captured ${#screens[@]} screens."
+    if [[ "$config" == Release && "${GITHUB_ACTIONS:-}" == true ]]; then
+        python3 "$ROOT/ci/evidence.py" --record --commit "$GITHUB_SHA" --gallery "$LOGS"
+    fi
     if [[ "$config" == Debug ]]; then
         if [[ "${SIMULATOR_DEVICE:-}" == iPad* ]]; then
             seat_frames iPad -qaShots

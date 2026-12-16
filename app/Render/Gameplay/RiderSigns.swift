@@ -72,7 +72,8 @@ final class RiderSigns {
             guard !puppet.body.isHidden, let seat = bus.seating.seat(of: who) else { continue }
             // A breathing pose should not force eight new placements. Where a
             // rider moves between seats, follow its actual position instead.
-            let moving = lift?.rider == who || puppet.arrival != nil || bus.swaps.contains { $0.move.touches(who) }
+            let moving =
+                lift?.rider == who || puppet.arrival != nil || bus.swaps.contains { $0.move.touches(who) }
             let origin = moving ? puppet.body.position : cabin.feet(seat)
             let foot = scene.convertPoint(toView: root.convert(origin, to: scene))
             let x = Int(floor(foot.x - play.minX))
@@ -85,7 +86,8 @@ final class RiderSigns {
             }
             let lines = current.signs(for: who, mode: display)
             visible.append((who, lines))
-            anchors.append(SignAnchor(x: x, foot: Int((foot.y - play.minY).rounded()), height: body, count: lines.count))
+            anchors.append(
+                SignAnchor(x: x, foot: Int((foot.y - play.minY).rounded()), height: body, count: lines.count))
         }
         os_signpost(.begin, log: Self.log, name: "Sign layout")
         let boxes = cache.place(anchors, width: viewport.width, height: viewport.height, size: size)
@@ -93,7 +95,9 @@ final class RiderSigns {
         for (i, box) in boxes.enumerated() {
             let (who, lines) = visible[i]
             guard box.area > 0 else {
-                if !lines.isEmpty && bus.rules(who).contains(where: { $0.need && !bus.satisfied($0.preference, for: who) }) {
+                if !lines.isEmpty
+                    && bus.rules(who).contains(where: { $0.need && !bus.satisfied($0.preference, for: who) })
+                {
                     let cut = anchors[i].x < viewport.width / 2 ? -1 : viewport.width
                     targets.append(MarkerTarget(rider: who, x: cut, y: 0, unhappy: true))
                 }

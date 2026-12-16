@@ -66,7 +66,9 @@ final class DailyJournal {
             old.phase == room.phase, old.metrics.committed == room.metrics.committed,
             old.metrics.undos == room.metrics.undos, old.sun == room.sun, old.noisyRow == room.noisyRow,
             room.tick >= old.tick, !room.disruption
-        { return }
+        {
+            return
+        }
         previous = room
         album.collect(room)
     }
@@ -84,7 +86,8 @@ final class DailyJournal {
         host.present(book, animated: true)
     }
 
-    func result(from host: UIViewController, stage: StageDefinition, room: State, then: @escaping () -> Void) {
+    func result(from host: UIViewController, stage: StageDefinition, room: State, then: @escaping () -> Void)
+    {
         observe(room)
         let grid = Dictionary(grouping: stage.graph.ids) { stage.graph[$0].row }
         let pattern = grid.keys.sorted().map { row in
@@ -93,18 +96,20 @@ final class DailyJournal {
             }.joined()
         }.joined(separator: "\n")
         let receipt = "Daily Seat · \(selected)\n\(stage.venue.rawValue.capitalized)\n\(pattern)"
-        let alert = UIAlertController(title: "Daily Seat", message: selected + "\n\n" + pattern,
-                                      preferredStyle: .alert)
+        let alert = UIAlertController(
+            title: "Daily Seat", message: selected + "\n\n" + pattern,
+            preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Done", style: .cancel) { _ in then() })
-        alert.addAction(UIAlertAction(title: "Share seats", style: .default) { [weak host] _ in
-            guard let host else { return }
-            let share = UIActivityViewController(activityItems: [receipt], applicationActivities: nil)
-            share.popoverPresentationController?.sourceView = host.view
-            share.popoverPresentationController?.sourceRect = CGRect(
-                x: host.view.bounds.midX, y: host.view.bounds.midY, width: 1, height: 1)
-            share.completionWithItemsHandler = { _, _, _, _ in then() }
-            host.present(share, animated: true)
-        })
+        alert.addAction(
+            UIAlertAction(title: "Share seats", style: .default) { [weak host] _ in
+                guard let host else { return }
+                let share = UIActivityViewController(activityItems: [receipt], applicationActivities: nil)
+                share.popoverPresentationController?.sourceView = host.view
+                share.popoverPresentationController?.sourceRect = CGRect(
+                    x: host.view.bounds.midX, y: host.view.bounds.midY, width: 1, height: 1)
+                share.completionWithItemsHandler = { _, _, _, _ in then() }
+                host.present(share, animated: true)
+            })
         host.present(alert, animated: true)
     }
 }
@@ -171,7 +176,8 @@ private final class DailyArchive: UITableViewController {
     }
 
     override func tableView(_ tableView: UITableView, cellForRowAt path: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withIdentifier: "entry")
+        let cell =
+            tableView.dequeueReusableCell(withIdentifier: "entry")
             ?? UITableViewCell(style: .subtitle, reuseIdentifier: "entry")
         var row = cell.defaultContentConfiguration()
         cell.accessoryType = collecting ? .none : .disclosureIndicator

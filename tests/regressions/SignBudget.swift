@@ -17,7 +17,8 @@ final class SignBudgetTests: XCTestCase {
             let count = 1 + rng.next(12)
             let points = (0..<count).map { _ in
                 SignAnchor(
-                    x: rng.next(width), foot: rng.next(height) + size, height: size * 2, count: 1 + rng.next(2))
+                    x: rng.next(width), foot: rng.next(height) + size, height: size * 2,
+                    count: 1 + rng.next(2))
             }
             let start = DispatchTime.now().uptimeNanoseconds
             let output = SignLayout.place(points, width: width, height: height, size: size)

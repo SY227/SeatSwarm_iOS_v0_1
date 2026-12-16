@@ -275,9 +275,11 @@ final class FrameAudit: NSObject {
         }
 
         private func auditPan(_ marker: UIControl, zoom: CGFloat) async throws {
-            guard let rider = riderMarkers.riders.first(where: {
-                marker.accessibilityIdentifier == "rider.marker.\($0.rawValue)"
-            }), let seat = game.bus.seating.seat(of: rider) else {
+            guard
+                let rider = riderMarkers.riders.first(where: {
+                    marker.accessibilityIdentifier == "rider.marker.\($0.rawValue)"
+                }), let seat = game.bus.seating.seat(of: rider)
+            else {
                 throw FrameFailure.banner("Marker without a seated rider")
             }
             marker.sendActions(for: .touchUpInside)

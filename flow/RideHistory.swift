@@ -17,7 +17,9 @@ public struct RideHistory {
 
     public mutating func willStep(_ inputs: [InputEvent], state: State, rules: RideRules) {
         if !inputs.isEmpty && state.swaps.isEmpty && state.buffered.isEmpty
-            && inputs.contains(where: { if case .drop = $0 { return true }; return false })
+            && inputs.contains(where: {
+                if case .drop = $0 { return true }; return false
+            })
         {
             candidate = Point(state: state, rules: rules)
         }

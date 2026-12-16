@@ -260,8 +260,9 @@ extension Cabin {
         root.addChild(copy)
         let move = SKAction.move(to: feet(end).adding(0, puppet.height / 2), duration: 0.82)
         move.timingMode = .easeInEaseOut
-        copy.run(.sequence([
-            .fadeAlpha(to: 0.52, duration: 0.15), move, .fadeOut(withDuration: 0.2), .removeFromParent(),
-        ]))
+        copy.run(
+            .sequence([
+                .fadeAlpha(to: 0.52, duration: 0.15), move, .fadeOut(withDuration: 0.2), .removeFromParent(),
+            ]))
     }
 }

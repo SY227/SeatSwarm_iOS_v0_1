@@ -49,10 +49,13 @@ public struct DailySeat {
         var contacts = [Venue: [[Int]]]()
         for venue in Venue.allCases {
             let folder = base.appendingPathComponent("content/stages").appendingPathComponent(venue.rawValue)
-            let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
-            guard let file = files.filter({ $0.pathExtension == "json" }).sorted(by: {
-                $0.lastPathComponent < $1.lastPathComponent
-            }).first else { throw StageError.malformed }
+            let files = try FileManager.default.contentsOfDirectory(
+                at: folder, includingPropertiesForKeys: nil)
+            guard
+                let file = files.filter({ $0.pathExtension == "json" }).sorted(by: {
+                    $0.lastPathComponent < $1.lastPathComponent
+                }).first
+            else { throw StageError.malformed }
             let bytes = try Data(contentsOf: file)
             let source = try StageCatalog.decode(bytes)
             guard let object = try JSONSerialization.jsonObject(with: bytes) as? [String: Any] else {

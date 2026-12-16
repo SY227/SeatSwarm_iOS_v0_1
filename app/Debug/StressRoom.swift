@@ -62,7 +62,8 @@
             backgroundColor = Art.shadow
             let floor = SKNode()
             floor.setScale(min(play.width / 1600, play.height / 860))
-            floor.position = CGPoint(x: play.midX - 800 * floor.xScale, y: size.height - play.midY - 430 * floor.yScale)
+            floor.position = CGPoint(
+                x: play.midX - 800 * floor.xScale, y: size.height - play.midY - 430 * floor.yScale)
             addChild(floor)
             let cast = room.stage.cast
             readings = cast.map { RuleReadout(room, selected: $0) }
@@ -107,14 +108,16 @@
             let micros = Double(DispatchTime.now().uptimeNanoseconds - before) / 1000
             for (i, rider) in crowd.enumerated() {
                 let p = anchors[i]
-                rider.position = CGPoint(x: CGFloat(p.x), y: CGFloat(884 - p.foot) + 2 * sin(CGFloat(t) + CGFloat(i)))
+                rider.position = CGPoint(
+                    x: CGFloat(p.x), y: CGFloat(884 - p.foot) + 2 * sin(CGFloat(t) + CGFloat(i)))
             }
             visible = 0
             for (i, sign) in wishes.enumerated() {
                 let box = boxes[i]
                 sign.node.isHidden = box.area == 0
                 if box.area > 0 { visible += 1 }
-                sign.node.position = CGPoint(x: CGFloat(box.x + box.width / 2), y: CGFloat(860 - box.y - box.height / 2))
+                sign.node.position = CGPoint(
+                    x: CGFloat(box.x + box.width / 2), y: CGFloat(860 - box.y - box.height / 2))
                 sign.show(lines[i], time: CGFloat(t), reduced: false)
             }
             guard t >= warmup else { return }
@@ -136,7 +139,8 @@
                     to: destination.appendingPathComponent("StressProfile.json"), options: .atomic)
             } catch {
                 try? "FAIL \(error)".write(
-                    to: destination.appendingPathComponent("TourReady.txt"), atomically: true, encoding: .utf8)
+                    to: destination.appendingPathComponent("TourReady.txt"), atomically: true, encoding: .utf8
+                )
             }
         }
     }

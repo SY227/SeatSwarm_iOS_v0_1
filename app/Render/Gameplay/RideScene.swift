@@ -238,8 +238,10 @@ final class RideScene: SKScene {
         cabin.peekRider = !multi && hand == nil && runningTime - pressed >= 0.30 ? tracking?.rawValue : nil
         if cabin.peekRider != nil, let tracking { chosen = tracking }
         let focus = hand?.rider ?? chosen
-        let reading = RuleReadout(bus, selected: focus, target: hand?.target, inFlight: hand != nil,
-            pendingInput: !pending.isEmpty || (retouch != nil && bus.swaps.allSatisfy { $0.move.mover != retouch }))
+        let reading = RuleReadout(
+            bus, selected: focus, target: hand?.target, inFlight: hand != nil,
+            pendingInput: !pending.isEmpty
+                || (retouch != nil && bus.swaps.allSatisfy { $0.move.mover != retouch }))
         onReading?(reading, reduced)
         if let lastMask {
             let flips = (reading.satisfiedMask & ~lastMask).nonzeroBitCount
@@ -261,7 +263,8 @@ final class RideScene: SKScene {
         cabin.hint = nil
         if playback == nil && finger == nil && !cabin.isEstablishing && !finished,
             let hint = session.hint(
-                idle: bus.tick - lastInteraction, enabled: preferences.hints, requested: manualHint != nil)?.showing(manualHint, idle: bus.tick - lastInteraction, tutorial: bus.stage.isTutorial),
+                idle: bus.tick - lastInteraction, enabled: preferences.hints, requested: manualHint != nil)?
+                .showing(manualHint, idle: bus.tick - lastInteraction, tutorial: bus.stage.isTutorial),
             let from = bus.seating.seat(of: hint.rider)
         {
             let step = hint.level == .cause ? 1 : (hint.level == .trail ? 2 : 3)
