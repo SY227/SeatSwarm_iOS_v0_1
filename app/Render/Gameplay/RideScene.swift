@@ -3,7 +3,12 @@ import SpriteKit
 
 final class RideScene: SKScene {
     let cabin = Cabin()
-    private let sound = BusAudio()
+    let sound = BusAudio()
+    var preferences = Preferences()
+    var onFinish: ((Int, Int) -> Void)?
+    var measuring = false
+    private(set) var frameSamples = [Double]()
+    var isolated = false
     private let spoken = SeatAccess()
     private var nextSpokenTick = 0
     private let session = RideSession()
@@ -34,10 +39,9 @@ final class RideScene: SKScene {
     private var voiceIndex = 0
     private var nextVoice = 88
     private var endTime: CGFloat?
-    private var pausedAudio = true
     private let onLift = UIImpactFeedbackGenerator(style: .light)
     private let onLand = UIImpactFeedbackGenerator(style: .soft)
-    private var reduced: Bool { UIAccessibility.isReduceMotionEnabled }
+    private var reduced: Bool { preferences.reduced || UIAccessibility.isReduceMotionEnabled }
 
     override func didMove(to view: SKView) {
         backgroundColor = Art.shadow
@@ -54,15 +58,10 @@ final class RideScene: SKScene {
     }
     func running(_ enabled: Bool) {
         previousFrame = nil
-        if enabled {
-            if pausedAudio { sound.start(); pausedAudio = false }
-        } else {
-            cancelTouch()
-            if !pausedAudio { sound.pause(); pausedAudio = true }
-        }
+        if !enabled { cancelTouch() }
     }
     func saveProgress() {
-        guard playback == nil, bus.tick > 0 else { return }
+        guard !isolated, playback == nil, bus.tick > 0 else { return }
         let replay = session.trace(commands)
         let summary = RideLog.Summary(
             seed: bus.seed, tick: bus.tick, finished: bus.ended, counters: bus.metrics,
@@ -76,11 +75,13 @@ final class RideScene: SKScene {
     ) {
         saveProgress()
         nextSpokenTick = 0
+        frameSamples.removeAll(keepingCapacity: true)
         playback = nil
         playbackIndex = 0
         session.start(
             stage ?? bus.stage, seed: seed, tuning: tuning, guarded: guarded,
             systemic: systemic ?? bus.exteriorSystemic)
+        sound.enter(bus.stage.venue)
         commands.removeAll()
         pending.removeAll()
         recovery = [nil]; disrupted = 0; slowFrames = 0; peakFrame = 0
@@ -111,6 +112,12 @@ final class RideScene: SKScene {
         guard cabin.ready else { return }
         let span = min(0.2, dt)
         runningTime += CGFloat(span)
+        if measuring && dt > 0 && frameSamples.count < 600 { frameSamples.append(dt) }
+        if let endTime, runningTime - endTime >= 1.6, playback == nil, let finish = onFinish {
+            self.endTime = nil
+            finish(bus.stage.id, bus.metrics.happyTicks)
+            return
+        }
         if !bus.ended {
             peakFrame = max(peakFrame, Int(min(dt, 60) * 1000))
             if dt > 0.025 { slowFrames += 1 }
@@ -169,7 +176,9 @@ final class RideScene: SKScene {
         }
         if !bus.lastCommits.isEmpty {
             for m in bus.lastCommits { cabin.commit(m, tick: bus.tick, reduced: reduced) }
-            if Ride.haptics && playback == nil { onLand.impactOccurred(intensity: 0.67) }
+            if preferences.haptics && Ride.haptics && playback == nil {
+                onLand.impactOccurred(intensity: 0.67)
+            }
             sound.cue("land")
             nextVoice = bus.tick + 53
         } else if beforeUndo != bus.metrics.undos {
@@ -214,6 +223,7 @@ final class RideScene: SKScene {
     // A quick follow-up at the original seat retracts it before the handoff.
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         if bus.ended {
+            if onFinish != nil && playback == nil { return }
             if let endTime, runningTime - endTime > 0.9 {
                 let seed = bus.seed &+ 1
                 reset(seed: seed, tuning: bus.tuning, guarded: bus.commitGuard)
@@ -245,7 +255,7 @@ final class RideScene: SKScene {
         let current = touch.location(in: cabin.root)
         if hand == nil {
             guard current.distance(to: origin) * cabin.root.xScale >= CGFloat(Ride.liftPoints) else { return }
-            if Ride.haptics { onLift.impactOccurred(intensity: 0.55) }
+            if preferences.haptics && Ride.haptics { onLift.impactOccurred(intensity: 0.55) }
             sound.cue("lift"); onLand.prepare()
             chosen = nil
         }
@@ -325,6 +335,7 @@ final class RideScene: SKScene {
         nextSpokenTick = 0
         return true
     }
+    func refreshAccess() { if cabin.ready { spoken.refresh(self, selected: nil) } }
     func undo() {
         if playback == nil && !bus.ended {
             cancelTouch()

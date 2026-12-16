@@ -22,6 +22,7 @@ extension RideScene {
         }
         @objc private func showLab(_ hold: UILongPressGestureRecognizer) {
             guard hold.state == .began, presentedViewController == nil else { return }
+            game.sound.pause()
             settingsOpen = true
             game.running(false)
             (view as? SKView)?.isPaused = true

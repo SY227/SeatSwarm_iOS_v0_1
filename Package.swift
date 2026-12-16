@@ -5,13 +5,18 @@ let package = Package(
     products: [
         .library(name: "SeatCore", targets: ["SeatCore"]),
         .executable(name: "SeatSwarm", targets: ["SeatSwarm"]),
+        .executable(name: "SeatCampaign", targets: ["SeatCampaign"]),
         .executable(name: "SeatReplay", targets: ["SeatReplay"]),
     ],
     targets: [
         .target(name: "SeatCore", path: "core", exclude: ["Venues"]),
+        .target(name: "SeatFlow", dependencies: ["SeatCore"], path: "flow"),
+        .executableTarget(
+            name: "SeatCampaign", dependencies: ["SeatCore", "StageIO", "SeatFlow"],
+            path: "tools/SeatCampaign"),
         .target(name: "StageIO", dependencies: ["SeatCore"], path: "stageio"),
         .executableTarget(name: "SeatSwarm", dependencies: ["SeatCore", "StageIO"], path: "swarm/Sources"),
         .executableTarget(
             name: "SeatReplay", dependencies: ["SeatCore", "StageIO"], path: "tools/SeatReplay"),
-        .testTarget(name: "SeatCoreTests", dependencies: ["SeatCore", "StageIO"], path: "tests"),
+        .testTarget(name: "SeatCoreTests", dependencies: ["SeatCore", "StageIO", "SeatFlow"], path: "tests"),
     ])

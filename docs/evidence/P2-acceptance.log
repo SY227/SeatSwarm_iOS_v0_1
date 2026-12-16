@@ -1,0 +1,66 @@
+Linux x86_64 · Swift 6.0.3 · campaign checkpoint
+$ make verify
+G0 checked 69 Swift files. Updated 0.
+Checked 23 app sources, 48 stage files, 6 venue backdrops, 22 PNGs and 15 PCM files.
+G2 passed 46 boundary controls.
+G2 inspected 67 files.
+E1 passed 7 contributor guide reference checks.
+Cross-checked 54100 one-move projections independently
+Audited 18600 generated transitions per guard setting
+Checked 315 scenery cues for 144 ticks each
+Proved improving paths for 2028 sampled unhappy arrangements
+Completed 363 timed solution windows across 48 stages, guard=true
+Completed 363 timed solution windows across 48 stages, guard=false
+Audited 172800 campaign transitions with replay and independent scoring
+Observed 225 active VIEW changes at shipped segment boundaries
+	 Executed 49 tests, with 0 failures (0 unexpected) in 13.244 (13.244) seconds
+	 Executed 49 tests, with 0 failures (0 unexpected) in 13.244 (13.244) seconds
+Stage replay count 48
+Proved improving paths for 2028 sampled unhappy arrangements
+Completed 363 timed solution windows across 48 stages, guard=true
+Completed 363 timed solution windows across 48 stages, guard=false
+Exit 0
+
+$ make swarm STAGES=all BOTS=500
+Stage count 48 × 500 complete sessions = 24000 simulations. Each stage uses 2 guard configurations × 5 personas × 50 seeds (227–276).
+S2 result · All sampled stages met the checks.
+Exit 0
+
+Aggregated from swarm/reports/stages.md
+On stages 48 faults 0 block 0 probes 275230 certs 18150 / 18150
+reviews [] p99 (12.3, 15)
+median stage medians 0.0 71.99 77.73 0.0 20.38
+G middle and late 3-8 28 / 36 mean 4.86 range (2.33, 6.43) below 4 [3, 4, 6, 7, 8, 19, 21, 47]
+M middle and late 3-8 28 / 36 mean 4.99 range (2.98, 6.43) below 4 [3, 6, 8, 19, 22, 24, 31, 43]
+venue, early/late mean swaps and min-swap happy pct
+bus [(6.5, 88.98), (12, 79.16)]
+cafe [(7, 86.75), (15, 76.67)]
+theater [(8, 84.09), (13.5, 79.17)]
+wedding [(6, 89.55), (16, 76.48)]
+ferry [(7, 86.94), (18.5, 71.13)]
+concert [(8, 84.09), (19, 70.19)]
+Off stages 48 faults 0 block 0 probes 403122 certs 18150 / 18150
+reviews [] p99 (12.89, 13)
+median stage medians 0.0 72.42 78.84 0.0 0.54
+G middle and late 3-8 29 / 36 mean 4.97 range (2.33, 6.43) below 4 [3, 4, 6, 7, 8, 19, 21]
+M middle and late 3-8 26 / 36 mean 4.89 range (2.98, 6.43) below 4 [3, 6, 8, 13, 14, 15, 19, 24, 32, 43]
+venue, early/late mean swaps and min-swap happy pct
+bus [(6.5, 88.98), (12, 79.16)]
+cafe [(7, 86.75), (13, 80.59)]
+theater [(8, 84.09), (12.5, 80.86)]
+wedding [(6, 89.55), (15, 77.22)]
+ferry [(7, 86.94), (18.5, 71.13)]
+concert [(8, 84.09), (19, 70.19)]
+
+Earlier campaign checkpoint · DEEP=1 swift test -c release
+Cross-checked 54100 one-move projections independently
+Audited 111600 generated transitions per guard setting
+Checked 315 scenery cues for 144 ticks each
+Proved improving paths for 7148 sampled unhappy arrangements
+Completed 363 timed solution windows across 48 stages, guard=true
+Completed 363 timed solution windows across 48 stages, guard=false
+Audited 909480 campaign transitions with replay and independent scoring
+Observed 225 active VIEW changes at shipped segment boundaries
+	 Executed 49 tests, with 0 failures (0 unexpected) in 77.594 (77.594) seconds
+	 Executed 49 tests, with 0 failures (0 unexpected) in 77.594 (77.594) seconds
+Exit 0

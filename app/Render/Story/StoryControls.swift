@@ -1,0 +1,333 @@
+import UIKit
+
+/// UIKit gives the map, menus and switches standard focus, VoiceOver and hit testing.
+/// This entire view is detached before a playable room is presented.
+final class StoryControls: UIView {
+    var select: ((FlowEvent) -> Void)?
+    private let page: AppScreen
+    private let journey: Journey
+    private let stages: [StageDefinition]
+    private var options: Preferences
+    private var selected: Venue
+    private var previousSize = CGSize.zero
+    private var previousInsets = UIEdgeInsets.zero
+    private let night = UIColor(red: 0.025, green: 0.145, blue: 0.194, alpha: 1)
+    private let cream = UIColor(red: 1, green: 0.959, blue: 0.822, alpha: 1)
+    private let honey = UIColor(red: 1, green: 0.77, blue: 0.33, alpha: 1)
+    private let mint = UIColor(red: 0.48, green: 0.90, blue: 0.79, alpha: 1)
+    private let names = [
+        "Countryside bus", "Harborside café", "Movie theater", "Garden wedding", "Evening ferry",
+        "Lantern concert",
+    ]
+    private let icons = ["bus.fill", "cup.and.saucer.fill", "film", "heart.fill", "ferry.fill", "music.note"]
+    private var safe: CGRect { bounds.inset(by: safeAreaInsets) }
+    private var unit: CGFloat { min(1.55, max(0.8, min(bounds.width / 844, safe.height / 370))) }
+
+    init(frame: CGRect, page: AppScreen, journey: Journey, stages: [StageDefinition], focus: Int?) {
+        self.page = page
+        self.journey = journey
+        self.stages = stages
+        self.options = journey.preferences
+        let id = focus ?? journey.current
+        self.selected = stages.first { $0.id == id }?.venue ?? .bus
+        super.init(frame: frame)
+        backgroundColor = .clear
+        accessibilityViewIsModal = true
+    }
+    required init?(coder: NSCoder) { nil }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        if previousSize == bounds.size && previousInsets == safeAreaInsets { return }
+        previousSize = bounds.size
+        previousInsets = safeAreaInsets
+        rebuild()
+    }
+
+    private func rebuild() {
+        subviews.forEach { $0.removeFromSuperview() }
+        switch page {
+        case .menu: menu()
+        case .settings: settings()
+        case .map: map()
+        default: break
+        }
+    }
+
+    private func font(_ size: CGFloat, _ weight: UIFont.Weight, serif: Bool = false) -> UIFont {
+        let base = UIFont.systemFont(ofSize: size, weight: weight)
+        guard let face = base.fontDescriptor.withDesign(serif ? .serif : .rounded) else { return base }
+        return UIFont(descriptor: face, size: size)
+    }
+    private func label(
+        _ title: String, _ rect: CGRect, _ points: CGFloat, _ weight: UIFont.Weight, _ color: UIColor,
+        serif: Bool = false, align: NSTextAlignment = .center
+    ) {
+        let line = UILabel(frame: rect)
+        line.text = title
+        line.font = font(points, weight, serif: serif)
+        line.textAlignment = align
+        line.textColor = color
+        line.adjustsFontSizeToFitWidth = true
+        line.minimumScaleFactor = 0.55
+        line.shadowColor = night.withAlphaComponent(0.88)
+        line.shadowOffset = CGSize(width: 0, height: max(1, points * 0.04))
+        addSubview(line)
+    }
+
+    private func fade(_ rect: CGRect, _ colors: [UIColor], horizontal: Bool = false) {
+        let field = UIView(frame: rect)
+        field.isUserInteractionEnabled = false
+        let layer = CAGradientLayer()
+        layer.frame = field.bounds
+        layer.colors = colors.map { $0.cgColor }
+        if horizontal {
+            layer.startPoint = CGPoint(x: 0, y: 0.5)
+            layer.endPoint = CGPoint(x: 1, y: 0.5)
+        }
+        field.layer.addSublayer(layer)
+        addSubview(field)
+    }
+
+    private func button(
+        _ rect: CGRect, _ title: String, _ symbol: String, _ color: UIColor,
+        _ ink: UIColor, _ textSize: CGFloat, _ action: @escaping () -> Void
+    ) -> UIButton {
+        let key = UIButton(type: .custom)
+        key.frame = rect
+        var config = UIButton.Configuration.plain()
+        config.title = title.isEmpty ? nil : title
+        config.image =
+            symbol.isEmpty
+            ? nil
+            : UIImage(
+                systemName: symbol,
+                withConfiguration: UIImage.SymbolConfiguration(pointSize: textSize * 0.92, weight: .bold))
+        config.imagePadding = title.isEmpty ? 0 : 9 * unit
+        config.contentInsets = .zero
+        let face = font(textSize, .bold)
+        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+            var result = attributes
+            result.font = face
+            return result
+        }
+        config.baseForegroundColor = ink
+        key.configuration = config
+        key.tintColor = ink
+        key.backgroundColor = color
+        key.layer.cornerRadius = rect.height / 2
+        key.layer.borderWidth = 1.5 * unit
+        key.layer.borderColor = cream.withAlphaComponent(color == honey ? 0.9 : 0.48).cgColor
+        key.layer.shadowColor = UIColor.black.cgColor
+        key.layer.shadowOffset = CGSize(width: 0, height: 3 * unit)
+        key.layer.shadowRadius = 4 * unit
+        key.layer.shadowOpacity = 0.32
+        key.addAction(UIAction { _ in action() }, for: .touchUpInside)
+        addSubview(key)
+        return key
+    }
+    private func menu() {
+        let u = unit
+        let center = max(safe.minX + 141 * u, bounds.width * 0.252)
+        let width = min(bounds.width * 0.39, 350 * u)
+        let mid = safe.midY
+        let x = center - width * 0.5
+        fade(
+            bounds, [night.withAlphaComponent(0.48), night.withAlphaComponent(0.08), .clear], horizontal: true
+        )
+        label(
+            "Preference", CGRect(x: x, y: mid - 152 * u, width: width, height: 45 * u), 32 * u, .bold, cream,
+            serif: true)
+        label(
+            "Seat Swarm", CGRect(x: x, y: mid - 119 * u, width: width, height: 81 * u), 65 * u, .black, honey,
+            serif: true)
+        label(
+            "The Long Way to the Lantern Festival",
+            CGRect(x: x, y: mid - 36 * u, width: width, height: 26 * u), 15 * u, .medium, cream)
+        let buttonWidth = min(width - 10 * u, 237 * u)
+        let height = max(44, 51 * u)
+        let hasSave = journey.hasSave
+        let y = mid + 12 * u
+        _ = button(
+            CGRect(x: center - buttonWidth / 2, y: y, width: buttonWidth, height: height),
+            hasSave ? "Continue" : "Journey map", hasSave ? "play.fill" : "map.fill", honey, night, 20 * u
+        ) { [weak self] in
+            self?.select?(hasSave ? .resume : .journey)
+        }
+        if hasSave {
+            _ = button(
+                CGRect(
+                    x: center - buttonWidth / 2, y: y + height + 11 * u, width: buttonWidth, height: height),
+                "Journey map", "map.fill", night.withAlphaComponent(0.87), cream, 18 * u
+            ) { [weak self] in self?.select?(.journey) }
+        }
+        let diameter = max(44, 46 * u)
+        let gear = button(
+            CGRect(
+                x: safe.maxX - diameter - 12 * u, y: safe.minY + 14 * u, width: diameter, height: diameter),
+            "", "gearshape.fill", night.withAlphaComponent(0.84), cream, 23 * u
+        ) { [weak self] in self?.select?(.settings) }
+        gear.accessibilityLabel = "Settings"
+    }
+
+    private func heading(_ name: String) {
+        let u = unit
+        let side = max(44, 46 * u)
+        let start = safe.minX + 14 * u
+        let top = safe.minY + 11 * u
+        let key = button(
+            CGRect(x: start, y: top, width: side, height: side), "", "chevron.left",
+            night.withAlphaComponent(0.88), cream, 22 * u
+        ) { [weak self] in self?.select?(.back) }
+        key.accessibilityLabel = "Back"
+        label(
+            name, CGRect(x: start + side + 14 * u, y: top, width: 280 * u, height: side), 28 * u, .bold,
+            cream, serif: true, align: .left)
+    }
+
+    private func settings() {
+        let u = unit
+        fade(
+            bounds, [night, night.withAlphaComponent(0.88), night.withAlphaComponent(0.24)], horizontal: true)
+        heading("Settings")
+        let left = safe.minX + 34 * u
+        let width = min(safe.width * 0.65, 350 * u)
+        let top = safe.minY + 72 * u
+        let row = min(58 * u, (safe.height - 122 * u) / 4)
+        let rows: [(String, WritableKeyPath<Preferences, Bool>)] = [
+            ("Sound", \.sound), ("Music", \.music), ("Haptics", \.haptics), ("Reduce Motion", \.reduced),
+        ]
+        for (index, entry) in rows.enumerated() {
+            let y = top + CGFloat(index) * row
+            let key = entry.1
+            label(
+                entry.0, CGRect(x: left, y: y, width: width - 64, height: row), 21 * u, .semibold, cream,
+                align: .left)
+            let toggle = UISwitch()
+            toggle.center = CGPoint(x: left + width - 27, y: y + row / 2)
+            toggle.onTintColor = UIColor(red: 0.14, green: 0.64, blue: 0.53, alpha: 1)
+            toggle.accessibilityLabel = entry.0
+            toggle.isOn = options[keyPath: key]
+            toggle.addAction(
+                UIAction { [weak self, weak toggle] _ in
+                    guard let self, let toggle else { return }
+                    self.options[keyPath: key] = toggle.isOn
+                    self.select?(.change(self.options))
+                }, for: .valueChanged)
+            addSubview(toggle)
+            let rule = UIView(frame: CGRect(x: left, y: y + row - 1, width: width, height: 1))
+            rule.backgroundColor = cream.withAlphaComponent(0.22)
+            addSubview(rule)
+        }
+        label(
+            "Two fingers  ·  Tap to undo, swipe down for the map",
+            CGRect(x: left, y: top + row * 4 + 3 * u, width: width + 30 * u, height: 39 * u), 14 * u, .medium,
+            cream, align: .left)
+    }
+
+    private func map() {
+        let u = unit
+        let w = bounds.width, h = bounds.height
+        let venues = Venue.allCases
+        let rail = safe.maxY - max(52, 62 * u) - 4 * u
+        let anchors: [(CGFloat, CGFloat)] = [
+            (0.142, 0.524), (0.366, 0.477), (0.514, 0.296), (0.602, 0.51), (0.779, 0.60), (0.857, 0.171),
+        ]
+        let points = anchors.map { CGPoint(x: $0.0 * w, y: $0.1 * h) }
+        fade(CGRect(x: 0, y: 0, width: w, height: 112 * u), [night.withAlphaComponent(0.74), .clear])
+        fade(
+            CGRect(x: 0, y: rail - 80 * u, width: w, height: h - rail + 80 * u),
+            [.clear, night.withAlphaComponent(0.91), night, night])
+        let field = UIView(frame: bounds)
+        field.isUserInteractionEnabled = false
+        let path = UIBezierPath()
+        path.move(to: points[0])
+        for (a, b) in zip(points, points.dropFirst()) {
+            let bend: CGFloat = a.y < b.y ? 1 : -1
+            path.addCurve(
+                to: b, controlPoint1: CGPoint(x: a.x + (b.x - a.x) * 0.39, y: a.y + bend * 56 * u),
+                controlPoint2: CGPoint(x: b.x - (b.x - a.x) * 0.34, y: b.y - bend * 46 * u))
+        }
+        for (width, color) in [(7.0, night.withAlphaComponent(0.72)), (3.5, cream)] {
+            let line = CAShapeLayer()
+            line.path = path.cgPath
+            line.fillColor = nil
+            line.strokeColor = color.cgColor
+            line.lineDashPattern = [NSNumber(value: Double(3 * u)), NSNumber(value: Double(10 * u))]
+            line.lineCap = .round
+            line.lineWidth = CGFloat(width) * u
+            field.layer.addSublayer(line)
+        }
+        addSubview(field)
+        heading("Journey map")
+        for (i, v) in venues.enumerated() {
+            let start = stages.first { $0.venue == v }?.id ?? 1
+            let chosen = selected == v
+            let unlocked = journey.unlocked(start)
+            let mark = points[i]
+            let diameter = max(44, (chosen ? 60 : 47) * u)
+            let key = button(
+                CGRect(x: mark.x - diameter / 2, y: mark.y - diameter / 2, width: diameter, height: diameter),
+                "", icons[i], chosen ? honey : night.withAlphaComponent(0.93),
+                chosen ? night : (unlocked ? mint : cream.withAlphaComponent(0.70)), chosen ? 27 * u : 22 * u
+            ) { [weak self] in
+                self?.selected = v
+                self?.rebuild()
+            }
+            key.accessibilityLabel = names[i] + (unlocked ? "" : ", locked")
+            if chosen { key.accessibilityTraits.insert(.selected) }
+            key.layer.borderWidth = (chosen ? 3 : 2) * u
+            if journey.completed >= start {
+                let badge = UIImageView(image: UIImage(systemName: "checkmark.circle.fill"))
+                badge.tintColor = mint
+                badge.backgroundColor = night
+                badge.layer.cornerRadius = 9 * u
+                badge.frame = CGRect(
+                    x: diameter - 14 * u, y: diameter - 15 * u, width: 18 * u, height: 18 * u)
+                key.addSubview(badge)
+            }
+        }
+        let index = venues.firstIndex(of: selected) ?? 0
+        let options = stages.filter { $0.venue == selected }
+        let span = min(safe.width - 16 * u, 630 * u)
+        let startX = safe.midX - span / 2
+        label(
+            names[index], CGRect(x: startX, y: rail - 35 * u, width: span, height: 34 * u), 24 * u, .bold,
+            cream, serif: true)
+        let slot = span / CGFloat(max(1, options.count))
+        for (i, stage) in options.enumerated() {
+            let x = startX + (CGFloat(i) + 0.5) * slot
+            let complete = stage.id <= journey.completed
+            let available = journey.unlocked(stage.id)
+            let id = stage.id
+            let radius = max(44, 48 * u)
+            let key = button(
+                CGRect(x: x - radius / 2, y: rail + 6 * u, width: radius, height: radius), "",
+                available ? "" : "lock.fill", available ? (complete ? night : honey) : night,
+                cream.withAlphaComponent(0.5), 16 * u
+            ) { [weak self] in self?.select?(.play(id)) }
+            key.accessibilityLabel =
+                "\(id). \(stage.title)" + (available ? (complete ? ", completed" : "") : ", locked")
+            key.isEnabled = available
+            key.alpha = available ? 1 : 0.72
+            if complete {
+                let lamp = UIImageView(image: UIImage(named: "Assets/Props/Lantern.png"))
+                lamp.frame = key.bounds.insetBy(dx: 4 * u, dy: -2 * u)
+                lamp.contentMode = .scaleAspectFit
+                key.addSubview(lamp)
+            }
+            if available {
+                let number = UILabel(frame: key.bounds)
+                number.textAlignment = .center
+                number.textColor = complete ? cream : night
+                number.text = String(id)
+                number.font = font((complete ? 15 : 21) * u, .heavy)
+                if complete {
+                    number.shadowColor = night
+                    number.shadowOffset = CGSize(width: 1, height: 1)
+                }
+                key.addSubview(number)
+            }
+        }
+    }
+}

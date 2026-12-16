@@ -17,6 +17,7 @@ verify:
 	$(MAKE) test
 	$(MAKE) golden
 	$(MAKE) stages
+	$(MAKE) campaign
 	$(MAKE) smoke
 
 format:
@@ -32,7 +33,7 @@ build:
 	python3 ci/check-package.py
 	swift build -c release --target SeatCore -Xswiftc -warnings-as-errors
 	swift build -c release
-	find app core stageio -name '*.swift' -print0 | xargs -0 swiftc -frontend -parse
+	find app core stageio flow -name '*.swift' -print0 | xargs -0 swiftc -frontend -parse
 
 lint:
 	bash lint/check-boundaries.sh
@@ -94,3 +95,7 @@ run run-sim:
 .PHONY: campaign-swarm
 campaign-swarm:
 	$(MAKE) swarm STAGES=all BOTS=$(BOTS)
+
+.PHONY: campaign
+campaign:
+	swift run -c release SeatCampaign --check

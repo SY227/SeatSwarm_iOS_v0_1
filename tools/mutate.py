@@ -18,7 +18,8 @@ import PackageDescription
 let package = Package(name: "MutationSuite", targets: [
     .target(name: "SeatCore", path: "core", exclude: ["Venues"]),
     .target(name: "StageIO", dependencies: ["SeatCore"], path: "stageio"),
-    .testTarget(name: "SeatCoreTests", dependencies: ["SeatCore", "StageIO"], path: "tests")
+    .target(name: "SeatFlow", dependencies: ["SeatCore"], path: "flow"),
+    .testTarget(name: "SeatCoreTests", dependencies: ["SeatCore", "StageIO", "SeatFlow"], path: "tests")
 ])
 """
 EVALUATE = "testPureEvaluationAndProjection"
@@ -26,6 +27,8 @@ GUARD = "testPreviewAndCommitAgreeWithBothPartsOfTheGuard"
 RETURN = "testAReservedSeatSurvivesArrivalPreviewAndUndo"
 MALFORMED = "testTruncationAndMalformedRecords"
 VALIDATION = "testMalformedStageValidation"
+TRANSITIONS = "testTransitionTable"
+SAVE = "testSaveIntegrity"
 # Each tuple identifies a unique token sequence, its replacement and the test expected to fail.
 EDITS = [
     ("Evaluate", "Keep direct sunlight under the stop canopy", "if let lit = litWindow",
@@ -86,6 +89,24 @@ EDITS = [
      "if exteriorSystemic { return true }", "testSceneryChangesOnlyWithSystemicView"),
     ("Replay", "Leave the stage and scenery out of the state hash", "if stage.id != 0 { add(stage.id)",
      "if stage.id < 0 { add(stage.id)", "testHashIncludesScenery"),
+    ("flow/Journey", "Lock the next unfinished stage", "id <= current",
+     "id < current", "testLinearUnlocks"),
+    ("flow/Journey", "Skip the menu after the opening", "(.opening, .elapsed): screen = .menu",
+     "(.opening, .elapsed): screen = .map", TRANSITIONS),
+    ("flow/Journey", "Open settings instead of the journey map", "(.menu, .journey): screen = .map",
+     "(.menu, .journey): screen = .settings", TRANSITIONS),
+    ("flow/Journey", "Allow Continue before a save exists", "guard hasSave, unlocked(current)",
+     "guard unlocked(current)", TRANSITIONS),
+    ("flow/Journey", "Accept future save versions", "snapshot.version == 1",
+     "snapshot.version >= 1", SAVE),
+    ("flow/Journey", "Ignore a mismatched save checksum", "(try? checksum(snapshot.progress)) == snapshot.checksum",
+     "(try? checksum(snapshot.progress)) != nil", SAVE),
+    ("flow/Journey", "Forget accessibility or sound options on load", "result.preferences = progress.preferences",
+     "result.preferences = Preferences()", SAVE),
+    ("flow/Journey", "Replace a completed stage's best result with a worse replay",
+     "max(scores[id - 1], happyTicks)", "min(scores[id - 1], happyTicks)", "testEndingThreshold"),
+    ("flow/Journey", "Move the lantern ending past the exact threshold", "happy * 100 >= possible * threshold",
+     "happy * 100 > possible * threshold", "testEndingThreshold"),
 ]
 
 
@@ -133,7 +154,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="seat-mutate-") as tmp:
         base = Path(tmp)
         (base / "Package.swift").write_text(PACKAGE, encoding="utf-8")
-        for folder in ("core", "stageio", "tests", "content/stages", "replays/golden", "tuning"):
+        for folder in ("core", "stageio", "flow", "tests", "content/stages", "replays/golden", "tuning"):
             shutil.copytree(ROOT / folder, base / folder)
         methods = sorted(set(item[-1] for item in EDITS))
         rc, log = test(base, "|".join(methods))

@@ -31,9 +31,10 @@ def phase_members(phase):
     return [references[builds[uid]] for uid in ids]
 
 
-sources = [p.name for folder in ("app", "core", "stageio") for p in (root / folder).rglob("*.swift")]
+sources = [p.name for folder in ("app", "core", "stageio", "flow") for p in (root / folder).rglob("*.swift")]
 assert sorted(phase_members("Sources")) == sorted(sources), "Regenerate the Xcode project"
 assert any((root / "stageio").rglob("*.swift")), "StageIO is missing"
+assert any((root / "flow").rglob("*.swift")), "SeatFlow is missing"
 resources = phase_members("Resources")
 for name in ("ride.json", "ride.hashes", "bus.json", "default.json", "Assets", "Assets.xcassets",
              "PrivacyInfo.xcprivacy", "content"):
@@ -41,10 +42,11 @@ for name in ("ride.json", "ride.hashes", "bus.json", "default.json", "Assets", "
 assert 'lastKnownFileType = folder; path = "content";' in pbx
 
 stages = sorted((root / "content/stages").rglob("*.json"))
-assert stages, "No stage data under content/stages"
+assert len(stages) == 48, f"Expected 48 campaign stages, found {len(stages)}"
 for stage in stages:
     assert isinstance(json.loads(stage.read_text(encoding="utf-8")), dict), stage
 if bundle is not None:
+    assert len(list((bundle / "content/stages").rglob("*.json"))) == len(stages), "Unexpected stage count in app"
     for source in (root / "content").rglob("*.json"):
         copied = bundle / source.relative_to(root)
         assert copied.read_bytes() == source.read_bytes(), f"Bundle content mismatch: {source}"
@@ -71,27 +73,47 @@ def png(path, width=None, height=None):
 
 assets = app / "Assets"
 venues = {stage.parent.name for stage in stages}
+assert venues == {"bus", "cafe", "theater", "wedding", "ferry", "concert"}
 for venue in sorted(venues):
     exterior = assets / "Venues" / f"{venue}.jpg"
-    jpeg = exterior.read_bytes()
-    assert jpeg.startswith(b"\xff\xd8\xff") and jpeg.endswith(b"\xff\xd9"), exterior
-    if bundle is not None:
-        assert (bundle / exterior.relative_to(app)).is_file(), f"Missing exterior for {venue}"
+    assert exterior.is_file(), f"Missing exterior for {venue}"
+for name in ("Dawn", "Menu", "Map", "Stop0", "Stop1", "Stop2", "Stop3", "Night", "Quiet"):
+    assert (assets / "Story" / f"{name}.jpg").is_file(), f"Missing story artwork for {name}"
+paintings = sorted(assets.rglob("*.jpg"))
+for image in paintings:
+    jpeg = image.read_bytes()
+    assert jpeg.startswith(b"\xff\xd8\xff") and jpeg.endswith(b"\xff\xd9"), image
 icon = app / "Assets.xcassets/AppIcon.appiconset"
 assert png(icon / json.loads((icon / "Contents.json").read_text())["images"][0]["filename"], 1024, 1024) == 2
 images = sorted(assets.rglob("*.png"))
 for image in images:
     png(image)
 png(assets / "Shuttle.png", 1849, 851)
+for prop, size in {"Bus": (960, 600), "Lantern": (512, 768), "Blanket": (640, 384), "Ticket": (640, 384)}.items():
+    assert png(assets / "Props" / (prop + ".png"), *size) == 6, f"Missing transparency in {prop}"
 riders = "cat owl parrot skunk bunny duckling parentDuck dog".split()
 for rider in riders:
     for pose in (0, 1):
         assert png(assets / "Cast" / f"{rider}{pose}.png", 443, 443) in (4, 6)
 sounds = riders + "lift land door happy breeze journey sunshine".split()
 for name in sounds:
-    with wave.open(str(assets / "Sound" / (name + ".wav")), "rb") as clip:
-        assert clip.getnframes() > 0 and clip.getsampwidth() == 2
-        if name in ("journey", "sunshine"):
-            assert clip.getnframes() == clip.getframerate() * 60 and clip.getnchannels() == 2
-print(f"Checked {len(sources)} app sources, {len(stages)} stage files, {len(venues)} venue backdrop{'s' if len(venues) != 1 else ''}, "
-      f"{len(images)+1} PNGs and {len(sounds)} PCM files.")
+    assert (assets / "Sound" / (name + ".wav")).is_file(), f"Missing audio for {name}"
+clips = sorted(assets.rglob("*.wav"))
+for path in clips:
+    with wave.open(str(path), "rb") as clip:
+        assert clip.getnframes() > 0 and clip.getsampwidth() == 2, path
+        if path.stem in ("journey", "sunshine"):
+            assert clip.getnframes() == clip.getframerate() * 60 and clip.getnchannels() == 2, path
+tracks = {f"air-{venue}" for venue in venues} | {f"score-{venue}" for venue in venues - {"bus"}}
+audio = sorted(assets.rglob("*.m4a"))
+assert tracks <= {p.stem for p in audio if p.parent == assets / "Sound"}, "Missing venue audio"
+for path in audio:
+    payload = path.read_bytes()
+    assert payload[4:8] == b"ftyp" and b"moov" in payload and b"mdat" in payload, path
+if bundle is not None:
+    for source in assets.rglob("*"):
+        if source.is_file() and not source.name.startswith("."):
+            copied = bundle / source.relative_to(app)
+            assert copied.is_file() and copied.stat().st_size, f"Missing bundled media: {source}"
+print(f"Checked {len(sources)} app sources, {len(stages)} stage files, {len(venues)} venues, "
+      f"{len(images)+1} PNGs, {len(paintings)} JPEGs, {len(clips)} PCM files and {len(audio)} AAC tracks.")

@@ -1,3 +1,23 @@
+# Prototype 0.2 decisions
+
+## What the player reads
+
+The first room still starts with a talkative parrot and separated ducks. The first action can solve two complaints. The sun, the singer and passing scenery create a reason to look up from the bench. An ornament marks a reserved cushion. The cast keeps the original sixteen expressions. A selected animal remains the primary clue, even with music muted.
+
+The new campaign reads one definition per stage. Seating geometry, scripted interruptions, partitions, tags and scenery live in the same document. Touch selection, the solver, VoiceOver and checks use the same graph. The six stops go from morning to night. The café offers six pairs split by little tea tables, the theater and concert use halves of raked rows, the reception uses two banquet benches, and the ferry uses pairs across the aisle. These layouts match the painted cushions. The round reception layout and counter stools in the proposal were simplified to keep touch spacing clear.
+
+## Simulation and old saves
+
+The clock still advances at 60 Hz. Input buffering is 9 ticks, seat grace 7, confirmation 12, coyote time for cancellation 15 and landing 24. The source of these values is [default.json](../tuning/default.json). The default guard protects both movers and the whole room. The optional free setting removes the guard. Momentum preservation remains enabled for hops. A warning leads the change by 144 ticks.
+
+The old bus definition survives only for v1 replays and classic mode. Its initial data and timing are generated from the original JSON. Replacing them would break exact replay equality. Campaign replays bind to a stage fingerprint and the exterior flag. We removed the assumption that seat IDs know which row they belong to. Keeping a second mapping in the renderer would make sightlines and touch hit testing diverge.
+
+In the early room trials the skunk could temporarily take the only useful view away from the cat. Stops now have an open view across both sides. [Failing seeds](evidence/Bus-regressions.md) and [the stage trials](evidence/P2-tuning.md) detail the bounded recovery findings, pacing changes and adjustments for each room. No thresholds were relaxed to clear the swarm.
+
+## Motion and recognition
+
+Two versions of the bus were compared with seed 227 on all eight routes, using geometry snapshots at the same ticks. The faster roadside stepped 2.43 pt at peak. The quieter one moves 1.18 pt, preserving strong parallax against the more distant orchard. The small telegraph dropped below 24 pt for 2,100 of the 7,200 warning ticks. The selected larger silhouette clears 24 pt on all 7,200. Under Reduce Motion a stationary preview still indicates the destination. The initial faster motion and smaller warning were removed. The [paired measurements](evidence/Exterior.md) document the test double and limits of this measurement.
+
 # Decisions for prototype 0.1
 
 The working title and animal cast come from the supplied manifest. The build has one bus. The art extends the supplied character sheet and bus concept into a new painted background, sixteen isolated expressions and an app icon. Seat locations follow the two visible five-cushion benches. The upper bench faces the windshield. The lower bench sits behind it. Horizontal neighbors share a bench. Both outer columns are windows.

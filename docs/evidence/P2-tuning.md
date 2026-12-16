@@ -48,3 +48,10 @@ The original failed search commands are stored in [regressions](regressions/), w
 - stage-33-V1-guard · Idle happiness 50.01% (ceiling 30%)
 - stage-33-V1-guard · Greedy advantage over random -0.94 percentage points (floor 20)
 - stage-33-V1-free · Idle happiness 50.01% (ceiling 30%)
+
+## First large trial
+
+Only the ferry opener missed its gates over 24,000 full sessions. The first pair’s seating could become a poor local choice for the greedy bot. Moving the parent and duckling to opposite sides of the front bench gives one clear exchange. The six scripted windows now take one exchange each on the shortest route.
+
+- stage-33-V1-guard · Greedy advantage over random 14.78 percentage points (floor 20)
+- stage-33-V1-guard · Griefer happiness 49.58% versus the lower informed median of 48.11%

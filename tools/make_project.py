@@ -20,7 +20,7 @@ def quote(text):
 
 
 def build_project():
-    """Compile core, StageIO and the app into a single native iOS target."""
+    """Compile core, StageIO, SeatFlow and the app into a single native iOS target."""
     sections = defaultdict(list)
 
     def obj(kind, label, fields):
@@ -43,7 +43,7 @@ def build_project():
         "replays/golden/ride.json": "text.json",
         "replays/golden/ride.hashes": "text",
     }
-    sources = sorted(p.relative_to(ROOT).as_posix() for d in ("app", "core", "stageio")
+    sources = sorted(p.relative_to(ROOT).as_posix() for d in ("app", "core", "stageio", "flow")
                      for p in (ROOT / d).rglob("*.swift"))
     basenames = set()
     for name in sources:

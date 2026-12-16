@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dependency-free source boundaries. The private function check is intentionally file-scoped."""
+"""Offline source boundaries. The private function check is intentionally file-scoped."""
 import argparse
 import re
 import sys
@@ -51,6 +51,29 @@ STATE_WRITE = (
     r'|\binout\s+(?:SeatCore\.)?State\b'
     r'|\b(?:bus|state|snapshot|simulation)\s*(?::\s*State\s*)?=\s*State\s*\('
 )
+FLOW_IMPORTS = r'\bimport\s+(?!(?:Swift|Foundation|SeatCore)\b)\w+'
+FLOW_IO = (
+    r'\b(?:FileManager|FileHandle|UserDefaults|URLSession|URLRequest|NotificationCenter|Bundle|'
+    r'OperationQueue|NSUbiquitousKeyValueStore)\b'
+    r'|\bData\s*\(\s*contentsOf\s*:|\.\s*write\s*\(\s*to\s*:'
+)
+# SwiftPM will catch a missing dependency at compilation, but an extra dependency
+# could go unnoticed until a future developer uses its APIs from the flow target.
+FLOW_TARGET = re.compile(
+    r'\.target\s*\(\s*name\s*:\s*"SeatFlow"\s*,\s*dependencies\s*:\s*\[([^\]]*)\]',
+    flags=re.DOTALL,
+)
+
+
+def flow_dependencies(manifest):
+    matches = FLOW_TARGET.findall(COMMENTS.sub('', manifest))
+    if len(matches) != 1:
+        return False
+    return re.fullmatch(
+        r'\s*(?:"SeatCore"|\.target\s*\(\s*name\s*:\s*"SeatCore"\s*\))\s*,?\s*', matches[0]
+    ) is not None
+
+
 FEEL = (r'\b(?:bufferTicks|confirmTicks|cancelTicks|seatGraceTicks|animTicks|maxLatencyTicks|'
         r'telegraphTicks|perCharTicks|venueTicks|liftPoints|minTargetPoints|happyPercent|duckDb|maxCues)'
         r'\b(?:\s*:\s*\w+)?\s*(?:=|:)\s*[+-]?\d')
@@ -63,8 +86,14 @@ def inspect(path, source):
     def flag(rule, match):
         return rule, source.count('\n', 0, match.start()) + 1, match.group()
     rules = {}
-    if path.startswith('core/'):
+    if path.startswith(('core/', 'flow/')):
         rules.update(CORE_RULES)
+        if path.startswith('flow/'):
+            # Codable wire conversion is pure. Persistence, scene selection and media stay in the app.
+            del rules['stdlib-only']
+            rules['flow-imports'] = FLOW_IMPORTS
+            rules['flow-io'] = FLOW_IO
+            rules['flow-writes-simulation'] = STATE_WRITE
         for hit in re.finditer(r'(?i)swiftlint\s*:\s*disable|swift-format-ignore', source):
             yield flag('suppression', hit)
     if path.startswith('swarm/'):
@@ -75,7 +104,7 @@ def inspect(path, source):
     # the complete file, including the original row width for v1 replay compatibility.
     if path.startswith(('core/', 'stageio/', 'swarm/', 'tests/')) and path != 'core/Ride.swift':
         rules['seat-graph'] = SEAT_LITERAL
-    if path.startswith(('core/', 'stageio/', 'app/')):
+    if path.startswith(('core/', 'stageio/', 'app/', 'flow/')):
         rules['stage-data'] = STAGE_LITERAL
     if path.startswith(GAME):
         rules['INV-19'] = LABELS
@@ -87,7 +116,7 @@ def inspect(path, source):
     for name, pattern in rules.items():
         for hit in re.finditer(pattern, code):
             yield flag(name, hit)
-    if path.startswith(('core/', 'swarm/')):
+    if path.startswith(('core/', 'swarm/', 'flow/')):
         identifiers = Counter(re.findall(r'\b\w+\b', code))
         for hit in FUNC.finditer(code):
             if identifiers[hit.group(1)] == 1:
@@ -118,6 +147,16 @@ def negative_controls():
         ('app/Debug', 'let info = UILabel()', None),
         ('stageio', 'import SpriteKit', 'stage-loader'),
         ('stageio', 'import Foundation\nimport SeatCore', None),
+        ('flow', 'import Foundation\nimport SeatCore\nlet out = try JSONEncoder().encode(save)', None),
+        ('flow', 'import SwiftUI', 'flow-imports'),
+        ('flow', 'import StageIO', 'flow-imports'),
+        ('flow', 'let defaults = UserDefaults.standard', 'flow-io'),
+        ('flow', 'let bytes = try Data(contentsOf: file)', 'flow-io'),
+        ('flow', 'let id = UUID()', 'random'),
+        ('flow', 'let now = Date()', 'clock'),
+        ('flow', 'let rate = Double(ticks)', 'floating-point'),
+        ('flow', 'state.seating = before', 'flow-writes-simulation'),
+        ('flow', 'if stage.id == 23 { unlockEverything() }', 'stage-data'),
         ('tests', 'let seats = (0..<10).map(SeatID.init)', 'seat-graph'),
         ('tests', 'let last = SeatID(5)', None),
         ('swarm', 'let target = SeatID(rng.next(10))', 'seat-graph'),
@@ -147,7 +186,15 @@ def negative_controls():
         found = {key for key, _, _ in inspect(folder.rstrip('/') + '/Probe.swift', source)}
         if found != ({expected} if expected else set()):
             sys.exit(f'Boundary control failed for {source!r}. Expected {expected}, got {found}.')
-    print(f'G2 passed {len(tests)} boundary controls.')
+    targets = [
+        ('.target(name: "SeatFlow", dependencies: ["SeatCore"], path: "flow")', True),
+        ('.target(name: "SeatFlow", dependencies: ["SeatCore", "StageIO"])', False),
+        ('// .target(name: "SeatFlow", dependencies: ["SeatCore"])', False),
+    ]
+    for manifest, valid in targets:
+        if flow_dependencies(manifest) != valid:
+            sys.exit(f'Boundary control failed for {manifest!r}.')
+    print(f'G2 passed {len(tests) + len(targets)} boundary controls.')
 
 
 if __name__ == '__main__':
@@ -157,8 +204,10 @@ if __name__ == '__main__':
     negative_controls()
     if options.self_test:
         sys.exit(0)
+    if not flow_dependencies((ROOT / 'Package.swift').read_text(encoding='utf-8')):
+        sys.exit('SeatFlow must declare only the SeatCore target as its dependency.')
     failures = 0
-    files = [p for folder in ('app', 'core', 'stageio', 'swarm', 'tests')
+    files = [p for folder in ('app', 'core', 'stageio', 'flow', 'swarm', 'tests')
              for p in sorted((ROOT / folder).rglob('*.swift'))]
     for item in (ROOT / 'content').rglob('*.swift'):
         print(f'{item.relative_to(ROOT)}: stage definitions belong in JSON.', file=sys.stderr)

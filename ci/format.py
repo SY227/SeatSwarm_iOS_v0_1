@@ -14,7 +14,7 @@ args = argparse.ArgumentParser(description=__doc__)
 args.add_argument('--write', action='store_true')
 write = args.parse_args().write
 files = [Path('Package.swift')]
-for folder in ('core', 'stageio', 'app', 'tests', 'swarm', 'tools'):
+for folder in ('core', 'stageio', 'flow', 'app', 'tests', 'swarm', 'tools'):
     files += sorted(p for p in Path(folder).rglob('*.swift') if p != Path('core/Ride.swift'))
 formatter = ['swift', 'format', 'format', '--configuration', str(root / '.swift-format'),
              '--parallel', '--in-place']

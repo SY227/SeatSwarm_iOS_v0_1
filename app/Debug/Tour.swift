@@ -1,0 +1,166 @@
+import SpriteKit
+import UIKit
+
+// Keep the case order in step with the capture loop in ci/mac-qa.sh.
+private enum TourStop: String, CaseIterable {
+    case opening, menu, map, settings
+    case bus, cafe, theater, wedding, ferry, concert
+    case transition, lanternNight, quietRideHome
+}
+
+extension RideController {
+    /// Run only for an explicit QA launch. The gallery uses temporary progress
+    /// and never impersonates a completed campaign in the player's save file.
+    func beginTour() {
+        guard tour, tourIndex == 0 else { return }
+        tourIndex = 1
+        game.isolated = true
+        game.measuring = true
+        guard let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+        else {
+            print("FAIL Missing Documents directory")
+            return
+        }
+        do {
+            try FileManager.default.createDirectory(at: documents, withIntermediateDirectories: true)
+            try? FileManager.default.removeItem(at: documents.appendingPathComponent("TourAck.txt"))
+            guard let start = stages.first, let next = stages.first(where: { $0.venue == .cafe }) else {
+                return failTour("Incomplete stage catalog", documents)
+            }
+            var preview = Journey(stages: stages)
+            guard preview.send(.skip), preview.send(.journey), preview.send(.play(start.id)) else {
+                return failTour("Cannot start the preview", documents)
+            }
+            for stage in stages.prefix(while: { $0.id < next.id }) {
+                guard preview.send(.complete(happyTicks: stage.duration)) else {
+                    return failTour("Cannot prepare the journey map", documents)
+                }
+            }
+            guard preview.send(.skip), preview.send(.back), preview.send(.back),
+                preview.current == next.id, preview.screen == .menu
+            else {
+                return failTour("Cannot restore the preview menu", documents)
+            }
+            journey = preview
+            showTourStop(documents)
+        } catch {
+            failTour(error.localizedDescription, documents)
+        }
+    }
+
+    private func showTourStop(_ documents: URL) {
+        let stops = TourStop.allCases
+        guard tourIndex <= stops.count else {
+            do {
+                guard !tourProfile.isEmpty else { return failTour("No frame samples", documents) }
+                try tourProfile.write(
+                    to: documents.appendingPathComponent("TourProfile.txt"), atomically: true, encoding: .utf8
+                )
+                try "done\n".write(
+                    to: documents.appendingPathComponent("TourReady.txt"), atomically: true, encoding: .utf8)
+            } catch { failTour(error.localizedDescription, documents) }
+            return
+        }
+        let stop = stops[tourIndex - 1]
+        switch stop {
+        case .opening: presentPage(.opening)
+        case .menu: presentPage(.menu)
+        case .map: presentPage(.map, focus: journey.current)
+        case .settings: presentPage(.settings)
+        case .transition:
+            guard let cafe = stages.first(where: { $0.venue == .cafe }) else {
+                return failTour("Missing cafe", documents)
+            }
+            presentPage(.transition(cafe.id))
+        case .lanternNight: presentPage(.ending(.lanternNight))
+        case .quietRideHome: presentPage(.ending(.quietRideHome))
+        case .bus, .cafe, .theater, .wedding, .ferry, .concert:
+            let venue = Venue(rawValue: stop.rawValue)
+            let selection = stages.filter { $0.venue == venue }
+            guard let stage = stop == .concert ? selection.last : selection.first else {
+                return failTour("Missing venue " + stop.rawValue, documents)
+            }
+            presentPage(.stage(stage.id))
+        }
+        // Let SpriteKit complete layout and present the first frames before the host reads the marker.
+        DispatchQueue.main.asyncAfter(deadline: .now() + (stop == .concert ? 4.0 : 1.0)) { [weak self] in
+            self?.markTourStop(stop, documents, attempts: 0)
+        }
+    }
+
+    private func markTourStop(_ stop: TourStop, _ documents: URL, attempts: Int) {
+        guard let canvas = viewIfLoaded as? SKView, canvas.scene != nil, !canvas.bounds.isEmpty else {
+            return failTour("Missing layout at " + stop.rawValue, documents)
+        }
+        if let venue = Venue(rawValue: stop.rawValue) {
+            guard canvas.scene === game, game.bus.stage.venue == venue else {
+                return failTour("Wrong scene at " + stop.rawValue, documents)
+            }
+            if game.bus.tick == 0 || (stop == .concert && game.frameSamples.count < 2) {
+                guard attempts < 120 else {
+                    return failTour("No rendered frames at " + stop.rawValue, documents)
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+                    self?.markTourStop(stop, documents, attempts: attempts + 1)
+                }
+                return
+            }
+            let clean = game.hasNoOverlay() && game.cabin.ready && noHUD(in: canvas)
+            if stop == .bus { RideLog.runQA(clean: clean) }
+            guard clean else {
+                return failTour("Label, meter or missing cabin at " + stop.rawValue, documents)
+            }
+            if stop == .concert {
+                let samples = game.frameSamples.filter { $0.isFinite && $0 > 0 }.sorted()
+                guard let peak = samples.last, samples.count >= 2 else {
+                    return failTour("Invalid sample set", documents)
+                }
+                func milliseconds(_ value: Double) -> String { String(format: "%.2f", value * 1000) }
+                func percentile(_ p: Int) -> String {
+                    milliseconds(samples[(samples.count * p + 99) / 100 - 1])
+                }
+                let slow = samples.filter { $0 > 0.025 }.count
+                tourProfile = """
+                    Simulator concert stage \(game.bus.stage.id), \(game.bus.graph.count) seats and \(game.bus.stage.cast.count) riders
+                    \(samples.count) frame intervals over \(milliseconds(samples.reduce(0,+))) ms
+                    p50 \(percentile(50)) ms, p95 \(percentile(95)) ms, peak \(milliseconds(peak)) ms
+                    \(slow) intervals above 25 ms
+                    """ + "\n"
+            }
+        }
+        do {
+            try (stop.rawValue + "\n").write(
+                to: documents.appendingPathComponent("TourReady.txt"), atomically: true, encoding: .utf8)
+            waitForCapture(stop, documents)
+        } catch { failTour(error.localizedDescription, documents) }
+    }
+
+    private func noHUD(in host: UIView) -> Bool {
+        if host.isHidden || host.alpha == 0 { return true }
+        if host is UILabel || host is UITextView || host is UITextField || host is UIProgressView
+            || host is UISlider
+        {
+            return false
+        }
+        return host.subviews.allSatisfy { noHUD(in: $0) }
+    }
+
+    private func waitForCapture(_ stop: TourStop, _ documents: URL) {
+        // A previous marker can still be present. Only this exact ACK advances the scene.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+            guard let self else { return }
+            let ack = try? String(
+                contentsOf: documents.appendingPathComponent("TourAck.txt"), encoding: .utf8)
+            guard ack == stop.rawValue + "\n" else { return self.waitForCapture(stop, documents) }
+            self.tourIndex += 1
+            self.showTourStop(documents)
+        }
+    }
+
+    private func failTour(_ message: String, _ documents: URL) {
+        let text = "FAIL " + message + "\n"
+        print(text)
+        try? text.write(
+            to: documents.appendingPathComponent("TourReady.txt"), atomically: true, encoding: .utf8)
+    }
+}
