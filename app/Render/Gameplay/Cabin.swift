@@ -151,8 +151,7 @@ final class Cabin {
             let size = targetSize(seat)
             let width = size.width / 2, height = size.height / 2
             let dx = abs(finger.x - center.x), dy = abs(finger.y - center.y)
-            let magnet = 0.75 * pitch
-            if (dx <= width && dy <= height) || hypot(dx, dy) <= magnet {
+            if dx <= width && dy <= height {
                 let distance = hypot(dx, dy)
                 if distance < best { nearest = seat; best = distance }
             }
@@ -160,13 +159,17 @@ final class Cabin {
         return nearest
     }
     func nearestRider(_ finger: CGPoint, in bus: State) -> Species? {
+        // The full cushion accepts a tap, including transparent corners. A
+        // vacant patch of aisle must not select the nearest seated passenger.
+        if let seat = hit(finger) { return bus.seating.occupant(seat) }
+        guard !bus.swaps.isEmpty else { return nil }
         var best = CGFloat.greatestFiniteMagnitude
         var rider: Species?
-        for p in passengers where !p.body.isHidden && bus.seating.seat(of: p.who) != nil {
+        for p in passengers where !p.body.isHidden && bus.swaps.contains(where: { $0.move.touches(p.who) }) {
             let delta = finger.distance(to: p.body.position.adding(0, p.height * 0.44))
-            if delta < p.height * 0.60 && delta < best { best = delta; rider = p.who }
+            if delta < p.height * 0.5 && delta < best { best = delta; rider = p.who }
         }
-        return rider ?? hit(finger).flatMap { bus.seating.occupant($0) }
+        return rider
     }
 
     func commit(_ m: Move, tick: Int, reduced: Bool) {

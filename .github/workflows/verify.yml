@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: apt-get update -qq && apt-get install -y --no-install-recommends make python3
+      - run: apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=15 update -qq && apt-get install -y --no-install-recommends make python3
       - run: swift --version | grep -F "Swift version $(cat .swift-version)"
       - name: Report formatting differences before regenerating
         if: contains(github.event.head_commit.message, '[record]')
@@ -63,7 +63,7 @@ jobs:
           persist-credentials: false
       - name: Check against the simulator SDK before device boot
         run: |
-          xcrun --sdk iphonesimulator swiftc -typecheck -parse-as-library -D DEBUG -swift-version 5 \
+          xcrun --sdk iphonesimulator swiftc -typecheck -parse-as-library -whole-module-optimization -D DEBUG -swift-version 5 \
             -target "$(uname -m)-apple-ios16.0-simulator" -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
             $(find app core stageio flow -name '*.swift' -print)
 
@@ -134,7 +134,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: apt-get update -qq && apt-get install -y --no-install-recommends make python3
+      - run: apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=15 update -qq && apt-get install -y --no-install-recommends make python3
       - run: make "${{ matrix.gate }}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
@@ -158,7 +158,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: apt-get update -qq && apt-get install -y --no-install-recommends make python3
+      - run: apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=15 update -qq && apt-get install -y --no-install-recommends make python3
       - run: make milestone
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

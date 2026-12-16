@@ -224,14 +224,17 @@ struct Cutaway {
     }
 
     private func pane(_ b: CGRect) {
-        box(b, 13, ink)
-        box(b.insetBy(dx: 4, dy: 4), 10, brass)
-        let pane = b.insetBy(dx: 8, dy: 8)
+        let frame = b.height < 38
+            ? CGRect(x: b.minX, y: b.midY < 600 ? b.maxY - 38 : b.minY, width: b.width, height: 38)
+            : b
+        box(frame, 13, ink)
+        box(frame.insetBy(dx: 4, dy: 4), 10, brass)
+        let pane = frame.insetBy(dx: 8, dy: 6)
         c.saveGState()
         UIBezierPath(roundedRect: pane, cornerRadius: 8).addClip()
         wash(pane, 0, 0x3F8C9C, 0xBEF0DE)
         for x in [b.minX + 12, b.midX + 16] {
-            shape([(x, b.maxY), (x + 17, b.minY), (x + 47, b.minY), (x + 30, b.maxY)], 0xFEFFE6, 0.61)
+            shape([(x, frame.maxY), (x + 17, frame.minY), (x + 47, frame.minY), (x + 30, frame.maxY)], 0xFEFFE6, 0.61)
         }
         c.restoreGState()
     }
@@ -253,7 +256,7 @@ struct Cutaway {
         // Glass and highlights are the only layer drawn above the riders.
         for window in stage.layout?.windows ?? [] {
             let pane = window.paintingBounds
-            box(pane.insetBy(dx: 10, dy: 8), 6, 0xFFFFEB)
+            box(pane.insetBy(dx: 10, dy: 3), 6, 0xFFFFEB)
         }
     }
 }

@@ -200,7 +200,8 @@ final class RideNote: UIView {
         sheet.addSubview(cue)
         for item in [portrait, name, role, sheet] { addSubview(item) }
         NotificationCenter.default.addObserver(
-            self, selector: #selector(reflow), name: UIContentSizeCategory.didChangeNotification, object: nil)
+            self, selector: #selector(resizeType(_:)), name: UIContentSizeCategory.didChangeNotification,
+            object: nil)
     }
     required init?(coder: NSCoder) { nil }
 
@@ -242,7 +243,15 @@ final class RideNote: UIView {
         reflow()
     }
 
-    @objc private func reflow() {
+    // Keep an unhandled tap on the paper from reaching SKView as an empty-seat tap.
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {}
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {}
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {}
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {}
+
+    @objc private func resizeType(_ change: Notification) { reflow() }
+
+    private func reflow() {
         guard let reading, lane.width > 0, lane.height > 0 else { return }
         let w = min(150, lane.width)
         reveal.isEnabled = w < 100 || lane.height < 145

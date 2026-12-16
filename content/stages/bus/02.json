@@ -298,18 +298,18 @@
     ]
   },
   "initial": [
-    2,
-    1,
-    6,
+    7,
+    3,
     null,
-    4,
-    null,
-    5,
     null,
     0,
     null,
-    3,
-    7
+    1,
+    2,
+    null,
+    6,
+    4,
+    5
   ],
   "events": [],
   "timeline": [
@@ -321,32 +321,25 @@
       "cue": "landmark"
     },
     {
-      "at": 1560,
+      "at": 1800,
       "scenery": "street",
       "side": "right",
       "light": 86,
       "cue": "glare"
     },
     {
-      "at": 3120,
+      "at": 3600,
       "scenery": "landmark",
       "side": "left",
       "light": 90,
       "cue": "landmark"
     },
     {
-      "at": 4680,
+      "at": 5400,
       "scenery": "nature",
       "side": "right",
       "light": 94,
       "cue": "glare"
-    },
-    {
-      "at": 6240,
-      "scenery": "water",
-      "side": "left",
-      "light": 78,
-      "cue": "landmark"
     }
   ],
   "twists": [],
@@ -389,25 +382,27 @@
   ],
   "lesson": "teach",
   "lanterns": {
-    "gold": 87,
-    "silver": 82,
-    "moves": 6
+    "gold": 80,
+    "silver": 75,
+    "moves": 8
   },
   "roles": [
-    "Cat",
-    "Owl",
-    "Parrot",
-    "Skunk",
-    "Bunny",
-    "Duckling",
-    "Mum",
-    "Pup"
+    "Sightseer",
+    "Reader",
+    "Singer",
+    "Guest",
+    "Hiker",
+    "Little one",
+    "Parent",
+    "Passenger"
   ],
   "today": [
     [
       "openView!"
     ],
-    [],
+    [
+      "openView!"
+    ],
     [],
     [],
     [],

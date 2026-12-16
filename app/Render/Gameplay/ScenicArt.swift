@@ -206,18 +206,40 @@ extension ScenicArt {
         }
     }
 
-    static let blockedPane = Art.make(CGSize(width: 274, height: 320)) { c in
-        let glass = UIBezierPath(roundedRect: CGRect(x: 0, y: 0, width: 274, height: 320), cornerRadius: 30)
-        glass.addClip()
-        c.setFillColor(Art.shadow.withAlphaComponent(0.67).cgColor)
-        c.fill(CGRect(x: 0, y: 0, width: 274, height: 320))
-        c.setStrokeColor(Art.gold.withAlphaComponent(0.67).cgColor)
-        c.setLineWidth(11)
-        for x in stride(from: -320, through: 310, by: 50) {
-            c.move(to: CGPoint(x: x, y: 320))
-            c.addLine(to: CGPoint(x: x + 320, y: 0))
+    static let shaft = Art.make(CGSize(width: 320, height: 448)) { c in
+        c.addLines(between: [
+            CGPoint(x: 0, y: 0), CGPoint(x: 218, y: 0),
+            CGPoint(x: 320, y: 448), CGPoint(x: 118, y: 448),
+        ])
+        c.closePath()
+        c.clip()
+        let colors = [Art.ivory.cgColor, Art.gold.withAlphaComponent(0).cgColor] as CFArray
+        if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: nil) {
+            c.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 0, y: 448), options: [])
         }
+    }
+
+    static let sightline = Art.make(CGSize(width: 228, height: 340)) { c in
+        c.addLines(between: [
+            CGPoint(x: 0, y: 0), CGPoint(x: 228, y: 0), CGPoint(x: 114, y: 340),
+        ])
+        c.setFillColor(UIColor.white.withAlphaComponent(0.51).cgColor)
+        c.fillPath()
+        c.move(to: CGPoint(x: 0, y: 0))
+        c.addLine(to: CGPoint(x: 114, y: 340))
+        c.addLine(to: CGPoint(x: 228, y: 0))
+        c.setLineWidth(7)
+        c.setStrokeColor(UIColor.white.cgColor)
         c.strokePath()
+    }
+
+    static let foldedDoor = Art.make(CGSize(width: 88, height: 86)) { c in
+        let b = Brush(c: c)
+        b.box(0x462A30, 0, 0, 88, 86)
+        b.box(0xDB9544, 4, 4, 80, 77)
+        b.box(0x20675F, 7, 7, 74, 70)
+        b.box(0xFFEDA4, 12, 20, 64, 6)
+        b.box(0x399E87, 12, 32, 64, 28)
     }
 
     static let shelter = Art.make(CGSize(width: 320, height: 240)) { c in

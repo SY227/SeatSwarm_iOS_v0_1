@@ -66,10 +66,10 @@ extension Cutaway {
             rose(x - 11, bounds.midY - 17, 24, 0xFF9271)
             rose(x + 15, bounds.midY + 12, 24, cream)
         } else {
-            for i in stride(from: 0, to: bounds.width, by: 46) {
+            for i in stride(from: CGFloat.zero, to: bounds.width, by: 46) {
                 rect(bounds.minX + i, bounds.minY, 22, bounds.height, 0, trim, 0.16)
             }
-            for j in stride(from: 0, to: bounds.height, by: 46) {
+            for j in stride(from: CGFloat.zero, to: bounds.height, by: 46) {
                 rect(bounds.minX, bounds.minY + j, bounds.width, 22, 0, trim, 0.16)
             }
             bun(bounds.midX, bounds.midY)

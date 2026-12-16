@@ -24,6 +24,7 @@ final class FrameAudit: NSObject {
         let expected: String
         let voice: String
         let signs: [[CGFloat]]
+        let expectedSigns: Int
         let canvas: [CGFloat]
         let safe: [CGFloat]
         let play: [CGFloat]
@@ -107,6 +108,9 @@ final class FrameAudit: NSObject {
             count: label?.attributedText?.string ?? "", expected: expected,
             voice: owner.completionTicket.accessibilityLabel ?? "",
             signs: game.cabin.signs.frames.map { $0.coordinates },
+            expectedSigns: game.bus.stage.cast.filter { who in
+                game.bus.seating.seat(of: who) != nil && game.bus.rules(who).contains { $0.need }
+            }.count,
             canvas: canvas.bounds.coordinates,
             safe: canvas.bounds.inset(by: canvas.safeAreaInsets).coordinates,
             play: game.cabin.playFrame.coordinates, controls: controls.mapValues { $0.coordinates })
@@ -235,7 +239,9 @@ final class FrameAudit: NSObject {
                         if canvas.scene === game && !canvas.isPaused && game.cabin.ready { break }
                         try await Task.sleep(nanoseconds: 100_000_000)
                     }
-                    guard canvas.scene === game && game.cabin.ready && !canvas.isPaused else { throw FrameFailure.noCanvas }
+                    guard canvas.scene === game && game.cabin.ready && !canvas.isPaused else {
+                        throw FrameFailure.noCanvas
+                    }
                     game.cabin.capture(zoom: zoom)
                     game.qaFrame(nil)
                     let start = now()

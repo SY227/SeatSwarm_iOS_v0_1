@@ -22,7 +22,7 @@ def self_test():
     row = dict(venue='bus', zoom=1, moment='drag', canvas=[0, 0, 667, 375],
                safe=[0, 0, 667, 375], play=[110, 62, 447, 291], held=True, happy=False,
                locked=False, elapsed=0.04, clean=True, count='1/2 → 2/2', expected='1/2 → 2/2',
-               voice='1 of 2 riders happy', controls={
+               voice='1 of 2 riders happy', signs=[[133, 143, 28, 22]], expectedSigns=1, controls={
                    'ride.note': [0, 205, 102, 170], 'ride.completion': [565, 296, 95, 57],
                    'journey.pause': [4, 3, 58, 48]})
     assert inspect(row)[:2] == (8, 0)
@@ -44,6 +44,8 @@ def self_test():
     assert inspect(entry)[:2] == (8, 0)
     for sample in [unavailable, dict(entry, locked=False), dict(row, clean=False),
                    dict(row, count='1/2 → 1/2'), dict(row, voice='2 of 2 riders happy'),
+                   dict(entry, signs=[]), dict(row, signs=[[133, 143, 28, 19]]),
+                   dict(row, signs=[[133, 143, 28, 22], [143, 150, 28, 22]]),
                    dict(row, moment='happy', held=False)]:
         try:
             inspect(sample)
@@ -84,6 +86,18 @@ def inspect(row):
         raise ValueError(f"Unexpected ticket readout {row['voice']!r}")
     if moment == 'active' and not 0 <= row['elapsed'] <= 2:
         raise ValueError(f"Late entry release at {row['elapsed']} s")
+    signs = row['signs']
+    if row['zoom'] == 1 and moment == 'entry' and len(signs) != row['expectedSigns']:
+        raise ValueError(f"Missing signs {len(signs)} vs {row['expectedSigns']} seated musts")
+    for i, sign in enumerate(signs):
+        a = rect(sign)
+        if sign[3] < 22 or not within(a, play):
+            raise ValueError(f"Clipped or too small rider sign {sign}")
+        for other in signs[:i]:
+            b = rect(other)
+            common = [max(0, min(a[j+2], b[j+2]) - max(a[j], b[j])) for j in range(2)]
+            if common[0]*common[1]*10 > min(sign[2]*sign[3], other[2]*other[3]):
+                raise ValueError(f"Rider signs overlap {sign}, {other}")
     gap = math.inf
     overlap = 0.0
     for name, box in controls.items():

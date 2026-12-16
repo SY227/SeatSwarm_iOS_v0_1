@@ -2,7 +2,7 @@
   "id": 1,
   "venue": "bus",
   "title": "A Place Together",
-  "storyBeat": "A little duck wants to sit with Mum.",
+  "storyBeat": "Tap Duckling to see wishes. Drag to Mum.",
   "duration": 7920,
   "target": 100,
   "graph": {
@@ -374,14 +374,14 @@
     "moves": 1
   },
   "roles": [
-    "Cat",
-    "Owl",
-    "Parrot",
-    "Skunk",
-    "Bunny",
-    "Duckling",
-    "Mum",
-    "Pup"
+    "Sightseer",
+    "Reader",
+    "Singer",
+    "Guest",
+    "Hiker",
+    "Little one",
+    "Parent",
+    "Passenger"
   ],
   "today": [
     [

@@ -405,14 +405,14 @@
     "moves": 8
   },
   "roles": [
-    "Cat",
-    "Owl",
-    "Parrot",
-    "Skunk",
-    "Bunny",
-    "Duckling",
-    "Mum",
-    "Pup"
+    "Sightseer",
+    "Reader",
+    "Singer",
+    "Guest",
+    "Hiker",
+    "Little one",
+    "Parent",
+    "Passenger"
   ],
   "today": [
     [

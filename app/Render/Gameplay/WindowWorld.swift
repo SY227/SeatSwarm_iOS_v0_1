@@ -48,10 +48,10 @@ struct WindowLight {
         }
         strength = 0.035 + (1 - scale) * 0.115
         glow = 0.03 + scale * 0.12
-        switch segment.side {
-        case .left: source = 226
-        case .right: source = Art.size.width - 226
-        default: source = Art.center.x
+        switch bus.litWindow.map({ $0 == 0 ? Side.left : .right }) ?? segment.side {
+        case .left: source = Art.planSize.height - 172
+        case .right: source = 172
+        default: source = Art.planCenter.y
         }
     }
 }

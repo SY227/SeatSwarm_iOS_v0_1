@@ -28,7 +28,7 @@ final class Air {
         for _ in 0..<5 { hearts.append(world.sprite(Art.heart, Art.coral, 37, 34, 24)) }
         for _ in 0..<3 { invitation.append(world.sprite(Art.heart, Art.rose, 33, 31, 24)) }
         for _ in 0..<2 {
-            let beam = world.sprite(Art.light, Art.cream, 535, 1160, 0)
+            let beam = world.sprite(Art.light, Art.cream, 1800, 487, 0)
             beam.blendMode = .add
             sideLight.append(beam)
         }
@@ -42,7 +42,7 @@ final class Air {
     ) {
         let pulse = sin(t * 2.6)
         sunshine.color = light.tint
-        sunshine.position = CGPoint(x: light.source, y: 795)
+        sunshine.position = CGPoint(x: Art.planCenter.x, y: light.source)
         sunshine.alpha = light.glow + ending * 0.10
         let travel = CGFloat(bus.tick) / CGFloat(Ride.hz)
         shade.position = CGPoint(
@@ -53,7 +53,7 @@ final class Air {
             let id = CGFloat(n)
             let cycle = (t * 0.115 + id * 0.37).truncatingRemainder(dividingBy: 1)
             let x = 34 + CGFloat(n * 677 % 1770) + 28 * sin(t * 0.6 + id)
-            m.position = CGPoint(x: x, y: 24 + CGFloat(n * 213 % 655) + 140 * cycle)
+            m.position = CGPoint(x: x, y: 24 + CGFloat(n * 213 % 1000) + 140 * cycle)
             m.setScale(0.43 + 0.37 * sin(id * 4 + t) + ending * 0.67)
             m.alpha = sin(cycle * .pi) * (0.49 + ending * 0.51)
         }
@@ -125,7 +125,7 @@ final class Air {
         let wantsLight = bus.seating.seat(of: .cat) != nil && bus.concern(.cat)?.family == .view
         let preferred = bus.preferredView
         for (i, beam) in sideLight.enumerated() {
-            beam.position = CGPoint(x: i == 0 ? 207 : 1642, y: 503)
+            beam.position = CGPoint(x: Art.planCenter.x, y: i == 0 ? 1050 : 150)
             let inAudience = bus.stage.venue == .theater || bus.stage.venue == .concert
             beam.zRotation = (i == 0 ? 1 : -1) * (inAudience ? 0.08 : 0.45)
             let bright = preferred == .both || (i == 0 ? preferred == .left : preferred == .right)
@@ -133,17 +133,23 @@ final class Air {
                 wantsLight || blocked || bus.warning?.rider == .cat || bus.warning?.isTransit == true
                 || bus.warning == .openSky || (bus.upcoming != nil && bus.exteriorSystemic)
             beam.color = light.tint
-            let strength: CGFloat = inAudience ? 0.54 : 1
+            let strength: CGFloat = inAudience ? 0.38 : 0.65
             beam.alpha = bright ? strength * (attention ? 0.42 + 0.08 * pulse : 0.16) : 0.02
         }
         let noise =
             bus.warning == .openSky
             ? nil : bus.warning == .frontNoise ? 0 : (bus.warning == .rearNoise ? 1 : bus.noisyRow)
+        let row = bus.graph.seats.filter { $0.row == noise }
         for (i, sound) in vibration.enumerated() {
             let f = (CGFloat(i % 4) * 0.25 + t * 0.53).truncatingRemainder(dividingBy: 1)
             let side: CGFloat = i < 4 ? 1 : -1
-            let y: CGFloat = noise == 0 ? 470 : 166
-            sound.position = CGPoint(x: side > 0 ? 58 + f * 109 : 1791 - f * 109, y: y + 87 * f)
+            guard let seat = i < 4 ? row.first : row.last else {
+                sound.alpha = 0
+                continue
+            }
+            let x = CGFloat(seat.x) - side * (110 + 35 * f)
+            let y = Art.planSize.height - CGFloat(seat.y)
+            sound.position = CGPoint(x: x, y: y + 74 * f)
             sound.zRotation = -side * 0.28
             sound.alpha = noise == nil ? 0 : sin(f * .pi) * (troubled ? 0.94 : 0.52)
         }

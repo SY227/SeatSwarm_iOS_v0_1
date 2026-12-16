@@ -498,14 +498,14 @@
     "moves": 9
   },
   "roles": [
-    "Cat",
-    "Owl",
-    "Parrot",
-    "Skunk",
-    "Bunny",
-    "Duckling",
-    "Mum",
-    "Pup"
+    "Regular",
+    "Writer",
+    "Taster",
+    "Guest",
+    "Gardener",
+    "Little one",
+    "Parent",
+    "Guest"
   ],
   "today": [
     [

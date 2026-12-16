@@ -24,7 +24,7 @@ def sources():
                      "playFrame.width / scale", "playFrame.height / scale"):
         assert fragment in camera, fragment
     for fragment in ("Art.planSize.height - CGFloat(seat.y)", ".adding(0, -112)", ".adding(0, -74)",
-                     "pitch / 306", "max(56 / unit, pitch)", "0.75 * pitch", "height: CGFloat = 236",
+                     "pitch / 306", "max(56 / unit, pitch)", "dx <= width && dy <= height", "height: CGFloat = 236",
                      "height *= 0.963", "signs.draw(", "exterior: backdrop"):
         assert fragment in cabin, fragment
     for fragment in ("262 * scale", "223 * scale", "ride * 154", "ride * 52", "front.alpha = opacity",
@@ -103,7 +103,7 @@ def hit(centers, px, py, unit, pitch):
     for i, (x, y) in enumerate(centers):
         dx, dy = abs(x - px), abs(y - py)
         d = dx * dx + dy * dy
-        if d < best and (max(dx, dy) <= radius or d <= (.75 * pitch) ** 2):
+        if d < best and max(dx, dy) <= radius:
             candidate, best = i, d
     return candidate
 
@@ -138,6 +138,11 @@ def measure():
                         assert worst_edge <= frame / 2 + 1E-4, (path, point, device, zoom)
             if device != "SE":
                 continue
+            for walkway in plan["aisle"] + plan["doors"]:
+                for axis in (1, .25, .5, .75):
+                    px = walkway["x"] + (walkway["width"] - 1) * axis
+                    py = walkway["y"] + (walkway["height"] - 1) * axis
+                    assert hit(points, px, py, unit, pitch) is None, (path, px, py)
             rng = random.Random(227 + data["id"])
             passed = 0
             for n in range(10_000):

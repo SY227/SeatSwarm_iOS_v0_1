@@ -155,6 +155,8 @@ for config in Debug Release; do
     cp "$documents/QA.txt" "$LOGS/$config-replay.txt"
     cp "$documents/TourProfile.txt" "$LOGS/$config-TourProfile.txt"
     cp "$documents/TourLayout.json" "$LOGS/$config-layout.json"
+    mkdir -p "$LOGS/$config-palette"
+    cp "$documents"/Palette-*.png "$LOGS/$config-palette/"
     cat "$LOGS/$config-replay.txt" >&3; echo >&3
     echo "$config replay passed. Captured ${#screens[@]} screens."
     if [[ "$config" == Debug ]]; then
@@ -173,7 +175,7 @@ else
 fi
 if [[ "${SEAT_FRAMES_ONLY:-}" != 1 ]]; then
     for config in Debug Release; do
-        seat_limit 120 python3 "$ROOT/ci/calm.py" "$LOGS/$config-layout.json" "$documents" | tee "$LOGS/$config-calm.txt"
+        seat_limit 120 python3 "$ROOT/ci/calm.py" "$LOGS/$config-layout.json" "$LOGS/$config-palette" | tee "$LOGS/$config-calm.txt"
     done
 fi
 echo "Inspect the captures and frame tables in $LOGS"

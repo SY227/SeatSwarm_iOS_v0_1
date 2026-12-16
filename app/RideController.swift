@@ -293,6 +293,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             placeInMargins()
             canvas.addSubview(ticket)
             canvas.addSubview(hurry)
+            if frameAudit.enabled && route.isTutorial { canvas.addSubview(radio) }
             if route.isTutorial && storyFlow && !tour && game.sound.outputIsZero
                 && !UserDefaults.standard.bool(forKey: "didShowJourneyRadio")
             {
