@@ -513,7 +513,17 @@
   "lanterns": {
     "gold": 81,
     "silver": 76,
-    "moves": 11
+    "moves": 11,
+    "bar": {
+      "bronze": "complete",
+      "gold": {
+        "ticks": 2149
+      },
+      "silver": {
+        "ticks": 3394
+      }
+    },
+    "source": "human-persona@940d35027ed8ad5b5f74bb682b815911a8f54e48731589d60add9c749bc00adb"
   },
   "roles": [
     "Spotter",

@@ -1,5 +1,6 @@
 import Foundation
 import SeatCore
+import SeatFlow
 
 struct RunSpec {
     let plans = Plans()
@@ -205,6 +206,7 @@ struct Session {
     let cpu: [UInt64]
     let checks: Int
     let route: [Int]
+    let chains, sweeps: Int
 }
 
 func simulate(_ spec: RunSpec, seed: UInt64, persona: Persona) throws -> Session {
@@ -217,6 +219,8 @@ func simulate(_ spec: RunSpec, seed: UInt64, persona: Persona) throws -> Session
     var wins = 0
     var windows = 0
     let witness = spec.campaign && persona == .minimum
+    let observeChains = spec.campaign && persona == .greedy
+    var chains = 0, sweeps = 0
     var baseline = 0
     var route = witness ? [s.happy ? 0 : -1] : []
     var samples: [UInt64] = []
@@ -226,12 +230,19 @@ func simulate(_ spec: RunSpec, seed: UInt64, persona: Persona) throws -> Session
     for t in 1...spec.ticks {
         let inputs = player.events(s, plans: spec.plans)
         for event in inputs { history.append(Command(tick: t, event: event)) }
+        let before = observeChains && !s.swaps.isEmpty ? s : nil
         if (t - 1) & 63 == sampleOffset {
             let start = threadNanos()
             s.advance(inputs)
             samples.append(threadNanos() - start)
         } else {
             s.advance(inputs)
+        }
+        if !s.lastCommits.isEmpty, let before {
+            for event in LandingFeel.events(from: before, to: s, chains: true) where !event.chain.isEmpty {
+                chains += 1
+                if event.sweep { sweeps += 1 }
+            }
         }
         if s.disruption {
             player.disrupted(s)
@@ -274,5 +285,5 @@ func simulate(_ spec: RunSpec, seed: UInt64, persona: Persona) throws -> Session
         unresolved: problems.contains(.noImprovement) ? 1 : 0,
         optimal: monitor.optimalCount,
         oscillations: problems.contains(.oscillation) ? 1 : 0, cpu: samples, checks: monitor.checks,
-        route: route)
+        route: route, chains: chains, sweeps: sweeps)
 }

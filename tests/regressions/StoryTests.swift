@@ -20,7 +20,8 @@ final class StoryTests: XCTestCase {
             XCTAssertEqual(visit.returnTick - visit.warningTick, 144)
             XCTAssertTrue((0..<stage.duration).contains(visit.warningTick))
             XCTAssertTrue(room.stage.cast.contains(visit.rider))
-            let bytes = try Data(contentsOf: URL(fileURLWithPath: String(format: "replays/golden/stages/%02d.json", stage.id)))
+            let bytes = try Data(
+                contentsOf: URL(fileURLWithPath: String(format: "replays/golden/stages/%02d.json", stage.id)))
             let replay = try JSONDecoder().decode(Replay.self, from: bytes)
             XCTAssertLessThanOrEqual(replay.inputs.count, stage.lanterns.moves + 2)
             var live = room
@@ -75,8 +76,10 @@ final class StoryTests: XCTestCase {
                     break
                 }
             }
-            if !found {
-                room = State(stage: try XCTUnwrap(stages.last { $0.venue == beat.venue }))
+            // A table or a window can face away during the first and
+            // last openings. Try all eight actual boards in the venue.
+            for visit in stages where !found && visit.venue == beat.venue {
+                room = State(stage: visit)
                 for a in room.graph.ids {
                     for b in room.graph.ids where a != b {
                         var sample = room
@@ -136,7 +139,9 @@ extension StoryTests {
             }
             let missing = StoryBook.all.filter { !library.stamps.contains($0) }.map { $0.text }
             let seats = samples * StoryBook.all.count
-            print("INV-97 novice=\(novice): \(total)/\(seats) stamps over \(samples) trips. Missing: \(missing)")
+            print(
+                "INV-97 novice=\(novice): \(total)/\(seats) stamps over \(samples) trips. Missing: \(missing)"
+            )
             if novice { XCTAssertGreaterThanOrEqual(total * 10, seats * 9) }
             XCTAssertTrue(missing.isEmpty)
         }

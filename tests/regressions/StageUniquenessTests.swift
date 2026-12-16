@@ -197,7 +197,9 @@ final class DailySeatTests: XCTestCase {
                 room.advance([command.event])
                 for _ in 0..<room.tuning.animTicks { room.advance() }
                 XCTAssertTrue(room.violations().isEmpty)
-                if (stage.lanterns.moves - room.metrics.committed).isMultiple(of: 2) { XCTAssertTrue(room.happy, "date \(date)") }
+                if (stage.lanterns.moves - room.metrics.committed).isMultiple(of: 2) {
+                    XCTAssertTrue(room.happy, "date \(date)")
+                }
             }
             XCTAssertEqual(room.metrics.committed, daily.solution.count)
             XCTAssertTrue(room.happy)
@@ -206,7 +208,9 @@ final class DailySeatTests: XCTestCase {
         XCTAssertEqual(visited, Set(Venue.allCases))
         XCTAssertEqual(pars, Set(6...12))
         XCTAssertGreaterThanOrEqual(Set(families).count, 4)
-        print("INV-73/86/91 checked \(days) UTC dates twice. \(Set(families).count) families, pars \(pars.sorted()).")
+        print(
+            "INV-73/86/91 checked \(days) UTC dates twice. \(Set(families).count) families, pars \(pars.sorted())."
+        )
     }
 }
 

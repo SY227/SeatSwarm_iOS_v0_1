@@ -1,4 +1,5 @@
 import UIKit
+import os
 
 /// The album persists independently of the journey, paid entitlement and room checkpoint.
 /// Store a description of the moment so rendering a postcard never stalls a move.
@@ -11,34 +12,9 @@ private extension StickerAlbum {
         return book
     }
 
-    mutating func collect(_ room: State) {
-        let venue = room.stage.venue
-        var changed = false
-        if !postcards.contains(venue) {
-            postcards.append(venue)
-            changed = true
-        }
-        for rider in room.stage.cast {
-            guard let seat = room.seating.seat(of: rider) else { continue }
-            if room.concern(rider) == nil && !moments.contains(where: { $0.rider == rider }) {
-                moments.append(Moment(rider: rider, venue: venue, stop: room.stage.title, seat: seat.raw + 1))
-                changed = true
-            }
-            for rule in room.rules(rider) where room.satisfied(rule.preference, for: rider) {
-                let key = String(String(describing: rule.preference).prefix { $0 != "(" })
-                guard stickers[key] == nil else { continue }
-                let glyph = RuleGlyph(rule.preference)
-                guard let image = RuleArt.icon(glyph).pngData() else { continue }
-                stickers[key] = Sticker(
-                    name: glyph.phrase(in: venue), icon: image,
-                    route: "\(room.stage.title) · \(rider.riderName)")
-                changed = true
-            }
-        }
-        if changed { save() }
-    }
-
     func save() {
+        os_signpost(.begin, log: BuildOptions.log, name: "Album save")
+        defer { os_signpost(.end, log: BuildOptions.log, name: "Album save") }
         if let bytes = try? PropertyListEncoder().encode(self) {
             UserDefaults.standard.set(bytes, forKey: Self.key)
         }
@@ -47,9 +23,8 @@ private extension StickerAlbum {
 
 @MainActor
 final class DailyJournal {
-    static var visible: Bool {
-        get { !UserDefaults.standard.bool(forKey: "seatSwarm.hideJournal") }
-        set { UserDefaults.standard.set(!newValue, forKey: "seatSwarm.hideJournal") }
+    static var visible = !UserDefaults.standard.bool(forKey: "seatSwarm.hideJournal") {
+        didSet { UserDefaults.standard.set(!visible, forKey: "seatSwarm.hideJournal") }
     }
     static func collectedStops(_ venue: Venue) -> Set<Int> {
         StickerAlbum.read().collectedStops(venue)
@@ -80,7 +55,12 @@ final class DailyJournal {
             return
         }
         previous = room
-        album.collect(room)
+        let changed = album.collect(room) { preference, venue in
+            let glyph = RuleGlyph(preference)
+            guard let icon = RuleArt.icon(glyph).pngData() else { return nil }
+            return (glyph.phrase(in: venue), icon)
+        }
+        if changed { album.save() }
     }
 
     func present(from host: UIViewController, play: @escaping (StageDefinition) -> Void) {
@@ -139,7 +119,8 @@ private final class DailyArchive: UITableViewController {
     var hasDaily = true
     var hasAlbum = true
     private var collecting: Bool { !hasDaily || pages.selectedSegmentIndex == 1 }
-    private lazy var stamps = StoryLedger.book.stamps.sorted { $0.route < $1.route }
+    private lazy var stamps = BuildOptions.story
+        ? StoryLedger.book.stamps.sorted { $0.route < $1.route } : []
     private let format: DateFormatter = {
         let display = DateFormatter()
         display.timeZone = TimeZone(secondsFromGMT: 0)
@@ -177,7 +158,8 @@ private final class DailyArchive: UITableViewController {
 
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
         if !collecting { return section == 0 ? "Today · UTC" : "Earlier rides · always open" }
-        return ["Happy moments", "Venue postcards", "Wishes fulfilled", "Journey stickers", "Story stamps"][section]
+        return ["Happy moments", "Venue postcards", "Wishes fulfilled", "Journey stickers", "Story stamps"][
+            section]
     }
 
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {

@@ -12,10 +12,11 @@ final class FrameAudit: NSObject {
     struct Inventory: Encodable {
         let stage: Int
         let slots, drawn, hit: [Int]
+        let propsClear: Bool
     }
 
     struct Split: Encodable {
-        let compact: Bool
+        let compact, zoomRetained: Bool
         let safe, play, note, ticket, header: [CGFloat]
         let buttons: [[CGFloat]]
     }
@@ -40,7 +41,7 @@ final class FrameAudit: NSObject {
         let tablet: Bool
         let riderHeight: Int
         let slots, drawn: [Int]
-        let pulses: Int
+        let pulses, demos: Int
         let markers: [String]
         let signs: [[CGFloat]]
         let expectedSigns: Int
@@ -50,6 +51,7 @@ final class FrameAudit: NSObject {
         let controls: [String: [CGFloat]]
         var pointSize: CGFloat?
         var panned: Bool?
+        var landingProbe: String?
         var allSeats: [Inventory]?
         var splits: [Split]?
     }
@@ -122,7 +124,20 @@ final class FrameAudit: NSObject {
         walk(cabin.root)
         let ids = state.venueLayout.slots.map { $0.id }
         let hit = ids.map { cabin.hit(cabin.head($0))?.raw ?? -1 }
-        return Inventory(stage: state.stage.id, slots: ids.map(\.raw), drawn: drawn.sorted(), hit: hit)
+        let clear = state.venueLayout.props.allSatisfy { prop in
+            let rect: PlanRect
+            switch prop {
+            case .table(let area), .cart(let area), .speaker(let area), .cab(let area):
+                rect = area
+            }
+            let midpoint = CGPoint(
+                x: CGFloat(rect.x) + CGFloat(rect.width) / 2,
+                y: Art.planSize.height - CGFloat(rect.y) - CGFloat(rect.height) / 2)
+            return cabin.hit(midpoint) == nil
+        }
+        return Inventory(
+            stage: state.stage.id, slots: ids.map(\.raw), drawn: drawn.sorted(), hit: hit,
+            propsClear: clear)
     }
 
     func sample(
@@ -168,7 +183,7 @@ final class FrameAudit: NSObject {
             commits: game.bus.metrics.committed, verb: owner.note.verbVisible,
             tablet: canvas.traitCollection.userInterfaceIdiom == .pad,
             riderHeight: Int(ceil(236 * game.cabin.root.xScale * game.cabin.zoom)),
-            slots: seats.slots, drawn: seats.drawn, pulses: signs.pulseCount,
+            slots: seats.slots, drawn: seats.drawn, pulses: signs.pulseCount, demos: game.demoCount,
             markers: missing.map { "rider.marker.\($0.rawValue)" },
             signs: game.cabin.signs.frames.map { $0.coordinates },
             expectedSigns: game.bus.stage.cast.filter { who in
@@ -349,6 +364,7 @@ final class FrameAudit: NSObject {
                 let targets = Species.allCases.map {
                     MarkerTarget(rider: $0, x: -2, y: 88, unhappy: true)
                 }
+                cabin.capture(zoom: 1.8)
                 attached.install(in: host, cabin: cabin)
                 let lane = compact ? 0 : Int(plan.frame.minX) - 13
                 let markers = viewport.markers(for: targets, lane: lane)
@@ -356,7 +372,8 @@ final class FrameAudit: NSObject {
                 let buttons = attached.visible.map { $0.frame.coordinates }
                 attached.remove()
                 return FrameAudit.Split(
-                    compact: compact, safe: safe.coordinates, play: plan.frame.coordinates,
+                    compact: compact, zoomRetained: abs(cabin.zoom - 1.8) < 0.001,
+                    safe: safe.coordinates, play: plan.frame.coordinates,
                     note: plan.left.coordinates, ticket: plan.right.coordinates, header: plan.top.coordinates,
                     buttons: buttons)
             }
@@ -455,6 +472,15 @@ final class FrameAudit: NSObject {
                         let result = documents.appendingPathComponent("ReadNote.txt")
                         try "Tap handler to rule note in ms = \(shown * 1000)".write(
                             to: result, atomically: true, encoding: .utf8)
+                        if BuildOptions.lessons && game.preferences.hints {
+                            for _ in 0..<600 {
+                                if game.demoCount > 0 { break }
+                                try await Task.sleep(nanoseconds: 20_000_000)
+                            }
+                            guard game.cabin.signs.pulseCount > 0 && game.demoCount > 0 else {
+                                throw FrameFailure.banner("First wish was not demonstrated")
+                            }
+                        }
                         rows += try await auditNote(move)
                     }
                     let point = game.cabin.feet(move.from).mixed(game.cabin.feet(move.to), 0.72)
@@ -472,6 +498,9 @@ final class FrameAudit: NSObject {
                 }
             }
             guard !rows.isEmpty else { throw FrameFailure.noCanvas }
+            let landing = game.qaFeedbackVariant()
+            guard landing.hasPrefix("PASS") else { throw FrameFailure.banner(landing) }
+            rows[rows.count - 1].landingProbe = landing
             // Read the actual draw path, including irregular rooms 15, 23
             // and 24. This isolated camera audit never changes saved rides.
             var rooms = [FrameAudit.Inventory]()
@@ -487,6 +516,7 @@ final class FrameAudit: NSObject {
             }
             game.qaFrame(nil)
             try JSONEncoder().encode(rows).write(to: output, options: .atomic)
+            try await qaNavigation()
             try signal("done")
         }
     }

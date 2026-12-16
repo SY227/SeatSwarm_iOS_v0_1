@@ -483,7 +483,17 @@
   "lanterns": {
     "gold": 80,
     "silver": 75,
-    "moves": 14
+    "moves": 14,
+    "bar": {
+      "bronze": "complete",
+      "gold": {
+        "ticks": 2569
+      },
+      "silver": {
+        "ticks": 3963
+      }
+    },
+    "source": "human-persona@7e3588022b77410af77acb1b2e6d1f6b0aa68eed3bfbe6f095b7c51d6218ff91"
   },
   "roles": [
     "Music fan",

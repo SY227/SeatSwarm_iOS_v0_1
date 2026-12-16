@@ -125,7 +125,9 @@ public struct DailySeat {
         }
         templates = sources
         links = contacts
-        deck = DailyDeal.cards.filter { model != .four || ![DailyFamily.breeze, .windows].contains($0.family) }
+        deck = DailyDeal.cards.filter {
+            model != .four || ![DailyFamily.breeze, .windows].contains($0.family)
+        }
     }
 
     /// Both sightseers must change sides after every scenery
@@ -152,7 +154,8 @@ public struct DailySeat {
         let scene = views[(date + series) % views.count]
         let timeline = (0..<legs).map { i -> [String: Any] in
             [
-                "at": i * interval, "scenery": (model == .composer ? scene : views[(i + date + series) % views.count]).rawValue,
+                "at": i * interval,
+                "scenery": (model == .composer ? scene : views[(i + date + series) % views.count]).rawValue,
                 "side": i.isMultiple(of: 2) ? "left" : "right", "light": 86,
                 "cue": "landmark",
             ]
@@ -190,23 +193,15 @@ public struct DailySeat {
             while room.tick < segment.at { room.advance() }
             guard !room.happy else { throw Validation.input }
             let count = odd && segment.at == 0 ? 1 : 2
-            let pairs: [(Int, Int)]
             // The composer chooses a particular type of scenery and
             // verifies the exact distance of each leg before returning
             // the paired route that keeps the next leg reachable.
             if model == .composer && Solver.path(room, depth: 2)?.count != count {
                 throw Validation.input
             }
-            do {
-                pairs = deal.swaps.prefix(count).compactMap { pair in
-                    guard let partner = Species(rawValue: pair.1), let seat = room.seating.seat(of: partner)
-                    else { return nil }
-                    return (pair.0, seat.raw)
-                }
-            }
-            for pair in pairs {
-                let seat = SeatID(pair.1)
-                guard let mover = Species(rawValue: pair.0), room.graph.contains(seat)
+            for pair in deal.swaps.prefix(count) {
+                guard let mover = Species(rawValue: pair.0), let partner = Species(rawValue: pair.1),
+                    let seat = room.seating.seat(of: partner)
                 else { throw Validation.input }
                 let event = InputEvent.drop(mover, seat)
                 log.append(Command(tick: room.tick + 1, event: event))

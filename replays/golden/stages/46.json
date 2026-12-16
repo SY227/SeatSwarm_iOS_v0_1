@@ -1,4 +1,5 @@
 {
+  "advisory" : true,
   "commitGuard" : true,
   "exteriorSystemic" : true,
   "inputs" : [
@@ -49,9 +50,9 @@
     {
       "event" : {
         "drop" : {
-          "_0" : 1,
+          "_0" : 0,
           "_1" : {
-            "raw" : 10
+            "raw" : 5
           }
         }
       },

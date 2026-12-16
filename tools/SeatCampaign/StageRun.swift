@@ -41,7 +41,8 @@ func runStage(_ stage: StageDefinition, route: Route, root: URL) throws -> Stage
         log = fixture
     } else {
         log = Replay(
-            stage: stage, seed: fixture.seed, tuning: fixture.tuning, commitGuard: fixture.commitGuard, inputs: [],
+            stage: stage, seed: fixture.seed, tuning: fixture.tuning, commitGuard: fixture.commitGuard,
+            inputs: [],
             ticks: stage.duration)
     }
     let expected = log.hashes(stage: stage)

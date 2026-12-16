@@ -18,10 +18,12 @@ let package = Package(
         .target(
             name: "SeatPersonas", dependencies: ["SeatCore", "StageIO", "SeatFlow"], path: "swarm/Personas"),
         .executableTarget(
-            name: "SeatSwarm", dependencies: ["SeatCore", "StageIO", "SeatPersonas"], path: "swarm/Sources"),
+            name: "SeatSwarm", dependencies: ["SeatCore", "StageIO", "SeatPersonas", "SeatFlow"],
+            path: "swarm/Sources"),
         .executableTarget(
             name: "SeatReplay", dependencies: ["SeatCore", "StageIO"], path: "tools/SeatReplay"),
         .testTarget(
-            name: "SeatCoreTests", dependencies: ["SeatCore", "StageIO", "SeatFlow", "SeatPersonas"], path: "tests",
+            name: "SeatCoreTests", dependencies: ["SeatCore", "StageIO", "SeatFlow", "SeatPersonas"],
+            path: "tests",
             exclude: ["regressions/test_calm.py"]),
     ])

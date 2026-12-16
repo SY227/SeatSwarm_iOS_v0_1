@@ -10,7 +10,7 @@ final class RiderSigns {
     private(set) var pulseCount = 0
 
     func accent(_ rider: Species, worse: Bool, delay: TimeInterval, duration: TimeInterval, reduced: Bool) {
-        if !worse && duration >= 0.59 { pulseCount += 1 }
+        if !worse && duration == 0.60 { pulseCount += 1 }
         signs[rider.rawValue].accent(worse: worse, delay: delay, duration: duration, reduced: reduced)
     }
 

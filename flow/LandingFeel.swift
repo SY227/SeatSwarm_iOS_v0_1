@@ -22,9 +22,10 @@ public struct LandingFeel {
     public let stampMS = 0
 
     private static func happy(_ who: Species, in s: State) -> Bool {
-        s.seating.seat(of: who) != nil && s.rules(who).allSatisfy {
-            !$0.need || s.satisfied($0.preference, for: who)
-        }
+        s.seating.seat(of: who) != nil
+            && s.rules(who).allSatisfy {
+                !$0.need || s.satisfied($0.preference, for: who)
+            }
     }
 
     public static func events(from before: State, to after: State, chains: Bool) -> [LandingFeel] {
@@ -41,7 +42,8 @@ public struct LandingFeel {
             let cascade = chains && next.stage.id > 4 && joined.count >= 2
             var loss: Species?
             if after.lastMoods.indices.contains(index), after.lastMoods[index] == .worse {
-                loss = next.stage.cast.first { happy($0, in: start) && !happy($0, in: next) }
+                loss =
+                    next.stage.cast.first { happy($0, in: start) && !happy($0, in: next) }
                     ?? next.stage.cast.first { next.satisfaction($0) < start.satisfaction($0) }
                     ?? move.mover
             }
@@ -63,7 +65,9 @@ public struct GlyphLesson {
             guard room.seating.seat(of: rider) != nil else { return nil }
             if rider == .duckling && room.stage.isTutorial, let owl = room.seating.seat(of: .owl),
                 let result = room.projected(rider, to: owl), result.satisfied(wish, for: rider)
-            { return owl }
+            {
+                return owl
+            }
             var best = -1
             var target: SeatID?
             for slot in room.graph.ids {

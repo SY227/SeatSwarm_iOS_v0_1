@@ -1,6 +1,7 @@
 import UIKit
 import SpriteKit
 import os.signpost
+import Darwin
 
 final class RideScene: SKScene {
     let cabin = Cabin()
@@ -301,7 +302,8 @@ final class RideScene: SKScene {
             bus, lift: hand, focus: focus, time: runningTime, idle: bus.tick - lastInteraction,
             reduced: reduced)
         if BuildOptions.lessons, preferences.hints, playback == nil, bus.tick > 0, !entryHeld,
-            !cabin.isEstablishing, !finished {
+            !cabin.isEstablishing, !finished
+        {
             introduceGlyphs()
         }
         if bus.tick >= nextSpokenTick || bus.ended && nextSpokenTick <= bus.stage.duration {
@@ -335,7 +337,86 @@ final class RideScene: SKScene {
         }
     }
 
+    #if DEBUG || targetEnvironment(simulator)
+        private var measuringLandings = false
+        private var schedMicros: [Double] = []
+        private var observedLosses = 0
+        private var observedCascades = 0
+
+        /// Drive normal queued exchanges in an isolated, solved room. The
+        /// reverse of the most disruptive exchange exercises the same cascade
+        /// in every variant. Never edit progress or the album from this probe.
+        func qaFeedbackVariant() -> String {
+            guard isolated, cabin.ready, bus.stage.id > 4 else { return "FAIL no active room" }
+            if !bus.happy {
+                guard let path = Solver.path(bus, depth: 4) else { return "FAIL no solution" }
+                qaFrame(nil, solution: path)
+            }
+            guard bus.happy else { return "FAIL setup" }
+            var worst: (Species, SeatID, SeatID)?
+            var affected = 0
+            for who in bus.stage.cast {
+                guard let from = bus.seating.seat(of: who) else { continue }
+                for target in bus.graph.ids where target != from {
+                    let result = bus.drop(who, on: target)
+                    guard case .lands(let future, .worse) = result else { continue }
+                    let count = future.stage.cast.filter { actor in
+                        future.rules(actor).contains { $0.need && !future.satisfied($0.preference, for: actor) }
+                    }.count
+                    if count > affected {
+                        worst = (who, from, target)
+                        affected = count
+                    }
+                }
+            }
+            guard let (actor, origin, dest) = worst, affected >= 2 else { return "FAIL no chain pair" }
+            let count = bus.metrics.committed
+            schedMicros.removeAll(keepingCapacity: true)
+            observedLosses = 0
+            observedCascades = 0
+            measuringLandings = true
+            defer { measuringLandings = false }
+            for to in [dest, origin] {
+                for _ in 0...bus.tuning.seatGraceTicks { advance() }
+                pending.append(.drop(actor, to))
+                for _ in 0...bus.tuning.animTicks { advance() }
+                guard bus.seating.seat(of: actor) == to else { return "FAIL release" }
+                redraw()
+            }
+            guard bus.happy, bus.metrics.committed - count == 2,
+                schedMicros.count == 2, observedLosses == 1, observedCascades == (BuildOptions.chains ? 1 : 0)
+            else { return "FAIL effect dispatch" }
+            #if SW_F_A
+                let feedback = "A"
+            #elseif SW_F_C
+                let feedback = "C"
+            #else
+                let feedback = "B"
+            #endif
+            #if SW_K_A
+                let chain = "A"
+            #elseif SW_K_C
+                let chain = "C"
+            #else
+                let chain = "B"
+            #endif
+            let times = schedMicros.map { String(format: "%.2f", $0) }.joined(separator: ",")
+            return "PASS S-F=\(feedback) S-K=\(chain) commits=2 worse=\(observedLosses) chains=\(observedCascades) size=\(affected) dispatchCPUus=\(times)"
+        }
+    #endif
+
     private func react(_ effect: LandingFeel) {
+        #if DEBUG || targetEnvironment(simulator)
+            let start = measuringLandings ? clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) : 0
+            defer {
+                if measuringLandings {
+                    let elapsed = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - start
+                    schedMicros.append(Double(elapsed) / 1000)
+                    if effect.concern != nil { observedLosses += 1 }
+                    if !effect.chain.isEmpty { observedCascades += 1 }
+                }
+            }
+        #endif
         cabin.commit(effect.move, tick: bus.tick, reduced: reduced)
         if let rider = effect.concern {
             #if SW_F_A
@@ -352,7 +433,8 @@ final class RideScene: SKScene {
         }
         if !effect.chain.isEmpty {
             for (n, rider) in effect.chain.enumerated() {
-                cabin.signs.accent(rider, worse: false, delay: Double(n) * 0.09, duration: 0.09, reduced: reduced)
+                cabin.signs.accent(
+                    rider, worse: false, delay: Double(n) * 0.09, duration: 0.09, reduced: reduced)
             }
             #if SW_K_C
                 cabin.wave(effect.chain)

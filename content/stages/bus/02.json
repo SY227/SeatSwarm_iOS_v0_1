@@ -362,7 +362,17 @@
   "lanterns": {
     "gold": 79,
     "silver": 74,
-    "moves": 2
+    "moves": 2,
+    "bar": {
+      "bronze": "complete",
+      "gold": {
+        "ticks": 856
+      },
+      "silver": {
+        "ticks": 1352
+      }
+    },
+    "source": "human-persona@4efd99aa9313c6c82f4136816d8edad78e0bffe509098d730e807dac6e36b453"
   },
   "roles": [
     "Sightseer",

@@ -155,3 +155,5 @@ D22 preserves the bundle ID and save container while shortening the public title
 D23 revises INV-18. A valid move can make someone unhappy. The readout, sound and undo explain the outcome. Historical traces may request the old contract, whereas live play always uses advisory feedback.
 D24–26 remove the four locked slots and the departed rider reservation. Slots are the only hit targets. Returning passengers choose a free seat near the entrance. The conductor stands behind the cab partition.
 D27 uses a human timing sample for awards. Stop 2 now has a one-minute cap. At par two its full-cap pace is two moves per minute. The teaching exception takes precedence over the previous four-move floor.
+
+D28 enables Daily Seat and the album by default. D29 keeps a top strip for narrow windows. D30 requires confirmation before a restart or replacement of a checkpoint. D31 returns from a crossing to the map. D32 keeps feedback and chains independent from lanterns. D33 uses Dog, Bunny, Cat, Mum and Duckling. D34 caps story text. D35 preserves the six existing venues and sixteen rule kinds. D36 requires human playtests before external testing.

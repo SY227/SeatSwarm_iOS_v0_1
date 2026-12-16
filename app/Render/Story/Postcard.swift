@@ -14,6 +14,7 @@ final class Postcard: SKScene {
     private var age: CGFloat = 0
     private var previous: TimeInterval?
     private var duration: CGFloat = 0
+    static let crossingSeconds = 1.4
     private var sent = false
     private let stage = SKNode()
     private let mat = SKSpriteNode(color: Art.shadow, size: Art.size)
@@ -47,10 +48,10 @@ final class Postcard: SKScene {
             flecks(36)
         case .map:
             plate("Map")
-            lanternRoute()
+            lanternRoute(book: StoryLedger.book)
         case .transition:
             perform(stop ?? .concert)
-            if let stop, BuildOptions.story { crossing(to: stop) }
+            if let stop, BuildOptions.story { crossing(to: stop, book: StoryLedger.book) }
             flecks(24)
         case .ending(let ending):
             duration = 18
@@ -338,10 +339,9 @@ final class Postcard: SKScene {
             owl.texture = handoff < 0.98 ? wince : awake
         }
     }
-    private func crossing(to next: Venue) {
+    private func crossing(to next: Venue, book: StoryBook) {
         guard let index = Venue.allCases.firstIndex(of: next), index > 0 else { return }
         let previous = Venue.allCases[index - 1]
-        let book = StoryLedger.book
         let dog = piece("dog", 395, 107, 227, 12, cast: true)
         let collar = SKShapeNode(rectOf: CGSize(width: 129, height: 13), cornerRadius: 6)
         collar.fillColor = Art.coral
@@ -360,13 +360,15 @@ final class Postcard: SKScene {
             let x = CGFloat(752 + i * 160)
             let earned = book.stamps.contains(stamp)
             let medal = SKShapeNode(circleOfRadius: 63)
+            if earned { medal.name = "arcSeal" }
             medal.position = CGPoint(x: x, y: 664)
             medal.fillColor = Art.shadow
             medal.strokeColor = earned ? Art.gold : Art.cream
             medal.lineWidth = earned ? 8 : 3
             medal.zPosition = 38
             stage.addChild(medal)
-            let symbol = SKSpriteNode(texture: Art.load(Art.names[stamp.riders[0].rawValue] + "0", "Assets/Cast"))
+            let symbol = SKSpriteNode(
+                texture: Art.load(Art.names[stamp.riders[0].rawValue] + "0", "Assets/Cast"))
             symbol.size = CGSize(width: 100, height: 100)
             symbol.alpha = earned ? 1 : 0.32
             symbol.zPosition = 1
@@ -378,7 +380,7 @@ final class Postcard: SKScene {
         }
     }
 
-    private func lanternRoute() {
+    private func lanternRoute(book: StoryBook) {
         guard BuildOptions.story else { return }
         let anchors: [(CGFloat, CGFloat)] = [
             (0.142, 0.524), (0.366, 0.477), (0.514, 0.296), (0.602, 0.51), (0.779, 0.60), (0.857, 0.171),
@@ -399,11 +401,12 @@ final class Postcard: SKScene {
             }
             if StoryLedger.delivery == .diorama {
                 let venue = Venue.allCases[i]
-                let stamps = StoryLedger.book.goals(in: venue).filter { StoryLedger.book.stamps.contains($0) }
+                let stamps = book.goals(in: venue).filter { book.stamps.contains($0) }
                 for (j, stamp) in stamps.enumerated() {
                     let x = mark.x + CGFloat(j * 53) - 36
                     let who = stamp.riders[0]
                     let rider = piece(Art.names[who.rawValue], x, mark.y + 72, 60, 8, cast: true)
+                    rider.name = "mapGuest"
                     if !reduced {
                         moves.append { t in rider.position.y = mark.y + 72 + 6 * sin(t * 2 + x) }
                     }
@@ -416,6 +419,18 @@ final class Postcard: SKScene {
         route.zPosition = 0
         stage.addChild(route)
     }
+
+    #if targetEnvironment(simulator)
+        /// Use a detached postcard. No live scene or saved collection changes.
+        func qaStoryLayers(_ book: StoryBook) -> (seals: Int, guests: Int) {
+            crossing(to: .theater, book: book)
+            lanternRoute(book: book)
+            render()
+            return (
+                stage.children.filter { $0.name == "arcSeal" }.count,
+                stage.children.filter { $0.name == "mapGuest" }.count)
+        }
+    #endif
 
     private func lanterns(_ count: Int) {
         for index in 0..<count {
@@ -453,9 +468,15 @@ final class Postcard: SKScene {
     private func render() { for move in moves { move(age) } }
     override func update(_ currentTime: TimeInterval) {
         guard !still, !sent else { return }
-        let dt = min(0.1, max(0, currentTime - (previous ?? currentTime)))
+        let dt = max(0, currentTime - (previous ?? currentTime))
         previous = currentTime
-        age += CGFloat(dt)
+        if case .transition = page {
+            // Keep the original keyframes and cue offsets in editorial time.
+            // A full crossing plus the next 1.12 s banner stays under 3 s.
+            age += CGFloat(dt / Self.crossingSeconds) * duration
+        } else {
+            age += CGFloat(min(0.1, dt))
+        }
         render()
         while let cue = cues.first, age >= cue.0 { playCue?(cue.1); cues.removeFirst() }
         if duration > 0 && age >= duration { advance(.elapsed) }

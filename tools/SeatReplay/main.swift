@@ -43,7 +43,9 @@ func trace(
 ) throws {
     try run.validate(stage: stage)
     let hashes = run.hashes(stage: stage, oldMask: oldMask)
-    guard hashes == run.hashes(stage: stage, oldMask: oldMask), hashes.count == run.ticks else { throw Validation.input }
+    guard hashes == run.hashes(stage: stage, oldMask: oldMask), hashes.count == run.ticks else {
+        throw Validation.input
+    }
     if let stage, record || check {
         let witness = try validateWitness(run, stage: stage, expected: hashes)
         print("Stage \(stage.id) • \(stage.venue.rawValue) • swaps by interval \(witness)")

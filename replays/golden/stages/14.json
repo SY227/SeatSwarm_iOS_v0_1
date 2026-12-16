@@ -1,4 +1,5 @@
 {
+  "advisory" : true,
   "commitGuard" : true,
   "exteriorSystemic" : true,
   "inputs" : [
@@ -73,7 +74,7 @@
         "drop" : {
           "_0" : 0,
           "_1" : {
-            "raw" : 11
+            "raw" : 10
           }
         }
       },
@@ -82,13 +83,24 @@
     {
       "event" : {
         "drop" : {
-          "_0" : 7,
+          "_0" : 1,
           "_1" : {
             "raw" : 11
           }
         }
       },
       "tick" : 5420
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 0,
+          "_1" : {
+            "raw" : 0
+          }
+        }
+      },
+      "tick" : 5480
     },
     {
       "event" : {
@@ -104,9 +116,9 @@
     {
       "event" : {
         "drop" : {
-          "_0" : 0,
+          "_0" : 3,
           "_1" : {
-            "raw" : 0
+            "raw" : 8
           }
         }
       },

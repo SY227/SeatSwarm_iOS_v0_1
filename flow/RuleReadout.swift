@@ -259,9 +259,10 @@ public struct RuleReadout: Equatable {
                 if room.tick >= visit.returnTick {
                     let mark = RuleGlyph(visit.wish)
                     let fulfilled = room.satisfied(visit.wish, for: who)
-                    note.append(RuleLine(
-                        text: mark.phrase(in: stage.venue) + " (bonus)", glyph: mark,
-                        need: false, status: fulfilled ? .satisfied : .violated, preview: false))
+                    note.append(
+                        RuleLine(
+                            text: mark.phrase(in: stage.venue) + " (bonus)", glyph: mark,
+                            need: false, status: fulfilled ? .satisfied : .violated, preview: false))
                 }
             }
             cue = caption

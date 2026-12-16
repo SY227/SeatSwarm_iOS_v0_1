@@ -457,7 +457,17 @@
   "lanterns": {
     "gold": 81,
     "silver": 76,
-    "moves": 10
+    "moves": 10,
+    "bar": {
+      "bronze": "complete",
+      "gold": {
+        "ticks": 1262
+      },
+      "silver": {
+        "ticks": 3182
+      }
+    },
+    "source": "human-persona@ae19f03bf564f97bd919b773f0fe3d9ed891d0a230525a58baf2ee9a556d12e6"
   },
   "roles": [
     "Guest",

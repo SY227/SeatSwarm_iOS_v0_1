@@ -30,6 +30,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
     private var showingResult = false
     private var storeGate = false
     private var continueRide = false
+    private var testingNavigation = false
     private var discard = DiscardConfirmation()
     private var crossingBack: UIButton?
     private let store = PassStore()
@@ -135,7 +136,10 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         guard view.bounds.height > 0, view.bounds.width > 0 else { return }
-        guard view.bounds.width > view.bounds.height || (traitCollection.userInterfaceIdiom == .pad && view.bounds.width >= 320) else {
+        guard
+            view.bounds.width > view.bounds.height
+                || (traitCollection.userInterfaceIdiom == .pad && view.bounds.width >= 320)
+        else {
             if rotate == nil {
                 let page = RideCard(frame: view.bounds)
                 page.backgroundColor = RideCard.ink
@@ -200,7 +204,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         }
     }
     private func receive(_ event: FlowEvent, replacing: Bool = false) {
-        guard !tour else { return }
+        guard !tour || testingNavigation else { return }
         if case .play(let id) = event, !replacing, let saved = RideSession.savedStageID,
             journey.unlocked(saved), id <= 8 || store.full
         {
@@ -377,7 +381,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
                 canvas.addSubview(radio)
                 UserDefaults.standard.set(true, forKey: "didShowJourneyRadio")
             }
-            if storyFlow && !tour && !restored { beginEntry(glide: !reduced) }
+            if storyFlow && (!tour || testingNavigation) && !restored { beginEntry(glide: !reduced) }
             game.refreshAccess()
         } else {
             let destination: Venue? = {
@@ -493,7 +497,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             let index = destination.flatMap { Venue.allCases.firstIndex(of: $0.venue) } ?? 5
             page.action(ending ? "See the ending" : "Next stop", icons[index], primary: true) {
                 [weak self] in
-                guard let self, !self.tour else { return }
+                guard let self, !self.tour || self.testingNavigation else { return }
                 if self.journey.screen == .map {
                     self.receive(.play(id + 1))
                 } else {
@@ -636,3 +640,69 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         setRunning(active)
     }
 }
+
+#if DEBUG
+    extension RideController {
+        /// Drive the same UIKit targets a player uses, in an isolated in-memory journey.
+        func qaNavigation() async throws {
+            enum Failure: Error { case missing(String), checkpoint, back, next }
+            guard tour && game.isolated else { throw Failure.checkpoint }
+            func press(_ title: String) throws {
+                func find(_ view: UIView) -> UIButton? {
+                    if let key = view as? UIButton, key.configuration?.title == title { return key }
+                    for item in view.subviews {
+                        if let hit = find(item) { return hit }
+                    }
+                    return nil
+                }
+                guard let card, let key = find(card) else { throw Failure.missing(title) }
+                key.sendActions(for: .touchUpInside)
+            }
+            let original = journey
+            defer {
+                journey = original
+                testingNavigation = false
+            }
+            testingNavigation = true
+            journey = Journey(validatedStages: stages)
+            guard journey.send(.skip) else { throw Failure.next }
+            presentPage(journey.screen)
+            dismissEntry()
+            openPause()
+            let before = game.bus.hash
+            try press("Restart stop")
+            guard game.bus.hash == before, paused, discard.pending else { throw Failure.checkpoint }
+            try press("Keep playing")
+            guard !paused, game.bus.hash == before, !discard.pending else { throw Failure.checkpoint }
+            openPause()
+            try press("Restart stop")
+            try press("Restart")
+            guard !paused, !discard.pending, game.bus.tick == 0 else { throw Failure.checkpoint }
+            dismissEntry()
+            let one = stages[0]
+            guard journey.send(.finish(happyTicks: one.duration, elapsed: one.duration, swaps: 1))
+            else { throw Failure.next }
+            previewResult()
+            let start = ProcessInfo.processInfo.systemUptime
+            try press("Next stop")
+            while game.entryHeld && ProcessInfo.processInfo.systemUptime - start <= 3 {
+                try await Task.sleep(nanoseconds: 20_000_000)
+            }
+            let time = ProcessInfo.processInfo.systemUptime - start
+            guard time <= 3, !game.entryHeld, !paused, !showingResult, game.bus.stage.id == 2,
+                !catalogue.isPaused else { throw Failure.next }
+            for stage in stages[1..<8] {
+                guard journey.send(.finish(happyTicks: stage.duration, elapsed: stage.duration, swaps: 2))
+                else { throw Failure.back }
+            }
+            presentPage(journey.screen)
+            let count = journey.totalLanterns
+            guard let back = crossingBack else { throw Failure.back }
+            back.sendActions(for: .touchUpInside)
+            guard journey.screen == .map, journey.totalLanterns == count else { throw Failure.back }
+            let result = "Restart keep and confirm passed. Crossing Back preserved \(count) lanterns. Next stop \(time)s."
+            let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            try result.write(to: documents.appendingPathComponent("Navigation.txt"), atomically: true, encoding: .utf8)
+        }
+    }
+#endif

@@ -1,4 +1,5 @@
 {
+  "advisory" : true,
   "commitGuard" : true,
   "exteriorSystemic" : true,
   "inputs" : [
@@ -29,7 +30,7 @@
         "drop" : {
           "_0" : 3,
           "_1" : {
-            "raw" : 9
+            "raw" : 8
           }
         }
       },
@@ -180,7 +181,7 @@
     }
   ],
   "seed" : 227,
-  "stageHash" : 11582132307089493437,
+  "stageHash" : 936144500251355456,
   "stageId" : 48,
   "ticks" : 14400,
   "tuning" : {

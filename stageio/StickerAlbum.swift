@@ -33,6 +33,39 @@ public struct StickerAlbum: Codable {
     public var firstRider: Species? { moments.first?.rider }
     public func stickerData(_ key: String) -> Data? { stickers[key]?.icon }
 
+    public var wishes: Set<String> { Set(stickers.keys) }
+    public var happyRiders: Set<Species> { Set(moments.map(\.rider)) }
+
+    /// Ask the app for artwork only on the first qualifying arrangement.
+    /// Tests use this same state transition without importing a renderer.
+    public mutating func collect(
+        _ room: State, picture: (Preference, Venue) -> (String, Data)?
+    ) -> Bool {
+        let venue = room.stage.venue
+        var changed = false
+        if !postcards.contains(venue) {
+            postcards.append(venue)
+            changed = true
+        }
+        for rider in room.stage.cast {
+            guard let seat = room.seating.seat(of: rider) else { continue }
+            if room.concern(rider) == nil && !moments.contains(where: { $0.rider == rider }) {
+                moments.append(Moment(rider: rider, venue: venue, stop: room.stage.title, seat: seat.raw + 1))
+                changed = true
+            }
+            for rule in room.rules(rider) where room.satisfied(rule.preference, for: rider) {
+                let key = String(String(describing: rule.preference).prefix { $0 != "(" })
+                guard stickers[key] == nil else { continue }
+                guard let (name, image) = picture(rule.preference, venue) else { continue }
+                stickers[key] = Sticker(
+                    name: name, icon: image,
+                    route: "\(room.stage.title) · Seat \(seat.raw + 1)")
+                changed = true
+            }
+        }
+        return changed
+    }
+
     private mutating func accept(
         key: String, title: String, route: String, symbol: String, stage: StageDefinition
     ) -> Bool {

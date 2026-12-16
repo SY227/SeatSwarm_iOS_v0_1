@@ -148,3 +148,50 @@ private final class RiderMarkerControl: UIControl {
         badge.draw(in: CGRect(x: frame.maxX - side, y: frame.maxY - side, width: side, height: side))
     }
 }
+
+#if targetEnvironment(simulator)
+    extension RideController {
+        /// Present the same eight clipped riders on a narrow viewport in
+        /// every study. The real controls and camera handle the callback.
+        func qaMarkerVariant() -> String {
+            let safe = CGRect(x: 0, y: 0, width: 375, height: 780)
+            let host = SKView(frame: safe)
+            let plan = PlayWindow(safe: safe, tablet: true)
+            let port = Viewport(width: Int(plan.frame.width), height: Int(plan.frame.height))
+            let targets = Species.allCases.map { MarkerTarget(rider: $0, x: -5, y: 21, unhappy: true) }
+            let cabin = Cabin()
+            let rail = RiderMarkers()
+            cabin.capture(zoom: 1.8)
+            rail.install(in: host, cabin: cabin)
+            defer { rail.remove() }
+            let initial = cabin.zoom
+            cabin.signs.markerUpdate?(port.markers(for: targets, lane: 0), plan.frame, true)
+            let count = rail.visible.count
+            // BEGIN S-I ALTERNATIVES
+            #if SW_I_B
+                guard let bundle = host.viewWithTag(6365087) as? UIButton else {
+                    preconditionFailure("S-I missing folded control")
+                }
+                precondition(count == 0 && !bundle.isHidden)
+                bundle.sendActions(for: .touchUpInside)
+                precondition(rail.visible.count == targets.count && cabin.zoom == initial)
+                return "PASS S-I=B \(count) direct markers, \(rail.visible.count) after expansion, extra tap"
+            #elseif SW_I_C
+                precondition(cabin.zoom < initial)
+                return "PASS S-I=C \(count) markers, camera moved from \(initial) to \(cabin.zoom) without input"
+            #else
+            // END S-I ALTERNATIVES
+                precondition(count == targets.count && cabin.zoom == initial)
+                for button in rail.visible {
+                    let box = button.frame
+                    precondition(min(box.width, box.height) >= 22 && safe.contains(box))
+                    precondition(box.maxY <= plan.frame.minY - 8 && box.minY >= plan.top.maxY)
+                    precondition(rail.visible.allSatisfy { $0 === button || box.intersection($0.frame).isEmpty })
+                }
+                return "PASS S-I=A \(count) direct top markers, zero overlap, zoom preserved"
+            // BEGIN S-I ALTERNATIVES
+            #endif
+            // END S-I ALTERNATIVES
+        }
+    }
+#endif

@@ -11,7 +11,8 @@ extension Audit {
             after.metrics.undos == before.metrics.undos
         else { return true }
         let riders = [move.mover] + [move.displaced].compactMap { $0 }
-        let worse = after.score < before.score || riders.contains { after.satisfaction($0) < before.satisfaction($0) }
+        let worse =
+            after.score < before.score || riders.contains { after.satisfaction($0) < before.satisfaction($0) }
         let mood: Mood = worse ? .worse : (after.score > before.score ? .better : .same)
         return after.lastMoods.first == mood
     }

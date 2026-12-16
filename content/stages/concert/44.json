@@ -342,13 +342,13 @@
   },
   "initial": [
     null,
-    6,
-    7,
+    null,
+    2,
     null,
     null,
     3,
-    2,
-    null,
+    7,
+    6,
     0,
     1,
     4,
@@ -471,7 +471,17 @@
   "lanterns": {
     "gold": 80,
     "silver": 75,
-    "moves": 14
+    "moves": 14,
+    "bar": {
+      "bronze": "complete",
+      "gold": {
+        "ticks": 1708
+      },
+      "silver": {
+        "ticks": 3274
+      }
+    },
+    "source": "human-persona@ab09fe38b263782b7da04284214f071207910a32ff6866987477ab782ded8274"
   },
   "roles": [
     "Music fan",

@@ -12,7 +12,8 @@ final class LandingFeelTests: XCTestCase {
                 let origin = try XCTUnwrap(s.seating.seat(of: who))
                 XCTAssertEqual(SeatRelease(origin: origin, target: nil), .outside)
                 for dest in s.graph.ids {
-                    XCTAssertEqual(SeatRelease(origin: origin, target: dest), dest == origin ? .cancel : .land(dest))
+                    XCTAssertEqual(
+                        SeatRelease(origin: origin, target: dest), dest == origin ? .cancel : .land(dest))
                 }
             }
         }

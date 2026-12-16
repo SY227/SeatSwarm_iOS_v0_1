@@ -333,12 +333,12 @@
     5,
     1,
     null,
-    7,
+    3,
     null,
     null,
     2,
     4,
-    3
+    7
   ],
   "events": [
     {
@@ -468,7 +468,17 @@
   "lanterns": {
     "gold": 81,
     "silver": 76,
-    "moves": 11
+    "moves": 11,
+    "bar": {
+      "bronze": "complete",
+      "gold": {
+        "ticks": 1249
+      },
+      "silver": {
+        "ticks": 2347
+      }
+    },
+    "source": "human-persona@6d9cacf6a67cb2b6adc6868b51b72b83cddd7010b0ea5198b00094de6a7142a4"
   },
   "roles": [
     "Film fan",

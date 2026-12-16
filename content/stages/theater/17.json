@@ -469,7 +469,17 @@
   "lanterns": {
     "gold": 81,
     "silver": 76,
-    "moves": 10
+    "moves": 10,
+    "bar": {
+      "bronze": "complete",
+      "gold": {
+        "ticks": 1273
+      },
+      "silver": {
+        "ticks": 1718
+      }
+    },
+    "source": "human-persona@6eb52af5a4de4e54ddd0dd91333b7b2715ce9d46a18a59bb970b11a6ff8b80de"
   },
   "roles": [
     "Film fan",

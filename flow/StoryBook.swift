@@ -62,7 +62,8 @@ public struct ArcBeat: Hashable, Codable {
     /// Check landed arrangements only. Optional wishes never alter room score.
     public func earned(in room: State) -> Bool {
         guard room.stage.venue == venue, (1...48).contains(room.stage.id),
-            room.metrics.committed > 0, room.swaps.isEmpty else { return false }
+            room.metrics.committed > 0, room.swaps.isEmpty
+        else { return false }
         func happy(_ rider: Species) -> Bool {
             room.rules(rider).allSatisfy { !$0.need || room.satisfied($0.preference, for: rider) }
         }
@@ -84,8 +85,14 @@ public struct ArcBeat: Hashable, Codable {
             else { return false }
             if venue == .concert {
                 let a = room.graph[chick], b = room.graph[mum]
-                let distance = abs(a.row - b.row) + abs(a.column - b.column)
-                return distance >= 2 && room.satisfied(.near(.dog), for: .duckling)
+                // The plan's row index overlooks the gap between benches.
+                // Compare centre distance in actual seat widths, rounded to
+                // the nearest whole seat. No floating point in predicates.
+                guard let pitch = room.stage.layout?.pitch else { return false }
+                let dx = a.x - b.x, dy = a.y - b.y
+                let span = 4 * (dx * dx + dy * dy)
+                let twoSeats = span >= 9 * pitch * pitch && span < 25 * pitch * pitch
+                return twoSeats && room.satisfied(.near(.dog), for: .duckling)
             }
             return room.graph.links(chick).contains(mum.raw)
         }
@@ -145,8 +152,9 @@ public struct StoryVisit {
         }
         let candidate = rider
         let optional: [Preference] = [.near(.duckling), .window, .company, .freshAir]
-        wish = optional.first { goal in
-            !stage.profiles[candidate.rawValue].contains { $0.preference == goal }
-        } ?? .company
+        wish =
+            optional.first { goal in
+                !stage.profiles[candidate.rawValue].contains { $0.preference == goal }
+            } ?? .company
     }
 }

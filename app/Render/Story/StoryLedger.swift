@@ -26,9 +26,12 @@ enum StoryLedger {
 
     static func observe(_ room: State) -> [Species] {
         guard BuildOptions.story, (1...48).contains(room.stage.id),
-            room.swaps.isEmpty, room.metrics.committed > 0 else { return [] }
-        let sample = (room.stage.fingerprint, room.seating.key, room.phase, room.metrics.committed,
-                      room.noisyRow, room.sun)
+            room.swaps.isEmpty, room.metrics.committed > 0
+        else { return [] }
+        let sample = (
+            room.stage.fingerprint, room.seating.key, room.phase, room.metrics.committed,
+            room.noisyRow, room.sun
+        )
         if let last, last == sample { return [] }
         last = sample
         let earned = book.collect(room)
@@ -36,8 +39,12 @@ enum StoryLedger {
         if let bytes = try? PropertyListEncoder().encode(book) {
             UserDefaults.standard.set(bytes, forKey: key)
         }
+        return speakers(for: earned)
+    }
+
+    static func speakers(for beats: [ArcBeat]) -> [Species] {
         guard delivery == .vignette else { return [] }
-        return earned.flatMap { $0.riders }
+        return beats.flatMap { $0.riders }
     }
 
     static func summary(in venue: Venue, lanterns: Int) -> String {
@@ -50,7 +57,8 @@ enum StoryLedger {
         let goals = book.goals(in: venue)
         let stamps = goals.filter { book.stamps.contains($0) }.count
         let gold = DailyJournal.collectedStops(venue).count
-        let percent = "Lanterns \(lanterns * 100 / 24)%  ·  Stickers \((stamps + gold) * 100 / 11)%  ·  Goals \(stamps * 100 / 3)%"
+        let percent =
+            "Lanterns \(lanterns * 100 / 24)%  ·  Stickers \((stamps + gold) * 100 / 11)%  ·  Goals \(stamps * 100 / 3)%"
         var lines = [percent]
         for goal in goals {
             lines.append(book.stamps.contains(goal) ? "✓ " + goal.text : "○ " + goal.route)

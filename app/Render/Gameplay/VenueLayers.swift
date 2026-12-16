@@ -161,7 +161,8 @@ final class VenueLayers {
     func dip(_ slot: SeatID) {
         guard seatNodes.indices.contains(slot.raw) else { return }
         let pad = seatNodes[slot.raw]
-        pad.run(.sequence([.scaleY(to: 0.91, duration: 0.045), .scaleY(to: 1, duration: 0.075)]), withKey: "dip")
+        pad.run(
+            .sequence([.scaleY(to: 0.91, duration: 0.045), .scaleY(to: 1, duration: 0.075)]), withKey: "dip")
     }
 
     func seat(_ seat: Cushion, at point: CGPoint, scale: CGFloat) {

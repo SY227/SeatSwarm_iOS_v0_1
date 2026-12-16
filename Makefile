@@ -34,7 +34,7 @@ build:
 	python3 ci/check-package.py
 	python3 ci/readability.py
 	python3 ci/readout.py
-	python3 ci/evidence.py
+	python3 ci/evidence.py --lint
 	python3 ci/scope.py
 	python3 tools/mutate.py --preflight
 	python3 ci/frames.py --self-test
@@ -127,7 +127,7 @@ store-captures:
 
 .PHONY: evidence performance stress
 evidence:
-	python3 ci/evidence.py
+	python3 ci/evidence.py --lint
 
 performance:
 	bash ci/performance.sh

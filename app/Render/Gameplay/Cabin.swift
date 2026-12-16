@@ -47,6 +47,7 @@ final class Cabin {
     private var plan: Int?
     private var cushions: [CGPoint] = []
     private var centers: [CGPoint] = []
+    private var propBounds = [PlanRect]()
     private var flecks = [SKSpriteNode]()
     private var nextFleck = 0
     private var pools = [SKSpriteNode]()
@@ -122,6 +123,11 @@ final class Cabin {
         doorLight.position = door
         for node in pools { node.removeFromParent() }
         pools.removeAll()
+        propBounds = bus.venueLayout.props.map { prop in
+            switch prop {
+            case .cab(let r), .table(let r), .cart(let r), .speaker(let r): return r
+            }
+        }
         let graph = bus.graph
         // No row interpolation. Collision, cloth, floor and face anchors all
         // start from the same authored center and the same inverted Y axis.
@@ -174,6 +180,9 @@ final class Cabin {
     }
     func head(_ seat: SeatID) -> CGPoint { centers[seat.raw] }
     func hit(_ finger: CGPoint) -> SeatID? {
+        let inProp = propBounds.contains {
+            $0.contains(x: Int(finger.x), y: Int(Art.planSize.height - finger.y))
+        }
         var nearest: SeatID?
         var best = CGFloat.greatestFiniteMagnitude
         for raw in cushions.indices {
@@ -182,6 +191,9 @@ final class Cabin {
             let size = targetSize(seat)
             let width = size.width / 2, height = size.height / 2
             let dx = abs(finger.x - center.x), dy = abs(finger.y - center.y)
+            // In a narrow pane, the padded target can extend far into an
+            // aisle or the cab. Keep the actual cushion interactive.
+            if inProp && max(dx, dy) > pitch / 2 { continue }
             if dx <= width && dy <= height {
                 let distance = hypot(dx, dy)
                 if distance < best { nearest = seat; best = distance }
@@ -215,8 +227,11 @@ final class Cabin {
                 let p = feet(m.to).adding(0, 40)
                 puff.position = p.adding(side * CGFloat(29 + index * 7), 0)
                 puff.alpha = 0.74
-                puff.run(.group([.moveBy(x: side * 46, y: 28, duration: 2.0 / 60),
-                                .fadeOut(withDuration: 2.0 / 60)]), withKey: "dust")
+                puff.run(
+                    .group([
+                        .moveBy(x: side * 46, y: 28, duration: 2.0 / 60),
+                        .fadeOut(withDuration: 2.0 / 60),
+                    ]), withKey: "dust")
             }
         }
     }
@@ -247,8 +262,11 @@ final class Cabin {
             fleck.color = i.isMultiple(of: 2) ? Art.coral : Art.gold
             fleck.setScale(1)
             fleck.alpha = 0
-            fleck.run(.sequence([.wait(forDuration: Double(f) * 0.31), .fadeIn(withDuration: 0.05),
-                                  .group([.moveBy(x: 0, y: 54, duration: 0.25), .fadeOut(withDuration: 0.25)])]))
+            fleck.run(
+                .sequence([
+                    .wait(forDuration: Double(f) * 0.31), .fadeIn(withDuration: 0.05),
+                    .group([.moveBy(x: 0, y: 54, duration: 0.25), .fadeOut(withDuration: 0.25)]),
+                ]))
         }
     }
     func burst(at point: CGPoint, celebrate: Bool) {
@@ -449,7 +467,9 @@ final class Cabin {
                 }
                 if chosen == who && !reduced { foot.y += 3 + pulse * 3 }
             }
-            if let before = prior, before == .waiting || before == .departed { p.body.position = door; p.arrival = time }
+            if let before = prior, before == .waiting || before == .departed {
+                p.body.position = door; p.arrival = time
+            }
             if let start = p.arrival {
                 let f = min(1, (time - start) / 0.64)
                 if f == 1 || reduced || hand || swap != nil {
@@ -550,7 +570,8 @@ extension Cabin {
     /// of the offline model. At overview every target must clear the insets.
     func verifyGeometry(bus: State) -> Bool {
         guard ready, let scene = root.scene, let view = scene.view, scene.camera != nil,
-            bus.graph.count == cushions.count, world?.seatCount == bus.venueLayout.slots.count, shellAlpha <= 0.2
+            bus.graph.count == cushions.count, world?.seatCount == bus.venueLayout.slots.count,
+            shellAlpha <= 0.2
         else { return false }
         let safe = view.bounds.inset(by: view.safeAreaInsets)
         let overview = abs(zoom - 1) < 0.001

@@ -23,6 +23,10 @@ struct Report {
     private var pacing: [String] = []
     private var certificates: [String] = []
     private var findings: [String] = []
+    private var greedyCommits = 0
+    private var chains = 0
+    private var earlyChains = 0
+    private var sweeps = 0
     var failure = false
     var missed = false
 
@@ -106,7 +110,16 @@ struct Report {
                     attempts = windows
                 }
             }
-            if persona == .greedy { oscillation = rows.reduce(0) { $0 + $1.oscillations } }
+            if persona == .greedy {
+                oscillation = rows.reduce(0) { $0 + $1.oscillations }
+                if spec.stage.id >= 9 {
+                    greedyCommits += total(\.committed)
+                    chains += rows.reduce(0) { $0 + $1.chains }
+                    sweeps += rows.reduce(0) { $0 + $1.sweeps }
+                } else if spec.campaign && spec.stage.id <= 4 {
+                    earlyChains += rows.reduce(0) { $0 + $1.chains }
+                }
+            }
         }
         let violations = sessions.reduce(0) { $0 + $1.violations }
         let stalls = sessions.reduce(0) { $0 + $1.softlocks }
@@ -288,6 +301,18 @@ extension Report {
                 "| Stage | Guard | Swaps by interval | Certified | Probes | Blocks | Faults |",
                 "| --- | --- | --- | ---: | ---: | ---: | ---: |",
             ] + certificates
+        if earlyChains != 0 {
+            failure = true
+            findings.append("- Unexpected chains at stops 1–4: \(earlyChains)")
+        }
+        if greedyCommits > 0 {
+            lines += [
+                "", "## Landing feedback · S-K", "",
+                "Greedy persona, sampled stops from 9 onward. \(chains) chain reactions in \(greedyCommits) commits (\(percent(chains, greedyCommits)), design target 10–30%). \(sweeps) involved at least three riders. Chains on sampled stops 1–4: \(earlyChains).",
+                "",
+                "Counts use the same committed state diff as SpriteKit. One exchange must fulfill the last required wish for at least two riders. Cosmetic effects are excluded from simulation timing and scoring.",
+            ]
+        }
         if !findings.isEmpty { lines += ["", "## Findings", ""] + findings }
         lines += [
             "", "S2 result · \(failure || missed ? "Review findings" : "All sampled stages met the checks").",

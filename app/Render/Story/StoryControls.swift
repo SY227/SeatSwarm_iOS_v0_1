@@ -243,14 +243,17 @@ final class StoryControls: UIView {
             toggle.isOn = DailyJournal.visible
             toggle.center = CGPoint(x: left + width - 27, y: buttons + rowHeight / 2)
             toggle.accessibilityLabel = "Daily Seat and album"
-            toggle.addAction(UIAction { [weak toggle] _ in
-                DailyJournal.visible = toggle?.isOn ?? true
-            }, for: .valueChanged)
+            toggle.addAction(
+                UIAction { [weak toggle] _ in
+                    DailyJournal.visible = toggle?.isOn ?? true
+                }, for: .valueChanged)
             addSubview(toggle)
-            label("Daily Seat & album", CGRect(x: left, y: buttons, width: width - 62, height: rowHeight),
+            label(
+                "Daily Seat & album", CGRect(x: left, y: buttons, width: width - 62, height: rowHeight),
                 18 * u, .semibold, cream, align: .left)
         }
-        label("Two fingers to undo · Pinch to zoom",
+        label(
+            "Two fingers to undo · Pinch to zoom",
             CGRect(x: safe.maxX - margin - width, y: buttons, width: width, height: rowHeight),
             14 * u, .medium, cream, align: .left)
         let y = buttons + rowHeight + 2
@@ -401,16 +404,21 @@ final class StoryControls: UIView {
         let earned = options.reduce(0) { $0 + journey.lanterns(for: $1.id) }
         let title = names[index] + "   ·   \(earned) / \(options.count * 3)"
         let showGoals = BuildOptions.story && safe.width > 470
-        label(title, CGRect(x: startX, y: rail - 42 * u, width: span * (showGoals ? 0.56 : 1),
-            height: 38 * u), 22 * u, .bold, cream, serif: true)
+        label(
+            title,
+            CGRect(
+                x: startX, y: rail - 42 * u, width: span * (showGoals ? 0.56 : 1),
+                height: 38 * u), 22 * u, .bold, cream, serif: true)
         if BuildOptions.story {
             let caption = StoryLedger.summary(in: selected, lanterns: earned)
-            let frame = CGRect(x: startX + span * 0.57, y: showGoals ? rail - 47 : rail - 92,
+            let frame = CGRect(
+                x: startX + span * 0.57, y: showGoals ? rail - 47 : rail - 92,
                 width: span * 0.43, height: 44)
             _ = button(frame, caption, "envelope.fill", night.withAlphaComponent(0.91), mint, 14 * u) {
                 [weak self] in
                 guard let self else { return }
-                StoryLedger.showGoals(in: self.selected, lanterns: earned, from: self.window?.rootViewController)
+                StoryLedger.showGoals(
+                    in: self.selected, lanterns: earned, from: self.window?.rootViewController)
             }
         }
         let slot = span / CGFloat(max(1, options.count))

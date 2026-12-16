@@ -1,5 +1,14 @@
 # Change history
 
+## 0.6.0 · Build 6 · December 16, 2026
+
+- Seat Swarm keeps your journey, local album and app identity. The Mac launcher opens your selected device in Device Hub on Xcode 27.
+- Every cushion accepts a rider. A frown and a soft sound explain a move that hurts the room. Undo restores your previous seating.
+- The conductor has a separate cab. Formerly reserved spaces are props, and riders who step off leave their seats free.
+- Stop 2 has a one-minute cap. Lantern goals use timing from simulated players. Restart asks first, and crossing postcards have a way back to the map.
+- Try a new daily seating puzzle, revisit any missed day and earn permanent stickers. Hide the journal in Settings.
+- Look for sign demonstrations, chain reactions and lanterns on the map. Seating the right friends together adds stamps to each venue’s postcard.
+
 ## 0.5.0 · Build 5 · December 16, 2026
 
 - Start with one swap on A Place Together and two on The Orchard Road. The first note keeps the drag instruction visible until you make a move. After four idle seconds, a ghost rider shows the drag once when hints and motion are on.

@@ -27,6 +27,31 @@ final class Lantern6Tests: XCTestCase {
         XCTAssertEqual(journey.lastAward, 1)
     }
 
+    func testFirstHappyIsStableThroughSaveAndUndo() throws {
+        let stop = try StageCatalog.load()[0]
+        var room = State(stage: stop)
+        var rules = RideRules()
+        let seat = try XCTUnwrap(room.seating.seat(of: .owl))
+        let drop = InputEvent.drop(.duckling, seat)
+        for i in 0..<90 {
+            room.advance(i == 0 ? [drop] : [])
+            rules.observe(room)
+            if !room.happy { XCTAssertNil(rules.firstHappyTick) }
+        }
+        let first = try XCTUnwrap(rules.firstHappyTick)
+        XCTAssertEqual(first, room.tick - room.metrics.happyTicks + 1)
+        let trace = Replay(
+            stage: stop, seed: room.seed, tuning: room.tuning, commitGuard: room.commitGuard,
+            inputs: [Command(tick: 1, event: drop)], ticks: room.tick)
+        let bytes = try RideSnapshot.capture(room, trace: trace, pending: [])
+        var restored = try RideSnapshot.decode(bytes).restore(stage: stop)
+        XCTAssertEqual(restored.rules.firstHappyTick, first)
+        var commands = restored.commands
+        let before = try XCTUnwrap(restored.history.rewind(commands: &commands))
+        XCTAssertNil(before.1.firstHappyTick)
+        XCTAssertTrue(commands.isEmpty)
+    }
+
     func testINV89EveryScreenHasBack() throws {
         let all = try StageCatalog.load()
         var route = Journey(validatedStages: all)

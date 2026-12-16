@@ -24,14 +24,18 @@ final class EverySeatTests: XCTestCase {
                             let forecast = room.drop(rider, on: target)
                             var trial = room
                             trial.advance([.drop(rider, target)])
-                            for _ in 0..<trial.tuning.animTicks where trial.metrics.committed == room.metrics.committed {
+                            for _ in 0..<trial.tuning.animTicks
+                            where trial.metrics.committed == room.metrics.committed {
                                 trial.advance()
                             }
                             guard trial.metrics.committed == room.metrics.committed + 1,
-                                trial.lastCommits.first?.to == target, trial.lastCommits.first?.mover == rider,
+                                trial.lastCommits.first?.to == target,
+                                trial.lastCommits.first?.mover == rider,
                                 trial.lastMoods.count == 1, trial.metrics.guardRejected == 0
                             else {
-                                return XCTFail("Stop \(stop.id), tick \(room.tick), rider \(rider), slot \(target.raw), replay bit \(flag)")
+                                return XCTFail(
+                                    "Stop \(stop.id), tick \(room.tick), rider \(rider), slot \(target.raw), replay bit \(flag)"
+                                )
                             }
                             if case .lands(_, .worse) = forecast { oldRefusals += 1 }
                             checks += 1
@@ -47,7 +51,9 @@ final class EverySeatTests: XCTestCase {
             print("SW-1 stop \(stop.id) slots \(stop.graph.count) trials \(checks) refusals 0 silent 0")
         }
         XCTAssertGreaterThan(oldRefusals, 0)
-        print("SW-1 \(stops.count) stops, \(count) rider-slot checks, \(oldRefusals) adverse, 0 refusals, 0 locks, 0 silent")
+        print(
+            "SW-1 \(stops.count) stops, \(count) rider-slot checks, \(oldRefusals) adverse, 0 refusals, 0 locks, 0 silent"
+        )
     }
 
     func testINV81DistinctSeatInventory() throws {

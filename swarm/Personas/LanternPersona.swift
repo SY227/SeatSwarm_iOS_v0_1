@@ -65,7 +65,8 @@ public struct LanternPersona {
         observe(room)
         while !room.ended {
             if room.happy && openingOnly { break }
-            if room.happy && room.tick >= stage.lastWaveTick && settle >= (stage.isTutorial ? 4 : 5) * Ride.hz {
+            if room.happy && room.tick >= stage.lastWaveTick && settle >= (stage.isTutorial ? 4 : 5) * Ride.hz
+            {
                 break
             }
             let decision = novice ? 90 + rng.next(91) : 300 + rng.next(181)
@@ -177,7 +178,9 @@ public struct LanternSurvey {
                 let award = bar.award(firstHappy: session.firstHappy)
                 if award == 3 { goldCount += 1 }
                 if award >= 2 { silverCount += 1 }
-                if session.firstHappy != nil && LanternBar.byMoves(swaps: session.moves, target: stage.lanterns) == 3 {
+                if session.firstHappy != nil
+                    && LanternBar.byMoves(swaps: session.moves, target: stage.lanterns) == 3
+                {
                     movesGold += 1
                 }
                 if bar.award(firstHappy: novices[index].firstHappy) == 3 { noviceGold += 1 }
@@ -188,7 +191,9 @@ public struct LanternSurvey {
             {
                 valid = false
             }
-            print("INV-84 stop \(stage.id) silver \(silverCount), gold \(goldCount), novice gold \(noviceGold) / \(seeds), B \(movesGold). Ticks \(gold) \(silver)")
+            print(
+                "INV-84 stop \(stage.id) silver \(silverCount), gold \(goldCount), novice gold \(noviceGold) / \(seeds), B \(movesGold). Ticks \(gold) \(silver)"
+            )
         }
         let bright = campaigns.filter { $0 >= Journey.lanternGoal }.count
         print("INV-84 Lantern Night \(bright)/\(seeds). Human errors \(misses)/\(attempts), undos \(undos).")

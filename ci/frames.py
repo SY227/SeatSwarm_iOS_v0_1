@@ -197,9 +197,10 @@ def review(path):
     if any(row['markers'] and row['moment'] == 'active' for row in rows) and not any(
             row.get('panned') for row in rows):
         raise ValueError('Missing marker tap and pan')
+    print(rows[-1]['landingProbe'])
     slots = rows[-1]['allSeats']
     if len(slots) != 48 or any(s['stage'] != i or s['drawn'] != s['slots'] or not s['slots']
-                              or s['hit'] != s['slots'] for i, s in enumerate(slots, 1)):
+                              or s['hit'] != s['slots'] or not s['propsClear'] for i, s in enumerate(slots, 1)):
         raise ValueError('INV-81 incomplete or incorrect rendered seat inventory')
     if path.stem == 'iPad':
         sizes = rows[-1]['splits']
@@ -209,6 +210,8 @@ def review(path):
             safe = rect(sample['safe'])
             play = rect(sample['play'])
             boxes = sample['buttons']
+            if not sample['zoomRetained']:
+                raise ValueError('INV-87 camera moved without user input')
             if len(boxes) != 8:
                 raise ValueError('INV-87 missing split-view marker')
             for i, box in enumerate(boxes):
@@ -232,14 +235,14 @@ def review(path):
         csv_rows = csv.writer(stream, lineterminator="\n")
         csv_rows.writerow(['profile', 'width_pt', 'height_pt', 'venue', 'zoom', 'moment', 'stage',
                            'tick', 'ticket', 'UI_controls', 'minimum_gap_pt', 'overlap_pt2', 'banner_release_ms',
-                           'note_font_pt', 'commits', 'drag_instruction', 'marker_tapped', 'slots', 'drawn', 'lesson_pulses'])
+                           'note_font_pt', 'commits', 'drag_instruction', 'marker_tapped', 'slots', 'drawn', 'lesson_pulses', 'ghost_demos'])
         for key in details:
             w, h, gap, overlap, row = details[key]
             released = details[key[:2] + ('active',)][-1]['elapsed']
             csv_rows.writerow([path.stem, w, h, *key, row['stage'], row['tick'], row['count'],
                                ' '.join(sorted(row['controls'])), round(gap, 3), overlap, round(1000*released),
                                row.get('pointSize', ''), row['commits'], row['verb'], row.get('panned', False),
-                               len(row['slots']), len(row['drawn']), row['pulses']])
+                               len(row['slots']), len(row['drawn']), row['pulses'], row['demos']])
     print(f"{path.stem}: {w}×{h}pt. INV-57 54/54 frames. Minimum gap "
           f"{min(detail[2] for detail in details.values()):.2f}pt. INV-59 18/18 entry releases. "
           f"Note sizes {fonts}pt. VoiceOver action and undo verified.")

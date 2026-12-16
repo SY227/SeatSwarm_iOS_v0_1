@@ -362,13 +362,13 @@
     ]
   },
   "initial": [
-    null,
+    4,
     null,
     1,
     null,
     3,
     7,
-    4,
+    null,
     5,
     2,
     0,
@@ -502,7 +502,17 @@
   "lanterns": {
     "gold": 80,
     "silver": 75,
-    "moves": 11
+    "moves": 11,
+    "bar": {
+      "bronze": "complete",
+      "gold": {
+        "ticks": 1272
+      },
+      "silver": {
+        "ticks": 2520
+      }
+    },
+    "source": "human-persona@8e41a48adf54f1c0aad734df864dd63d1e7404865979da39d2ffd0554d63c2cf"
   },
   "roles": [
     "Regular",

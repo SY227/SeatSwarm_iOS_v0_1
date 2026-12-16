@@ -16,9 +16,9 @@ extension DailyDeal {
             "company company openView company company company openView,quiet company",
             [(2, 5), (6, 7)]),
         DailyDeal(
-            .partners, .ferry, [4, 3, 11, 10, 2, 9, 8, 7],
+            .partners, .wedding, [2, 7, 6, 1, 9, 5, 4, 0],
             "company company company company company openView,parent openView,child company",
-            [(5, 1), (6, 0)]),
+            [(5, 7), (6, 3)]),
         DailyDeal(
             .breeze, .concert, [7, 1, 9, 0, 3, 6, 2, 8],
             "company company openView company company company company openView,sheltered",
@@ -56,9 +56,9 @@ extension DailyDeal {
             "company company company company company openView company openView",
             [(7, 6), (5, 1)]),
         DailyDeal(
-            .space, .ferry, [2, 1, 4, 11, 3, 6, 10, 7],
-            "company company company company company openView company openView,avoid(owl)",
-            [(7, 2), (5, 0)]),
+            .space, .wedding, [0, 1, 4, 2, 8, 6, 9, 3],
+            "company company openView,avoid(bunny) company company company openView company",
+            [(2, 0), (6, 1)]),
         DailyDeal(
             .quiet, .ferry, [7, 0, 8, 3, 6, 4, 1, 5],
             "company company openView company company company company openView,quiet",
@@ -76,9 +76,9 @@ extension DailyDeal {
             "company company company openView,window company company company openView,window",
             [(7, 2), (3, 4)]),
         DailyDeal(
-            .views, .ferry, [6, 10, 2, 7, 1, 11, 8, 0],
-            "openView company company company company company openView company",
-            [(0, 4), (6, 2)]),
+            .views, .wedding, [7, 8, 6, 9, 5, 1, 0, 3],
+            "company openView company openView company company company company",
+            [(1, 5), (3, 6)]),
         DailyDeal(
             .space, .ferry, [5, 6, 8, 11, 10, 3, 4, 7],
             "company openView,avoid(parrot) company company company company company openView",

@@ -27,6 +27,8 @@ def sources():
     assert 'SignCache()' in (GAME / "RiderSigns.swift").read_text()
     assert 'Viewport(' in (GAME / "RiderSigns.swift").read_text()
     assert 'GutterRect' in (ROOT / 'flow/MarkerLayout.swift').read_text()
+    assert 'PlayWindow.compact(' in (GAME / 'RiderSigns.swift').read_text()
+    assert 'seat.slot.' in world and 'for slot in bus.venueLayout.slots' in cabin
     for fragment in ("Art.planSize.height - CGFloat(seat.y)", ".adding(0, -112)", ".adding(0, -74)",
                      "pitch / 306", "max(56 / unit, pitch)", "dx <= width && dy <= height", "height: CGFloat = 236",
                      "height *= 0.963", "signs.draw(", "exterior: backdrop"):
@@ -103,20 +105,46 @@ def seat_boxes(points, pitch, plan):
     return seats
 
 
-def hit(centers, px, py, unit, pitch):
+def hit(centers, px, py, unit, pitch, props=()):
+    in_prop = any(p['x'] <= px <= p['x'] + p['width'] and
+                  p['y'] <= py <= p['y'] + p['height'] for p in props)
     best = math.inf
     candidate = None
     radius = max(56 / unit, pitch) / 2
     for i, (x, y) in enumerate(centers):
         dx, dy = abs(x - px), abs(y - py)
         d = dx * dx + dy * dy
+        if in_prop and max(dx, dy) > pitch / 2:
+            continue
         if d < best and max(dx, dy) <= radius:
             candidate, best = i, d
     return candidate
 
 
+def compact_tablet():
+    # A portrait Split View has no side columns. Verify the independent
+    # header strip and footer on every integral supported compact width.
+    count = 0
+    for width in range(320, 600):
+        for height in (430, 768, 1024):
+            play_width = math.ceil(width * .66)
+            play_y = 54 + 44 + 8
+            paper_width = min(150, (width - 18) / 2)
+            paper_height = min(240, math.floor(.34 * height))
+            bottom = height - paper_height - 5
+            assert bottom - 8 > play_y and .60 <= play_width / width <= .72
+            assert paper_width * 2 + 18 <= width and paper_width >= 100
+            for n in range(1, 9):
+                side = min(44, play_width // n)
+                assert 22 <= side <= 44 and side * n <= play_width
+                assert play_y - 8 - side >= 54
+                count += 1
+    print(f'INV-87 {count:,} compact tablet arrangements with independent top and bottom controls.')
+
+
 def measure():
-    total = correct = boxes = transforms = 0
+    compact_tablet()
+    total = correct = boxes = transforms = props_tested = 0
     smallest = math.inf
     worst = 1
     for path in ARCHIVE:
@@ -126,6 +154,17 @@ def measure():
         assert (plan["width"], plan["height"], pitch) == (W, H, 236)
         points = [(seat["x"], seat["y"]) for seat in data["graph"]["seats"]]
         boxes += len(seat_boxes(points, pitch, plan))
+        # Nominal 56 pt touch padding grows beyond the slot in Split View.
+        # Test it does not turn the center of the table or cab into a slot.
+        props = plan['tables'] + (plan['focus'][:1] if plan['travel'] else [])
+        for safe in (320, 375, 458, 512):
+            unit = math.ceil(safe * 0.66) / W
+            for prop in props:
+                x, y = prop['x'] + prop['width'] / 2, prop['y'] + prop['height'] / 2
+                assert hit(points, x, y, unit, pitch, props) is None, (path, safe, prop)
+                props_tested += 1
+            for i, (x, y) in enumerate(points):
+                assert hit(points, x, y, unit, pitch, props) == i, (path, safe, i)
         for device in DEVICES:
             width, height, unit = window(device)
             size = max(56, pitch * unit)
@@ -143,6 +182,9 @@ def measure():
                             assert (d + size / 2) * zoom <= frame / 2 + 1E-4
                         worst_edge = (max(0, d - travel) + size / 2) * zoom
                         assert worst_edge <= frame / 2 + 1E-4, (path, point, device, zoom)
+            for prop in plan['tables'] + (plan['focus'][:1] if plan['travel'] else []):
+                x, y = prop['x'] + prop['width'] / 2, prop['y'] + prop['height'] / 2
+                assert hit(points, x, y, unit, pitch) is None, (path, device, prop)
             if device != "SE":
                 continue
             for walkway in plan["aisle"] + plan["doors"]:
@@ -164,6 +206,7 @@ def measure():
             worst = min(worst, passed / 10_000)
             assert passed >= 9950, (path.name, passed)
     print(f"SE painted-pad hit model {correct:,}/{total:,}, worst stage {worst:.2%}.")
+    print(f"INV-81 {props_tested} compact prop centers excluded from extra touch padding.")
     print(f"INV-50 {boxes} seat and rider boxes, clear paths. Smallest target {smallest:.2f} pt.")
     print(f"INV-57 {len(DEVICES)} profiles, {transforms} camera transforms. Minimum gutter 8 pt.")
     print("INV-67 aperture widths", {name: round(100 * window(name)[0] /
