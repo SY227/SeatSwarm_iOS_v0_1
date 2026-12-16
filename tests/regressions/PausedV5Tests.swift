@@ -8,7 +8,8 @@ final class PausedV5Tests: XCTestCase {
     /// Freeze the v0.5 wire format without requiring an installed older app.
     /// Decode with the ordinary envelope checksum and resume again in Build 6.
     func testINV99PhysicalSeatAndSecondResume() throws {
-        let old = try StageCatalog.archiveV5(at: StageFixtures.root.appendingPathComponent("content/routes-v05.json"))
+        let old = try StageCatalog.archiveV5(
+            at: StageFixtures.root.appendingPathComponent("content/routes-v05.json"))
         let stages = try StageCatalog.load()
         for stage in stages {
             let (prior, mask) = try XCTUnwrap(old[stage.id])
@@ -53,5 +54,47 @@ final class PausedV5Tests: XCTestCase {
             let again = try RideSnapshot.decode(bytes).restore(stage: stage, prior: prior, oldMask: mask)
             XCTAssertEqual(again.room.hash, live.hash)
         }
+    }
+
+    func testINV99UndoOldSwapAfterCheckpointReload() throws {
+        let file = StageFixtures.root.appendingPathComponent("content/routes-v05.json")
+        let (prior, mask) = try XCTUnwrap(StageCatalog.archiveV5(at: file)[24])
+        let live = try XCTUnwrap(StageCatalog.load().first { $0.id == prior.id })
+        var donor = State(stage: prior, commitGuard: false)
+        donor.archived = ReplayRules(guarded: false, mask: mask)
+        let from = try XCTUnwrap(donor.seating.seat(of: .cat))
+        let to = try XCTUnwrap(prior.graph.ids.last { $0 != from && !mask.contains($0.raw) })
+        let input = Command(tick: 3, event: .drop(.cat, to))
+        donor.waitTicks(2)
+        donor.advance([input.event])
+        donor.waitTicks(donor.tuning.animTicks)
+        XCTAssertEqual(donor.metrics.committed, 1)
+        let current = Replay(
+            stage: prior, seed: donor.seed, tuning: donor.tuning, commitGuard: false,
+            inputs: [input], ticks: donor.tick)
+        var raw = try StageFixtures.object(JSONEncoder().encode(current))
+        raw.removeValue(forKey: "advisory")
+        let trace = try JSONDecoder().decode(Replay.self, from: StageFixtures.bytes(raw))
+        let bytes = try RideSnapshot.capture(donor, trace: trace, pending: [.drop(.cat, from)])
+        let first = try RideSnapshot.decode(bytes).restore(stage: live, prior: prior, oldMask: mask)
+        XCTAssertEqual(first.history.depth, 1)
+        let mapped = try XCTUnwrap(live.graph.ids.first {
+            live.graph[$0].x == prior.graph[from].x && live.graph[$0].y == prior.graph[from].y
+        })
+        XCTAssertEqual(first.pending, [.drop(.cat, mapped)])
+        let second = Replay(
+            stage: live, seed: donor.seed, tuning: donor.tuning, commitGuard: false,
+            inputs: [input], ticks: donor.tick, handoffTick: first.room.handoffTick)
+        let saved = try RideSnapshot.capture(first.room, trace: second)
+        let resumed = try RideSnapshot.decode(saved).restore(stage: live, prior: prior, oldMask: mask)
+        var history = resumed.history
+        var log = resumed.commands
+        let (restored, _) = try XCTUnwrap(history.rewind(commands: &log))
+        XCTAssertTrue(log.isEmpty)
+        XCTAssertEqual(restored.handoffTick, 2)
+        XCTAssertNil(restored.archived)
+        XCTAssertEqual(restored.seating.seat(of: .cat), mapped)
+        XCTAssertEqual(restored.graph.count, live.graph.count)
+        XCTAssertEqual(restored.metrics.committed, 0)
     }
 }

@@ -59,7 +59,10 @@ public struct State {
         // weather can change its meaning. New input sees the new board.
         let changeDue = cursor < stage.events.count && stage.events[cursor].at == tick
         let exteriorDue = phase + 1 < stage.timeline.count && tick == stage.timeline[phase + 1].at
-        if stage.id != 0 && archived == nil && (changeDue || exteriorDue) {
+        // Classic rides also need a stable board for arrivals, since
+        // a pending release may be aimed at the nearest empty slot.
+        let returning = changeDue && [Change.dogOn, .skunkOn].contains(stage.events[cursor].change)
+        if archived == nil && (returning || (stage.id != 0 && (changeDue || exteriorDue))) {
             settleReleases()
         }
         if exteriorDue {

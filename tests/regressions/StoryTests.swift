@@ -45,7 +45,8 @@ final class StoryTests: XCTestCase {
                     let read = RuleReadout(live, selected: visit.rider)
                     XCTAssertTrue(read.lines.contains { !$0.need && $0.glyph == RuleGlyph(visit.wish) })
                     XCTAssertNotNil(live.seating.seat(of: visit.rider))
-                    XCTAssertTrue(RuleReadout(live).lines.contains { !$0.need && $0.glyph == RuleGlyph(visit.wish) })
+                    XCTAssertTrue(
+                        RuleReadout(live).lines.contains { !$0.need && $0.glyph == RuleGlyph(visit.wish) })
                 }
                 if live.tick >= visit.returnTick && live.happy { certified = true }
             }

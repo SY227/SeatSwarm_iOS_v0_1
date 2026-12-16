@@ -43,7 +43,7 @@ extension LanternPersonaTests {
                 let pct = run.happy * 100
                 let direct = pct >= run.elapsed * target.gold && run.moves <= target.moves + 2
                 a[direct ? 3 : (pct >= run.elapsed * target.silver ? 2 : 1)] += 1
-                let moves = LanternBar.byMoves(swaps: run.moves, target: target)
+                let moves = run.moves <= target.moves + 2 ? 3 : 2
                 b[run.firstHappy == nil ? 1 : moves] += 1
                 c[bar.award(firstHappy: run.firstHappy)] += 1
             }

@@ -113,23 +113,14 @@ public struct Journey {
         }
         let best = lanterns(for: id)
         let target = stage.lanterns
-        // Relax changes wall-clock speed only. Both operands are simulation ticks.
-        if happy * 100 >= elapsed * target.gold && swaps <= target.moves + 2 {
+        // A first-solve observation is authoritative. Build 5 result logs
+        // contain only the older elapsed, happy and move totals.
+        if let first = firstHappyTick, let bar = target.bar {
+            lastAward = bar.award(firstHappy: first)
+        } else if happy * 100 >= elapsed * target.gold && swaps <= target.moves + 2 {
             lastAward = 3
         } else {
             lastAward = happy * 100 >= elapsed * target.silver ? 2 : 1
-        }
-        // The percentage score above handles old .finish records that predate
-        // first-happy telemetry. New runs also record the first solved board.
-        if let first = firstHappyTick, let bar = target.bar {
-            #if SW_G_A
-                // The native room duration is extended in StageDefinition.
-                lastAward = max(1, lastAward)
-            #elseif SW_G_B
-                lastAward = LanternBar.byMoves(swaps: swaps, target: target)
-            #else
-                lastAward = bar.award(firstHappy: first)
-            #endif
         }
         firstHappyTick = nil
         awards?[id] = max(best, lastAward)

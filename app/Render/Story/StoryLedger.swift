@@ -6,15 +6,6 @@ import UIKit
 /// presentation can be skipped. Replaying a postcard has no write path.
 @MainActor
 enum StoryLedger {
-    enum Delivery { case card, vignette, diorama }
-    #if SW_J_A
-        static let delivery = Delivery.card
-    #elseif SW_J_C
-        static let delivery = Delivery.diorama
-    #else
-        static let delivery = Delivery.vignette
-    #endif
-
     private static let key = "seatSwarm.stories.v1"
     static private(set) var book: StoryBook = {
         guard let bytes = UserDefaults.standard.data(forKey: key),
@@ -46,8 +37,7 @@ enum StoryLedger {
     }
 
     static func speakers(for beats: [ArcBeat]) -> [Species] {
-        guard delivery == .vignette else { return [] }
-        return beats.flatMap { $0.riders }
+        beats.flatMap { $0.riders }
     }
 
     static func summary(in venue: Venue, lanterns: Int) -> String {

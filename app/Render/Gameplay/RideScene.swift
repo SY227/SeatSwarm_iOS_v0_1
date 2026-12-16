@@ -40,7 +40,7 @@ final class RideScene: SKScene {
     private var previewDrag = false
 
     // Only the isolated simulator tour drives this gesture. Production moves
-    // still pass through the input queue, guard, animations and scoring.
+    // still pass through the input queue, animations and scoring.
     func previewSwap() {
         guard isolated, bus.stage.isTutorial, let start = bus.seating.seat(of: .duckling),
             let end = bus.seating.seat(of: .owl)
@@ -321,7 +321,9 @@ final class RideScene: SKScene {
             }
         }
         guard !lesson.pending.isEmpty, finger == nil, hand == nil, bus.swaps.isEmpty else { return }
-        for item in lesson.demonstrations(idle: bus.tick - lastInteraction) {
+        let idle = bus.tick - lastInteraction
+        let elapsed = preferences.relax ? idle * 10 / 7 : idle
+        for item in lesson.demonstrations(idle: elapsed) {
             guard let from = bus.seating.seat(of: item.rider) else { continue }
             let to = item.example(in: bus) ?? from
             cabin.teachDrag(item.rider, from: from, to: to, still: reduced || to == from)
@@ -340,6 +342,7 @@ final class RideScene: SKScene {
     #if DEBUG || targetEnvironment(simulator)
         private var measuringLandings = false
         private var schedMicros: [Double] = []
+        private var stampMillis: [Double] = []
         private var observedLosses = 0
         private var observedCascades = 0
 
@@ -374,6 +377,7 @@ final class RideScene: SKScene {
             guard let (actor, origin, dest) = worst, affected >= 2 else { return "FAIL no chain pair" }
             let count = bus.metrics.committed
             schedMicros.removeAll(keepingCapacity: true)
+            stampMillis.removeAll(keepingCapacity: true)
             observedLosses = 0
             observedCascades = 0
             measuringLandings = true
@@ -388,23 +392,12 @@ final class RideScene: SKScene {
             guard bus.happy, bus.metrics.committed - count == 2,
                 schedMicros.count == 2, observedLosses == 1, observedCascades == (BuildOptions.chains ? 1 : 0)
             else { return "FAIL effect dispatch" }
-            #if SW_F_A
-                let feedback = "A"
-            #elseif SW_F_C
-                let feedback = "C"
-            #else
-                let feedback = "B"
-            #endif
-            #if SW_K_A
-                let chain = "A"
-            #elseif SW_K_C
-                let chain = "C"
-            #else
-                let chain = "B"
-            #endif
+            guard stampMillis.count == 2 else { return "FAIL stamp dispatch" }
+            let delays = stampMillis.map { String(format: "%.2f", $0) }.joined(separator: ",")
+            guard stampMillis.allSatisfy({ $0 <= 100 }) else { return "FAIL stampDispatchMS=\(delays)" }
             let times = schedMicros.map { String(format: "%.2f", $0) }.joined(separator: ",")
             return
-                "PASS S-F=\(feedback) S-K=\(chain) commits=2 worse=\(observedLosses) chains=\(observedCascades) size=\(affected) dispatchCPUus=\(times)"
+                "PASS S-F=B S-K=B commits=2 worse=\(observedLosses) chains=\(observedCascades) size=\(affected) dispatchCPUus=\(times) stampDispatchMS=\(delays)"
         }
     #endif
 
@@ -422,31 +415,19 @@ final class RideScene: SKScene {
         #endif
         cabin.commit(effect.move, tick: bus.tick, reduced: reduced)
         if let rider = effect.concern {
-            #if SW_F_A
-                // Count-only comparison, no additional negative cue.
-            #else
-                chosen = rider
-                noteConcern = rider
-                #if !SW_F_C
-                    cabin.grumble(rider)
-                    sound.cue("hmm")
-                    cabin.signs.accent(rider, worse: true, delay: 0, duration: 0.12, reduced: reduced)
-                #endif
-            #endif
+            chosen = rider
+            noteConcern = rider
+            cabin.grumble(rider)
+            sound.cue("hmm")
+            cabin.signs.accent(rider, worse: true, delay: 0, duration: 0.12, reduced: reduced)
         }
         if !effect.chain.isEmpty {
             for (n, rider) in effect.chain.enumerated() {
                 cabin.signs.accent(
                     rider, worse: false, delay: Double(n) * 0.09, duration: 0.09, reduced: reduced)
             }
-            #if SW_K_C
-                cabin.wave(effect.chain)
-            #else
-                sound.chain(effect.chain.count)
-                #if !SW_K_A
-                    if effect.sweep && !reduced { cabin.sweep(effect.chain, bus) }
-                #endif
-            #endif
+            sound.chain(effect.chain.count)
+            if effect.sweep && !reduced { cabin.sweep(effect.chain, bus) }
             if !isolated && playback == nil { onChain?(effect.chain.count) }
         }
     }
@@ -464,11 +445,16 @@ final class RideScene: SKScene {
             lastInteraction = bus.tick
         }
         let oldHappy = bus.happy
-        let prior = bus.swaps.isEmpty ? nil : bus
+        // Pending drops can settle immediately on the final tick.
+        let prior = bus.swaps.isEmpty && bus.tick + 1 < bus.stage.duration ? nil : bus
         let expired = bus.metrics.expired
         let cancelled = bus.metrics.cancelled
         let beforeUndo = bus.metrics.undos
         session.dispatch(pending)
+        #if DEBUG || targetEnvironment(simulator)
+            let probe = measuringLandings && !bus.lastCommits.isEmpty
+            let committedAt = probe ? ProcessInfo.processInfo.systemUptime : 0
+        #endif
         pending.removeAll(keepingCapacity: true)
         sound.observe(bus)
         if bus.metrics.expired > expired || (bus.disruption && bus.metrics.cancelled > cancelled) {
@@ -498,6 +484,13 @@ final class RideScene: SKScene {
                     sound.signsSatisfied(1)
                 }
             }
+            #if DEBUG || targetEnvironment(simulator)
+                // Dispatch latency includes rider-call setup, rendering cue
+                // setup and the chord request. It excludes hardware output.
+                if probe {
+                    stampMillis.append((ProcessInfo.processInfo.systemUptime - committedAt) * 1000)
+                }
+            #endif
             os_signpost(.end, log: Art.trace, name: "Landing effects")
             if preferences.haptics && Ride.haptics && playback == nil {
                 onLand.impactOccurred(intensity: 0.67)
@@ -625,7 +618,11 @@ final class RideScene: SKScene {
                 pending.append(.confirm(who))
             } else if let target {
                 let quick = bus.tick + 1 - swap.released <= bus.tuning.confirmTicks
-                pending.append(quick ? .retarget(who, target) : .drop(who, target))
+                // The retarget fast path only accepts an uncontested
+                // destination. Otherwise use the normal drop buffer.
+                let busy = bus.swaps.contains { $0.move.from == target || $0.move.to == target }
+                let redirect = quick && !busy && pending.isEmpty
+                pending.append(redirect ? .retarget(who, target) : .drop(who, target))
             }
             chosen = nil
             return

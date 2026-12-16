@@ -1,4 +1,4 @@
-# Build 5 · Human and device checks
+# Build 6 · Human and device checks
 
 **Blank worksheet.** Use a fresh save on a separate test installation. Record device, OS, build, date and the recording name for each session. Keep raw comments with the measurements. A successful simulator test does not close these checks.
 
@@ -32,6 +32,22 @@ At least four must name a rule within 30 seconds, four must make a correct swap 
 - [ ] Test the silent switch and music balance at 50%. Listen for each stamp and one swell when everyone settles.
 - [ ] During a drag, interrupt with a call or Siri and then lock and unlock. Check pause, return, input and audio. Verify no confirmed move is lost or repeated.
 - [ ] Repeat in Low Power Mode, connecting and disconnecting AirPods and switching haptics off and on.
+
+The full session needs zero reports of “it would not let me seat them.” For each person record the time to make everyone happy on stops 2, 3 and 4. Compare these with the 5–8 second decision model and the 20% wrong-target assumption. Recalibrate from the observations if needed. Check full, two-thirds and one-third landscape iPad layouts, including markers at both zoom levels. On the first two stops, VoiceOver should never describe a reserved cushion. Try both restart actions, then return from a crossing with Back.
+
+## H5 · Voluntary return and story
+
+Observe 20 minutes of free play without suggesting the next step. Record a verbatim impression before asking for a rating.
+
+| Player | Stop 2 / 3 / 4 all happy, s | Swap feel / 5 | Voluntary Next taps | Recalled Bunny and Cat | Mentioned chain or completion | Pressure, blocked seat or guilt |
+| --- | --- | --- | --- | --- | --- | --- |
+| A | | | | | | |
+| B | | | | | | |
+| C | | | | | | |
+| D | | | | | | |
+| E | | | | | | |
+
+At least four players should rate swaps 4/5 or better. At least three should choose Next twice, three should recall the couple’s story and three should mention a chain or completion without prompting. No one should report pressure or guilt.
 
 Keep the trace, screenshots and quotes with any defect. Add a regression case and repeat the affected check before external TestFlight.
 

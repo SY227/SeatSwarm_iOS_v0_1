@@ -301,11 +301,7 @@ public struct StageDefinition: Decodable {
             throw StageError.missingLead
         }
         id = f.id; venue = f.venue; title = f.title; storyBeat = f.storyBeat
-        #if SW_G_A
-            duration = min(f.duration * 3 / 2, 310 * Ride.hz)
-        #else
-            duration = f.duration
-        #endif
+        duration = f.duration
         target = f.target
         graph = f.graph; initial = f.initial; events = f.events; timeline = f.timeline; twists = f.twists;
         cast = f.cast; profiles = parsed

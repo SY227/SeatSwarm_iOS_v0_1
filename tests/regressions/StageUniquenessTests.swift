@@ -123,40 +123,29 @@ final class DailySeatTests: XCTestCase {
     }
 
     func testINV86FamiliesAndLessons() throws {
-        for model in DailySeat.Model.allCases {
-            let generator = try DailySeat(model: model)
-            var families = Set<DailyFamily>()
-            var pars = Set<Int>()
-            for day in 0..<30 {
-                let puzzle = try generator.generate(date: day)
-                let room = State(stage: puzzle.stage)
-                families.insert(puzzle.family)
-                pars.insert(puzzle.solution.count)
-                XCTAssertEqual(puzzle.stage.storyBeat, puzzle.family.clue)
-                XCTAssertEqual(puzzle.family, generator.family(date: day))
-                let seekers = room.stage.cast.filter {
-                    room.rules($0).contains { rule in
-                        switch rule.preference {
-                        case .openView, .scenery: return true
-                        default: return false
-                        }
-                    }
-                }
-                XCTAssertEqual(seekers.count, 2)
-                let focus = seekers.flatMap { room.rules($0) }.map(\.preference)
-                XCTAssertTrue(focus.contains(where: puzzle.family.teaches))
-                let novel = focus.filter {
-                    switch $0 {
-                    case .openView, .scenery: return false
-                    default: return true
-                    }
-                }
-                XCTAssertTrue(novel.allSatisfy(puzzle.family.teaches))
+        let generator = try DailySeat()
+        var families = Set<DailyFamily>()
+        var pars = Set<Int>()
+        for day in 0..<30 {
+            let puzzle = try generator.generate(date: day)
+            let room = State(stage: puzzle.stage)
+            families.insert(puzzle.family)
+            pars.insert(puzzle.solution.count)
+            XCTAssertEqual(puzzle.stage.storyBeat, puzzle.family.clue)
+            XCTAssertEqual(puzzle.family, DailySeat.family(date: day))
+            let seekers = room.stage.cast.filter {
+                room.rules($0).contains { $0.preference == .openView }
             }
-            XCTAssertEqual(families.count, model == .four ? 4 : 6)
-            XCTAssertEqual(pars, Set(6...12))
-            print("S-H \(model) solved 30/30 opening dates, \(families.count) families.")
+            XCTAssertEqual(seekers.count, 2)
+            let focus = seekers.flatMap { room.rules($0) }.map(\.preference)
+            XCTAssertTrue(focus.contains(where: puzzle.family.teaches))
+            let novel = focus.filter { $0 != .openView }
+            XCTAssertEqual(novel.isEmpty, puzzle.family == .views)
+            XCTAssertTrue(novel.allSatisfy(puzzle.family.teaches))
         }
+        XCTAssertEqual(families.count, 4)
+        XCTAssertEqual(pars, Set(6...12))
+        print("S-H four solved 30/30 opening dates, \(families.count) families.")
     }
 
     func testDailyValidity() throws {
@@ -182,7 +171,7 @@ final class DailySeatTests: XCTestCase {
             if date >= 364 { XCTAssertLessThanOrEqual(counts.values.max() ?? 0, 127) }
             if date >= 4 { XCTAssertGreaterThanOrEqual(Set(families.suffix(5)).count, 3) }
             XCTAssertFalse(stage.events.contains { $0.change.isTransit })
-            XCTAssertEqual(family, generator.family(date: date))
+            XCTAssertEqual(family, DailySeat.family(date: date))
             XCTAssertTrue(stage.profiles.flatMap { $0 }.contains { family.teaches($0.preference) })
             XCTAssertLessThanOrEqual(stage.storyBeat.split(separator: " ").count, 8)
             pars.insert(stage.lanterns.moves)

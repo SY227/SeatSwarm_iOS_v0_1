@@ -3,7 +3,6 @@
 
     extension RideController {
         /// Exercise the same constructor, bundled templates and solver as the archive.
-        /// No flags are injected here. The target chooses its own compiled model.
         func qaDailyVariant() -> String {
             do {
                 let calendar = try DailySeat()
@@ -25,7 +24,7 @@
                 let counts = groups.keys.sorted { $0.rawValue < $1.rawValue }.map { family in
                     family.rawValue + "=" + String(groups[family, default: 0])
                 }
-                return "S-H \(DailySeat.defaultModel) 30/30 dates · \(groups.count) families · 7 pars · "
+                return "S-H four 30/30 dates · \(groups.count) families · 7 pars · "
                     + counts.joined(separator: " ")
             } catch {
                 preconditionFailure("S-H failed to produce a legal daily puzzle: \(error)")

@@ -45,6 +45,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         run: |
           make evidence
+          python3 ci/study_evidence.py
           test -s docs/Verification-v0.6.md
           shasum -a 256 --quiet -c SHA256SUMS
       - run: make verify
@@ -177,41 +178,6 @@ jobs:
           name: branch-${{ matrix.variant }}
           path: .ios-build/comparison-*/
           include-hidden-files: true
-          if-no-files-found: warn
-
-  calibrate:
-    name: Calibrate ${{ matrix.task }}
-    if: contains(github.event.head_commit.message, '[record]')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 35
-    strategy:
-      fail-fast: false
-      matrix:
-        task: [route, bars, survey]
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - run: bash ci/swift-linux.sh
-      - name: Check candidate content
-        run: |
-          if [[ "${{ matrix.task }}" == route ]]; then
-            swift run -c release SeatReplay --record-stages all
-            swift run -c release SeatCampaign --record
-            swift run -c release SeatReplay --check
-          elif [[ "${{ matrix.task }}" == bars ]]; then
-            PERSONA_SEEDS=200 GENERATE_BARS=1 swift test -c release --filter LanternPersonaTests
-          else
-            SW1_ALL=1 DAILY_DAYS=3650 READOUT_SAMPLES=100000 swift test -c release --filter 'EverySeatTests|DailySeatTests|ReadingPreviewTests|NoviceTests|Story|Arc|Surprise'
-          fi
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: build6-${{ matrix.task }}
-          path: |
-            replays/golden/
-            swarm/reports/lantern-samples.csv
-            replays/seeds/*.json
           if-no-files-found: warn
 
   nightly:

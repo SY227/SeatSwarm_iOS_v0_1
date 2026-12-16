@@ -98,7 +98,9 @@ do {
             {
                 if run.handoffTick != nil {
                     let file = URL(fileURLWithPath: "content/routes-v05.json")
-                    guard let legacy = try StageCatalog.archiveV5(at: file)[id] else { throw Validation.input }
+                    guard let legacy = try StageCatalog.archiveV5(at: file)[id] else {
+                        throw Validation.input
+                    }
                     try trace(run, "local", stage: stage, oldMask: legacy.mask, prior: legacy.stage)
                 } else {
                     try trace(run, "local", stage: stage)

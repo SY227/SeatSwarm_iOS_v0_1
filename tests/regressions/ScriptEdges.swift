@@ -30,6 +30,23 @@ final class ScriptEdgeTests: XCTestCase {
         }
     }
 
+    func testArrivalWaitsForDropIntoNearestEmptySeat() throws {
+        let board = try XCTUnwrap(Ride.events.first { $0.change == .dogOn })
+        for flag in flags {
+            var ride = State(commitGuard: flag)
+            ride.waitTicks(board.at - 2)
+            let target = try XCTUnwrap(ride.seating.firstFreeFromDoor())
+            let origin = try XCTUnwrap(ride.seating.seat(of: .cat))
+            ride.advance([.drop(.cat, target)])
+            XCTAssertFalse(ride.swaps.isEmpty)
+            ride.advance()
+            XCTAssertEqual(ride.seating.seat(of: .cat), target)
+            XCTAssertEqual(ride.seating.seat(of: .dog), origin)
+            XCTAssertEqual(ride.metrics.committed, 1)
+            XCTAssertTrue(ride.violations().isEmpty)
+        }
+    }
+
     func testDepartureWinsAgainstCommitOnSameTick() throws {
         let off = try XCTUnwrap(Ride.events.first { $0.change == .skunkOff })
         var bus = State(commitGuard: false)

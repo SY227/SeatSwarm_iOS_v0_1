@@ -3,6 +3,7 @@ extension Replay {
     /// state then crosses into the current graph at the checkpoint boundary.
     public func reconstructed(
         stage: StageDefinition, prior: StageDefinition? = nil, oldMask: [Int] = [],
+        observeTransferred: Bool = false,
         before: (State, [InputEvent]) -> Void = { _, _ in },
         observe: (State) -> Void
     ) throws -> State {
@@ -35,10 +36,17 @@ extension Replay {
                 events.append(event)
                 index += 1
             }
-            if !events.isEmpty && room.archived == nil { before(room, events) }
+            if !events.isEmpty { before(room, events) }
             room.advance(events)
-            if room.tick == handoffTick { room = try room.transferred(to: stage) }
-            observe(room)
+            if room.tick == handoffTick {
+                // Rules and Undo observe the last recorded tick as it played.
+                // Hash verification sees the saved state after migration.
+                if !observeTransferred { observe(room) }
+                room = try room.transferred(to: stage)
+                if observeTransferred { observe(room) }
+            } else {
+                observe(room)
+            }
         }
         return room
     }
@@ -90,7 +98,8 @@ extension State {
             guard let target = map[pending.move.to],
                 let move = Move(pending.move.mover, to: target, in: result.seating)
             else { throw Validation.input }
-            return Swap(move: move, released: pending.released, confirmed: pending.confirmed, phase: pending.phase)
+            return Swap(
+                move: move, released: pending.released, confirmed: pending.confirmed, phase: pending.phase)
         }
         result.intents = try intents.map { intent in
             guard let target = map[intent.to] else { throw Validation.input }

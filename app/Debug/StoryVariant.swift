@@ -22,17 +22,13 @@
             guard !earned.isEmpty, book.collect(world).isEmpty else { return "FAIL stamp repeat" }
             let page = Postcard(
                 size: game.size, page: .transition(17), next: .theater, reduced: false, still: true)
-            let layers = page.qaStoryLayers(book)
+            let seals = page.qaStorySeals(book)
             let speakers = StoryLedger.speakers(for: earned)
             if !speakers.isEmpty { game.vignette(speakers) }
             let elapsed = (ProcessInfo.processInfo.systemUptime - start) * 1000
-            let diorama = StoryLedger.delivery == .diorama
-            let vignette = StoryLedger.delivery == .vignette
-            guard layers.seals == earned.count, layers.guests == (diorama ? earned.count : 0),
-                speakers.isEmpty != vignette, StoryLedger.book.stamps == before
+            guard seals == earned.count, !speakers.isEmpty, StoryLedger.book.stamps == before
             else { return "FAIL native stamp delivery" }
-            return "story \(StoryLedger.delivery) seals=\(layers.seals) map=\(layers.guests) "
-                + "speakers=\(speakers.count) setupMS=\(elapsed)"
+            return "story vignette seals=\(seals) speakers=\(speakers.count) setupMS=\(elapsed)"
         }
     }
 #endif

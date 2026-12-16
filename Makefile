@@ -39,6 +39,7 @@ build:
 	python3 tools/mutate.py --preflight
 	python3 ci/frames.py --self-test
 	python3 ci/islands.py --self-test
+	python3 ci/device_trace.py --self-test
 	python3 tests/regressions/test_calm.py
 	python3 ci/diorama.py
 	python3 tools/check_curve.py
@@ -127,7 +128,7 @@ store-captures:
 
 .PHONY: evidence performance stress
 evidence:
-	python3 ci/evidence.py --lint
+	python3 ci/evidence.py
 
 performance:
 	bash ci/performance.sh
@@ -144,3 +145,17 @@ novice:
 .PHONY: static-room
 static-room:
 	swift run -c release SeatSwarm --seed 227 --stages 2 --sessions 500 --strict --report .build/static-room.md
+
+
+.PHONY: drops all-drops personas trace
+drops:
+	swift test -c release --filter EverySeatTests
+
+all-drops:
+	SW1_ALL=1 swift test -c release --filter EverySeatTests
+
+personas:
+	PERSONA_SEEDS=200 swift test -c release --filter LanternPersonaTests
+
+trace:
+	python3 ci/device_trace.py --device "$(DEVICE)" --frames "$(FRAMES)" --signposts "$(SIGNPOSTS)" --out hitches.csv

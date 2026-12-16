@@ -80,7 +80,9 @@ public struct Replay: Codable {
             case .drop(_, let seat), .retarget(_, let seat):
                 if let handoffTick, command.tick <= handoffTick {
                     guard (0..<16).contains(seat.raw) else { throw Validation.input }
-                } else if !route.graph.contains(seat) { throw Validation.input }
+                } else if !route.graph.contains(seat) {
+                    throw Validation.input
+                }
             default: break
             }
         }
@@ -91,9 +93,9 @@ public struct Replay: Codable {
         if handoffTick != nil, let stage {
             var values = [UInt64]()
             do {
-                _ = try reconstructed(stage: stage, prior: prior, oldMask: oldMask) {
-                    values.append($0.hash)
-                }
+                _ = try reconstructed(
+                    stage: stage, prior: prior, oldMask: oldMask, observeTransferred: true
+                ) { values.append($0.hash) }
             } catch { return [] }
             return values
         }

@@ -35,11 +35,6 @@ final class RiderMarkers {
 
     func remove() {
         cabin?.signs.markerUpdate = nil
-        // BEGIN S-I ALTERNATIVES
-        #if SW_I_B
-            canvas?.viewWithTag(6365087)?.removeFromSuperview()
-        #endif
-        // END S-I ALTERNATIVES
         for button in buttons { button.removeFromSuperview() }
         cabin = nil
         canvas = nil
@@ -64,30 +59,6 @@ final class RiderMarkers {
             button.direction = marker.direction
             button.isHidden = false
         }
-        // BEGIN S-I ALTERNATIVES
-        #if SW_I_B
-            canvas?.viewWithTag(6365087)?.removeFromSuperview()
-            if markers.count > 1 && (markers.first?.gutter.box.y ?? 0) < 0, let canvas {
-                let folded = visible
-                for member in folded { member.isHidden = true }
-                let button = UIButton(type: .system)
-                button.tag = 6365087
-                button.setImage(UIImage(systemName: "person.3.fill"), for: .normal)
-                button.frame = CGRect(x: play.midX - 22, y: play.minY - 52, width: 44, height: 44)
-                button.accessibilityLabel = "Show unhappy riders"
-                button.addAction(
-                    UIAction { [weak button] _ in
-                        button?.removeFromSuperview()
-                        for member in folded { member.isHidden = false }
-                    }, for: .touchUpInside)
-                canvas.addSubview(button)
-            }
-        #elseif SW_I_C
-            if let first = markers.first, first.gutter.box.y < 0, let cabin, cabin.zoom > 1 {
-                cabin.pinch(scale: 1 / cabin.zoom, at: CGPoint(x: play.midX, y: play.midY), began: true)
-            }
-        #endif
-        // END S-I ALTERNATIVES
         canvas?.accessibilityElements = nil
     }
 }
@@ -167,33 +138,15 @@ private final class RiderMarkerControl: UIControl {
             let initial = cabin.zoom
             cabin.signs.markerUpdate?(port.markers(for: targets, lane: 0), plan.frame, true)
             let count = rail.visible.count
-            // BEGIN S-I ALTERNATIVES
-            #if SW_I_B
-                guard let bundle = host.viewWithTag(6365087) as? UIButton else {
-                    preconditionFailure("S-I missing folded control")
-                }
-                precondition(count == 0 && !bundle.isHidden)
-                bundle.sendActions(for: .touchUpInside)
-                precondition(rail.visible.count == targets.count && cabin.zoom == initial)
-                return "PASS S-I=B \(count) direct markers, \(rail.visible.count) after expansion, extra tap"
-            #elseif SW_I_C
-                precondition(cabin.zoom < initial)
-                return
-                    "PASS S-I=C \(count) markers, camera moved from \(initial) to \(cabin.zoom) without input"
-            #else
-                // END S-I ALTERNATIVES
-                precondition(count == targets.count && cabin.zoom == initial)
-                for button in rail.visible {
-                    let box = button.frame
-                    precondition(min(box.width, box.height) >= 22 && safe.contains(box))
-                    precondition(box.maxY <= plan.frame.minY - 8 && box.minY >= plan.top.maxY)
-                    precondition(
-                        rail.visible.allSatisfy { $0 === button || box.intersection($0.frame).isEmpty })
-                }
-                return "PASS S-I=A \(count) direct top markers, zero overlap, zoom preserved"
-            // BEGIN S-I ALTERNATIVES
-            #endif
-            // END S-I ALTERNATIVES
+            precondition(count == targets.count && cabin.zoom == initial)
+            for button in rail.visible {
+                let box = button.frame
+                precondition(min(box.width, box.height) >= 22 && safe.contains(box))
+                precondition(box.maxY <= plan.frame.minY - 8 && box.minY >= plan.top.maxY)
+                precondition(
+                    rail.visible.allSatisfy { $0 === button || box.intersection($0.frame).isEmpty })
+            }
+            return "PASS S-I=A \(count) direct top markers, zero overlap, zoom preserved"
         }
     }
 #endif

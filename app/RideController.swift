@@ -690,7 +690,8 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             }
             let time = ProcessInfo.processInfo.systemUptime - start
             guard time <= 3, !game.entryHeld, !paused, !showingResult, game.bus.stage.id == stages[1].id,
-                !catalogue.isPaused else { throw Failure.next }
+                !catalogue.isPaused
+            else { throw Failure.next }
             for stage in stages[1..<8] {
                 guard journey.send(.finish(happyTicks: stage.duration, elapsed: stage.duration, swaps: 2))
                 else { throw Failure.back }
@@ -700,9 +701,11 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             guard let back = crossingBack else { throw Failure.back }
             back.sendActions(for: .touchUpInside)
             guard journey.screen == .map, journey.totalLanterns == count else { throw Failure.back }
-            let result = "Restart keep and confirm passed. Crossing Back preserved \(count) lanterns. Next stop \(time)s."
+            let result =
+                "Restart keep and confirm passed. Crossing Back preserved \(count) lanterns. Next stop \(time)s."
             let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            try result.write(to: documents.appendingPathComponent("Navigation.txt"), atomically: true, encoding: .utf8)
+            try result.write(
+                to: documents.appendingPathComponent("Navigation.txt"), atomically: true, encoding: .utf8)
         }
     }
 #endif

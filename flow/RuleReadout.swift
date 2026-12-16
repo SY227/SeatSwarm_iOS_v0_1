@@ -263,9 +263,10 @@ public struct RuleReadout: Equatable {
                     let glyph = RuleGlyph(optional)
                     if room.metrics.committed > 0 {
                         let met = room.satisfied(optional, for: who)
-                        note.append(RuleLine(
-                            text: glyph.phrase(in: stage.venue) + " (postcard)", glyph: glyph,
-                            need: false, status: met ? .satisfied : .violated, preview: false))
+                        note.append(
+                            RuleLine(
+                                text: glyph.phrase(in: stage.venue) + " (postcard)", glyph: glyph,
+                                need: false, status: met ? .satisfied : .violated, preview: false))
                     } else {
                         caption = "Postcard · " + glyph.phrase(in: stage.venue)
                     }
@@ -294,9 +295,12 @@ public struct RuleReadout: Equatable {
             } else if let visit, room.tick >= visit.returnTick && room.tick < visit.returnTick + 6 * Ride.hz {
                 let glyph = RuleGlyph(visit.wish)
                 cue = visit.rider.riderName + " is back"
-                checklist.append(RuleLine(
-                    text: glyph.phrase(in: stage.venue) + " (bonus)", glyph: glyph,
-                    need: false, status: room.satisfied(visit.wish, for: visit.rider) ? .satisfied : .violated, preview: false))
+                checklist.append(
+                    RuleLine(
+                        text: glyph.phrase(in: stage.venue) + " (bonus)", glyph: glyph,
+                        need: false,
+                        status: room.satisfied(visit.wish, for: visit.rider) ? .satisfied : .violated,
+                        preview: false))
             } else {
                 cue = nil
             }

@@ -173,7 +173,8 @@ final class StoryControls: UIView {
                 CGRect(
                     x: safe.maxX - diameter - 179 * u, y: safe.minY + 14 * u,
                     width: 155 * u, height: diameter),
-                BuildOptions.dailySeat ? "Daily Seat" : "Sticker album", BuildOptions.dailySeat ? "calendar" : "book", mint, night, 17 * u, daily)
+                BuildOptions.dailySeat ? "Daily Seat" : "Sticker album",
+                BuildOptions.dailySeat ? "calendar" : "book", mint, night, 17 * u, daily)
         }
         let gear = button(
             CGRect(

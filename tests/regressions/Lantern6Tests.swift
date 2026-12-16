@@ -1,3 +1,4 @@
+import Foundation
 import SeatCore
 import SeatFlow
 import StageIO
@@ -25,6 +26,28 @@ final class Lantern6Tests: XCTestCase {
         XCTAssertGreaterThanOrEqual(journey.lastAward, 2)
         XCTAssertTrue(journey.send(.finish(happyTicks: 0, elapsed: all[2].duration, swaps: 0)))
         XCTAssertEqual(journey.lastAward, 1)
+    }
+
+    func testHumanStopTwoReplay() throws {
+        let second = try StageCatalog.load()[1]
+        let url = URL(fileURLWithPath: "replays/seeds/stop-2-human.json")
+        let trace = try JSONDecoder().decode(Replay.self, from: Data(contentsOf: url))
+        var rules = RideRules()
+        var first: Int?
+        let room = try trace.reconstructed(stage: second) { state in
+            if !state.lastCommits.isEmpty && first == nil { first = state.tick }
+            rules.observe(state)
+        }
+        XCTAssertEqual(first, 15 * Ride.hz)
+        XCTAssertEqual(rules.firstHappyTick, 20 * Ride.hz)
+        XCTAssertTrue(rules.finished(room))
+        var journey = Journey(validatedStages: [second])
+        XCTAssertTrue(journey.send(.skip))
+        journey.recordFirstHappy(rules.firstHappyTick)
+        let result = FlowEvent.finish(
+            happyTicks: room.metrics.happyTicks, elapsed: room.tick, swaps: room.metrics.committed)
+        XCTAssertTrue(journey.send(result))
+        XCTAssertEqual(journey.lastAward, 2)
     }
 
     func testFirstHappyIsStableThroughSaveAndUndo() throws {

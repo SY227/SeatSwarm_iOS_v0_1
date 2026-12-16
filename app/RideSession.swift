@@ -90,13 +90,15 @@ extension RideSession {
         guard let saved = try? Self.readSnapshot(), saved.stageID == state.stage.id else { return nil }
         var old: (stage: StageDefinition, mask: [Int])?
         if saved.needsArchive {
-            guard let file = Bundle.main.url(
-                forResource: "routes-v05", withExtension: "json", subdirectory: "content")
+            guard
+                let file = Bundle.main.url(
+                    forResource: "routes-v05", withExtension: "json", subdirectory: "content")
             else { return nil }
             old = try? StageCatalog.archiveV5(at: file)[state.stage.id]
         }
-        guard let restored = try? saved.restore(
-            stage: state.stage, prior: old?.stage, oldMask: old?.mask ?? [])
+        guard
+            let restored = try? saved.restore(
+                stage: state.stage, prior: old?.stage, oldMask: old?.mask ?? [])
         else { return nil }
         history = restored.history
         state = restored.room

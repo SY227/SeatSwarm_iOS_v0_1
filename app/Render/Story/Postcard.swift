@@ -48,7 +48,7 @@ final class Postcard: SKScene {
             flecks(36)
         case .map:
             plate("Map")
-            lanternRoute(book: StoryLedger.book)
+            lanternRoute()
         case .transition:
             perform(stop ?? .concert)
             if let stop, BuildOptions.story { crossing(to: stop, book: StoryLedger.book) }
@@ -380,7 +380,7 @@ final class Postcard: SKScene {
         }
     }
 
-    private func lanternRoute(book: StoryBook) {
+    private func lanternRoute() {
         guard BuildOptions.story else { return }
         let anchors: [(CGFloat, CGFloat)] = [
             (0.142, 0.524), (0.366, 0.477), (0.514, 0.296), (0.602, 0.51), (0.779, 0.60), (0.857, 0.171),
@@ -399,19 +399,6 @@ final class Postcard: SKScene {
                     _ = piece("Lantern", point.x, point.y - 35, 24, 2)
                 }
             }
-            if StoryLedger.delivery == .diorama {
-                let venue = Venue.allCases[i]
-                let stamps = book.goals(in: venue).filter { book.stamps.contains($0) }
-                for (j, stamp) in stamps.enumerated() {
-                    let x = mark.x + CGFloat(j * 53) - 36
-                    let who = stamp.riders[0]
-                    let rider = piece(Art.names[who.rawValue], x, mark.y + 72, 60, 8, cast: true)
-                    rider.name = "mapGuest"
-                    if !reduced {
-                        moves.append { t in rider.position.y = mark.y + 72 + 6 * sin(t * 2 + x) }
-                    }
-                }
-            }
         }
         let route = SKShapeNode(path: string)
         route.strokeColor = Art.gold
@@ -422,14 +409,10 @@ final class Postcard: SKScene {
 
     #if targetEnvironment(simulator)
         /// Use a detached postcard. No live scene or saved collection changes.
-        func qaStoryLayers(_ book: StoryBook) -> (seals: Int, guests: Int) {
+        func qaStorySeals(_ book: StoryBook) -> Int {
             crossing(to: .theater, book: book)
-            lanternRoute(book: book)
             render()
-            return (
-                stage.children.filter { $0.name == "arcSeal" }.count,
-                stage.children.filter { $0.name == "mapGuest" }.count
-            )
+            return stage.children.filter { $0.name == "arcSeal" }.count
         }
     #endif
 

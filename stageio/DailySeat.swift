@@ -24,7 +24,7 @@ public struct EngagementPolicy: Codable, Equatable {
 
 /// Each family teaches one constraint on top of a shared cast and view.
 public enum DailyFamily: String, CaseIterable, Codable {
-    case views, space, quiet, partners, breeze, windows
+    case views, space, quiet, partners
 
     public var name: String {
         switch self {
@@ -32,8 +32,6 @@ public enum DailyFamily: String, CaseIterable, Codable {
         case .space: return "Room to breathe"
         case .quiet: return "Quiet corner"
         case .partners: return "Side by side"
-        case .breeze: return "Out of the breeze"
-        case .windows: return "Sunlit windows"
         }
     }
 
@@ -43,16 +41,12 @@ public enum DailyFamily: String, CaseIterable, Codable {
         case .space: return "Seat the marked pair apart."
         case .quiet: return "Seat quiet riders far from Parrot."
         case .partners: return "Seat Duckling and Mum together by the view."
-        case .breeze: return "Seat the sightseer away from drafts."
-        case .windows: return "Seat both sightseers by sunny windows."
         }
     }
 
     public func teaches(_ rule: Preference) -> Bool {
         switch (self, rule) {
-        case (.views, .openView), (.views, .scenery), (.space, .avoid), (.quiet, .quiet),
-            (.partners, .near), (.breeze, .sheltered), (.windows, .window):
-            return true
+        case (.views, .openView), (.space, .avoid), (.quiet, .quiet), (.partners, .near): return true
         default: return false
         }
     }
@@ -77,28 +71,12 @@ public struct DailySeat {
     private let links: [Venue: [[Int]]]
     private let deck: [DailyDeal]
 
-    public enum Model: CaseIterable { case four, six, composer }
-
-    public static var defaultModel: Model {
-        #if SW_H_B
-            return .six
-        #elseif SW_H_C
-            return .composer
-        #else
-            return .four
-        #endif
-    }
-
-    private let model: Model
-    public static func family(date: Int, model: Model = DailySeat.defaultModel) -> DailyFamily {
+    public static func family(date: Int) -> DailyFamily {
         let families = DailyFamily.allCases
-        return families[max(0, date) % (model == .four ? 4 : families.count)]
+        return families[max(0, date) % families.count]
     }
 
-    public func family(date: Int) -> DailyFamily { Self.family(date: date, model: model) }
-
-    public init(model: Model = DailySeat.defaultModel) throws {
-        self.model = model
+    public init() throws {
         #if os(iOS)
             guard let base = Bundle.main.resourceURL else { throw StageError.malformed }
         #else
@@ -125,9 +103,7 @@ public struct DailySeat {
         }
         templates = sources
         links = contacts
-        deck = DailyDeal.cards.filter {
-            model != .four || ![DailyFamily.breeze, .windows].contains($0.family)
-        }
+        deck = DailyDeal.cards
     }
 
     /// Both sightseers must change sides after every scenery
@@ -151,11 +127,10 @@ public struct DailySeat {
         let seconds = 120
         let interval = seconds * Ride.hz / legs
         let views: [Scenery] = [.nature, .water, .street, .landmark]
-        let scene = views[(date + series) % views.count]
         let timeline = (0..<legs).map { i -> [String: Any] in
             [
                 "at": i * interval,
-                "scenery": (model == .composer ? scene : views[(i + date + series) % views.count]).rawValue,
+                "scenery": views[(i + date + series) % views.count].rawValue,
                 "side": i.isMultiple(of: 2) ? "left" : "right", "light": 86,
                 "cue": "landmark",
             ]
@@ -171,17 +146,9 @@ public struct DailySeat {
         file["initial"] = initial
         file["cast"] = Species.allCases.map(\.rawValue)
         file["events"] = [Int]()
-        if deal.family == .windows {
-            file["events"] = (1..<legs).map { i in
-                ["at": i * interval, "change": i.isMultiple(of: 2) ? 0 : 1]
-            }
-        }
         file["timeline"] = timeline
         file["rules"] = deal.primary.map { rules in
-            rules.split(separator: ",").map { token in
-                let kind = model == .composer && token == "openView" ? scene.rawValue : String(token)
-                return kind + "!"
-            }
+            rules.split(separator: ",").map { String($0) + "!" }
         }
         file["today"] = requests
         file["lanterns"] = ["silver": 75, "gold": 80, "moves": par]
@@ -193,12 +160,6 @@ public struct DailySeat {
             while room.tick < segment.at { room.advance() }
             guard !room.happy else { throw Validation.input }
             let count = odd && segment.at == 0 ? 1 : 2
-            // The composer chooses a particular type of scenery and
-            // verifies the exact distance of each leg before returning
-            // the paired route that keeps the next leg reachable.
-            if model == .composer && Solver.path(room, depth: 2)?.count != count {
-                throw Validation.input
-            }
             for pair in deal.swaps.prefix(count) {
                 guard let mover = Species(rawValue: pair.0), let partner = Species(rawValue: pair.1),
                     let seat = room.seating.seat(of: partner)

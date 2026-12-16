@@ -23,7 +23,7 @@ subprocess.run([sys.executable, str(root/'tools/make_project.py'), '--check'], c
 actions = (root/'.github/workflows/verify.yml').read_text()
 jobs = [job for job in actions.split('    runs-on: ubuntu-24.04')[1:]
         if "bash ci/swift-linux.sh" in job and "run: make " in job]
-assert 'python3 ci/evidence.py' in actions and 'sha256sum --quiet --check SHA256SUMS' in actions
+assert 'python3 ci/build6.py' in actions and 'sha256sum --quiet --check SHA256SUMS' in actions
 assert len(jobs) >= 3
 for job in jobs:
     assert job.index('bash ci/swift-linux.sh') < job.index('run: make ')

@@ -83,7 +83,7 @@ public struct RideSnapshot {
             }
         }
         var rules = RideRules()
-        var log = RideHistory()
+        var log = RideHistory(migration: needsArchive ? stage : nil)
         let room = try payload.trace.reconstructed(
             stage: source, prior: prior, oldMask: oldMask,
             before: { log.willStep($1, state: $0, rules: rules) },

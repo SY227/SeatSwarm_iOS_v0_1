@@ -133,7 +133,7 @@ EDITS = [
     ("stageio/DailySeat", "Lock old entries", "day <= today", "day == today", "testArchiveNeverExpires"),
     ("stageio/DailySeat", "Repeat daily deals", "date / deck.count", "0", "testDailyValidity"),
     ("flow/RideHistory", "Limit undo to four gestures", "previous.count > 32", "previous.count > 4", "testUndoRestoresExactPreGestureHashes"),
-    ("flow/RideHistory", "Leak gestures into the saved trace", "last.tick > point.state.tick", "last.tick > Int.max", "testUndoRestoresExactPreGestureHashes"),
+    ("flow/RideHistory", "Leak gestures into the saved trace", "last.tick > room.tick", "last.tick > Int.max", "testUndoRestoresExactPreGestureHashes"),
     ("flow/RideRules", "Repeat second hint", "if last >= Level.trail.rawValue { return .ghost }", "if last > Level.trail.rawValue { return .ghost }", "testOneTapAdvancesOneRungFromTheVisibleHint"),
     ("flow/RideRules", "Give answer as first clue", "target: shown == .cause ? nil : target", "target: shown == .cause ? target : nil", "testOneTapAdvancesOneRungFromTheVisibleHint"),
     ("flow/VoiceAllocator", "Allow a fourth simultaneous voice", "capacity = min(3, max(1, limit))", "capacity = min(4, max(1, limit))", "testINV72DuckingAndVoiceLimit"),

@@ -168,31 +168,25 @@ public struct LanternSurvey {
             let deadline = max(percentile(humans, opening ? 50 : 35), percentile(novices, 98))
             let gold = min(stage.duration - 1, max(1, deadline))
             let silver = min(stage.duration, max(floor, gold + 1, percentile(humans, 90)))
-            let measured = LanternBar(silver: silver, gold: gold)
-            let bar = stage.lanterns.bar ?? measured
+            let bar = LanternBar(silver: silver, gold: gold)
             var silverCount = 0
             var goldCount = 0
             var noviceGold = 0
-            var movesGold = 0
             for (index, session) in humans.enumerated() {
                 let award = bar.award(firstHappy: session.firstHappy)
                 if award == 3 { goldCount += 1 }
                 if award >= 2 { silverCount += 1 }
-                if session.firstHappy != nil
-                    && LanternBar.byMoves(swaps: session.moves, target: stage.lanterns) == 3
-                {
-                    movesGold += 1
-                }
                 if bar.award(firstHappy: novices[index].firstHappy) == 3 { noviceGold += 1 }
                 campaigns[index] += award
             }
             if silverCount * 100 < seeds * 80 || goldCount * 100 < seeds * (opening ? 40 : 25)
-                || noviceGold * 100 < seeds * 95 || bar.gold.ticks != gold || bar.silver.ticks != silver
+                || noviceGold * 100 < seeds * 95
+                || stage.lanterns.bar?.gold.ticks != gold || stage.lanterns.bar?.silver.ticks != silver
             {
                 valid = false
             }
             print(
-                "INV-84 stop \(stage.id) silver \(silverCount), gold \(goldCount), novice gold \(noviceGold) / \(seeds), B \(movesGold). Ticks \(gold) \(silver)"
+                "INV-84 stop \(stage.id) silver \(silverCount), gold \(goldCount), novice gold \(noviceGold) / \(seeds). Ticks \(gold) \(silver)"
             )
         }
         let bright = campaigns.filter { $0 >= Journey.lanternGoal }.count

@@ -21,8 +21,4 @@ public struct LanternBar: Decodable {
         if tick <= gold.ticks { return 3 }
         return tick <= silver.ticks ? 2 : 1
     }
-
-    public static func byMoves(swaps: Int, target: LanternTargets) -> Int {
-        swaps <= target.moves + 2 ? 3 : 2
-    }
 }
