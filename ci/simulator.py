@@ -38,9 +38,10 @@ def choose(inventory, wanted, sdk=""):
         for device in inventory.get("devices", {}).get(rid, []):
             name, udid = device["name"], device["udid"]
             model = device.get("deviceTypeIdentifier", name)
-            if "iPhone" not in model or not device.get("isAvailable", True):
+            family = "iPad" if wanted.startswith("iPad") else "iPhone"
+            if family not in model or not device.get("isAvailable", True):
                 continue
-            if wanted and wanted.lower() not in (name.lower(), udid.lower()):
+            if wanted and wanted.lower() not in (name.lower(), udid.lower()) and not (wanted.startswith("iPad") and name.startswith(wanted)):
                 continue
             options.append((not supported or version[:2] <= supported,
                             device.get("state") == "Booted", version, model_rank(name), udid,
@@ -50,7 +51,7 @@ def choose(inventory, wanted, sdk=""):
         print(f"Using {name} ({os_name})", file=sys.stderr)
         return udid
     if wanted:
-        sys.exit(f"No available iPhone on iOS 16+ matches {wanted!r}. Check xcrun simctl list devices available.")
+        sys.exit(f"No available simulator on iOS 16+ matches {wanted!r}. Check xcrun simctl list devices available.")
     if "runtimes" not in inventory:
         # Only a fresh install without any iPhone needs the full runtime catalog.
         full = json.loads(run("list", "--json"))

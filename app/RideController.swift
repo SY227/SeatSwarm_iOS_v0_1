@@ -22,6 +22,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
     private var storeGate = false
     private var continueRide = false
     private let store = PassStore()
+    private let radio = RideTicket("Sound settings", symbol: "radio.fill", id: "journey.radio")
     let ticket = RideTicket("Pause journey", symbol: "pause.fill", id: "journey.pause")
     let hurry = RideTicket("Hold to travel faster", symbol: "forward.fill", id: "journey.fast")
     var settingsOpen = false
@@ -35,7 +36,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
     override var prefersStatusBarHidden: Bool { true }
     override var prefersHomeIndicatorAutoHidden: Bool { true }
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
-        traitCollection.userInterfaceIdiom == .pad ? .all : .landscape
+        traitCollection.userInterfaceIdiom == .pad && !tour ? .all : .landscape
     }
 
     private func option(_ key: String) -> Int? {
@@ -66,6 +67,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         view.addGestureRecognizer(zoom)
         view.addGestureRecognizer(undo)
         ticket.addTarget(self, action: #selector(openPause), for: .touchUpInside)
+        radio.addTarget(self, action: #selector(toggleRadio), for: .touchUpInside)
         hurry.addTarget(self, action: #selector(speedUp), for: .touchDown)
         hurry.addTarget(
             self, action: #selector(slowDown),
@@ -107,6 +109,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         let safe = view.bounds.inset(by: view.safeAreaInsets)
         ticket.frame = CGRect(x: safe.minX + 6, y: safe.minY + 3, width: 58, height: 48)
         hurry.frame = CGRect(x: safe.maxX - 64, y: safe.minY + 3, width: 58, height: 48)
+        radio.frame = hurry.frame
         if rotate != nil {
             rotate?.removeFromSuperview()
             rotate = nil
@@ -198,6 +201,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         controls = nil
         removeBanner()
         removeCard()
+        radio.removeFromSuperview()
         ticket.removeFromSuperview()
         hurry.removeFromSuperview()
         canvas.accessibilityElements = nil
@@ -227,6 +231,13 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             game.cabin.layout(canvas.bounds.size)
             canvas.addSubview(ticket)
             canvas.addSubview(hurry)
+            if route.isTutorial && storyFlow && !tour && game.sound.outputIsZero
+                && !UserDefaults.standard.bool(forKey: "didShowJourneyRadio")
+            {
+                radio.accessibilityLabel = options.sound ? "Turn radio off" : "Turn radio on"
+                canvas.addSubview(radio)
+                UserDefaults.standard.set(true, forKey: "didShowJourneyRadio")
+            }
             if storyFlow && !tour && !restored {
                 game.cabin.establish(reduced: reduced)
                 let entry = RideCard(frame: canvas.bounds, banner: true)
@@ -290,6 +301,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         let replay = journey.screen == .map
         showingResult = true
         setRunning(active)
+        radio.removeFromSuperview()
         ticket.removeFromSuperview()
         hurry.removeFromSuperview()
         removeBanner()
@@ -298,6 +310,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
     func previewResult() {
         guard tour else { return }
         showingResult = true
+        radio.removeFromSuperview()
         ticket.removeFromSuperview()
         setRunning(active)
         presentResult(replay: false, id: game.bus.stage.id)
@@ -331,6 +344,15 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         guard inRoom, storyFlow, !tour, !game.awaitingAdvance else { return }
         game.snapshot()
         game.saveProgress()
+    }
+    @objc private func toggleRadio() {
+        var options = journey.preferences
+        let enabled = !options.sound
+        options.sound = enabled
+        options.music = enabled
+        receive(.change(options))
+        radio.removeFromSuperview()
+        catalogue.accessibilityElements = nil
     }
     @objc func openPause() {
         guard inRoom, !paused, !showingResult, !game.awaitingAdvance else { return }

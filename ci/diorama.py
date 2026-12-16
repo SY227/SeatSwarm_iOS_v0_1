@@ -23,6 +23,11 @@ for fragment in ("1490 / CGFloat", "ideal * 0.7", "? 452 : 150", "spacing / 285"
 for fragment in ("262 * scale", "y: 0.212", "ride * 154", "ride * 52", "front.alpha = opacity"):
     assert fragment in world, fragment
 assert '2532 / Art.size.width' in art
+# On device, extensionless keys in the runtime SKTextureAtlas dictionary
+# resolved to Apple's red cross. Check every production page and direct load.
+assert 'SKTextureAtlas(dictionary:' not in art and 'SKTexture(image: image)' in art
+for key in ('shellBack', 'shellFront', 'seat', 'bench', 'mouse', 'pavement'):
+    assert f'"{key}": render(' in art and f'"{key}"' in world
 assert "0.18 - min(1" in camera and "0.55)) * 0.1" in camera
 assert "UIImage(contentsOfFile:" not in (GAME / "Art.swift").read_text()
 assert "root.sprite(" not in cabin.split("func burst(", 1)[1].split("func draw(", 1)[0]

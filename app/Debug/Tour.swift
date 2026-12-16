@@ -54,6 +54,10 @@ extension RideController {
                 return failTour("Cannot restore the preview menu", documents)
             }
             journey = preview
+            if ProcessInfo.processInfo.arguments.contains("-qaShowcase") {
+                prepareShowcase(documents)
+                return
+            }
             showTourStop(documents)
         } catch {
             failTour(error.localizedDescription, documents)
@@ -195,5 +199,67 @@ extension RideController {
         print(text)
         try? text.write(
             to: documents.appendingPathComponent("TourReady.txt"), atomically: true, encoding: .utf8)
+    }
+}
+
+extension RideController {
+    /// Give the recorder a stable frame before it starts. Acknowledgements
+    /// keep cold launches and shader preparation outside the recorded clip.
+    private func prepareShowcase(_ documents: URL) {
+        guard tour, let tutorial = stages.first(where: { $0.isTutorial }) else { return }
+        presentPage(.stage(tutorial.id))
+        game.cabin.capture(zoom: 0.65)
+        let flag = documents.appendingPathComponent("TourReady.txt")
+        try? "wide\n".write(to: flag, atomically: true, encoding: .utf8)
+        awaitRecorder(documents, start: tutorial.id)
+    }
+
+    private func awaitRecorder(_ documents: URL, start: Int) {
+        let ack = documents.appendingPathComponent("TourAck.txt")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+            guard let self else { return }
+            guard (try? String(contentsOf: ack, encoding: .utf8)) == "roll\n" else {
+                self.awaitRecorder(documents, start: start)
+                return
+            }
+            self.presentPage(.stage(start))
+            self.game.cabin.establish(reduced: false)
+            self.showcase(documents)
+        }
+    }
+
+    private func showcase(_ documents: URL) {
+        func at(_ delay: Double, _ action: @escaping (RideController) -> Void) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+                guard let self, self.tour else { return }
+                action(self)
+            }
+        }
+        at(3.0) { $0.game.previewPeek(.skunk) }
+        at(4.7) { $0.game.previewPeek(nil) }
+        at(5.5) { $0.game.previewSwap() }
+        at(9.2) { owner in
+            guard owner.game.bus.happy, owner.game.bus.metrics.committed == 1 else {
+                owner.failTour("Tutorial swap failed", documents)
+                return
+            }
+            if let cafe = owner.stages.first(where: { $0.venue == .cafe }) {
+                owner.presentPage(.transition(cafe.id))
+            }
+        }
+        at(11.8) { owner in
+            if let ferry = owner.stages.first(where: { $0.venue == .ferry }) {
+                owner.presentPage(.stage(ferry.id))
+            }
+        }
+        at(14.8) { owner in
+            if let concert = owner.stages.last { owner.presentPage(.stage(concert.id)) }
+        }
+        at(17.2) { $0.presentPage(.ending(.lanternNight)) }
+        at(20.0) { owner in
+            let flag = documents.appendingPathComponent("TourReady.txt")
+            guard (try? String(contentsOf: flag, encoding: .utf8)) == "wide\n" else { return }
+            try? "done\n".write(to: flag, atomically: true, encoding: .utf8)
+        }
     }
 }

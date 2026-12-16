@@ -6,7 +6,7 @@ import UIKit
 final class VenueLayers {
     private let stage: StageDefinition
     private let room: SKNode
-    private let atlas: SKTextureAtlas
+    private let atlas: VenueAtlas
     private let horizon = SKSpriteNode()
     private let front = SKSpriteNode()
     private let shadow = SKSpriteNode()

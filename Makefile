@@ -112,3 +112,7 @@ campaign:
 .PHONY: zip
 zip:
 	python3 tools/package.py
+
+.PHONY: store-captures
+store-captures:
+	bash ci/store-capture.sh

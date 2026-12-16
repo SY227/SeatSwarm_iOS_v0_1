@@ -20,6 +20,38 @@ final class RideScene: SKScene {
     private var lastFastAvailable = false
     private var pressed: CGFloat = 0
     private var manualHint = false
+    private var previewDrag = false
+
+    // Only the isolated simulator tour drives this gesture. Production moves
+    // still pass through the input queue, guard, animations and scoring.
+    func previewSwap() {
+        guard isolated, bus.stage.isTutorial, let start = bus.seating.seat(of: .duckling),
+            let end = bus.seating.seat(of: .owl), bus.canMove(.duckling, to: end)
+        else { return }
+        previewDrag = true
+        let a = cabin.feet(start)
+        let b = cabin.feet(end)
+        let move = SKAction.customAction(withDuration: 1.2) { [weak self] _, elapsed in
+            let t = min(1, elapsed / 1.2)
+            let pos = a.mixed(b, t).adding(0, 106 * sin(t * .pi))
+            self?.hand = Lift(rider: .duckling, position: pos, target: t > 0.45 ? end : nil)
+        }
+        let release = SKAction.run { [weak self] in
+            guard let self, self.previewDrag else { return }
+            self.cabin.dropped(.duckling, vector: .zero)
+            self.pending.append(.drop(.duckling, end))
+            self.hand = nil
+            self.previewDrag = false
+        }
+        run(.sequence([move, release]), withKey: "tourSwap")
+    }
+
+    func previewPeek(_ rider: Species?) {
+        guard isolated else { return }
+        tracking = rider
+        pressed = runningTime
+    }
+
     private var canSkipTime: Bool {
         !finished && playback == nil && !cabin.isEstablishing && session.canFastForward
     }
@@ -110,6 +142,8 @@ final class RideScene: SKScene {
         systemic: Bool? = nil
     ) {
         saveProgress()
+        removeAction(forKey: "tourSwap")
+        previewDrag = false
         nextSpokenTick = 0
         frameSamples.removeAll(keepingCapacity: true)
         playback = nil

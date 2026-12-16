@@ -130,3 +130,28 @@ jobs:
             swarm/reports/milestone.md
             replays/seeds/*.json
           if-no-files-found: warn
+
+  showcase:
+    name: Store capture · ${{ matrix.device }}
+    if: github.ref == 'refs/heads/v0.3' && contains(github.event.head_commit.message, '[media]')
+    runs-on: macos-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        device: ["iPhone 17 Pro Max", "iPhone Air", "iPad Pro 13-inch"]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Capture the native simulator
+        env:
+          SIMULATOR_DEVICE: ${{ matrix.device }}
+        run: make store-captures
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: showcase-${{ matrix.device }}
+          path: .ios-build/showcase-*/
+          include-hidden-files: true
+          if-no-files-found: warn

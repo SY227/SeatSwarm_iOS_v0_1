@@ -36,6 +36,7 @@ def build_project():
         "app/Assets": "folder",
         "content": "folder",
         "app/Assets.xcassets": "folder.assetcatalog",
+        "config/Journey.storekit": "text",
         "app/Info.plist": "text.plist.xml",
         "app/PrivacyInfo.xcprivacy": "text.xml",
         "core/Venues/bus.json": "text.json",
@@ -60,7 +61,7 @@ def build_project():
         ref = obj("PBXFileReference", "file/" + name,
                   f'lastKnownFileType = {kind}; path = {quote(path.name)}; sourceTree = "<group>";')
         children[path.parent].append(ref)
-        if name != "app/Info.plist":
+        if name not in ("app/Info.plist", "config/Journey.storekit"):
             build = obj("PBXBuildFile", "build/" + name, f"fileRef = {ref};")
             (resources if name in extra_files else compile_ids).append(build)
         # Ensure all ancestors exist, even if a directory only contains groups.
@@ -147,10 +148,17 @@ def build_project():
     return "\n".join(lines)
 
 
-def build_scheme():
+def build_scheme(store=False):
     app = (f'<BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="{uid("target")}" '
            'BuildableName="SeatSwarm.app" BlueprintName="SeatSwarm" '
            'ReferencedContainer="container:SeatSwarm.xcodeproj"/>')
+    local = ""
+    if store:
+        local = """
+    <CommandLineArguments>
+      <CommandLineArgument argument="-store" isEnabled="YES"/>
+    </CommandLineArguments>
+    <StoreKitConfigurationFileReference identifier="../../config/Journey.storekit"/>"""
     return f'''<?xml version="1.0" encoding="UTF-8"?>
 <Scheme LastUpgradeVersion="1530" version="1.7">
   <BuildAction parallelizeBuildables="YES" buildImplicitDependencies="YES">
@@ -165,7 +173,7 @@ def build_scheme():
     <MacroExpansion>{app}</MacroExpansion>
   </TestAction>
   <LaunchAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" launchStyle="0" useCustomWorkingDirectory="NO" ignoresPersistentStateOnLaunch="NO" debugDocumentVersioning="YES" debugServiceExtension="internal" allowLocationSimulation="YES">
-    <BuildableProductRunnable runnableDebuggingMode="0">{app}</BuildableProductRunnable>
+    <BuildableProductRunnable runnableDebuggingMode="0">{app}</BuildableProductRunnable>{local}
   </LaunchAction>
   <ProfileAction buildConfiguration="Release" shouldUseLaunchSchemeArgsEnv="YES" useCustomWorkingDirectory="NO" debugDocumentVersioning="YES">
     <BuildableProductRunnable runnableDebuggingMode="0">{app}</BuildableProductRunnable>
@@ -183,6 +191,7 @@ def main():
     files = {
         PROJECT / "project.pbxproj": build_project(),
         PROJECT / "xcshareddata/xcschemes/SeatSwarm.xcscheme": build_scheme(),
+        PROJECT / "xcshareddata/xcschemes/LocalStore.xcscheme": build_scheme(store=True),
     }
     for path, data in files.items():
         if args.check:

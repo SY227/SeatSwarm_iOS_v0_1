@@ -117,3 +117,15 @@ if bundle is not None:
             assert copied.is_file() and copied.stat().st_size, f"Missing bundled media: {source}"
 print(f"Checked {len(sources)} app sources, {len(stages)} stage files, {len(venues)} venues, "
       f"{len(images)+1} PNGs, {len(paintings)} JPEGs, {len(clips)} PCM files and {len(audio)} AAC tracks.")
+
+# The local store is a development fixture. Production uses the signed Apple storefront.
+store = json.loads((root / "config/Journey.storekit").read_text())
+product, = store["products"]
+assert product["displayPrice"] == "5.99" and product["type"] == "NonConsumable"
+assert product["productID"] in (app / "PassStore.swift").read_text()
+assert "Journey.storekit" not in resources
+test_scheme = xml.parse(project / "xcshareddata/xcschemes/LocalStore.xcscheme")
+assert test_scheme.find(".//StoreKitConfigurationFileReference") is not None
+assert scheme.find(".//StoreKitConfigurationFileReference") is None
+assert test_scheme.find(".//CommandLineArgument").get("argument") == "-store"
+print("Checked the local StoreKit product and its isolation from the default scheme.")

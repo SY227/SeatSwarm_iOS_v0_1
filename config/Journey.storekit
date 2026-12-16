@@ -1,0 +1,29 @@
+{
+  "identifier" : "6C5F3B86",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "5.99",
+      "familyShareable" : false,
+      "internalID" : "C14A3B7D",
+      "localizations" : [
+        {
+          "description" : "Unlock all 40 remaining stops on the way to the Lantern Festival.",
+          "displayName" : "Full Journey",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "ai.foxforgestudio.SeatSwarm.fullJourney",
+      "referenceName" : "Seat Swarm Full Journey",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : []
+  },
+  "subscriptionGroups" : [],
+  "version" : { "major" : 3, "minor" : 0 }
+}

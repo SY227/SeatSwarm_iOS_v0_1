@@ -3,6 +3,24 @@ import UIKit
 
 /// The source coordinate space is shared by all six dioramas. Bake the
 /// cutaway into separate atlas pages at stage entry, never on a frame tick.
+final class VenueAtlas {
+    private let textures: [String: SKTexture]
+
+    init(_ images: [String: UIImage]) {
+        textures = images.mapValues { image in
+            let page = SKTexture(image: image)
+            page.filteringMode = .linear
+            return page
+        }
+        SKTexture.preload(Array(textures.values)) {}
+    }
+
+    func textureNamed(_ name: String) -> SKTexture {
+        guard let page = textures[name] else { preconditionFailure("Missing venue layer " + name) }
+        return page
+    }
+}
+
 struct Cutaway {
     let venue: Venue
     let c: CGContext
@@ -10,7 +28,10 @@ struct Cutaway {
     let cream = 0xFFF1BF
     let brass = 0xEAA14B
 
-    static func atlas(for venue: Venue) -> SKTextureAtlas {
+    private static var recent: (Venue, VenueAtlas)?
+
+    static func atlas(for venue: Venue) -> VenueAtlas {
+        if let recent, recent.0 == venue { return recent.1 }
         func render(_ size: CGSize, _ paint: (Cutaway) -> Void) -> UIImage {
             let format = UIGraphicsImageRendererFormat()
             format.scale = 2532 / Art.size.width
@@ -19,7 +40,7 @@ struct Cutaway {
             }
         }
         let tile = CGSize(width: 270, height: 230)
-        let dictionary: [String: Any] = [
+        let dictionary: [String: UIImage] = [
             "shellBack": render(Art.size) { $0.back() },
             "shellFront": render(Art.size) { $0.front() },
             "seat": render(tile) { $0.upholster(front: true) },
@@ -27,8 +48,8 @@ struct Cutaway {
             "mouse": render(CGSize(width: 170, height: 210)) { $0.walker() },
             "pavement": render(CGSize(width: 960, height: 640)) { $0.street() },
         ]
-        let atlas = SKTextureAtlas(dictionary: dictionary)
-        atlas.preload {}
+        let atlas = VenueAtlas(dictionary)
+        recent = (venue, atlas)
         return atlas
     }
 
