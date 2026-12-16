@@ -97,8 +97,8 @@ seat_setup() {
         seat_limit 90 xcrun simctl list devices available --json > "$inventory" || return 1
     fi
     SIM_ID="$(seat_limit 45 python3 "$ROOT/ci/simulator.py" "$inventory" "$sdk")" || return 1
-    if ! seat_limit 150 xcrun simctl bootstatus "$SIM_ID" -b &&
-       ! { [[ "${GITHUB_ACTIONS:-}" == true ]] && seat_limit 60 xcrun simctl bootstatus "$SIM_ID" -b; }; then
+    if ! seat_limit 300 xcrun simctl bootstatus "$SIM_ID" -b &&
+       ! { [[ "${GITHUB_ACTIONS:-}" == true ]] && seat_limit 150 xcrun simctl bootstatus "$SIM_ID" -b; }; then
         echo "The selected iPhone could not boot. Check its runtime in Xcode Settings or set SIMULATOR_DEVICE to a different iPhone." >&2
         return 1
     fi
@@ -116,9 +116,11 @@ seat_install() {
     local config="$1" app
     app="$DERIVED/Build/Products/$config-iphonesimulator/SeatSwarm.app"
     echo "Building SeatSwarm ($config)…"
+    local info="app/Info.plist"
+    if [[ -n "${SEAT_CAPTURE_INFO:-}" ]]; then info="$SEAT_CAPTURE_INFO"; fi
     seat_limit 510 xcrun xcodebuild -quiet -project "$ROOT/SeatSwarm.xcodeproj" -scheme SeatSwarm \
         -configuration "$config" -destination-timeout 150 -sdk iphonesimulator -destination "platform=iOS Simulator,id=$SIM_ID" \
-        -derivedDataPath "$DERIVED" build 2>&1 | tee "$LOGS/$config-build.log"
+        -derivedDataPath "$DERIVED" "INFOPLIST_FILE=$info" build 2>&1 | tee "$LOGS/$config-build.log"
     if [[ ! -x "$app/SeatSwarm" ]]; then
         echo "Missing app executable at $app/SeatSwarm" >&2
         return 1

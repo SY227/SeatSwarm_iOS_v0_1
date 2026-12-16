@@ -96,6 +96,11 @@ for config in Debug Release; do
     for name in "${screens[@]}"; do
         seat_wait_ready "$name"
         seat_capture "$LOGS/$config-$name.png"
+        case "$name" in
+            bus|cafe|theater|wedding|ferry|concert)
+                seat_limit 30 python3 "$ROOT/ci/check-capture.py" "$LOGS/$config-$name".*
+                ;;
+        esac
         printf '%s\n' "$name" > "$documents/.TourAck-$$"
         mv -f "$documents/.TourAck-$$" "$documents/TourAck.txt"
     done
