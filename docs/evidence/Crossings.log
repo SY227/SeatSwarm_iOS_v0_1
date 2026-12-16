@@ -1,0 +1,32 @@
+Two Swift Postcard runs in the Linux scene geometry fixture.
+Independent 60 Hz clock, same input, same seed. No touch events.
+Opacity data taken at frames 0, 30, 90, 210, 360, 397, 419. Clear counts opacity <= 10%.
+Peak is maximum horizontal movement of the first character per frame in points.
+
+Long fade, quick step (1.25 s per fade, 1.10 s walk)
+seed 227 screen 844.0 390.0 Hz 60
+full cafe n 420 clear 285 peak 3.74 opacity [100, 60, 0, 0, 19, 69, 98]
+full theater n 420 clear 285 peak 0.00 opacity [100, 60, 0, 0, 19, 69, 98]
+full wedding n 420 clear 285 peak 0.00 opacity [100, 60, 0, 0, 19, 69, 98]
+full ferry n 420 clear 285 peak 0.00 opacity [100, 60, 0, 0, 19, 69, 98]
+full concert n 420 clear 285 peak 0.00 opacity [100, 60, 0, 0, 19, 69, 98]
+reduced cafe n 420 clear 285 peak 0.00 opacity [100, 60, 0, 0, 19, 69, 98]
+reduced theater n 420 clear 285 peak 0.00 opacity [100, 60, 0, 0, 19, 69, 98]
+reduced wedding n 420 clear 285 peak 0.00 opacity [100, 60, 0, 0, 19, 69, 98]
+reduced ferry n 420 clear 285 peak 0.00 opacity [100, 60, 0, 0, 19, 69, 98]
+reduced concert n 420 clear 285 peak 0.00 opacity [100, 60, 0, 0, 19, 69, 98]
+Exit 0
+
+Short fade, gentle step (0.48 s in, 0.42 s out, 3.10 s walk)
+seed 227 screen 844.0 390.0 Hz 60
+full cafe n 420 clear 372 peak 1.33 opacity [100, 0, 0, 0, 0, 8, 96]
+full theater n 420 clear 372 peak 0.00 opacity [100, 0, 0, 0, 0, 8, 96]
+full wedding n 420 clear 372 peak 0.00 opacity [100, 0, 0, 0, 0, 8, 96]
+full ferry n 420 clear 372 peak 0.00 opacity [100, 0, 0, 0, 0, 8, 96]
+full concert n 420 clear 372 peak 0.00 opacity [100, 0, 0, 0, 0, 8, 96]
+reduced cafe n 420 clear 372 peak 0.00 opacity [100, 0, 0, 0, 0, 8, 96]
+reduced theater n 420 clear 372 peak 0.00 opacity [100, 0, 0, 0, 0, 8, 96]
+reduced wedding n 420 clear 372 peak 0.00 opacity [100, 0, 0, 0, 0, 8, 96]
+reduced ferry n 420 clear 372 peak 0.00 opacity [100, 0, 0, 0, 0, 8, 96]
+reduced concert n 420 clear 372 peak 0.00 opacity [100, 0, 0, 0, 0, 8, 96]
+Exit 0

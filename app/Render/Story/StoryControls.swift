@@ -233,7 +233,8 @@ final class StoryControls: UIView {
         let anchors: [(CGFloat, CGFloat)] = [
             (0.142, 0.524), (0.366, 0.477), (0.514, 0.296), (0.602, 0.51), (0.779, 0.60), (0.857, 0.171),
         ]
-        let points = anchors.map { CGPoint(x: $0.0 * w, y: $0.1 * h) }
+        let painting = Postcard.artFrame(bounds.size)
+        let points = anchors.map { CGPoint(x: $0.0 * w, y: painting.minY + $0.1 * painting.height) }
         fade(CGRect(x: 0, y: 0, width: w, height: 112 * u), [night.withAlphaComponent(0.74), .clear])
         fade(
             CGRect(x: 0, y: rail - 80 * u, width: w, height: h - rail + 80 * u),
@@ -309,7 +310,15 @@ final class StoryControls: UIView {
             key.accessibilityLabel =
                 "\(id). \(stage.title)" + (available ? (complete ? ", completed" : "") : ", locked")
             key.isEnabled = available
-            key.alpha = available ? 1 : 0.72
+            key.alpha = available ? 1 : 0.88
+            if !available {
+                var design = key.configuration
+                design?.image = UIImage(
+                    systemName: "lock.fill",
+                    withConfiguration: UIImage.SymbolConfiguration(pointSize: 15 * u, weight: .semibold))?
+                    .withTintColor(cream.withAlphaComponent(0.84), renderingMode: .alwaysOriginal)
+                key.configuration = design
+            }
             if complete {
                 let lamp = UIImageView(image: UIImage(named: "Assets/Props/Lantern.png"))
                 lamp.frame = key.bounds.insetBy(dx: 4 * u, dy: -2 * u)

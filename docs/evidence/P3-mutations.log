@@ -1,0 +1,57 @@
+P3 · isolated core, stage and flow mutation gate
+Linux x86_64
+Swift version 6.0.3 (swift-6.0.3-RELEASE)
+Target: x86_64-unknown-linux-gnu
+Stage files in this run: 48
+$ python3 tools/mutate.py --preflight
+Preflight matched 42 source edits. No tests run.
+$ python3 lint/check.py
+G2 passed 59 boundary controls.
+G2 inspected 73 files.
+$ make mutate
+python3 tools/mutate.py
+Baseline passed all 22 targeted XCTest methods.
+Evaluate · Keep direct sunlight under the stop canopy · Killed
+Evaluate · Ignore the skunk's scent · Killed
+Evaluate · Shorten the chatter radius · Killed
+Evaluate · Let the wrong passenger obscure the view · Killed
+Evaluate · Count any neighbor as family · Killed
+Evaluate · Give wishes the weight of needs · Killed
+Commit · Block neutral venue changes · Killed
+Commit · Block neutral displaced riders · Killed
+Commit · Retain consumed undo history · Killed
+Commit · Lose a pending return on undo · Killed
+Buffer · Close cancellation one tick early · Killed
+Buffer · Close confirmation one tick early · Killed
+Buffer · Expire buffered drops one tick early · Killed
+Buffer · Shorten seat grace · Killed
+Buffer · Allow a player to interrupt a commit · Killed
+Step · Skip the canopy interrupt · Killed
+Step · Reduce advance warning to one second · Killed
+Step · Process transit one tick late · Killed
+Step · Ignore a swap at the change tick · Killed
+Replay · Accept a future version · Killed
+Replay · Accept other venues · Killed
+Replay · Accept out-of-order inputs · Killed
+Replay · Replay inputs one tick late · Killed
+Stage · Drop one contact from each neighboring group · Killed
+Stage · Accept a one-way edge to an isolated seat · Killed
+Stage · Accept a happiness target over 100 percent · Killed
+Stage · Allow an occupied reservation · Killed
+Stage · Accept an invalid light level · Killed
+stageio/StageCatalog · Leak raw decoding errors · Killed
+Step · Show the scenery cue one tick late · Killed
+Step · Advance the exterior one tick early · Killed
+Evaluate · Disable the systemic open-view rule · Killed
+Replay · Leave the stage and scenery out of the state hash · Killed
+flow/Journey · Lock the next unfinished stage · Killed
+flow/Journey · Skip the menu after the opening · Killed
+flow/Journey · Open settings instead of the journey map · Killed
+flow/Journey · Allow Continue before a save exists · Killed
+flow/Journey · Accept future save versions · Killed
+flow/Journey · Ignore a mismatched save checksum · Killed
+flow/Journey · Forget accessibility or sound options on load · Killed
+flow/Journey · Replace a completed stage's best result with a worse replay · Killed
+flow/Journey · Move the lantern ending past the exact threshold · Killed
+42 of 42 changes detected (100.0%). 0 survived. 0 errors.
+Exit code 0

@@ -129,7 +129,9 @@ final class SeatAccess {
             item.accessibilityLabel = bus.ended ? "Stop complete" : label + ". " + detail
             item.accessibilityTraits = .button
             if bus.ended {
-                item.accessibilityHint = "Double tap to continue."
+                item.accessibilityHint =
+                    scene.awaitingAdvance
+                    ? "The journey continues automatically." : "Double tap to ride again."
             } else if let selected {
                 if rider == selected {
                     item.accessibilityTraits.insert(.selected)

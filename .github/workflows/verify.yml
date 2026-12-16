@@ -49,12 +49,19 @@ jobs:
           xcodebuild -version
           ls -d /Applications/Xcode*.app
           python3 -V
-      - run: make ios-qa
+      - name: Build both configurations from a clean source archive
+        run: |
+          make zip
+          ditto -x -k dist/SeatSwarm_iOS_v0.2.zip "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/SeatSwarm_iOS_v0.2"
+          shasum -a 256 -c SHA256SUMS > "$RUNNER_TEMP/archive-check.txt"
+          tail -1 "$RUNNER_TEMP/archive-check.txt"
+          make ios-qa
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: simulator-review
-          path: .ios-build/qa-*/
+          path: ${{ runner.temp }}/SeatSwarm_iOS_v0.2/.ios-build/qa-*/
           include-hidden-files: true
           if-no-files-found: warn
 

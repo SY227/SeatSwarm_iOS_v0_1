@@ -9,6 +9,7 @@ final class RideScene: SKScene {
     var measuring = false
     private(set) var frameSamples = [Double]()
     var isolated = false
+    var awaitingAdvance: Bool { bus.ended && onFinish != nil && playback == nil }
     private let spoken = SeatAccess()
     private var nextSpokenTick = 0
     private let session = RideSession()
@@ -223,7 +224,7 @@ final class RideScene: SKScene {
     // A quick follow-up at the original seat retracts it before the handoff.
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         if bus.ended {
-            if onFinish != nil && playback == nil { return }
+            if awaitingAdvance { return }
             if let endTime, runningTime - endTime > 0.9 {
                 let seed = bus.seed &+ 1
                 reset(seed: seed, tuning: bus.tuning, guarded: bus.commitGuard)
@@ -318,6 +319,7 @@ final class RideScene: SKScene {
     }
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { cancelTouch() }
     func chooseSpoken(_ seat: SeatID) -> Bool {
+        if awaitingAdvance { return false }
         if bus.ended { reset(seed: bus.seed &+ 1, tuning: bus.tuning, guarded: bus.commitGuard); return true }
         if playback != nil { reset(seed: 227); return true }
         if let source = chosen {

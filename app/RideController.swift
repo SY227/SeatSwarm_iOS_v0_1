@@ -160,7 +160,7 @@ final class RideController: UIViewController {
 
     @objc private func undoRide() { if inRoom { game.undo() } }
     @objc private func leaveRoom() {
-        guard inRoom, storyFlow, !tour else { return }
+        guard inRoom, storyFlow, !tour, !game.awaitingAdvance else { return }
         game.saveProgress()
         receive(.back)
     }

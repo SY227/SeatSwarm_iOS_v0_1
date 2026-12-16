@@ -15,6 +15,7 @@ final class Postcard: SKScene {
     private var duration: CGFloat = 0
     private var sent = false
     private let stage = SKNode()
+    private let mat = SKSpriteNode(color: Art.shadow, size: Art.size)
     private var moves: [(CGFloat) -> Void] = []
     private var cues: [(CGFloat, String)] = []
 
@@ -31,6 +32,9 @@ final class Postcard: SKScene {
 
     override func didMove(to view: SKView) {
         guard stage.parent == nil else { return }
+        mat.zPosition = -24
+        mat.colorBlendFactor = 0.72
+        addChild(mat)
         addChild(stage)
         layout()
         switch page {
@@ -76,8 +80,19 @@ final class Postcard: SKScene {
         render()
     }
     override func didChangeSize(_ oldSize: CGSize) { layout() }
+    // The map markers and painting share a camera. Preserve the whole family
+    // on taller displays and extend the paper with a dimmed full-bleed backdrop.
+    static func artFrame(_ viewport: CGSize) -> CGRect {
+        let w = viewport.width
+        let h = w * Art.size.height / Art.size.width
+        return CGRect(x: 0, y: (viewport.height - h) / 2, width: w, height: h)
+    }
     private func layout() {
-        let scale = max(size.width / Art.size.width, size.height / Art.size.height)
+        let fill = max(size.width / Art.size.width, size.height / Art.size.height)
+        mat.position = CGPoint(x: size.width / 2, y: size.height / 2)
+        mat.setScale(fill)
+        let scale = Self.artFrame(size).width / Art.size.width
+        mat.isHidden = fill <= scale
         stage.setScale(scale)
         stage.position = CGPoint(
             x: (size.width - Art.size.width * scale) / 2,
@@ -86,6 +101,7 @@ final class Postcard: SKScene {
 
     private func plate(_ name: String, _ folder: String = "Assets/Story") {
         let art = Art.load(name, folder, "jpg")
+        mat.texture = art
         let node = SKSpriteNode(texture: art, color: .white, size: Art.size)
         node.position = Art.center
         node.zPosition = -8
@@ -214,12 +230,12 @@ final class Postcard: SKScene {
             lantern.zPosition = CGFloat(index) * 0.02 + 1
             stage.addChild(lantern)
             let x = CGFloat(75 + index * 431 % 1685)
-            let y = CGFloat(355 + index * 193 % 452)
+            let y = CGFloat(530 + index * 193 % 278)
             lantern.position = CGPoint(x: x, y: y)
             if !reduced {
                 moves.append { t in
                     lantern.position = CGPoint(
-                        x: x + 35 * sin(t * 0.64 + y), y: y - 263 + t * (35 + width * 0.32))
+                        x: x + 35 * sin(t * 0.64 + y), y: y - 16 + t * (24 + width * 0.22))
                     lantern.zRotation = 0.09 * sin(t * 1.4 + x)
                 }
             }

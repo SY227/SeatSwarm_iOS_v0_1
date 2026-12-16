@@ -1,10 +1,10 @@
 # Targeted mutation results
 
-**N2 passed.** 33 of 33 changes detected (100.0%). 0 survived. 0 errors. The minimum is 90% with no errors.
+**N2 passed.** 42 of 42 changes detected (100.0%). 0 survived. 0 errors. The minimum is 90% with no errors.
 
 Toolchain · Swift version 6.0.3 (swift-6.0.3-RELEASE) · Target: x86_64-unknown-linux-gnu
 
-The unmodified baseline passed all 18 selected XCTest methods. Each trial changes one expression in a temporary package. A kill requires a successful build followed by a failure of the named test. Tool failures and timeouts receive no credit.
+The unmodified baseline passed all 22 selected XCTest methods. Each trial changes one expression in a temporary package. A kill requires a successful build followed by a failure of the named test. Tool failures and timeouts receive no credit.
 
 This measures detection of the listed hand-selected edits. It does not measure all possible mutations, line coverage, rendering or device behavior. Run `make mutate` to repeat.
 
@@ -43,3 +43,12 @@ This measures detection of the listed hand-selected edits. It does not measure a
 | `Step.swift` | Advance the exterior one tick early | `testSceneryTelegraphs` | Killed |
 | `Evaluate.swift` | Disable the systemic open-view rule | `testSceneryChangesOnlyWithSystemicView` | Killed |
 | `Replay.swift` | Leave the stage and scenery out of the state hash | `testHashIncludesScenery` | Killed |
+| `flow/Journey.swift` | Lock the next unfinished stage | `testLinearUnlocks` | Killed |
+| `flow/Journey.swift` | Skip the menu after the opening | `testTransitionTable` | Killed |
+| `flow/Journey.swift` | Open settings instead of the journey map | `testTransitionTable` | Killed |
+| `flow/Journey.swift` | Allow Continue before a save exists | `testTransitionTable` | Killed |
+| `flow/Journey.swift` | Accept future save versions | `testSaveIntegrity` | Killed |
+| `flow/Journey.swift` | Ignore a mismatched save checksum | `testSaveIntegrity` | Killed |
+| `flow/Journey.swift` | Forget accessibility or sound options on load | `testSaveIntegrity` | Killed |
+| `flow/Journey.swift` | Replace a completed stage's best result with a worse replay | `testEndingThreshold` | Killed |
+| `flow/Journey.swift` | Move the lantern ending past the exact threshold | `testEndingThreshold` | Killed |

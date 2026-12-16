@@ -99,3 +99,7 @@ campaign-swarm:
 .PHONY: campaign
 campaign:
 	swift run -c release SeatCampaign --check
+
+.PHONY: zip
+zip:
+	python3 tools/package.py

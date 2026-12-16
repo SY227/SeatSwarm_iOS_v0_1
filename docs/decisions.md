@@ -18,6 +18,14 @@ In the early room trials the skunk could temporarily take the only useful view a
 
 Two versions of the bus were compared with seed 227 on all eight routes, using geometry snapshots at the same ticks. The faster roadside stepped 2.43 pt at peak. The quieter one moves 1.18 pt, preserving strong parallax against the more distant orchard. The small telegraph dropped below 24 pt for 2,100 of the 7,200 warning ticks. The selected larger silhouette clears 24 pt on all 7,200. Under Reduce Motion a stationary preview still indicates the destination. The initial faster motion and smaller warning were removed. The [paired measurements](evidence/Exterior.md) document the test double and limits of this measurement.
 
+## Time between stops
+
+Both candidates for the five transitions used the same 844 × 390 scene geometry fixture, seed 227, no touches and a seven-second clock. The long fade allowed 285 of 420 frames with at most 10% shading. The shorter fade allows 372. The first café character moved up to 3.74 points per frame with the fast greeting and 1.33 points with the slower approach. We kept the short fade and slower approach. The alternative was removed after measuring [the two motion captures](evidence/Crossings.log). Reduce Motion keeps the positions fixed and retains the fade. These measurements describe the animation, not the refresh rate of a device.
+
+The opening runs for 24 seconds. A tap skips the opening, a transition or the ending. The title and route remain provisional. Continue returns to the most recent unlocked stage. Returning to a completed stage can improve its best happy time. Summing the best happy ticks and dividing by the actual total duration prevents repeated attempts from weighting a short stage too heavily. The default threshold is 70%, inclusive. Both outcomes show the family together.
+
+Each venue inherits the time of day of its illustration. The shared score keeps its playback position at a venue boundary. The music and effects controls are independent. The six ambient loops use the effects control. See [audio measurements](../tools/audio/README.md).
+
 # Decisions for prototype 0.1
 
 The working title and animal cast come from the supplied manifest. The build has one bus. The art extends the supplied character sheet and bus concept into a new painted background, sixteen isolated expressions and an app icon. Seat locations follow the two visible five-cushion benches. The upper bench faces the windshield. The lower bench sits behind it. Horizontal neighbors share a bench. Both outer columns are windows.
@@ -58,3 +66,9 @@ V1 retains a 400 ms landing, 200 ms confirmation and 250 ms cancellation. It pre
 ## Scope of this build
 
 The selected engine, title, guard, orientation and no-recap ending are the manifest's working defaults. Morning light warms toward evening, leaves change color, and a synchronized music layer fades in when the room is content. These are changes within the same ride. The local replay captures the seed and logical inputs. Render-only idle motion, finger velocity and the sound mix are outside the simulation hash.
+
+## Final review fixes
+
+The first iPhone 17 Pro gallery showed that a front-row concert rider could sit partly behind the sensor opening. The center of the outside cushion moved from 165 to 252 art units from the left edge. The right side mirrors that reserve. The adjacent centers moved inward by 48 units. Replays were regenerated because positions belong to the stage fingerprint. The map and the painted story plates now share a width-fitted frame so a tablet keeps the outer landmarks.
+
+The final hop takes 1.6 seconds to settle. VoiceOver used to take the classic restart path during that pause, which could take the same rider back to tick zero. Touch, spoken selection and the map gesture now all honor the pending campaign advance. Finishing a normal stage leads to its successor. The closing lanterns now rise above the family faces.

@@ -29,5 +29,10 @@ The links open the corresponding Swift tests. The application also checks its li
 | INV-23 | Malformed stage data produces typed failures | [INV-23.swift](../tests/properties/INV-23.swift) |
 | INV-24 | Both guards have timed solutions at every scripted interval | [INV-24.swift](../tests/properties/INV-24.swift) |
 | INV-25 | Reachable unhappy samples have bounded improvements | [INV-25.swift](../tests/properties/INV-25.swift) |
+| INV-26 | Ordered unlocks and monotone completed prefix | [INV-26.swift](../tests/properties/INV-26.swift) |
+| INV-27 | Legal flow edges, all screens reachable and equivalent skips | [INV-27.swift](../tests/properties/INV-27.swift) |
+| INV-28 | Save round trips and safe rejection of corrupt or future files | [INV-28.swift](../tests/properties/INV-28.swift) |
+| INV-29 | Deterministic ending based on weighted happy ticks | [INV-29.swift](../tests/properties/INV-29.swift) |
+| INV-30 | No text or meters during play across all venues | [INV-30.swift](../tests/properties/INV-30.swift) |
 | INV-31 | The original bus traces preserve every v1 hash | [INV-31.swift](../tests/properties/INV-31.swift) |
 | INV-32 | VIEW changes give at least 144 ticks of warning | [INV-32.swift](../tests/properties/INV-32.swift) |

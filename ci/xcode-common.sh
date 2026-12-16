@@ -116,7 +116,7 @@ seat_install() {
     local config="$1" app
     app="$DERIVED/Build/Products/$config-iphonesimulator/SeatSwarm.app"
     echo "Building SeatSwarm ($config)…"
-    seat_limit 300 xcrun xcodebuild -quiet -project "$ROOT/SeatSwarm.xcodeproj" -scheme SeatSwarm \
+    seat_limit 510 xcrun xcodebuild -quiet -project "$ROOT/SeatSwarm.xcodeproj" -scheme SeatSwarm \
         -configuration "$config" -destination-timeout 150 -sdk iphonesimulator -destination "platform=iOS Simulator,id=$SIM_ID" \
         -derivedDataPath "$DERIVED" build 2>&1 | tee "$LOGS/$config-build.log"
     if [[ ! -x "$app/SeatSwarm" ]]; then
