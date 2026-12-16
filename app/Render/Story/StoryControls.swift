@@ -191,7 +191,8 @@ final class StoryControls: UIView {
 
     private func settings() {
         let u = unit
-        fade(bounds, [night, night.withAlphaComponent(0.83), night.withAlphaComponent(0.76)], horizontal: true)
+        fade(
+            bounds, [night, night.withAlphaComponent(0.83), night.withAlphaComponent(0.76)], horizontal: true)
         heading("Settings")
         let margin = min(36 * u, safe.width * 0.05)
         let width = (safe.width - 4 * margin) / 2

@@ -10,8 +10,11 @@ final class RideTicket: UIControl {
         isAccessibilityElement = true
         backgroundColor = .clear
         isOpaque = false
-        let icon = UIImageView(image: UIImage(systemName: symbol, withConfiguration:
-            UIImage.SymbolConfiguration(pointSize: 19, weight: .black)))
+        let icon = UIImageView(
+            image: UIImage(
+                systemName: symbol,
+                withConfiguration:
+                    UIImage.SymbolConfiguration(pointSize: 19, weight: .black)))
         icon.tintColor = RideCard.ink
         icon.contentMode = .center
         icon.frame = CGRect(x: 1, y: 0, width: 46, height: 48)
@@ -80,9 +83,13 @@ final class RideCard: UIView {
         let safe = bounds.inset(by: safeAreaInsets)
         let w = max(150, min(banner ? 438 : 385, safe.width - (banner ? 142 : 32)))
         let inset: CGFloat = banner ? 8 : 17
-        let h = stack.systemLayoutSizeFitting(CGSize(width: w - inset * 2, height: 0),
-            withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel).height + inset * 2
-        panel.frame = CGRect(x: safe.midX - w / 2, y: banner ? safe.minY + 6 : safe.midY - h / 2, width: w, height: h)
+        let h =
+            stack.systemLayoutSizeFitting(
+                CGSize(width: w - inset * 2, height: 0),
+                withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel
+            ).height + inset * 2
+        panel.frame = CGRect(
+            x: safe.midX - w / 2, y: banner ? safe.minY + 6 : safe.midY - h / 2, width: w, height: h)
         stack.frame = panel.bounds.insetBy(dx: inset, dy: inset)
     }
     func line(_ value: String, size: CGFloat = 23, detail: Bool = false) {
@@ -90,7 +97,9 @@ final class RideCard: UIView {
         label.text = value
         label.textColor = detail ? Art.teal : Self.ink
         let font = UIFont.systemFont(ofSize: size, weight: detail ? .medium : .bold)
-        label.font = UIFont(descriptor: font.fontDescriptor.withDesign(detail ? .rounded : .serif) ?? font.fontDescriptor, size: size)
+        label.font = UIFont(
+            descriptor: font.fontDescriptor.withDesign(detail ? .rounded : .serif) ?? font.fontDescriptor,
+            size: size)
         label.textAlignment = .center
         label.adjustsFontSizeToFitWidth = true
         label.minimumScaleFactor = 0.63
@@ -161,7 +170,8 @@ final class RideCard: UIView {
             let now = ProcessInfo.processInfo.systemUptime
             defer { self.last = now }
             guard self.window?.windowScene?.activationState == .foregroundActive,
-                self.bounds.width > self.bounds.height else { return }
+                self.bounds.width > self.bounds.height
+            else { return }
             self.elapsed += min(0.1, now - (self.last ?? now))
             if self.elapsed >= seconds { self.advance() }
         }

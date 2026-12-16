@@ -159,7 +159,8 @@ final class RiderFeel {
             let angle = atan2(end.y - from.y + 90 * .pi * cos(f * .pi), end.x - from.x)
             let step: CGFloat = i.isMultiple(of: 2) ? 10 : -10
             paw.isHidden = false
-            paw.position = from.mixed(end, f).adding(-sin(angle) * step, sin(f * .pi) * 90 + cos(angle) * step)
+            paw.position = from.mixed(end, f).adding(
+                -sin(angle) * step, sin(f * .pi) * 90 + cos(angle) * step)
             paw.zRotation = angle - .pi / 2
             let beat = reduced ? 0.65 : max(0, 1 - 4 * abs(f - phase))
             paw.alpha = 0.63 + beat * 0.37
@@ -244,8 +245,10 @@ final class RiderFeel {
         var anchor = p.body.position.adding(0, p.height + inset * 0.72)
         if let scene = root.scene, let view = scene.view {
             let bounds = view.bounds.inset(by: view.safeAreaInsets)
-            let lo = root.convert(scene.convertPoint(fromView: CGPoint(x: bounds.minX, y: bounds.maxY)), from: scene)
-            let hi = root.convert(scene.convertPoint(fromView: CGPoint(x: bounds.maxX, y: bounds.minY)), from: scene)
+            let lo = root.convert(
+                scene.convertPoint(fromView: CGPoint(x: bounds.minX, y: bounds.maxY)), from: scene)
+            let hi = root.convert(
+                scene.convertPoint(fromView: CGPoint(x: bounds.maxX, y: bounds.minY)), from: scene)
             if anchor.y + inset > hi.y {
                 anchor.x += p.body.position.x < (lo.x + hi.x) / 2 ? inset * 2 : -inset * 2
             }
@@ -270,7 +273,8 @@ private extension RiderFeel {
     }
 
     static let cloud = Art.make(CGSize(width: 288, height: 264)) { c in
-        c.setShadow(offset: CGSize(width: 0, height: 6), blur: 7, color: Art.shadow.withAlphaComponent(0.38).cgColor)
+        c.setShadow(
+            offset: CGSize(width: 0, height: 6), blur: 7, color: Art.shadow.withAlphaComponent(0.38).cgColor)
         c.setFillColor(Art.teal.cgColor)
         c.fillEllipse(in: CGRect(x: 14, y: 5, width: 260, height: 207))
         c.setShadow(offset: .zero, blur: 0, color: nil)
@@ -299,7 +303,8 @@ private extension RiderFeel {
     /// Each symbol is baked at most once, at a fixed point size for the small diorama.
     static func symbol(_ name: String, _ color: UIColor, rim: Bool = false) -> SKTexture {
         let config = UIImage.SymbolConfiguration(pointSize: 120, weight: .bold)
-        let shape = UIImage(systemName: name, withConfiguration: config)
+        let shape =
+            UIImage(systemName: name, withConfiguration: config)
             ?? UIImage(systemName: "heart.fill", withConfiguration: config)
         return Art.make(CGSize(width: 152, height: 152)) { _ in
             guard let shape else { return }
@@ -358,6 +363,7 @@ private extension RiderFeel {
         case .window: return window
         case .sightline, .clearSightline: return view
         case .faceTravel: return forward
+        case .bakery: return ScenicArt.bakery
         case .freshAir: return fresh
         case .sheltered: return shelter
         case .scenery(let landscape):

@@ -204,6 +204,13 @@ public struct StageDefinition: Decodable {
         }
         for who in f.cast {
             for rule in parsed[who.rawValue] {
+                if rule.preference == .bakery {
+                    guard f.venue == .cafe, f.twists.contains("scent"),
+                        f.graph.ids.contains(where: {
+                            !f.reserved.contains($0.raw) && f.graph[$0].tags.contains("kitchen")
+                        })
+                    else { throw StageError.invalidRule }
+                }
                 if case .near(let friend) = rule.preference, !f.cast.contains(friend) || friend == who {
                     throw StageError.cast
                 }

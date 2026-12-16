@@ -1,11 +1,11 @@
 public enum Family { case smell, noise, view, proximity }
 public enum Preference: Equatable {
-    case near(Species), alone, freshAir, quiet, company, window, sightline
+    case near(Species), alone, freshAir, bakery, quiet, company, window, sightline
     case openView, scenery(Scenery), clearSightline, likesNoise, sheltered, faceTravel, nearGroup
     public var family: Family {
         switch self {
         case .near, .alone, .company, .nearGroup, .faceTravel: return .proximity
-        case .freshAir, .sheltered: return .smell
+        case .freshAir, .bakery, .sheltered: return .smell
         case .quiet, .likesNoise: return .noise
         case .window, .sightline, .scenery, .openView, .clearSightline: return .view
         }
@@ -24,6 +24,7 @@ extension Rule {
         switch text {
         case "window": kind = .window
         case "freshAir": kind = .freshAir
+        case "bakery": kind = .bakery
         case "sightline": kind = .sightline
         case "alone": kind = .alone
         case "parent": kind = .near(.parentDuck)
@@ -68,6 +69,7 @@ extension State {
         case .near(let other): return adjacent(other)
         case .nearGroup: return adjacent(.duckling) || adjacent(.parentDuck)
         case .alone: return !hasCompany()
+        case .bakery: return stage.twists.contains("scent") && seat.tags.contains("kitchen")
         case .freshAir:
             return !adjacent(.skunk) && !(stage.twists.contains("scent") && seat.tags.contains("kitchen"))
         case .sheltered: return !seat.tags.contains("draft")

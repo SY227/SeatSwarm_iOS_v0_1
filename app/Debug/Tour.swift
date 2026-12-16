@@ -43,7 +43,8 @@ extension RideController {
                 return failTour("Cannot start the preview", documents)
             }
             for stage in stages.prefix(while: { $0.id < next.id }) {
-                guard preview.send(.finish(happyTicks: stage.duration, elapsed: stage.duration, swaps: 1)) else {
+                guard preview.send(.finish(happyTicks: stage.duration, elapsed: stage.duration, swaps: 1))
+                else {
                     return failTour("Cannot prepare the journey map", documents)
                 }
             }
@@ -93,7 +94,8 @@ extension RideController {
             presentPage(.stage(stages[0].id))
             previewResult()
         case .bus, .cafe, .theater, .wedding, .ferry, .concert,
-            .busZ1, .busZ2, .cafeZ1, .cafeZ2, .theaterZ1, .theaterZ2, .weddingZ1, .weddingZ2, .ferryZ1, .ferryZ2, .concertZ1, .concertZ2:
+            .busZ1, .busZ2, .cafeZ1, .cafeZ2, .theaterZ1, .theaterZ2, .weddingZ1, .weddingZ2, .ferryZ1,
+            .ferryZ2, .concertZ1, .concertZ2:
             let venue = stop.venue
             let selection = stages.filter { $0.venue == venue }
             guard let stage = venue == .concert ? selection.last : selection.first else {
@@ -128,7 +130,9 @@ extension RideController {
                 return
             }
             let clean = game.hasNoOverlay() && game.cabin.ready && noHUD(in: canvas)
-            guard ticketIsVisible else { return failTour("Pause ticket hidden at " + stop.rawValue, documents) }
+            guard ticketIsVisible else {
+                return failTour("Pause ticket hidden at " + stop.rawValue, documents)
+            }
             guard abs(game.cabin.zoom - stop.zoom) < 0.001, game.cabin.shellAlpha <= 0.2 else {
                 return failTour("Camera drift at " + stop.rawValue, documents)
             }

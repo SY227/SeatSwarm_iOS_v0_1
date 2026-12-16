@@ -38,6 +38,20 @@ jobs:
             replays/seeds/*.json
           if-no-files-found: warn
 
+  ios-typecheck:
+    name: Native iOS compile check
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check against the simulator SDK before device boot
+        run: |
+          xcrun --sdk iphonesimulator swiftc -typecheck -parse-as-library -swift-version 5 \
+            -target "$(uname -m)-apple-ios16.0-simulator" -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
+            $(find app core stageio flow -name '*.swift' -print)
+
   simulator:
     name: G1 and G5 · simulator builds, replay checks and captures
     runs-on: macos-latest
@@ -71,7 +85,6 @@ jobs:
   nightly:
     name: Nightly · ${{ matrix.gate }}
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.ref == 'refs/heads/v0.3' && contains(github.event.head_commit.message, '[gates]'))
-    needs: portable
     runs-on: ubuntu-24.04
     container: swift:6.0.3-jammy@sha256:ae8eacc602559b7060d5aabdfcdf69f79a9fcaac778162ec1be291b71c018331
     timeout-minutes: 75

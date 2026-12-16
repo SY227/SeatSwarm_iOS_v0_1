@@ -54,7 +54,8 @@ final class PassStore {
     private func loadProduct() async throws -> Product {
         if let product { return product }
         guard let offered = try await Product.products(for: [Self.productID]).first,
-            offered.type == .nonConsumable else { throw StoreError.missing }
+            offered.type == .nonConsumable
+        else { throw StoreError.missing }
         product = offered
         return offered
     }
@@ -68,7 +69,10 @@ final class PassStore {
                 if restore {
                     try await AppStore.sync()
                     await refresh()
-                    message?(unlocked ? "Your full journey is restored." : "No full journey was found for this Apple Account.")
+                    message?(
+                        unlocked
+                            ? "Your full journey is restored."
+                            : "No full journey was found for this Apple Account.")
                     return
                 }
                 let pass = try await loadProduct()
@@ -85,7 +89,9 @@ final class PassStore {
                 @unknown default: throw StoreError.unverified
                 }
             } catch {
-                message?("The App Store is unavailable or could not verify this pass. Your journey is saved. Try again later.")
+                message?(
+                    "The App Store is unavailable or could not verify this pass. Your journey is saved. Try again later."
+                )
             }
         }
     }

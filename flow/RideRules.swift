@@ -27,9 +27,10 @@ public struct RideRules {
     public init() {}
 
     public static func allContent(_ room: State) -> Bool {
-        room.happy && room.stage.cast.allSatisfy {
-            room.seating.seat(of: $0) == nil || room.satisfaction($0) >= Ride.content
-        }
+        room.happy
+            && room.stage.cast.allSatisfy {
+                room.seating.seat(of: $0) == nil || room.satisfaction($0) >= Ride.content
+            }
     }
 
     public static func nextWaveTick(_ room: State) -> Int? {
@@ -115,8 +116,9 @@ public struct RideRules {
         }
         // Prefer an immediate solution, then a short legal improvement.
         // Cache even a failed search until a seat or preference changes.
-        guard let move = Solver.path(room, depth: 1)?.first
-            ?? Solver.path(room, depth: 3, happy: false)?.first
+        guard
+            let move = Solver.path(room, depth: 1)?.first
+                ?? Solver.path(room, depth: 3, happy: false)?.first
         else { return nil }
         if let other = move.displaced, room.satisfaction(other) < room.satisfaction(move.mover) {
             return (other, move.from)

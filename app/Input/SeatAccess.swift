@@ -15,6 +15,7 @@ final class SeatAccess {
     private func reason(_ bus: State, _ who: Species) -> String {
         guard let concern = bus.concern(who) ?? bus.rules(who).first?.preference else { return "content" }
         if bus.concern(who) == nil {
+            if concern == .bakery { return "content, enjoying the smell of fresh bread" }
             switch concern.family {
             case .smell: return "content, cares about fresh air"
             case .noise: return "content, cares about sound"
@@ -39,6 +40,7 @@ final class SeatAccess {
             }
             return "wants an open view"
         case .scenery(let scene): return "wants a view of the " + scene.rawValue
+        case .bakery: return "wants to smell fresh bread by the kitchen"
         case .freshAir: return "needs fresh air"
         case .sightline: return "the dog blocks the view"
         case .clearSightline:
@@ -129,7 +131,8 @@ final class SeatAccess {
             let root = scene.cabin.root
             let p = scene.convertPoint(toView: root.convert(center, to: scene))
             let minimum = CGFloat(Ride.minTargetPoints)
-            let w = max(minimum, size.width * root.xScale * scene.cabin.zoom), h = max(minimum, size.height * root.yScale * scene.cabin.zoom)
+            let w = max(minimum, size.width * root.xScale * scene.cabin.zoom),
+                h = max(minimum, size.height * root.yScale * scene.cabin.zoom)
             item.accessibilityFrameInContainerSpace = CGRect(
                 x: p.x - w / 2, y: p.y - h / 2, width: w, height: h)
             let label = seatName(bus.graph[id], in: bus)

@@ -50,6 +50,8 @@ struct Reference {
                 case .near(let species): return company.contains(species)
                 case .alone: return company.isEmpty
                 case .company: return !company.isEmpty
+                case .bakery:
+                    return seat.tags.contains("kitchen") && stage.twists.contains("scent")
                 case .freshAir:
                     return !company.contains(.skunk)
                         && !(stage.twists.contains("scent") && seat.tags.contains("kitchen"))

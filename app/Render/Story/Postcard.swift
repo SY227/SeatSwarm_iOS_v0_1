@@ -140,7 +140,9 @@ final class Postcard: SKScene {
     }
 
     private static let vignettes: [Vignette] = {
-        guard let url = Bundle.main.url(forResource: "vignettes", withExtension: "json", subdirectory: "content"),
+        guard
+            let url = Bundle.main.url(
+                forResource: "vignettes", withExtension: "json", subdirectory: "content"),
             let data = try? Data(contentsOf: url),
             let list = try? JSONDecoder().decode([Vignette].self, from: data)
         else { return [] }

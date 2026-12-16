@@ -101,7 +101,8 @@ final class RideScene: SKScene {
         let summary = RideLog.Summary(
             seed: bus.seed, tick: bus.tick, finished: finished, counters: bus.metrics,
             recoveryTicks: recovery, finalHash: String(bus.hash, radix: 16),
-            peakFrameMilliseconds: peakFrame, slowFrames: slowFrames, invariantViolations: session.invariantViolations)
+            peakFrameMilliseconds: peakFrame, slowFrames: slowFrames,
+            invariantViolations: session.invariantViolations)
         RideLog.save(replay, summary: summary)
     }
     func reset(
@@ -187,7 +188,8 @@ final class RideScene: SKScene {
         cabin.peekRider = !multi && hand == nil && runningTime - pressed >= 0.30 ? tracking?.rawValue : nil
         cabin.hint = nil
         if playback == nil && finger == nil && !cabin.isEstablishing && !finished,
-            let hint = session.hint(idle: bus.tick - lastInteraction, enabled: preferences.hints, requested: manualHint),
+            let hint = session.hint(
+                idle: bus.tick - lastInteraction, enabled: preferences.hints, requested: manualHint),
             let from = bus.seating.seat(of: hint.rider)
         {
             let step = hint.level == .cause ? 1 : (hint.level == .trail ? 2 : 3)
@@ -319,7 +321,8 @@ final class RideScene: SKScene {
         else { return }
         let current = touch.location(in: cabin.root)
         if hand == nil {
-            guard current.distance(to: origin) * cabin.root.xScale * cabin.zoom >= CGFloat(Ride.liftPoints) else { return }
+            guard current.distance(to: origin) * cabin.root.xScale * cabin.zoom >= CGFloat(Ride.liftPoints)
+            else { return }
             if preferences.haptics && Ride.haptics { onLift.impactOccurred(intensity: 0.55) }
             sound.cue("lift"); onLand.prepare()
             chosen = nil

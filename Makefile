@@ -33,6 +33,7 @@ build:
 	python3 ci/check-package.py
 	python3 ci/readability.py
 	python3 ci/diorama.py
+	python3 tools/check_curve.py
 	python3 tools/audio/drive_check.py
 	swift build -c release --target SeatCore -Xswiftc -warnings-as-errors
 	swift build -c release
@@ -100,6 +101,9 @@ run run-sim:
 .PHONY: campaign-swarm
 campaign-swarm:
 	$(MAKE) swarm STAGES=all BOTS=$(BOTS)
+ifeq ($(BOTS),500)
+	python3 tools/check_curve.py --swarm swarm/reports/stages.md
+endif
 
 .PHONY: campaign
 campaign:

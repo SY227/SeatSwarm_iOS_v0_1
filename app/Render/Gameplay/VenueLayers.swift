@@ -78,7 +78,8 @@ final class VenueLayers {
             middle.append(sprite)
         }
         for _ in 0..<6 {
-            let near = SKSpriteNode(texture: venue == .ferry || venue == .concert ? Art.feather : ScenicArt.flowers)
+            let near = SKSpriteNode(
+                texture: venue == .ferry || venue == .concert ? Art.feather : ScenicArt.flowers)
             near.size = CGSize(width: 343, height: venue == .ferry || venue == .concert ? 32 : 117)
             add(near, depth: 26)
             foreground.append(near)
@@ -164,7 +165,8 @@ final class VenueLayers {
         let width = scene.size.width / factor
         let height = scene.size.height / factor
         let center = Art.center.x
-        let route = Passage(tick: bus.tick, offset: bus.scenicOffset, warningAt: bus.upcoming?.at, reduced: reduced)
+        let route = Passage(
+            tick: bus.tick, offset: bus.scenicOffset, warningAt: bus.upcoming?.at, reduced: reduced)
         let elapsed = reduced ? 0 : CGFloat(bus.tick) / CGFloat(Ride.hz)
         let (seconds, braking) = travel(elapsed)
         if launchTime == nil { launchTime = time }
@@ -215,7 +217,8 @@ final class VenueLayers {
             }
         }
         let stop = bus.warning?.isTransit == true
-        marker.texture = stop ? ScenicArt.shelter : ScenicArt.binding(bus.exterior.cue, for: bus.exterior.scenery)
+        marker.texture =
+            stop ? ScenicArt.shelter : ScenicArt.binding(bus.exterior.cue, for: bus.exterior.scenery)
         let sign: CGFloat = bus.exterior.side == .left && !stop ? -1 : 1
         marker.position = CGPoint(x: center + sign * (1169 - braking), y: stop ? 257 : 633)
         marker.isHidden = !stop && (venue == .theater || venue == .concert || bus.upcomingCue != nil)

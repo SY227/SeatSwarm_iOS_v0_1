@@ -46,7 +46,8 @@ struct Cutaway {
     private func color(_ n: Int, _ alpha: CGFloat = 1) -> CGColor {
         UIColor(
             red: CGFloat(n >> 16 & 255) / 255, green: CGFloat(n >> 8 & 255) / 255,
-            blue: CGFloat(n & 255) / 255, alpha: alpha).cgColor
+            blue: CGFloat(n & 255) / 255, alpha: alpha
+        ).cgColor
     }
 
     private func rect(
@@ -65,7 +66,9 @@ struct Cutaway {
     }
 
     private func wheel(_ x: CGFloat) {
-        for (radius, shade) in [(106, ink), (96, brass), (87, 0x32262D), (58, 0x63444A), (48, cream), (38, 0xC07941)] {
+        for (radius, shade) in [
+            (106, ink), (96, brass), (87, 0x32262D), (58, 0x63444A), (48, cream), (38, 0xC07941),
+        ] {
             let r = CGFloat(radius)
             oval(x - r, 742 - r, 2 * r, 2 * r, shade)
         }

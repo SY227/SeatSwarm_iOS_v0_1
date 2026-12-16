@@ -195,7 +195,7 @@ final class Cabin {
                 .sequence([
                     .group([
                         travel, .sequence([.scale(to: 1, duration: 0.18), .fadeOut(withDuration: 0.67)]),
-                    ]),
+                    ])
                 ]))
         }
     }
@@ -354,7 +354,8 @@ final class Cabin {
                 }
             }
             let xLimit: CGFloat = p.arrival == nil ? 1764 : 2030
-            let clamped = CGPoint(x: max(85, min(xLimit, foot.x)), y: max(12, min(823 - height * grow, foot.y)))
+            let clamped = CGPoint(
+                x: max(85, min(xLimit, foot.x)), y: max(12, min(823 - height * grow, foot.y)))
             p.body.position =
                 (!shown || reduced || hand || swap != nil) ? clamped : p.body.position.mixed(clamped, 0.35)
             p.body.alpha = 1
@@ -384,7 +385,9 @@ final class Cabin {
             fleck.setScale(0.80 + f * 0.85)
         }
         air.paint(bus: bus, cast: passengers, clock: t, reduced: reduced, ending: endTick, light: daylight)
-        feel.draw(bus, cabin: self, preview: preview, lift: lift, focus: focus, idle: idle, time: time, reduced: reduced)
+        feel.draw(
+            bus, cabin: self, preview: preview, lift: lift, focus: focus, idle: idle, time: time,
+            reduced: reduced)
     }
 }
 

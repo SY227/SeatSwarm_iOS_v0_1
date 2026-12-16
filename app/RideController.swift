@@ -67,7 +67,9 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         view.addGestureRecognizer(undo)
         ticket.addTarget(self, action: #selector(openPause), for: .touchUpInside)
         hurry.addTarget(self, action: #selector(speedUp), for: .touchDown)
-        hurry.addTarget(self, action: #selector(slowDown), for: [.touchCancel, .touchDragExit, .touchUpInside, .touchUpOutside])
+        hurry.addTarget(
+            self, action: #selector(slowDown),
+            for: [.touchCancel, .touchDragExit, .touchUpInside, .touchUpOutside])
         game.onFastAvailable = { [weak self] available in
             guard let self, self.inRoom else { return }
             self.hurry.isHidden = !available || self.tour
@@ -93,7 +95,8 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
                 let page = RideCard(frame: view.bounds)
                 page.backgroundColor = RideCard.ink
                 page.line("A wider view")
-                page.line("Rotate your device or widen this window to see all the seats.", size: 16, detail: true)
+                page.line(
+                    "Rotate your device or widen this window to see all the seats.", size: 16, detail: true)
                 view.addSubview(page)
                 rotate = page
                 checkpoint()
@@ -172,7 +175,8 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         UIAccessibility.post(notification: .screenChanged, argument: nil)
     }
     private func addControls(_ page: AppScreen, focus: Int? = nil) {
-        let overlay = StoryControls(frame: view.bounds, page: page, journey: journey, stages: stages, focus: focus)
+        let overlay = StoryControls(
+            frame: view.bounds, page: page, journey: journey, stages: stages, focus: focus)
         overlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         overlay.unlocked = store.full
         if !store.preview && !tour {
@@ -260,10 +264,14 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         setRunning(active)
         let page = RideCard(frame: view.bounds)
         page.line("The full journey")
-        page.line("Unlock the remaining 40 stops with one purchase. Your lanterns stay with you.", size: 15, detail: true)
+        page.line(
+            "Unlock the remaining 40 stops with one purchase. Your lanterns stay with you.", size: 15,
+            detail: true)
         let buy = store.price.map { "Unlock for " + $0 } ?? "Unlock full journey"
         page.action(buy, "ticket.fill", primary: true) { [weak self] in self?.store.request(restore: false) }
-        page.action("Restore purchases", "arrow.clockwise") { [weak self] in self?.store.request(restore: true) }
+        page.action("Restore purchases", "arrow.clockwise") { [weak self] in
+            self?.store.request(restore: true)
+        }
         page.action("Back to map", "map") { [weak self] in self?.backToMap() }
         show(page)
     }
@@ -274,7 +282,8 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
     }
     private func finish(id: Int, happy: Int) {
         guard journey.screen == .stage(id), !showingResult,
-            journey.send(.finish(happyTicks: happy, elapsed: game.bus.tick, swaps: game.bus.metrics.committed))
+            journey.send(
+                .finish(happyTicks: happy, elapsed: game.bus.tick, swaps: game.bus.metrics.committed))
         else { return }
         saveJourney()
         game.clearCheckpoint()
@@ -371,7 +380,8 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
     }
     var ticketIsVisible: Bool {
         guard ticket.superview === view, !ticket.isHidden, ticket.alpha > 0.5, ticket.isEnabled,
-            ticket.frame.width >= 44, ticket.frame.height >= 44 else { return false }
+            ticket.frame.width >= 44, ticket.frame.height >= 44
+        else { return false }
         let center = CGPoint(x: ticket.frame.midX, y: ticket.frame.midY)
         return view.bounds.inset(by: view.safeAreaInsets).contains(ticket.frame)
             && view.hitTest(center, with: nil) === ticket
@@ -395,7 +405,11 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         (viewIfLoaded as? SKView)?.isPaused = !playing
         guard launched else { return }
         game.running(playing && inRoom)
-        if playing || (enabled && showingResult && rotate == nil) { game.sound.start() } else { game.sound.pause() }
+        if playing || (enabled && showingResult && rotate == nil) {
+            game.sound.start()
+        } else {
+            game.sound.pause()
+        }
     }
     func resumeLab() {
         settingsOpen = false

@@ -51,6 +51,8 @@ final class StageUniquenessTests: XCTestCase {
         for field in ["graph", "initial", "rules", "cast", "reserved", "events"] {
             copy[field] = source[field]
         }
+        copy["timeline"] = source["timeline"]
+        copy["duration"] = source["duration"]
         let original = try StageCatalog.decode(Data(contentsOf: theater))
         let duplicate = try StageCatalog.decode(StageFixtures.bytes(copy))
         XCTAssertEqual(signature(original), signature(duplicate))

@@ -33,7 +33,8 @@ final class DioramaCamera {
         let unit = max(0.05, min(safe.width * ratio / Art.size.width, safe.height * 0.79 / Art.size.height))
         root.setScale(unit)
         let offset = min(safe.height * 0.058, max(0, (safe.height - unit * Art.size.height) / 2))
-        root.position = CGPoint(x: safe.midX - Art.center.x * unit, y: safe.midY - offset - Art.center.y * unit)
+        root.position = CGPoint(
+            x: safe.midX - Art.center.x * unit, y: safe.midY - offset - Art.center.y * unit)
         let next = CGPoint(x: size.width / 2, y: size.height / 2)
         let limit = CGSize(width: safe.width, height: safe.height)
         if next != home || limit != margins {
