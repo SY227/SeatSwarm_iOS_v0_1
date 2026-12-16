@@ -1,0 +1,24 @@
+#!/bin/bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
+source "$ROOT/ci/xcode-common.sh"
+SEAT_QA_LIMITS=1
+exec 3>&2
+seat_setup performance
+seat_install Release
+data="$(seat_limit 60 xcrun simctl get_app_container "$SIM_ID" "$BUNDLE_ID" data)"
+documents="$data/Documents"
+rm -f "$documents/Performance.json" "$documents/TourReady.txt"
+seat_launch -qaTour -qaPerformance
+deadline=$((SECONDS + 420))
+while (( SECONDS < deadline )); do
+    if [[ -s "$documents/Performance.json" ]]; then
+        cp "$documents/Performance.json" "$LOGS/"
+        python3 "$ROOT/ci/performance.py" "$LOGS/Performance.json" | tee "$LOGS/performance.txt"
+        exit 0
+    fi
+    if [[ -s "$documents/TourReady.txt" ]]; then cat "$documents/TourReady.txt"; exit 1; fi
+    sleep 2
+done
+echo "No complete five-minute profile" >&2
+exit 1

@@ -15,12 +15,12 @@
         "back -> menu",
         "resume -> stage 1",
         "complete 1 with 7837 happy ticks -> stage 2",
-        "complete 2 with 6625 happy ticks -> stage 3",
-        "complete 3 with 6601 happy ticks -> stage 4",
-        "complete 4 with 6601 happy ticks -> stage 5",
-        "complete 5 with 7441 happy ticks -> stage 6",
-        "complete 6 with 7441 happy ticks -> stage 7",
-        "complete 7 with 7441 happy ticks -> stage 8",
+        "complete 2 with 1657 happy ticks -> stage 3",
+        "complete 3 with 2473 happy ticks -> stage 4",
+        "complete 4 with 4129 happy ticks -> stage 5",
+        "complete 5 with 4945 happy ticks -> stage 6",
+        "complete 6 with 5785 happy ticks -> stage 7",
+        "complete 7 with 6601 happy ticks -> stage 8",
         "complete 8 with 8281 happy ticks -> transition 9",
         "skip -> stage 9",
         "reload after 8 -> opening",
@@ -84,85 +84,85 @@
         "complete 48 with 13225 happy ticks -> ending lanternNight",
         "skip -> menu"
       ],
-      "happyTicks" : 439500,
+      "happyTicks" : 422940,
       "route" : "solver",
       "stages" : [
         {
-          "allTicks" : "9348edd5b6e191c7",
+          "allTicks" : "409ccbc1518d4b1b",
           "commits" : 1,
           "happyTicks" : 7837,
           "id" : 1,
-          "lastHash" : "f12b1af248cdc70",
+          "lastHash" : "347c878121cc9116",
           "seed" : 227,
           "ticks" : 7920,
           "venue" : "bus"
         },
         {
-          "allTicks" : "cffe43d27f9bb3b0",
-          "commits" : 8,
-          "happyTicks" : 6625,
+          "allTicks" : "77d40cd62779fc03",
+          "commits" : 2,
+          "happyTicks" : 1657,
           "id" : 2,
-          "lastHash" : "1c03e201907ef765",
+          "lastHash" : "b5559d6d2d32bb8c",
           "seed" : 227,
-          "ticks" : 7200,
+          "ticks" : 1800,
           "venue" : "bus"
         },
         {
-          "allTicks" : "245d8a26dbfe6bbe",
-          "commits" : 8,
-          "happyTicks" : 6601,
+          "allTicks" : "eb652fdd739d18e5",
+          "commits" : 3,
+          "happyTicks" : 2473,
           "id" : 3,
-          "lastHash" : "a3493e2a038f201a",
+          "lastHash" : "5b8a4d7a19c1d69",
           "seed" : 227,
-          "ticks" : 7200,
+          "ticks" : 2700,
           "venue" : "bus"
         },
         {
-          "allTicks" : "faf35288ad252ed5",
+          "allTicks" : "18fa17e7a05ca08f",
+          "commits" : 5,
+          "happyTicks" : 4129,
+          "id" : 4,
+          "lastHash" : "19f1c0c47d900d23",
+          "seed" : 227,
+          "ticks" : 4500,
+          "venue" : "bus"
+        },
+        {
+          "allTicks" : "b211fb6858a883f9",
+          "commits" : 6,
+          "happyTicks" : 4945,
+          "id" : 5,
+          "lastHash" : "41492f57f9ab715e",
+          "seed" : 227,
+          "ticks" : 5400,
+          "venue" : "bus"
+        },
+        {
+          "allTicks" : "606c10fc8c80036",
+          "commits" : 7,
+          "happyTicks" : 5785,
+          "id" : 6,
+          "lastHash" : "de8b560342039b68",
+          "seed" : 227,
+          "ticks" : 6300,
+          "venue" : "bus"
+        },
+        {
+          "allTicks" : "21281ccb1eb57a63",
           "commits" : 8,
           "happyTicks" : 6601,
-          "id" : 4,
-          "lastHash" : "a06f7fbc3e0481db",
+          "id" : 7,
+          "lastHash" : "be82cdd41ba4a14c",
           "seed" : 227,
           "ticks" : 7200,
           "venue" : "bus"
         },
         {
-          "allTicks" : "aa429bd4a0cb00c7",
-          "commits" : 9,
-          "happyTicks" : 7441,
-          "id" : 5,
-          "lastHash" : "7656cf7b28337ff7",
-          "seed" : 227,
-          "ticks" : 8100,
-          "venue" : "bus"
-        },
-        {
-          "allTicks" : "902099f56fc69f5",
-          "commits" : 9,
-          "happyTicks" : 7441,
-          "id" : 6,
-          "lastHash" : "f09a33c8291540e7",
-          "seed" : 227,
-          "ticks" : 8100,
-          "venue" : "bus"
-        },
-        {
-          "allTicks" : "c9316feee52a0665",
-          "commits" : 9,
-          "happyTicks" : 7441,
-          "id" : 7,
-          "lastHash" : "f803dc5dc82a320",
-          "seed" : 227,
-          "ticks" : 8100,
-          "venue" : "bus"
-        },
-        {
-          "allTicks" : "cc76dec7c5e83aae",
+          "allTicks" : "6d66dbba330a9a5e",
           "commits" : 10,
           "happyTicks" : 8281,
           "id" : 8,
-          "lastHash" : "13ea9e25d81a7858",
+          "lastHash" : "1e46bd37a9a43c00",
           "seed" : 227,
           "ticks" : 9000,
           "venue" : "bus"
@@ -568,7 +568,7 @@
           "venue" : "concert"
         }
       ],
-      "totalTicks" : 478620,
+      "totalTicks" : 460620,
       "transitions" : 5
     },
     {
@@ -659,81 +659,81 @@
       "route" : "idle",
       "stages" : [
         {
-          "allTicks" : "690b2c8d4713a0c4",
+          "allTicks" : "b0f170fd589409d0",
           "commits" : 0,
           "happyTicks" : 0,
           "id" : 1,
-          "lastHash" : "7327835c8a5fbb7d",
+          "lastHash" : "fb8bdc5a2c2ca69f",
           "seed" : 227,
           "ticks" : 7920,
           "venue" : "bus"
         },
         {
-          "allTicks" : "ca1ea874cf0367e6",
+          "allTicks" : "bf83ec2455c96855",
           "commits" : 0,
           "happyTicks" : 0,
           "id" : 2,
-          "lastHash" : "67c7270d849d86fb",
+          "lastHash" : "9d8ca713944f5076",
           "seed" : 227,
-          "ticks" : 7200,
+          "ticks" : 1800,
           "venue" : "bus"
         },
         {
-          "allTicks" : "1d52dd34b861b585",
+          "allTicks" : "4caa4b0ee28e9b01",
           "commits" : 0,
           "happyTicks" : 0,
           "id" : 3,
-          "lastHash" : "fbe9a545e3dd090f",
+          "lastHash" : "7750c82be03eb005",
           "seed" : 227,
-          "ticks" : 7200,
+          "ticks" : 2700,
           "venue" : "bus"
         },
         {
-          "allTicks" : "e0cd577807984a6c",
+          "allTicks" : "86400132e8f37f2f",
           "commits" : 0,
           "happyTicks" : 0,
           "id" : 4,
-          "lastHash" : "f8e5aa9e92fe9d8",
+          "lastHash" : "13d3e7e5b5fe8607",
+          "seed" : 227,
+          "ticks" : 4500,
+          "venue" : "bus"
+        },
+        {
+          "allTicks" : "de89b4d49a4018a6",
+          "commits" : 0,
+          "happyTicks" : 0,
+          "id" : 5,
+          "lastHash" : "5548f7f183e743b7",
+          "seed" : 227,
+          "ticks" : 5400,
+          "venue" : "bus"
+        },
+        {
+          "allTicks" : "bec77714d294f087",
+          "commits" : 0,
+          "happyTicks" : 0,
+          "id" : 6,
+          "lastHash" : "c1e49ed32ba0d9a3",
+          "seed" : 227,
+          "ticks" : 6300,
+          "venue" : "bus"
+        },
+        {
+          "allTicks" : "639420806a3a765b",
+          "commits" : 0,
+          "happyTicks" : 0,
+          "id" : 7,
+          "lastHash" : "365eec514b74f4a2",
           "seed" : 227,
           "ticks" : 7200,
           "venue" : "bus"
         },
         {
-          "allTicks" : "a31b432aafab2b1f",
-          "commits" : 0,
-          "happyTicks" : 0,
-          "id" : 5,
-          "lastHash" : "ef3e6873c155ea9d",
-          "seed" : 227,
-          "ticks" : 8100,
-          "venue" : "bus"
-        },
-        {
-          "allTicks" : "f012a01c2d3b8703",
-          "commits" : 0,
-          "happyTicks" : 0,
-          "id" : 6,
-          "lastHash" : "d9fa219389df935c",
-          "seed" : 227,
-          "ticks" : 8100,
-          "venue" : "bus"
-        },
-        {
-          "allTicks" : "82c1206d9a2eca9c",
-          "commits" : 0,
-          "happyTicks" : 0,
-          "id" : 7,
-          "lastHash" : "e746839b176c1fad",
-          "seed" : 227,
-          "ticks" : 8100,
-          "venue" : "bus"
-        },
-        {
-          "allTicks" : "f64389a0cd578e1f",
+          "allTicks" : "bde2f33da3f5e85f",
           "commits" : 0,
           "happyTicks" : 0,
           "id" : 8,
-          "lastHash" : "3ca7d93968610e93",
+          "lastHash" : "4dbcba930c5c5e98",
           "seed" : 227,
           "ticks" : 9000,
           "venue" : "bus"
@@ -1139,7 +1139,7 @@
           "venue" : "concert"
         }
       ],
-      "totalTicks" : 478620,
+      "totalTicks" : 460620,
       "transitions" : 5
     }
   ],

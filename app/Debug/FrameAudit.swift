@@ -23,12 +23,20 @@ final class FrameAudit: NSObject {
         let count: String
         let expected: String
         let voice: String
+        let previewVoice: String
+        let commits: Int
+        let verb: Bool
+        let tablet: Bool
+        let riderHeight: Int
+        let markers: [String]
         let signs: [[CGFloat]]
         let expectedSigns: Int
         let canvas: [CGFloat]
         let safe: [CGFloat]
         let play: [CGFloat]
         let controls: [String: [CGFloat]]
+        var pointSize: CGFloat?
+        var panned: Bool?
     }
 
     private var gallery = [String: Sample]()
@@ -73,6 +81,10 @@ final class FrameAudit: NSObject {
             let name = id.isEmpty ? String(describing: type(of: child)) : id
             let key = boxes[name] == nil ? name : name + "-\(boxes.count)"
             boxes[key] = box.convert(box.bounds, to: canvas)
+            if let paper = child as? RideNote {
+                inspect(paper.hintButton)
+                inspect(paper.undoButton)
+            }
         }
         canvas.subviews.forEach(inspect)
         return boxes
@@ -98,15 +110,29 @@ final class FrameAudit: NSObject {
         }
         var expected = countText(game.bus)
         if let hovering, let state = game.bus.projected(hovering.mover, to: hovering.to) {
-            expected += " → " + countText(state)
+            let exact = game.bus.previewRisk(replacing: nil, pendingInput: false) == nil
+            expected += " → " + (exact ? countText(state) : "~")
+        }
+        let signs = game.cabin.signs
+        let missing = game.bus.stage.cast.filter { who in
+            game.bus.seating.seat(of: who) != nil && signs.positions[who] == nil
+                && game.bus.rules(who).contains { $0.need && !game.bus.satisfied($0.preference, for: who) }
+        }
+        let named = owner.riderMarkers.visible.allSatisfy { marker in
+            marker.isAccessibilityElement && !(marker.accessibilityLabel ?? "").isEmpty
         }
         return Sample(
             venue: game.bus.stage.venue.rawValue, stage: game.bus.stage.id, tick: game.bus.tick,
             moment: moment, zoom: game.cabin.zoom, elapsed: elapsed, locked: game.entryHeld,
             held: game.qaDragging, happy: game.bus.happy,
-            clean: game.hasNoOverlay() && owner.noHUD(in: canvas),
+            clean: game.hasNoOverlay() && owner.noHUD(in: canvas) && named,
             count: label?.attributedText?.string ?? "", expected: expected,
             voice: owner.completionTicket.accessibilityLabel ?? "",
+            previewVoice: owner.completionTicket.accessibilityValue ?? "",
+            commits: game.bus.metrics.committed, verb: owner.note.verbVisible,
+            tablet: canvas.traitCollection.userInterfaceIdiom == .pad,
+            riderHeight: Int(ceil(236 * game.cabin.root.xScale * game.cabin.zoom)),
+            markers: missing.map { "rider.marker.\($0.rawValue)" },
             signs: game.cabin.signs.frames.map { $0.coordinates },
             expectedSigns: game.bus.stage.cast.filter { who in
                 game.bus.seating.seat(of: who) != nil && game.bus.rules(who).contains { $0.need }
@@ -204,6 +230,71 @@ final class FrameAudit: NSObject {
     }
 
     extension RideController {
+        private func auditNote(_ move: Move) async throws -> [FrameAudit.Sample] {
+            var rows = [FrameAudit.Sample]()
+            let sizes: [(String, UIContentSizeCategory)] = [
+                ("type-large", .large), ("type-xxxl", .extraExtraExtraLarge),
+                ("type-ax1", .accessibilityMedium), ("type-ax5", .accessibilityExtraExtraExtraLarge),
+            ]
+            for (name, category) in sizes {
+                note.qaTextSize(category)
+                var row = frameAudit.sample(self, moment: name)
+                guard let points = note.qaReadablePointSize else {
+                    throw FrameFailure.banner("Clipped or unlabelled note at " + name)
+                }
+                row.pointSize = points
+                rows.append(row)
+            }
+            note.qaTextSize(nil)
+            let hint = RideHint.next(after: nil, visible: game.cabin.hint?.level)
+            note.hintButton.sendActions(for: .touchUpInside)
+            guard game.cabin.hint?.level == hint.rawValue else {
+                throw FrameFailure.banner("Hint did not advance one rung")
+            }
+            game.qaFrame(nil)
+            let before = game.bus.hash
+            guard SeatAccess.qaSwap(game, from: move.mover, to: move.to) else {
+                throw FrameFailure.banner("VoiceOver move action failed")
+            }
+            // The actual actions enqueue a drop. Let the regular game loop commit it.
+            for _ in 0..<120 {
+                if game.bus.metrics.committed > 0 { break }
+                guard note.verbVisible else { throw FrameFailure.banner("Instruction disappeared early") }
+                try await Task.sleep(nanoseconds: 20_000_000)
+            }
+            guard game.bus.metrics.committed == 1, game.bus.happy, !note.undoButton.isHidden else {
+                throw FrameFailure.banner("VoiceOver drop did not land")
+            }
+            rows.append(frameAudit.sample(self, moment: "voice-swap"))
+            note.undoButton.sendActions(for: .touchUpInside)
+            guard game.bus.hash == before else { throw FrameFailure.banner("Undo changed prior state") }
+            game.cabin.capture(zoom: 1)
+            game.qaFrame(nil)
+            rows.append(frameAudit.sample(self, moment: "undo"))
+            return rows
+        }
+
+        private func auditPan(_ marker: UIControl, zoom: CGFloat) async throws {
+            guard let rider = riderMarkers.riders.first(where: {
+                marker.accessibilityIdentifier == "rider.marker.\($0.rawValue)"
+            }), let seat = game.bus.seating.seat(of: rider) else {
+                throw FrameFailure.banner("Marker without a seated rider")
+            }
+            marker.sendActions(for: .touchUpInside)
+            let play = game.cabin.playFrame
+            for _ in 0..<50 {
+                try await Task.sleep(nanoseconds: 20_000_000)
+                let local = game.cabin.root.convert(game.cabin.head(seat), to: game)
+                let p = game.convertPoint(toView: local)
+                if abs(p.x - play.midX) <= 1 && abs(p.y - play.midY) <= 1 {
+                    game.cabin.capture(zoom: zoom)
+                    game.qaFrame(nil)
+                    return
+                }
+            }
+            throw FrameFailure.banner("Gutter tap failed to center rider")
+        }
+
         /// Each sample comes from the real scene and UIKit subviews, never an
         /// inferred rectangle from the offline model. Run only in isolated QA.
         func runFrameAudit(_ documents: URL) async throws {
@@ -211,6 +302,7 @@ final class FrameAudit: NSObject {
             let ack = documents.appendingPathComponent("TourAck.txt")
             let output = documents.appendingPathComponent("TourFrames.json")
             var rows = [FrameAudit.Sample]()
+            var checkedPan = false
             guard let canvas = view as? SKView, game.isolated, frameAudit.enabled else {
                 throw FrameFailure.noCanvas
             }
@@ -246,6 +338,9 @@ final class FrameAudit: NSObject {
                     game.qaFrame(nil)
                     let start = now()
                     qaEntry()
+                    guard banner?.panel.accessibilityLabel == route.title else {
+                        throw FrameFailure.banner("Unexpected entry title")
+                    }
                     let entryTick = game.bus.tick
                     rows.append(frameAudit.sample(self, moment: "entry", elapsed: now() - start))
                     let heldPanel = still ? banner : nil
@@ -259,7 +354,13 @@ final class FrameAudit: NSObject {
                         }
                     }
                     guard banner == nil, !game.entryHeld else { throw FrameFailure.banner("timeout") }
-                    rows.append(frameAudit.sample(self, moment: "active", elapsed: now() - start))
+                    var active = frameAudit.sample(self, moment: "active", elapsed: now() - start)
+                    if !checkedPan, let marker = riderMarkers.visible.first {
+                        try await auditPan(marker, zoom: zoom)
+                        active.panned = true
+                        checkedPan = true
+                    }
+                    rows.append(active)
                     if let heldPanel {
                         // The timed check already saw this exact panel disappear.
                         // Hold a separate paused still for slow simctl hosts.
@@ -287,6 +388,7 @@ final class FrameAudit: NSObject {
                         let result = documents.appendingPathComponent("ReadNote.txt")
                         try "Tap handler to rule note in ms = \(shown * 1000)".write(
                             to: result, atomically: true, encoding: .utf8)
+                        rows += try await auditNote(move)
                     }
                     let point = game.cabin.feet(move.from).mixed(game.cabin.feet(move.to), 0.72)
                     game.qaFrame(Lift(rider: move.mover, position: point.adding(0, 80), target: move.to))

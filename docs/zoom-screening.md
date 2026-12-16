@@ -27,3 +27,9 @@ A separate CPU model compared the three strategies on 300 frames. It used 200 fa
 Keep A provisionally. It avoided 290 layout passes. The worker still needed a result for each frame, and an atlas alone left geometry work unchanged. This Linux NumPy experiment measured rectangle comparisons, lookups and scheduling only. Its timings cannot establish the Swift layout or SpriteKit frame budgets. The shipping path prewarms textures on room entry and updates badge art independently of placement.
 
 Run `swift test -c release --filter SignBudgetTests` for the production Swift solver, including randomized draws with up to twelve riders and a stationary 200-anchor test. The five-minute Release simulator profile and physical device checks are separate gates. The proposed render-path deletion remains conditional on verified frame performance.
+
+### Run the isolated crowd
+
+On a Mac with Xcode and an iOS Simulator runtime, run `bash ci/stress.sh`. This launches a separate SpriteKit scene using the concert cast, 200 body sprites and 48 production wish bubbles. It changes the selection and shifts the anchors every half second. Every two seconds it requests eight rider calls followed by a stamp. The voice count measures requests. The mixer controls actual playback.
+
+After two seconds of warm-up the launcher records five minutes of frame intervals and layout costs. It saves `StressProfile.json` and `metrics.txt` under the printed log directory. The check requires a p95 at or below 16.7 ms, no interval above 50 ms and at most one interval above 33 ms in a rolling minute. Use `STRESS_SECONDS=10 bash ci/stress.sh` to smoke-test the instrumentation. A shortened run cannot pass the five-minute performance gate. The synthetic crowd is excluded from distribution builds on physical devices and never enters the stage catalog.

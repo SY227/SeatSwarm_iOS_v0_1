@@ -122,7 +122,7 @@ final class RiderSigns {
     }
 }
 
-private final class RiderBubble {
+final class RiderBubble {
     let node = SKNode()
     private let cells = [WishCell(), WishCell()]
     private let more = SKSpriteNode(texture: RiderBubble.overflow)

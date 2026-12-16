@@ -1,4 +1,5 @@
 import Foundation
+import SeatFlow
 import StageIO
 import XCTest
 @testable import SeatCore
@@ -74,6 +75,50 @@ final class DailySeatTests: XCTestCase {
             let bytes = try JSONSerialization.data(withJSONObject: ["dailySeat": true, key: true])
             XCTAssertThrowsError(try JSONDecoder().decode(EngagementPolicy.self, from: bytes))
         }
+    }
+
+    func testNoPurchaseDuringPlay() throws {
+        let stages = try StageCatalog.load()
+        var route = Journey(validatedStages: stages)
+        var random = RNG(seed: 7405)
+        let archive = EngagementPolicy(dailySeat: true)
+        var observedGate = false
+        var reachedMenu = false
+        for _ in 0..<10_000 {
+            let today = random.next(3650)
+            let missed = random.next(today + 1)
+            XCTAssertTrue(archive.offers(day: missed, today: today))
+            let choice = random.next(6)
+            switch route.screen {
+            case .opening, .transition, .ending:
+                route.send(.skip)
+            case .settings:
+                route.send(.back)
+            case .menu:
+                reachedMenu = true
+                route.send(choice == 0 ? .settings : choice == 1 ? .journey : .resume)
+            case .map:
+                route.send(choice < 2 ? .back : .play(route.current))
+            case .stage(let id):
+                let paid = choice == 0
+                let gate = EngagementPolicy.requiresPass(
+                    for: id, daily: false, tour: false, storyFlow: true, unlocked: paid, inRoom: false)
+                XCTAssertEqual(gate, id >= 9 && !paid)
+                observedGate = observedGate || gate
+                XCTAssertFalse(
+                    EngagementPolicy.requiresPass(
+                        for: id, daily: false, tour: false, storyFlow: true, unlocked: paid, inRoom: true))
+                XCTAssertFalse(
+                    EngagementPolicy.requiresPass(
+                        for: id, daily: true, tour: false, storyFlow: true, unlocked: paid, inRoom: false))
+                if gate || choice == 1 {
+                    route.send(.back)
+                } else {
+                    route.send(.finish(happyTicks: 50, elapsed: 80, swaps: 2))
+                }
+            }
+        }
+        XCTAssertTrue(reachedMenu && observedGate)
     }
 
     func testDailyValidity() throws {

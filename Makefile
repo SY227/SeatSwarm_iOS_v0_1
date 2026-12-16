@@ -33,6 +33,7 @@ build:
 	python3 ci/check-package.py
 	python3 ci/readability.py
 	python3 ci/readout.py
+	python3 ci/evidence.py --lint
 	python3 ci/frames.py --self-test
 	python3 ci/islands.py --self-test
 	python3 tests/regressions/test_calm.py
@@ -120,3 +121,13 @@ zip:
 .PHONY: store-captures
 store-captures:
 	bash ci/store-capture.sh
+
+.PHONY: evidence performance stress
+evidence:
+	python3 ci/evidence.py
+
+performance:
+	bash ci/performance.sh
+
+stress:
+	bash ci/stress.sh

@@ -65,7 +65,7 @@ def self_test():
         except ValueError:
             continue
         raise ValueError(f"Unexpected acceptance of invalid state {sample}")
-    print('INV-56/57/59 frame harness rejected clipped controls, 7pt gaps, overlays and late banners.')
+    print('Frame harness rejected clipped controls, missing markers, wrong hints, undersized signs and late banners.')
 
 
 def rect(a):
@@ -87,6 +87,27 @@ def inspect(row):
     moment = row['moment']
     if not (row['clean'] and within(safe, canvas) and within(play, safe) and FIXED <= set(controls)):
         raise ValueError("Invalid viewport, missing controls or gameplay label")
+    if row['verb'] != (row['stage'] == 1 and row['commits'] == 0):
+        raise ValueError('Drag instruction disagrees with first commit')
+    if ('ride.undo' in controls) != (row['commits'] > 0):
+        raise ValueError('Undo must be available after a commit')
+    if not row['happy'] and 'ride.hint' not in controls:
+        raise ValueError('Missing hint button')
+    if moment == 'voice-swap' and (row['commits'] != 1 or not row['happy']):
+        raise ValueError('VoiceOver selectors did not solve stop 1')
+    if moment == 'undo' and (row['commits'] or row['happy']):
+        raise ValueError('Undo did not restore the opening state')
+    markers = sorted(key for key in controls if key.startswith(MARKER))
+    if markers != sorted(row['markers']):
+        raise ValueError(f"Missing, stray or duplicate gutter markers {markers} vs {row['markers']}")
+    for name in TOOLS:
+        if name in controls:
+            if min(controls[name][2:]) < 44 or not within(rect(controls[name]), rect(controls['ride.note'])):
+                raise ValueError(f"Small or clipped button {name}")
+    for name, other in itertools.combinations([k for k in TOOLS if k in controls] + markers, 2):
+        a, b = rect(controls[name]), rect(controls[other])
+        if all(min(a[j+2], b[j+2]) - max(a[j], b[j]) > EPSILON for j in range(2)):
+            raise ValueError(f"Overlapping controls {name} and {other}")
     visible = ENTRY in controls
     if (moment == 'entry') != visible or visible != row['locked']:
         raise ValueError("Banner and input state disagree")
@@ -97,14 +118,24 @@ def inspect(row):
     voice = row['count'].split(' → ')[0].replace('/', ' of ') + ' riders happy'
     if row['voice'] != voice:
         raise ValueError(f"Unexpected ticket readout {row['voice']!r}")
+    projection = row['count'].partition(' → ')[2]
+    spoken = row['previewVoice']
+    if projection == '~':
+        if not spoken.startswith('Preview uncertain. ') or not spoken[19:].strip():
+            raise ValueError('Uncertain preview must announce a reason')
+    elif spoken != ('Preview. ' + projection.replace('/', ' of ') + ' riders happy' if projection else ''):
+        raise ValueError('Spoken projection and ticket disagree')
     if moment == 'active' and not 0 <= row['elapsed'] <= 2:
         raise ValueError(f"Late entry release at {row['elapsed']} s")
     signs = row['signs']
     if row['zoom'] == 1 and moment == 'entry' and len(signs) != row['expectedSigns']:
         raise ValueError(f"Missing signs {len(signs)} vs {row['expectedSigns']} seated musts")
+    minimum = max(22, (row['riderHeight'] * 42 + 99) // 100)
+    if row['tablet']:
+        minimum = (minimum * 5 + 3) // 4
     for i, sign in enumerate(signs):
         a = rect(sign)
-        if sign[3] < 22 or not within(a, play):
+        if sign[3] < minimum or not within(a, play):
             raise ValueError(f"Clipped or too small rider sign {sign}")
         for other in signs[:i]:
             b = rect(other)
@@ -131,6 +162,7 @@ def inspect(row):
 def review(path):
     rows = json.loads(path.read_text(encoding='utf-8'))
     expected = set(itertools.product(VENUES, ZOOMS, MOMENTS + ('active',)))
+    expected.update(('bus', 1, label) for label in EXTRA)
     details = {}
     for row in rows:
         key = row['venue'], round(row['zoom'], 3), row['moment']
@@ -146,21 +178,34 @@ def review(path):
             raise ValueError(f"SE viewport inherited a host inset {row['safe']}")
         if width <= height or (path.stem == 'SE' and (width, height) != (667, 375)):
             raise ValueError(f"Unexpected landscape viewport {width}×{height}")
+        fraction = row['play'][2] / row['safe'][2]
+        lower, upper = {'SE': (.64, 1.0), 'iPad': (.60, .72)}.get(path.stem, (.55, .65))
+        if not lower <= fraction <= upper or row['tablet'] != (path.stem == 'iPad'):
+            raise ValueError(f"Unexpected framing {path.stem} {fraction:.1%} safe width")
         details[key] = (width, height, gap, overlap, row)
     if expected:
         raise ValueError(f"Missing {len(expected)} frames including {min(expected)}")
+    fonts = [details['bus', 1, label][-1]['pointSize'] for label in TEXT_SIZES]
+    if fonts[0] < 13 or any(b <= a for a, b in zip(fonts, fonts[1:])):
+        raise ValueError(f'Non-scaling note font {fonts}')
+    if any(row['markers'] and row['moment'] == 'active' for row in rows) and not any(
+            row.get('panned') for row in rows):
+        raise ValueError('Missing marker tap and pan')
     output = path.with_suffix('.csv')
     with output.open('w', newline='', encoding='utf-8') as stream:
         csv_rows = csv.writer(stream)
         csv_rows.writerow(['profile', 'width_pt', 'height_pt', 'venue', 'zoom', 'moment', 'stage',
-                           'tick', 'ticket', 'UI_controls', 'minimum_gap_pt', 'overlap_pt2', 'banner_release_ms'])
-        for key in itertools.product(VENUES, ZOOMS, MOMENTS):
+                           'tick', 'ticket', 'UI_controls', 'minimum_gap_pt', 'overlap_pt2', 'banner_release_ms',
+                           'note_font_pt', 'commits', 'drag_instruction', 'marker_tapped'])
+        for key in details:
             w, h, gap, overlap, row = details[key]
             released = details[key[:2] + ('active',)][-1]['elapsed']
             csv_rows.writerow([path.stem, w, h, *key, row['stage'], row['tick'], row['count'],
-                               ' '.join(sorted(row['controls'])), round(gap, 3), overlap, round(1000*released)])
+                               ' '.join(sorted(row['controls'])), round(gap, 3), overlap, round(1000*released),
+                               row.get('pointSize', ''), row['commits'], row['verb'], row.get('panned', False)])
     print(f"{path.stem}: {w}×{h}pt. INV-57 54/54 frames. Minimum gap "
-          f"{min(detail[2] for detail in details.values()):.2f}pt. INV-59 18/18 entry releases.")
+          f"{min(detail[2] for detail in details.values()):.2f}pt. INV-59 18/18 entry releases. "
+          f"Note sizes {fonts}pt. VoiceOver action and undo verified.")
 
 
 if __name__ == '__main__':

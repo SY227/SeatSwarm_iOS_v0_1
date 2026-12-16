@@ -292,6 +292,31 @@ final class RideNote: UIView {
             auditCategory = category
             reflow()
         }
+
+        /// Inspect content coordinates even for lines initially below the fold.
+        var qaReadablePointSize: CGFloat? {
+            let page = CGRect(origin: .zero, size: sheet.contentSize)
+            let words = narration.accessibilityLabel ?? ""
+            guard bounds.contains(sheet.frame), page.width <= sheet.bounds.width,
+                sheet.isScrollEnabled || page.height <= sheet.bounds.height,
+                rows.allSatisfy({ row in
+                    guard let label = row.accessibilityLabel else { return false }
+                    return !label.isEmpty && words.contains(label) && page.contains(row.frame)
+                })
+            else { return nil }
+            func fits(_ item: UIView) -> Bool {
+                if item.isHidden { return true }
+                if let label = item as? UILabel, !(label.text ?? "").isEmpty {
+                    let area = label.convert(label.bounds, to: sheet)
+                    let needed = label.sizeThatFits(CGSize(width: area.width, height: 6000))
+                    return page.contains(area) && needed.height <= area.height + 0.5
+                }
+                return item.subviews.allSatisfy(fits)
+            }
+            let text: [UIView] = [name, role, cue, verb]
+            guard text.allSatisfy(fits), rows.allSatisfy({ fits($0) }) else { return nil }
+            return verb.font.pointSize
+        }
     #endif
 
     private func tools(_ buttons: [UIButton], width: CGFloat, y: CGFloat, size: CGFloat) {

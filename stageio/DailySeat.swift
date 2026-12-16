@@ -13,6 +13,12 @@ public struct EngagementPolicy: Codable, Equatable {
         guard config.count == 1, let enabled = config["dailySeat"] else { throw Validation.input }
         dailySeat = enabled
     }
+    /// A purchase card belongs only at the boundary before a locked campaign room.
+    public static func requiresPass(
+        for id: Int, daily: Bool, tour: Bool, storyFlow: Bool, unlocked: Bool, inRoom: Bool
+    ) -> Bool {
+        !inRoom && !daily && !tour && storyFlow && !unlocked && id > 8
+    }
     public func offers(day: Int, today: Int) -> Bool { dailySeat && day >= 0 && day <= today }
 }
 

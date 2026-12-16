@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "swarm/reports/mutations.md"
-MINIMUM = 95
+MINIMUM = 100
 # The temporary package deliberately excludes the app, bots, CLI and generated build products.
 PACKAGE = """// swift-tools-version: 5.9
 import PackageDescription
@@ -117,6 +117,33 @@ EDITS = [
      "swaps < target.moves + 2", "testLanternBandsAndPauseOptions"),
     ("flow/Journey", "Exclude exact silver thresholds", "happy * 100 >= elapsed * target.silver",
      "happy * 100 > elapsed * target.silver", "testLanternBandsAndPauseOptions"),
+    ("Preview", "Guarantee the last drop", "stage.duration - tick < horizon", "stage.duration - tick < 0", "testINV64HorizonBoundaries"),
+    ("Preview", "Ignore the last tick of exterior drift", "stage.timeline[phase + 1].at - tick <= horizon", "stage.timeline[phase + 1].at - tick < horizon", "testINV64HorizonBoundaries"),
+    ("Preview", "Ignore the last tick of a scheduled event", "stage.events[cursor].at - tick <= horizon", "stage.events[cursor].at - tick < horizon", "testStopAndBusyPrompts"),
+    ("Preview", "Ignore local pending touches", "pendingInput || undoPending", "undoPending", "testStopAndBusyPrompts"),
+    ("Preview", "Drop confirm from prediction horizon", "tuning.confirmTicks + tuning.animTicks", "tuning.animTicks", "testINV64HorizonBoundaries"),
+    ("flow/RuleReadout", "Inflate preview count", "preview = .exact(projectedHappy)", "preview = .exact(projectedHappy + 1)", "testINV64HorizonBoundaries"),
+    ("flow/RuleReadout", "Remove onboarding before the first landing", "room.metrics.committed == 0", "room.metrics.queued == 0", "testINV70InstructionLivesUntilLanding"),
+
+    ("flow/MarkerLayout", "Lose pips on lower edge", "target.y < height", "target.y <= height", "testMarkerBoundsAndUnhappyOnly"),
+    ("flow/MarkerLayout", "Allow ticket to touch play", "port.width + 8 + size * col", "port.width + size * col", "testMarkerBoundsAndUnhappyOnly"),
+    ("flow/SignLayout", "No tablet scaling", "(base * 5 + 3) / 4", "base", "testSignScaleAndDirtyCache"),
+    ("flow/SignLayout", "Reuse layout after moving a seat", "&& anchors == last", "&& anchors.count == last.count", "testSignScaleAndDirtyCache"),
+    ("stageio/DailySeat", "Offer while playing", "!inRoom && !daily", "!daily", "testNoPurchaseDuringPlay"),
+    ("stageio/DailySeat", "Lock old entries", "day <= today", "day == today", "testArchiveNeverExpires"),
+    ("stageio/DailySeat", "Repeat daily deals", "date / deck.count", "0", "testDailyValidity"),
+    ("flow/RideHistory", "Limit undo to four gestures", "previous.count > 32", "previous.count > 4", "testUndoRestoresExactPreGestureHashes"),
+    ("flow/RideHistory", "Leak gestures into the saved trace", "last.tick > point.state.tick", "last.tick > Int.max", "testUndoRestoresExactPreGestureHashes"),
+    ("flow/RideRules", "Repeat second hint", "if last >= Level.trail.rawValue { return .ghost }", "if last > Level.trail.rawValue { return .ghost }", "testOneTapAdvancesOneRungFromTheVisibleHint"),
+    ("flow/RideRules", "Give answer as first clue", "target: shown == .cause ? nil : target", "target: shown == .cause ? target : nil", "testOneTapAdvancesOneRungFromTheVisibleHint"),
+    ("flow/VoiceAllocator", "Allow a fourth simultaneous voice", "capacity = min(3, max(1, limit))", "capacity = min(4, max(1, limit))", "testINV72DuckingAndVoiceLimit"),
+    ("flow/VoiceAllocator", "Under-duck the music", "reduction = min(-6, decibels)", "reduction = min(-2, decibels)", "testINV72DuckingAndVoiceLimit"),
+    ("flow/VoiceAllocator", "Delay voice priority", "attackMilliseconds = 46", "attackMilliseconds = 81", "testINV72DuckingAndVoiceLimit"),
+    ("flow/VoiceAllocator", "Repeat settled swell", "let rising = value && !settled", "let rising = value", "testINV72SwellOnlyOncePerSettle"),
+    ("flow/VoiceAllocator", "Let chatter displace stamps", "if !cue.protected {", "if true {", "testINV72BurstRetainsEveryStamp"),
+    ("stageio/StageCurve", "Forbid the two-move growth allowance", "moves + 2", "moves + 1", "testINV60CurveLawAndOpening"),
+    ("stageio/StageCurve", "Allow a double par jump", "moves * 3 / 2", "moves * 2", "testINV60CurveLawAndOpening"),
+    ("stageio/StageCurve", "Reject the opening pair", "unhappy.count <= 2", "unhappy.count < 2", "testINV60CurveLawAndOpening"),
 ]
 
 
@@ -164,7 +191,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="seat-mutate-") as tmp:
         base = Path(tmp)
         (base / "Package.swift").write_text(PACKAGE, encoding="utf-8")
-        for folder in ("core", "stageio", "flow", "tests", "content/stages", "replays/golden", "tuning"):
+        for folder in ("core", "stageio", "flow", "tests", "content/stages", "replays/golden", "replays/seeds", "tuning"):
             shutil.copytree(ROOT / folder, base / folder)
         methods = sorted(set(item[-1] for item in EDITS))
         rc, log = test(base, "|".join(methods))
@@ -198,7 +225,7 @@ def main():
     killed = outcomes.count("Killed")
     total = len(EDITS)
     score = 100 * killed / total
-    passed = "Error" not in outcomes and score >= MINIMUM
+    passed = total >= 60 and "Error" not in outcomes and score >= MINIMUM
     summary = (f"{killed} of {total} changes detected ({score:.1f}%). "
                f"{outcomes.count('Survived')} survived. {outcomes.count('Error')} errors.")
     rows = [

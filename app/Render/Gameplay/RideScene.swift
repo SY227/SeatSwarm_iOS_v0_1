@@ -8,6 +8,9 @@ final class RideScene: SKScene {
     var onFinish: ((Int, Int) -> Void)?
     var measuring = false
     private(set) var frameSamples = [Double]()
+    // Capture callback-to-callback intervals, including any delay across the
+    // concert restart. The simulation caps lag independently of this clock.
+    var profileClock: [Double]?
     var isolated = false
     private var finished: Bool {
         if let playback { return bus.tick >= playback.ticks }
@@ -156,6 +159,7 @@ final class RideScene: SKScene {
         removeAction(forKey: "tourSwap")
         previewDrag = false
         taughtDrag = false
+        cabin.root.childNode(withName: "tutorialEcho")?.removeFromParent()
         nextSpokenTick = 0
         signTrace.removeAll(keepingCapacity: true)
         lastMask = nil
@@ -192,6 +196,7 @@ final class RideScene: SKScene {
         playback = film
     }
     override func update(_ currentTime: TimeInterval) {
+        if profileClock != nil { profileClock?.append(ProcessInfo.processInfo.systemUptime) }
         let dt = max(0, currentTime - (previousFrame ?? currentTime))
         previousFrame = currentTime
         guard cabin.ready else { return }
@@ -368,6 +373,7 @@ final class RideScene: SKScene {
         }
         if playback != nil { reset(seed: 227); return }
         manualHint = nil
+        cabin.root.childNode(withName: "tutorialEcho")?.removeFromParent()
         lastInteraction = bus.tick
         pressed = runningTime
         if finger != nil || touches.count > 1 {

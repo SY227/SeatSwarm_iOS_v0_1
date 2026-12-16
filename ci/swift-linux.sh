@@ -11,7 +11,10 @@ name="swift-$version-RELEASE-ubuntu24.04"
 cd "$RUNNER_TEMP"
 export GNUPGHOME
 GNUPGHOME="$(mktemp -d)"
-curl -fsSL --retry 3 https://www.swift.org/keys/all-keys.asc | gpg --batch --import
+for attempt in 1 2 3 4; do
+    if curl -fsSL --retry 3 https://www.swift.org/keys/all-keys.asc | gpg --batch --import; then break; fi
+    sleep 3
+done
 curl -fsSL --retry 3 "$base/$name.tar.gz.sig" -o swift.sig
 curl -fsSL --retry 3 "$base/$name.tar.gz" -o swift.tar.gz
 gpg --batch --verify swift.sig swift.tar.gz

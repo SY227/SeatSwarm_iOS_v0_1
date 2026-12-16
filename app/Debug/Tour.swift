@@ -54,6 +54,21 @@ extension RideController {
                 return failTour("Cannot restore the preview menu", documents)
             }
             journey = preview
+            #if DEBUG || targetEnvironment(simulator)
+                if ProcessInfo.processInfo.arguments.contains("-qaStress") {
+                    runStressRoom(documents)
+                    return
+                }
+            #endif
+            if ProcessInfo.processInfo.arguments.contains("-qaPerformance") {
+                guard let concert = stages.last, concert.venue == .concert else {
+                    return failTour("No concert to profile", documents)
+                }
+                presentPage(.stage(concert.id))
+                game.profileClock = []
+                collectConcert(concert, documents)
+                return
+            }
             #if DEBUG
                 if frameAudit.enabled {
                     Task { @MainActor in
@@ -73,6 +88,24 @@ extension RideController {
             showTourStop(documents)
         } catch {
             failTour(error.localizedDescription, documents)
+        }
+    }
+
+    private func collectConcert(_ concert: StageDefinition, _ documents: URL) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            guard let self, let samples = self.game.profileClock else { return }
+            if let start = samples.first, let end = samples.last, end - start >= 302 {
+                self.game.profileClock = nil
+                do {
+                    try JSONEncoder().encode(samples).write(
+                        to: documents.appendingPathComponent("Performance.json"), options: .atomic)
+                } catch { self.failTour(error.localizedDescription, documents) }
+                return
+            }
+            if self.game.bus.ended {
+                self.game.reset(seed: 227, stage: concert)
+            }
+            self.collectConcert(concert, documents)
         }
     }
 

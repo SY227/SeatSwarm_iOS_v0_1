@@ -1,5 +1,22 @@
 # Change history
 
+## 0.5.0 · Build 5 · December 16, 2026
+
+- Start with one swap on A Place Together and two on The Orchard Road. The first note keeps the drag instruction visible until you make a move. After four idle seconds, a ghost rider shows the drag once when hints and motion are on.
+- Ask for a hint on the note, undo a swap with the ticket or a two-finger tap, and restart a stop from Pause.
+- When a change could upset a prediction, the ticket shows “→ ~”. Tap an unhappy rider’s marker at the edge of the room to bring that rider back into view.
+- Use the VoiceOver “Move to seat…” action to swap riders. The note adapts to larger text, and the iPad layout gives the signs more room.
+- Listen for a four-bar theme at each venue and its opening notes at the crossing. Rider calls and stamps soften the music. Repeated stamps wait their turn, and the room celebrates once when everyone settles.
+- The ferry’s wooden gangway now follows the curved hull.
+- Try Daily Seat and the sticker album with the optional `-dailySeat` launch argument. Missed puzzles remain available in the free archive.
+
+## 0.4.0 · Build 4 · December 16, 2026
+
+- Look down into six roof-off venues with new floor plans for all 48 stops. Pinch to inspect the seats while the paper controls stay in the margins.
+- Read each rider’s wishes on the overhead sign and the checklist on the note. Tap a rider to inspect their wishes or drag over a seat to preview a swap.
+- Follow the ticket’s happy count as riders arrive and leave. Set the signs to show always, only for unhappy riders or on tap.
+- Keep earned lanterns and preferences when changing builds. A saved room restarts if its seating plan has changed.
+
 ## 0.3.0 · Build 3 · December 15, 2026
 
 - Pull back to see the moving scenery, zoom during a drag and pinch to inspect the seats at all six venues.

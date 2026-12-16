@@ -93,6 +93,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/SeatSwarm_iOS_v0.5"
           make ios-qa
+          python3 ci/evidence.py --record --commit "$GITHUB_SHA" --gallery .ios-build/qa-*
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -120,6 +121,28 @@ jobs:
         with:
           name: tablet-review
           path: .ios-build/qa-*/
+          include-hidden-files: true
+          if-no-files-found: warn
+
+  profiles:
+    name: G6 · ${{ matrix.test }}
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[perf]') || startsWith(github.ref, 'refs/tags/')
+    runs-on: macos-latest
+    timeout-minutes: 32
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [performance, stress]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: make "${{ matrix.test }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: profile-${{ matrix.test }}
+          path: .ios-build/${{ matrix.test }}-*/
           include-hidden-files: true
           if-no-files-found: warn
 

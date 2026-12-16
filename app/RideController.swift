@@ -307,7 +307,10 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         if case .stage(let id) = page {
             let route = daily ?? stages.first { $0.id == id } ?? .legacy
             game.isolated = tour || arguments.contains("-qaReplay") || daily != nil
-            if daily == nil && !tour && storyFlow && route.id > 8 && !store.full {
+            if EngagementPolicy.requiresPass(
+                for: route.id, daily: daily != nil, tour: tour, storyFlow: storyFlow,
+                unlocked: store.full, inRoom: inRoom)
+            {
                 showPass()
                 return
             }
