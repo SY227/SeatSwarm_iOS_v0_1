@@ -4,7 +4,6 @@ import UIKit
 /// Pooled particles remain tied to a passenger even during a retarget.
 final class Air {
     private var motes: [SKSpriteNode] = []
-    private var leaves: [SKSpriteNode] = []
     private var perfume: [SKSpriteNode] = []
     private var notes: [SKSpriteNode] = []
     private var hearts: [SKSpriteNode] = []
@@ -18,9 +17,6 @@ final class Air {
             let mote = world.sprite(i.isMultiple(of: 4) ? Art.star : Art.light, Art.cream, 18, 18, 27)
             mote.blendMode = .add
             motes.append(mote)
-        }
-        for i in 0..<19 {
-            leaves.append(world.sprite(Art.feather, i.isMultiple(of: 2) ? Art.gold : Art.cream, 32, 21, -2))
         }
         for _ in 0..<25 {
             let puff = world.sprite(Art.light, Art.lilac, 40, 43, 23)
@@ -39,16 +35,16 @@ final class Air {
         sunshine.blendMode = .add
         shade = world.sprite(Art.light, Art.shadow, 1320, 1760, 22)
     }
-    func paint(bus: State, cast: [Puppet], clock t: CGFloat, reduced: Bool, ending: CGFloat) {
-        let progress = CGFloat(bus.tick) / CGFloat(State.duration)
+    func paint(
+        bus: State, cast: [Puppet], clock t: CGFloat, reduced: Bool, ending: CGFloat, light: WindowLight
+    ) {
         let pulse = sin(t * 2.6)
-        let autumn = progress > 0.52
-        let evening = max(0, progress - 0.65) * 2.75
-        sunshine.color = autumn ? Art.coral : Art.gold
-        sunshine.position = CGPoint(x: 258 + progress * 1300, y: 795)
-        sunshine.alpha = 0.11 + evening * 0.13 + ending * 0.10
+        sunshine.color = light.tint
+        sunshine.position = CGPoint(x: light.source, y: 795)
+        sunshine.alpha = light.glow + ending * 0.10
+        let travel = CGFloat(bus.tick) / CGFloat(Ride.hz)
         shade.position = CGPoint(
-            x: reduced ? -400 : -650 + 3200 * (t * 0.086).truncatingRemainder(dividingBy: 1), y: 450)
+            x: reduced ? -400 : -650 + 3200 * (travel * 0.086).truncatingRemainder(dividingBy: 1), y: 450)
         shade.zRotation = 0.54
         shade.alpha = reduced ? 0 : 0.085
         for (n, m) in motes.enumerated() {
@@ -59,21 +55,6 @@ final class Air {
             m.setScale(0.43 + 0.37 * sin(id * 4 + t) + ending * 0.67)
             m.alpha = sin(cycle * .pi) * (0.49 + ending * 0.51)
         }
-        // A narrow band inside the windshield and two side panes.
-        for (n, leaf) in leaves.enumerated() {
-            let k = CGFloat(n)
-            let f = (t * (n < 9 ? 0.24 : 0.52) + k * 0.276).truncatingRemainder(dividingBy: 1)
-            let side: CGFloat = n.isMultiple(of: 2) ? -1 : 1
-            let pane: CGFloat = n < 9 ? 503 : 129
-            let origin: CGFloat = n < 9 ? 925 : (side < 0 ? 150 : 1555)
-            let x = origin + side * f * pane
-            let y: CGFloat = n < 9 ? 648 + 57 * sin(k * 17 + t) : 584 + 45 * sin(k * 9 + t)
-            leaf.position = CGPoint(x: x, y: y + 27 * (1 - f))
-            leaf.zRotation = side * f * 4.1
-            leaf.color = autumn ? (n.isMultiple(of: 3) ? Art.coral : Art.gold) : Art.cream
-            leaf.setScale((n < 9 ? 0.3 : 0.6) + f * 0.63)
-            leaf.alpha = sin(f * .pi) * (autumn ? 0.77 : 0.49) * (1 - ending)
-        }
         let cat = cast[Species.cat.rawValue]
         let blocked = bus.concern(.cat) == .sightline
         let scent = cast[Species.skunk.rawValue]
@@ -81,8 +62,8 @@ final class Air {
         let duck = cast[Species.duckling.rawValue]
         let parent = cast[Species.parentDuck.rawValue]
         let owl = cast[Species.owl.rawValue]
-        let troubled = bus.concern(.owl) != nil
-        let fumes = bus.concern(.cat) == .freshAir
+        let troubled = bus.seating.seat(of: .owl) != nil && bus.concern(.owl) != nil
+        let fumes = bus.seating.seat(of: .cat) != nil && bus.concern(.cat) == .freshAir
         for (i, swirl) in perfume.enumerated() {
             let f = CGFloat(i) / CGFloat(perfume.count)
             let a = sin(8.7 * f - t * 2.1)
@@ -102,11 +83,13 @@ final class Air {
             note.position = whereTo
             note.zRotation = -dir * 0.35 + sin(t * 4 + CGFloat(n)) * 0.20
             note.color = n.isMultiple(of: 2) ? Art.teal : Art.shadow
-            note.alpha = sin(f * .pi) * (troubled ? 1 : 0.79)
+            note.alpha = parrot.body.isHidden ? 0 : sin(f * .pi) * (troubled ? 1 : 0.79)
             note.setScale(0.68 + f * 0.52)
         }
         let united = bus.concern(.duckling) == nil
         for (i, heart) in hearts.enumerated() {
+            heart.isHidden = duck.body.isHidden || parent.body.isHidden
+            if heart.isHidden { continue }
             let f = (CGFloat(i) * 0.28 + t * 0.42).truncatingRemainder(dividingBy: 1)
             let start = duck.body.position.adding(0, duck.height * 0.85)
             let end = parent.body.position.adding(0, parent.height * 0.9)
@@ -121,23 +104,17 @@ final class Air {
                 heart.setScale(0.61 + f * 0.48)
             }
         }
-        let previewSun: Int?
-        switch bus.warning {
-        case .sunLeft: previewSun = 0
-        case .sunRight: previewSun = 4
-        case .openSky, .dogOff, .skunkOff: previewSun = nil
-        case .dogOn, .skunkOn: previewSun = bus.sun
-        default: previewSun = bus.litWindow
-        }
-        let wantsLight = bus.concern(.cat) == .window
+        let wantsLight = bus.seating.seat(of: .cat) != nil && bus.concern(.cat)?.family == .view
+        let preferred = bus.preferredView
         for (i, beam) in sideLight.enumerated() {
             beam.position = CGPoint(x: i == 0 ? 207 : 1642, y: 503)
             beam.zRotation = i == 0 ? 0.45 : -0.45
-            let bright = previewSun == nil || i * 4 == previewSun
+            let bright = preferred == .both || (i == 0 ? preferred == .left : preferred == .right)
             let attention =
                 wantsLight || blocked || bus.warning?.rider == .cat || bus.warning?.isTransit == true
-                || bus.warning == .openSky
-            beam.alpha = bright ? (attention ? 0.41 + 0.09 * pulse : 0.16) : 0.02
+                || bus.warning == .openSky || (bus.upcoming != nil && bus.exteriorSystemic)
+            beam.color = light.tint
+            beam.alpha = bright ? (attention ? 0.42 + 0.08 * pulse : 0.16) : 0.02
         }
         let noise =
             bus.warning == .openSky

@@ -1,4 +1,5 @@
 import XCTest
+import StageIO
 @testable import SeatCore
 
 /// Independent trials start at a real script cue. Branch the same legal drop
@@ -8,7 +9,9 @@ import XCTest
 final class TransactionTests: XCTestCase {
     private struct Scenario {
         let state: State
-        let stop: Stop
+        let at: Int
+        let change: Change?
+        let scene: Segment?
         let choices: [(Species, [SeatID])]
     }
 
@@ -27,7 +30,8 @@ final class TransactionTests: XCTestCase {
                 bus.waitTicks(stop.at - Ride.telegraphTicks - bus.tick)
                 let choices = animals.map { ($0, candidates(bus, moving: $0)) }.filter { $0.1.count >= 2 }
                 guard !choices.isEmpty else { throw FixtureError.noPair }
-                fixtures.append(Scenario(state: bus, stop: stop, choices: choices))
+                fixtures.append(
+                    Scenario(state: bus, at: stop.at, change: stop.change, scene: nil, choices: choices))
             }
         }
         return fixtures
@@ -43,7 +47,7 @@ final class TransactionTests: XCTestCase {
                 let sample = cases[random.next(cases.count)]
                 if let issue = check(sample, &random) {
                     XCTFail(
-                        "\(issue), guard=\(flag), trial=\(trial), seed=\(sample.state.seed), stop=\(sample.stop.at)"
+                        "\(issue), guard=\(flag), trial=\(trial), seed=\(sample.state.seed), stop=\(sample.at)"
                     )
                     return
                 }
@@ -52,11 +56,46 @@ final class TransactionTests: XCTestCase {
         print("Checked \(count) generated transaction scenarios per guard setting")
     }
 
+    func testCampaignTransactionBranches() throws {
+        var random = RNG(seed: 0x514477)
+        for stage in try StageCatalog.load() {
+            for flag in flags {
+                // Keep the busy-window boundary narrower than the final arc.
+                let timing = try Tuning(
+                    bufferTicks: 3, confirmTicks: Ride.confirmTicks,
+                    cancelTicks: Ride.cancelTicks, seatGraceTicks: Ride.seatGraceTicks,
+                    animTicks: Ride.animTicks)
+                var world = State(stage: stage, tuning: timing, commitGuard: flag)
+                for tick in StageFixtures.boundaries(stage).dropFirst() {
+                    world.waitTicks(tick - Ride.telegraphTicks - world.tick)
+                    let choices = stage.cast.map { ($0, candidates(world, moving: $0)) }
+                        .filter { $0.1.count >= 2 }
+                    if choices.isEmpty {
+                        // A strict guard can leave one legal target per mover.
+                        XCTAssertTrue(stage.cast.contains { !candidates(world, moving: $0).isEmpty })
+                        continue
+                    }
+                    let fixture = Scenario(
+                        state: world, at: tick,
+                        change: stage.events.first { $0.at == tick }?.change,
+                        scene: stage.timeline.first { $0.at == tick }, choices: choices)
+                    for _ in 0..<(deep ? 8 : 1) {
+                        if let issue = check(fixture, &random) {
+                            return XCTFail("Stage \(stage.id), guard=\(flag), tick=\(tick), \(issue)")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     private func check(_ sample: Scenario, _ rng: inout RNG) -> String? {
         var start = sample.state
         let t = start.tuning
-        let lead = sample.stop.at - start.tick
-        guard lead >= 90, start.warning == sample.stop.change else { return "INV-15 cue" }
+        let lead = sample.at - start.tick
+        guard lead >= 90, start.warning == sample.change, start.upcoming == sample.scene else {
+            return "INV-15 cue"
+        }
         start.waitTicks(rng.next(lead - 2 * maxLatency))
         let (who, targets) = sample.choices[rng.next(sample.choices.count)]
         let index = rng.next(targets.count)
@@ -116,7 +155,7 @@ final class TransactionTests: XCTestCase {
         guard repeated.hash == settled.hash else { return "INV-12 replay" }
         for observer in animals {
             guard let anchor = start.seating.seat(of: observer),
-                !Audit.inRadius(from, observer, anchor), !Audit.inRadius(to, observer, anchor)
+                !Audit.inRadius(from, observer, anchor, start), !Audit.inRadius(to, observer, anchor, start)
             else { continue }
             if settled.satisfaction(observer) != start.satisfaction(observer) { return "INV-14 locality" }
         }
@@ -124,8 +163,9 @@ final class TransactionTests: XCTestCase {
         undo.advance([.undo])
         guard undo.seating == start.seating, undo.moods == start.moods else { return "INV-16 undo" }
 
-        settled.waitTicks(sample.stop.at - settled.tick)
-        guard settled.event == sample.stop.change, settled.warning == nil else { return "INV-15 change" }
+        settled.waitTicks(sample.at - settled.tick)
+        guard settled.event == sample.change, settled.warning == nil else { return "INV-15 change" }
+        if let expected = sample.scene, settled.exterior != expected { return "INV-32 scenery" }
         guard Audit.matchesReference(settled) else { return "INV-13 evaluation" }
         if !settled.happy {
             guard let plan = Solver.path(settled, happy: false), plan.count <= 3 else {

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""N2. Mutate a private copy of SeatCore, then run the existing targeted XCTest for each edit."""
+"""N2. Mutate a private package and run the existing targeted XCTest for each edit."""
+import argparse
 import os
 import re
 import shutil
@@ -10,30 +11,32 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "swarm/reports/mutations.md"
-MINIMUM = 80
+MINIMUM = 90
 # The temporary package deliberately excludes the app, bots, CLI and generated build products.
 PACKAGE = """// swift-tools-version: 5.9
 import PackageDescription
 let package = Package(name: "MutationSuite", targets: [
     .target(name: "SeatCore", path: "core", exclude: ["Venues"]),
-    .testTarget(name: "SeatCoreTests", dependencies: ["SeatCore"], path: "tests")
+    .target(name: "StageIO", dependencies: ["SeatCore"], path: "stageio"),
+    .testTarget(name: "SeatCoreTests", dependencies: ["SeatCore", "StageIO"], path: "tests")
 ])
 """
 EVALUATE = "testPureEvaluationAndProjection"
 GUARD = "testPreviewAndCommitAgreeWithBothPartsOfTheGuard"
 RETURN = "testAReservedSeatSurvivesArrivalPreviewAndUndo"
 MALFORMED = "testTruncationAndMalformedRecords"
+VALIDATION = "testMalformedStageValidation"
 # Each tuple identifies a unique token sequence, its replacement and the test expected to fail.
 EDITS = [
     ("Evaluate", "Keep direct sunlight under the stop canopy", "if let lit = litWindow",
      "if let lit = sun", "testStopRelaxesWindowAndInterruptsCatBeforeCommit"),
-    ("Evaluate", "Ignore one-sided scents", "left != .skunk && right != .skunk",
-     "left != .skunk || right != .skunk", EVALUATE),
-    ("Evaluate", "Shorten the chatter radius", "abs(q.column - p.column) > 2",
-     "abs(q.column - p.column) >= 2", EVALUATE),
-    ("Evaluate", "Check the wrong sightline", "SeatID(p.raw - 5)", "SeatID(p.raw - 4)", EVALUATE),
-    ("Evaluate", "Require the same duck on both sides", "left == other || right == other",
-     "left == other && right == other", EVALUATE),
+    ("Evaluate", "Ignore the skunk's scent", "!adjacent(.skunk)", "true", EVALUATE),
+    ("Evaluate", "Shorten the chatter radius", "!graph.audible(p).contains(q.raw)",
+     "!graph.links(p).contains(q.raw)", EVALUATE),
+    ("Evaluate", "Let the wrong passenger obscure the view", "case .sightline: return front != .dog",
+     "case .sightline: return front != .bunny", EVALUATE),
+    ("Evaluate", "Count any neighbor as family", "case .near(let other): return adjacent(other)",
+     "case .near: return hasCompany()", EVALUATE),
     ("Evaluate", "Give wishes the weight of needs", "rule.need ? 2 : 1", "rule.need ? 2 : 2", EVALUATE),
     ("Commit", "Block neutral venue changes", "result.score >= score", "result.score > score", GUARD),
     ("Commit", "Block neutral displaced riders", "result.satisfaction(other) < satisfaction(other)",
@@ -54,8 +57,8 @@ EDITS = [
      "interrupt(.cat, priority: .player)", "testStopRelaxesWindowAndInterruptsCatBeforeCommit"),
     ("Step", "Reduce advance warning to one second", "stop.at - Ride.telegraphTicks",
      "stop.at - 60", "testEveryScriptedChangeAnnouncedAndRateLimited"),
-    ("Step", "Process transit one tick late", "tick >= stop.at && stop.change.isTransit",
-     "tick > stop.at && stop.change.isTransit", RETURN),
+    ("Step", "Process transit one tick late", "tick >= stop.at && (stop.change.isTransit",
+     "tick > stop.at && (stop.change.isTransit", RETURN),
     ("Step", "Ignore a swap at the change tick", "if !blocked { apply(stop.change)",
      "if !blocked || tick == stop.at { apply(stop.change)", "testChangesDoNotLeaveAffectedPassengerInFlight"),
     ("Replay", "Accept a future version", "version == 1", "version >= 1", MALFORMED),
@@ -63,6 +66,26 @@ EDITS = [
     ("Replay", "Accept out-of-order inputs", "command.tick >= last", "command.tick >= 1", MALFORMED),
     ("Replay", "Replay inputs one tick late", "inputs[index].tick == s.tick + 1",
      "inputs[index].tick == s.tick", "testReplayMatchesLiveEveryTick"),
+    ("Stage", "Drop one contact from each neighboring group", "contactList.append(links)",
+     "contactList.append(Array(links.dropLast()))", "testGraphTopology"),
+    ("Stage", "Accept a one-way edge to an isolated seat", "seats[index].neighbors.contains(i)",
+     "seats[index].neighbors.isEmpty || seats[index].neighbors.contains(i)", VALIDATION),
+    ("Stage", "Accept a happiness target over 100 percent", "(1...100).contains(f.target)",
+     "(1...101).contains(f.target)", VALIDATION),
+    ("Stage", "Allow an occupied reservation", "f.reserved.allSatisfy({f.initial[$0] == nil})",
+     "f.reserved.allSatisfy({ $0 >= 0 })", VALIDATION),
+    ("Stage", "Accept an invalid light level", "(0...100).contains(seg.light)",
+     "(0...101).contains(seg.light)", VALIDATION),
+    ("stageio/StageCatalog", "Leak raw decoding errors", "catch { throw StageError.malformed }",
+     "catch { throw error }", VALIDATION),
+    ("Step", "Show the scenery cue one tick late", "next.at - tick <= Ride.telegraphTicks",
+     "next.at - tick < Ride.telegraphTicks", "testSceneryTelegraphs"),
+    ("Step", "Advance the exterior one tick early", "tick == stage.timeline[phase+1].at",
+     "tick + 1 == stage.timeline[phase + 1].at", "testSceneryTelegraphs"),
+    ("Evaluate", "Disable the systemic open-view rule", "if !exteriorSystemic { return true }",
+     "if exteriorSystemic { return true }", "testSceneryChangesOnlyWithSystemicView"),
+    ("Replay", "Leave the stage and scenery out of the state hash", "if stage.id != 0 { add(stage.id)",
+     "if stage.id < 0 { add(stage.id)", "testHashIncludesScenery"),
 ]
 
 
@@ -76,20 +99,41 @@ def altered(original, old, new):
     return rewritten
 
 
+def source_file(base, module):
+    path = Path(module + ".swift")
+    return base / path if path.parent != Path(".") else base / "core" / path
+
+
 def test(directory, selection):
     command = ["swift", "test", "-j", "2", "--filter", selection]
     run = subprocess.run(command, cwd=directory, text=True, stdout=subprocess.PIPE,
-                         stderr=subprocess.STDOUT, env={**os.environ, "DEEP": "0"}, timeout=180)
+                         stderr=subprocess.STDOUT, env={**os.environ, "DEEP": "0"}, timeout=600)
     return run.returncode, run.stdout
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--report", default=REPORT, type=Path, help="Markdown report destination")
+    parser.add_argument("--preflight", action="store_true",
+                        help="Check that each edit applies to exactly one site, without scoring")
+    args = parser.parse_args()
+    if args.preflight:
+        failures = []
+        for module, description, old, new, _ in EDITS:
+            try:
+                altered(source_file(ROOT, module).read_text(encoding="utf-8"), old, new)
+            except (OSError, ValueError) as exc:
+                failures.append(f"{module} · {description} · {exc}")
+        if failures:
+            sys.exit("\n".join(failures))
+        print(f"Preflight matched {len(EDITS)} source edits. No tests run.")
+        return
     compiler = subprocess.check_output(["swift", "--version"], text=True).strip().splitlines()
     outcomes = []
     with tempfile.TemporaryDirectory(prefix="seat-mutate-") as tmp:
         base = Path(tmp)
         (base / "Package.swift").write_text(PACKAGE, encoding="utf-8")
-        for folder in ("core", "tests"):
+        for folder in ("core", "stageio", "tests", "content/stages", "replays/golden", "tuning"):
             shutil.copytree(ROOT / folder, base / folder)
         methods = sorted(set(item[-1] for item in EDITS))
         rc, log = test(base, "|".join(methods))
@@ -97,7 +141,7 @@ def main():
             sys.exit("Unmodified baseline failed or omitted a targeted test.\n" + log[-6000:])
         print(f"Baseline passed all {len(methods)} targeted XCTest methods.", flush=True)
         for module, description, old, new, method in EDITS:
-            source = base / "core" / (module + ".swift")
+            source = source_file(base, module)
             original = source.read_text(encoding="utf-8")
             try:
                 source.write_text(altered(original, old, new), encoding="utf-8")
@@ -139,8 +183,8 @@ def main():
     ]
     for (module, description, _, _, method), result in zip(EDITS, outcomes):
         rows.append(f"| `{module}.swift` | {description} | `{method}` | {result} |")
-    REPORT.parent.mkdir(parents=True, exist_ok=True)
-    REPORT.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    args.report.parent.mkdir(parents=True, exist_ok=True)
+    args.report.write_text("\n".join(rows) + "\n", encoding="utf-8")
     print(summary)
     if not passed:
         sys.exit(1)

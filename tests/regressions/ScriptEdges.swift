@@ -70,7 +70,8 @@ extension ScriptEdgeTests {
         var bus = State(commitGuard: false)
         bus.waitTicks(leave.at - 2 * maxLatency)
         let sunlight = try XCTUnwrap(bus.sun)
-        let shade = SeatID(4 - sunlight)
+        let shade = try XCTUnwrap(
+            bus.graph.ids.first { bus.graph[$0].side == (sunlight == 0 ? .right : .left) })
         if bus.seating.seat(of: .cat) != shade {
             bus.advance([.drop(.cat, shade)])
             bus.waitTicks(maxLatency)

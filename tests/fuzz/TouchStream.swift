@@ -1,5 +1,6 @@
 import Foundation
 import XCTest
+import StageIO
 
 @testable import SeatCore
 
@@ -19,7 +20,8 @@ struct TouchStream {
             let nearBuffer = abs(age - (tuning.animTicks - tuning.bufferTicks)) <= 1
             let who = swap.move.mover
             if nearConfirm && random.next(3) == 0 {
-                return random.next(2) == 0 ? [.confirm(who)] : [.retarget(who, SeatID(random.next(10)))]
+                return random.next(2) == 0
+                    ? [.confirm(who)] : [.retarget(who, SeatID(random.next(state.graph.count)))]
             }
             if nearCancel && random.next(4) == 0 { return [.cancel(who)] }
             if nearBuffer && random.next(3) == 0 {
@@ -30,13 +32,13 @@ struct TouchStream {
         var events: [InputEvent] = []
         for _ in 0...(random.next(5) == 0 ? 2 : 0) {
             let who = animals[random.next(animals.count)]
-            let seat = SeatID(random.next(10))
+            let seat = SeatID(random.next(state.graph.count))
             switch random.next(16) {
             case 0: events += [.cancel(who), .confirm(who)]
             case 1: events.append(.outside)
             case 2: events.append(.undo)
             case 3: events.append(.retarget(who, seat))
-            case 4: events += [.drop(who, seat), .drop(who, SeatID(random.next(10)))]
+            case 4: events += [.drop(who, seat), .drop(who, SeatID(random.next(state.graph.count)))]
             default: events.append(.drop(who, seat))
             }
         }
@@ -76,7 +78,9 @@ final class GeneratedTests: XCTestCase {
 enum Counterexample {
     static func save(_ state: State, failure: String, log: [Command]) throws -> String {
         func reproduces(_ events: [Command]) -> Bool {
-            var probe = State(seed: state.seed, tuning: state.tuning, commitGuard: state.commitGuard)
+            var probe = State(
+                stage: state.stage, seed: state.seed, tuning: state.tuning, commitGuard: state.commitGuard,
+                exteriorSystemic: state.exteriorSystemic)
             var cursor = 0
             while probe.tick < state.tick {
                 let start = cursor
@@ -100,15 +104,22 @@ enum Counterexample {
             }
             length /= 2
         }
-        let replay = Replay(
-            seed: state.seed, tuning: state.tuning, commitGuard: state.commitGuard,
-            inputs: reduced, ticks: state.tick)
+        let replay: Replay
+        if state.stage.id != 0 {
+            replay = Replay(
+                stage: state.stage, seed: state.seed, tuning: state.tuning, commitGuard: state.commitGuard,
+                inputs: reduced, ticks: state.tick, exteriorSystemic: state.exteriorSystemic)
+        } else {
+            replay = Replay(
+                seed: state.seed, tuning: state.tuning, commitGuard: state.commitGuard,
+                inputs: reduced, ticks: state.tick)
+        }
         let dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("replays/seeds", isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let file = dir.appendingPathComponent(
-            "property-\(state.seed)-\(state.commitGuard)-\(state.tick).json")
+            "property-\(state.stage.id)-\(state.seed)-\(state.commitGuard)-\(state.tick).json")
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         try encoder.encode(replay).write(to: file, options: .atomic)

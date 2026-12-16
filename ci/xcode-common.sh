@@ -92,7 +92,7 @@ seat_setup() {
     local sdk inventory
     sdk="$(seat_limit 15 xcrun --sdk iphonesimulator --show-sdk-version 2>/dev/null || true)"
     inventory="$LOGS/available.json"
-    if ! seat_limit 75 xcrun simctl list devices available --json > "$inventory"; then
+    if ! seat_limit 120 xcrun simctl list devices available --json > "$inventory"; then
         echo "Retrying simulator inventory after startup." >&2
         seat_limit 90 xcrun simctl list devices available --json > "$inventory" || return 1
     fi
@@ -117,7 +117,7 @@ seat_install() {
     app="$DERIVED/Build/Products/$config-iphonesimulator/SeatSwarm.app"
     echo "Building SeatSwarm ($config)…"
     seat_limit 300 xcrun xcodebuild -quiet -project "$ROOT/SeatSwarm.xcodeproj" -scheme SeatSwarm \
-        -configuration "$config" -destination-timeout 40 -sdk iphonesimulator -destination "platform=iOS Simulator,id=$SIM_ID" \
+        -configuration "$config" -destination-timeout 150 -sdk iphonesimulator -destination "platform=iOS Simulator,id=$SIM_ID" \
         -derivedDataPath "$DERIVED" build 2>&1 | tee "$LOGS/$config-build.log"
     if [[ ! -x "$app/SeatSwarm" ]]; then
         echo "Missing app executable at $app/SeatSwarm" >&2
@@ -125,9 +125,9 @@ seat_install() {
     fi
     # Preserve the app container and previous local playtest files.
     seat_limit 12 xcrun simctl terminate "$SIM_ID" "$BUNDLE_ID" >/dev/null 2>&1 || true
-    seat_limit 45 xcrun simctl install "$SIM_ID" "$app"
+    seat_limit 90 xcrun simctl install "$SIM_ID" "$app"
 }
 
 seat_launch() {
-    seat_limit 45 xcrun simctl launch --terminate-running-process "$SIM_ID" "$BUNDLE_ID" "$@"
+    seat_limit 90 xcrun simctl launch --terminate-running-process "$SIM_ID" "$BUNDLE_ID" "$@"
 }

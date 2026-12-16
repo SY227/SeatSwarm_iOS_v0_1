@@ -13,6 +13,12 @@ final class Cabin {
     let sky = SKNode()
     private(set) var ready = false
     let passengers = Species.allCases.map { Puppet($0) }
+    private let outside = WindowWorld()
+    private var plan: Int?
+    private var cushions: [CGPoint] = []
+    private var targets: [CGSize] = []
+    private var centers: [CGPoint] = []
+    private var scales: [CGFloat] = []
     private let backdrop = SKSpriteNode(texture: Art.load("Shuttle"))
     private var pools = [SKSpriteNode]()
     private var locks = [SKSpriteNode]()
@@ -44,15 +50,7 @@ final class Cabin {
         scene.addChild(backdrop)
         scene.addChild(root)
         root.addChild(sky)
-        for seat in SeatID.all {
-            let pool = root.sprite(Art.light, Art.cream, seat.row == 0 ? 295 : 368, 153, 0)
-            pool.position = Art.feet(seat).adding(0, 4)
-            pool.blendMode = .add
-            pools.append(pool)
-            let sprig = root.sprite(Art.feather, Art.gold, 86, 54, 2)
-            sprig.position = Art.feet(seat).adding(0, 8)
-            locks.append(sprig)
-        }
+        outside.install(in: root)
         for p in passengers { root.addChild(p.body); root.addChild(p.base) }
         glow = root.sprite(Art.light, Art.gold, 2160, 1210, 60)
         glow.position = Art.center
@@ -64,6 +62,37 @@ final class Cabin {
         for _ in 0..<12 { ribbon.append(root.sprite(Art.star, Art.cream, 22, 22, 40)) }
         layout(scene.size)
         ready = true
+    }
+    // Keep touches, upholstery and puppets in the same graph coordinate system.
+    // Geometry is built once on stage entry. No per-frame texture generation.
+    private func configure(_ bus: State) {
+        guard plan != bus.stage.id else { return }
+        plan = bus.stage.id
+        reset()
+        for node in pools + locks { node.removeFromParent() }
+        pools.removeAll()
+        locks.removeAll()
+        scales.removeAll()
+        targets.removeAll()
+        centers.removeAll()
+        let graph = bus.graph
+        cushions = graph.seats.map { CGPoint(x: CGFloat($0.x), y: Art.size.height - CGFloat($0.y)) }
+        for seat in graph.ids {
+            let front = graph[seat].row == 0
+            let point = feet(seat)
+            let spacing = graph.ids.filter { $0 != seat }.map { point.distance(to: feet($0)) }.min() ?? 320
+            let scale = max(0.68, min(1, spacing / 252))
+            scales.append(scale)
+            centers.append(point.adding(0, (front ? 103 : 115) * scale))
+            targets.append(CGSize(width: (front ? 262 : 330) * scale, height: 320 * scale))
+            let pool = root.sprite(Art.light, Art.cream, (front ? 295 : 368) * scale, 153 * scale, 0)
+            pool.position = point.adding(0, 4)
+            pool.blendMode = .add
+            pools.append(pool)
+            let sprig = root.sprite(Art.feather, Art.gold, 86 * scale, 54 * scale, 2)
+            sprig.position = point.adding(0, 8)
+            locks.append(sprig)
+        }
     }
     func layout(_ size: CGSize) {
         let fit = min(size.width / Art.size.width, size.height / Art.size.height)
@@ -78,7 +107,7 @@ final class Cabin {
     func reset() {
         landing.removeAll(); momentum.removeAll(); footfalls.removeAll()
         former.removeAll()
-        oldHint = nil; hintTick = -1; hintReady = false; endTick = 0; warmth = 0; shown = false
+        oldHint = nil; hintFor = nil; hintTick = -1; hintReady = false; endTick = 0; warmth = 0; shown = false
         for puppet in passengers { puppet.reset() }
     }
     func passenger(_ who: Species) -> Puppet { passengers[who.rawValue] }
@@ -87,15 +116,20 @@ final class Cabin {
         footfalls[who] = p.body.position
         momentum[who] = vector
     }
-    func head(_ seat: SeatID) -> CGPoint { Art.feet(seat).adding(0, seat.row == 0 ? 103 : 115) }
+    func feet(_ seat: SeatID) -> CGPoint { cushions[seat.raw] }
+    func targetSize(_ seat: SeatID) -> CGSize { targets[seat.raw] }
+    func head(_ seat: SeatID) -> CGPoint { centers[seat.raw] }
     func hit(_ finger: CGPoint) -> SeatID? {
         var nearest: SeatID?
         var best = CGFloat.greatestFiniteMagnitude
-        for seat in SeatID.all {
+        for raw in cushions.indices {
+            let seat = SeatID(raw)
             let center = head(seat)
-            let width = max(CGFloat(Ride.minTargetPoints) / unit / 2, seat.row == 0 ? 131 : 165)
+            let minimum = CGFloat(Ride.minTargetPoints) / (2 * unit)
+            let width = max(minimum, targets[raw].width / 2)
+            let height = max(minimum, targets[raw].height / 2)
             let dx = abs(finger.x - center.x), dy = abs(finger.y - center.y)
-            if dx <= width && dy < 160 {
+            if dx <= width && dy <= height {
                 let distance = hypot(dx, dy)
                 if distance < best { nearest = seat; best = distance }
             }
@@ -116,7 +150,7 @@ final class Cabin {
         landing[m.mover] = tick
         if let who = m.displaced { landing[who] = tick }
         momentum[m.mover] = nil; footfalls[m.mover] = nil
-        if !reduced { burst(at: Art.feet(m.to).adding(0, 74), celebrate: false) }
+        if !reduced { burst(at: feet(m.to).adding(0, 74), celebrate: false) }
     }
     func burst(at point: CGPoint, celebrate: Bool) {
         for n in 0..<(celebrate ? 14 : 7) {
@@ -139,6 +173,9 @@ final class Cabin {
         }
     }
     func draw(_ bus: State, lift: Lift?, focus: Species?, time: CGFloat, idle: Int, reduced: Bool) {
+        configure(bus)
+        let daylight = WindowLight(bus)
+        outside.draw(bus, light: daylight, reduced: reduced)
         let t = reduced ? 0 : time
         let pulse = 0.5 + 0.5 * sin(t * 4)
         let chosen = lift?.rider ?? focus
@@ -167,7 +204,7 @@ final class Cabin {
             }
             preview = arrival
         }
-        for id in SeatID.all {
+        for id in bus.graph.ids {
             let pool = pools[id.raw]
             let person = bus.seating.occupant(id)
             let locked = bus.seating.locked(id)
@@ -187,6 +224,11 @@ final class Cabin {
         }
         for p in passengers {
             let who = p.who
+            if !bus.stage.cast.contains(who) {
+                p.body.isHidden = true
+                p.base.isHidden = true
+                continue
+            }
             let location = bus.seating.location(who)
             let prior = former[who]
             former[who] = location
@@ -215,23 +257,24 @@ final class Cabin {
                 p.pose(content: true, instant: true)
                 continue
             }
-            let row = CGFloat(seat.row)
+            let row = CGFloat(min(1, bus.graph[seat].row))
             let reason = bus.concern(who)
             let phase =
                 bus.happy
                 ? t * 2.32 : t * (1.62 + CGFloat(who.rawValue) * 0.06) + CGFloat(who.rawValue) * 1.53
-            var foot = Art.feet(seat)
+            var foot = feet(seat)
             var rotation = sin(phase) * 0.022
             var depth: CGFloat = 10 + row * 6
             var grow: CGFloat = 1
-            var height = p.fullHeight * (0.93 + row * 0.08)
+            var height = p.fullHeight * (0.93 + row * 0.08) * scales[seat.raw]
             var facing: CGFloat = 1
             let swap = bus.swaps.first(where: { $0.move.touches(who) })
             let hand = lift?.rider == who
             let affected = preview?.seating.seat(of: who) != nil
             let smile = affected ? preview?.concern(who) == nil : reason == nil
             if who == .cat {
-                let left = bus.litWindow.map { $0 == 0 } ?? (seat.column < 2)
+                let view = bus.preferredView
+                let left = view == .left || (view != .right && feet(seat).x < Art.center.x)
                 facing = left ? -1 : 1
                 foot.x += facing * 9
                 if reason != nil { rotation += -facing * 0.045 }
@@ -239,7 +282,7 @@ final class Cabin {
             if who == .duckling || who == .parentDuck {
                 let other: Species = who == .duckling ? .parentDuck : .duckling
                 if let friend = bus.seating.seat(of: other) {
-                    let dir: CGFloat = Art.feet(friend).x > foot.x ? 1 : -1
+                    let dir: CGFloat = feet(friend).x > foot.x ? 1 : -1
                     facing = who == .duckling && !smile ? dir : -dir
                     rotation -= dir * (smile ? 0.068 : 0.038)
                     foot.x += dir * (smile ? (row == 1 ? 55 : 37) : 12)
@@ -249,7 +292,7 @@ final class Cabin {
             if reason == .freshAir, let scent = bus.seating.seat(of: .skunk) {
                 rotation += seat.raw > scent.raw ? -0.115 : 0.115
             }
-            if reason == .sightline { foot.x += 16 * sin(phase) }
+            if reason == .sightline || reason == .clearSightline { foot.x += 16 * sin(phase) }
             if let warning = bus.warning, warning.rider == who { foot.y += pulse * 8 }
             if !smile { height *= 0.963 }
             if let swap, !hand {
@@ -260,7 +303,7 @@ final class Cabin {
                 let ease = a * a * (3 - 2 * a)
                 let arc = reduced ? 0 : sin(a * .pi)
                 let sign: CGFloat = moving ? 1 : -1
-                foot = start.mixed(Art.feet(dest), ease)
+                foot = start.mixed(feet(dest), ease)
                 if moving, let v = momentum[who], Ride.inheritVelocity {
                     foot = foot.adding(v.dx * arc * (1 - a), v.dy * arc * (1 - a))
                 }
@@ -301,7 +344,8 @@ final class Cabin {
             p.body.xScale = facing * grow * height / 443
             p.body.yScale = grow * (1 + sin(phase) * 0.016) * height / 443
             p.pose(content: smile, instant: !shown || reduced)
-            p.base.position = Art.feet(seat).adding(0, 9)
+            p.tint(daylight)
+            p.base.position = feet(seat).adding(0, 9)
             p.base.alpha = hand || swap != nil ? 0.16 : 0.56
             p.base.xScale = height / 255
         }
@@ -319,14 +363,15 @@ final class Cabin {
             fleck.alpha = 0.42 + 0.5 * f
             fleck.setScale(0.45 + f * 0.7)
         }
-        air.paint(bus: bus, cast: passengers, clock: t, reduced: reduced, ending: endTick)
+        air.paint(bus: bus, cast: passengers, clock: t, reduced: reduced, ending: endTick, light: daylight)
     }
 
     private func suggestion(_ bus: State, for selected: Species?) -> (Species, SeatID)? {
         var high = bus.score
         var choice: (Species, SeatID)?
         for who in selected.map({ [$0] }) ?? Species.allCases {
-            for seat in SeatID.all {
+            for raw in cushions.indices {
+                let seat = SeatID(raw)
                 if let test = bus.projected(who, to: seat), test.score > high {
                     high = test.score
                     choice = (who, seat)
@@ -362,6 +407,13 @@ final class Puppet {
         smiles.zPosition = 1
         base.colorBlendFactor = 1
         base.zPosition = 1
+    }
+    func tint(_ light: WindowLight) {
+        let intensity = max(0, 1 - abs(light.source - body.position.x) / Art.size.width)
+        for sprite in [smiles, frowns] {
+            sprite.color = light.tint
+            sprite.colorBlendFactor = light.strength * (0.35 + 0.65 * intensity)
+        }
     }
     func reset() { exit = nil; arrival = nil; content = nil }
     func pose(content now: Bool, instant: Bool) {

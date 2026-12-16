@@ -6,17 +6,17 @@ enum Persona: String, CaseIterable {
     case idle, griefer
 }
 
-private let riders = Species.allCases
-
 /// Plans use public game actions. No bot can install a seating or skip a simulation tick.
 struct Player {
     let persona: Persona
+    private let riders: [Species]
     private var rng: RNG
     private var nextAction: Int
     private var burst: [Command] = []
     private var plan: [Move] = []
 
-    init(_ persona: Persona, seed: UInt64) {
+    init(_ persona: Persona, seed: UInt64, cast: [Species]) {
+        self.riders = cast
         self.persona = persona
         rng = RNG(seed: seed ^ 0xB055_A57A)
         nextAction = persona == .griefer ? 1 : 90 + rng.next(91)
@@ -28,7 +28,7 @@ struct Player {
         nextAction = state.tick + 60 + rng.next(121)
     }
 
-    mutating func events(_ s: State) -> [InputEvent] {
+    mutating func events(_ s: State, plans: Plans) -> [InputEvent] {
         let t = s.tick + 1
         guard persona != .idle, t >= nextAction else { return [] }
         if persona == .griefer { return attack(s, tick: t) }
@@ -45,7 +45,7 @@ struct Player {
         if persona == .minimum, s.happy { return [] }
         if persona == .minimum {
             if plan.isEmpty {
-                plan = Solver.path(s, depth: 3, happy: true) ?? []
+                plan = s.stage.id == 0 ? (Solver.path(s) ?? []) : plans.route(s)
             }
             if let first = plan.first, s.canMove(first.mover, to: first.to) {
                 plan.removeFirst()
@@ -55,9 +55,11 @@ struct Player {
             plan.removeAll(keepingCapacity: true)
         }
 
-        if let event = bestImprovement(s) {
+        let choices = plans.best(s) { bestImprovements(s) }
+        if !choices.isEmpty {
+            let index = rng.next(choices.count)
             nextAction = t + 150 + rng.next(121)
-            return [event]
+            return [choices[index]]
         }
         return []
     }
@@ -67,27 +69,26 @@ struct Player {
     private mutating func randomLegal(_ s: State) -> InputEvent? {
         for _ in 0..<32 {
             let c = riders[rng.next(riders.count)]
-            let target = SeatID(rng.next(10))
+            let target = s.graph.ids[rng.next(s.graph.count)]
             if s.canMove(c, to: target) { return .drop(c, target) }
         }
         var legal: [InputEvent] = []
         for c in riders {
-            for i in 0..<10 where s.canMove(c, to: SeatID(i)) {
-                legal.append(.drop(c, SeatID(i)))
+            for seat in s.graph.ids where s.canMove(c, to: seat) {
+                legal.append(.drop(c, seat))
             }
         }
         return legal.isEmpty ? nil : legal[rng.next(legal.count)]
     }
 
-    private mutating func bestImprovement(_ s: State) -> InputEvent? {
+    private func bestImprovements(_ s: State) -> [InputEvent] {
         var high = s.score
         var choices: [InputEvent] = []
         for who in riders {
             guard let source = s.seating.seat(of: who) else { continue }
-            for i in 0..<10 {
-                let target = SeatID(i)
+            for target in s.graph.ids {
                 // Both directions of an occupied swap have the same score.
-                if i < source.raw && s.seating.occupant(target) != nil { continue }
+                if target.raw < source.raw && s.seating.occupant(target) != nil { continue }
                 guard let p = s.projected(who, to: target), p.score > s.score else { continue }
                 if p.score > high {
                     high = p.score
@@ -96,17 +97,18 @@ struct Player {
                 if p.score == high { choices.append(.drop(who, target)) }
             }
         }
-        return choices.isEmpty ? nil : choices[rng.next(choices.count)]
+        return choices
     }
 
     /// Aim at the exact coyote edges and their immediate neighbors. Each burst
     /// also tries a conflicting drop during the animation, then a pair of undos.
     private mutating func attack(_ s: State, tick t: Int) -> [InputEvent] {
         if burst.isEmpty {
-            let who = riders[rng.next(riders.count)]
-            let peer = riders[(who.rawValue + 1 + rng.next(riders.count - 1)) % riders.count]
-            let target = SeatID(rng.next(10))
-            let other = SeatID((target.raw + 1 + rng.next(9)) % 10)
+            let index = rng.next(riders.count)
+            let who = riders[index]
+            let peer = riders[(index + 1 + rng.next(riders.count - 1)) % riders.count]
+            let target = s.graph.ids[rng.next(s.graph.count)]
+            let other = s.graph.ids[(target.raw + 1 + rng.next(s.graph.count - 1)) % s.graph.count]
             let mode = rng.next(6)
             let w = mode == 0 ? s.tuning.cancelTicks : s.tuning.confirmTicks
             let edge = w + rng.next(3) - 1
@@ -123,8 +125,8 @@ struct Player {
                 burst.append(Command(tick: t + 1, event: .drop(who, other)))
             }
             if mode == 4 {
-                let locked = (0..<10).first { s.seating.locked(SeatID($0)) }
-                let invalid = locked.map(SeatID.init) ?? s.seating.seat(of: peer) ?? target
+                let locked = s.graph.ids.first { s.seating.locked($0) }
+                let invalid = locked ?? s.seating.seat(of: peer) ?? target
                 burst.append(Command(tick: t + 2, event: .drop(peer, invalid)))
             }
             if mode == 5 {

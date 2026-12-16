@@ -68,7 +68,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gate: [deep, mutate, full-swarm]
+        gate: [deep, mutate, full-swarm, campaign-swarm]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -81,6 +81,8 @@ jobs:
           name: nightly-${{ matrix.gate }}
           path: |
             swarm/reports/nightly.md
+            swarm/reports/stages.md
+            swarm/reports/mutations.md
             replays/seeds/*.json
           if-no-files-found: ignore
 

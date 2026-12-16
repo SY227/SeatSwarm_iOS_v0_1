@@ -28,6 +28,7 @@ for config in Debug Release; do
             exit 1
         fi
     done
+    seat_limit 30 python3 "$ROOT/ci/check-package.py" --bundle "$app"
     data="$(seat_limit 20 xcrun simctl get_app_container "$SIM_ID" "$BUNDLE_ID" data)"
     marker="$data/Documents/QA.txt"
     if [[ -f "$marker" ]]; then
@@ -42,13 +43,13 @@ for config in Debug Release; do
     if [[ ! -s "$marker" ]] || ! grep -q '^SEAT_QA_PASS' "$marker"; then
         echo "Replay check failed or timed out in $config." >&2
         if [[ -s "$marker" ]]; then cat "$marker" >&2; fi
-        seat_limit 20 xcrun simctl io "$SIM_ID" screenshot "$LOGS/$config-failure.png" || true
+        seat_limit 45 xcrun simctl io "$SIM_ID" screenshot "$LOGS/$config-failure.png" || true
         exit 1
     fi
     cat "$marker" >&3; echo >&3
     cp "$marker" "$LOGS/$config-replay.txt"
     sleep 2
-    seat_limit 20 xcrun simctl io "$SIM_ID" screenshot "$LOGS/$config-gameplay.png"
+    seat_limit 45 xcrun simctl io "$SIM_ID" screenshot "$LOGS/$config-gameplay.png"
     test -s "$LOGS/$config-gameplay.png"
     echo "$config replay passed."
 done

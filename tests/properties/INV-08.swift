@@ -9,11 +9,11 @@ final class InvalidInputTests: XCTestCase {
             let initial = state.seating
             var bad: [InputEvent] = [.outside]
             for who in animals {
-                bad += [Int.min, -1, 10, Int.max].map { .drop(who, SeatID($0)) }
+                bad += [Int.min, -1, state.graph.count, Int.max].map { .drop(who, SeatID($0)) }
                 if let own = state.seating.seat(of: who) {
                     bad.append(.drop(who, own))
                 } else {
-                    bad += seats.map { .drop(who, $0) }
+                    bad += state.graph.ids.map { .drop(who, $0) }
                 }
             }
             state.advance(bad)

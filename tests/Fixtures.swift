@@ -3,7 +3,6 @@ import XCTest
 
 @testable import SeatCore
 
-let seats = (0..<10).map(SeatID.init)
 let animals = Species.allCases
 let deep = ProcessInfo.processInfo.environment["DEEP"] == "1"
 let flags = [true, false]
@@ -12,7 +11,7 @@ let maxLatency = 36
 /// Representative, non-mutating choices in seat order. Projection itself is
 /// tested independently against unguarded swaps and a reference evaluator.
 func candidates(_ state: State, moving who: Species) -> [SeatID] {
-    seats.filter { state.canMove(who, to: $0) }
+    state.graph.ids.filter { state.canMove(who, to: $0) }
 }
 
 func firstPair(_ state: State) throws -> (Species, SeatID, SeatID) {
@@ -30,7 +29,7 @@ extension State {
     }
 
     var moods: [UInt16] { animals.map { satisfaction($0) } }
-    var occupants: [Species?] { seats.map { seating.occupant($0) } }
+    var occupants: [Species?] { graph.ids.map { seating.occupant($0) } }
     var idle: Bool { swaps.isEmpty && buffered.isEmpty }
 }
 

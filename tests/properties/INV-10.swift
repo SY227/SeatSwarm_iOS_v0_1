@@ -68,7 +68,7 @@ extension BufferTests {
     func testFreshlyOccupiedAndFreedSeatGrace() throws {
         for offset in -1...1 {
             var bus = State(commitGuard: false)
-            let take = try XCTUnwrap(seats.first { bus.seating.occupant($0) == nil })
+            let take = try XCTUnwrap(bus.graph.ids.first { bus.seating.occupant($0) == nil })
             let vacate = try XCTUnwrap(bus.seating.seat(of: .cat))
             bus.advance([.drop(.cat, take)])
             bus.waitTicks(bus.tuning.animTicks + bus.tuning.seatGraceTicks + offset - 1)

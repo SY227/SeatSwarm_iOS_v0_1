@@ -2,37 +2,46 @@ import Foundation
 import SeatCore
 
 struct RunSpec {
+    let plans = Plans()
+    let stage: StageDefinition
     let name: String
     let tuning: Tuning
     let guarded: Bool
     let ticks: Int
     let probe: Bool
-    var label: String { name + (guarded ? "-guard" : "-free") }
+    var campaign: Bool { stage.id != 0 }
+    var label: String { (campaign ? "stage-\(stage.id)-" : "") + name + (guarded ? "-guard" : "-free") }
+    func start(_ seed: UInt64) -> State {
+        State(stage: stage, seed: seed, tuning: tuning, commitGuard: guarded)
+    }
+    func replay(_ seed: UInt64, _ inputs: [Command], ticks: Int) -> Replay {
+        if campaign {
+            return Replay(
+                stage: stage, seed: seed, tuning: tuning, commitGuard: guarded, inputs: inputs, ticks: ticks)
+        }
+        return Replay(seed: seed, tuning: tuning, commitGuard: guarded, inputs: inputs, ticks: ticks)
+    }
 }
 
 private enum Finding: String, Hashable {
-    case invariant, stalled, noMove, noImprovement, optimal, oscillation
+    case invariant, stalled, noMove, noImprovement, optimal, oscillation, certificate
 }
 
 /// Projection freezes environmental events, reservations and tuning. Four bits per
 /// position cover every occupant plus vacant seats, so the visited key has no
 /// collisions. Search only after the three-move probe failed. Finding any higher
 /// score refutes optimality even if it takes more than three exchanges to reach it.
-private func placement(_ state: State) -> UInt64 {
-    SeatID.all.reduce(0) { ($0 << 4) | UInt64((state.seating.occupant($1)?.rawValue ?? -1) + 1) }
-}
-
 private func optimalAmongReachable(_ initial: State) -> Bool {
-    var seen: Set<UInt64> = [placement(initial)]
+    var seen: Set<UInt64> = [initial.seating.key]
     var pending = [initial]
     while let room = pending.popLast() {
         for who in Species.allCases {
             guard let source = room.seating.seat(of: who) else { continue }
-            for seat in SeatID.all {
+            for seat in room.graph.ids {
                 if seat.raw < source.raw && room.seating.occupant(seat) != nil { continue }
                 guard let next = room.projected(who, to: seat) else { continue }
                 if next.score > initial.score { return false }
-                if seen.insert(placement(next)).inserted { pending.append(next) }
+                if seen.insert(next.seating.key).inserted { pending.append(next) }
             }
         }
     }
@@ -42,13 +51,18 @@ private func optimalAmongReachable(_ initial: State) -> Bool {
 /// Reuse the very same monitor for the live run and for shrinking a bad trace.
 private struct Monitor {
     private var checkRoute = true
+    private var undos = 0
+    private(set) var checks = 0
     private(set) var optimalCount = 0
     private var waitingSince: Int?
     private var pairs: [Int: [Int]] = [:]
     private(set) var findings: Set<Finding> = []
 
-    mutating func inspect(_ s: State, probe: Bool) -> Finding? {
-        if s.disruption { checkRoute = true }
+    mutating func inspect(_ s: State, spec: RunSpec) -> Finding? {
+        if s.disruption || (spec.campaign && (!s.lastCommits.isEmpty || s.metrics.undos != undos)) {
+            checkRoute = true
+            undos = s.metrics.undos
+        }
         if s.metrics.maxLatency > Ride.maxLatencyTicks || !s.violations().isEmpty {
             if findings.insert(.invariant).inserted { return .invariant }
         }
@@ -65,12 +79,16 @@ private struct Monitor {
         if checkRoute && s.swaps.isEmpty && s.buffered.isEmpty {
             checkRoute = false
             if !s.happy {
-                let movable = Species.allCases.contains { who in
-                    (0..<10).contains { s.canMove(who, to: SeatID($0)) }
+                checks += 1
+                let improved = spec.probe && spec.plans.improves(s)
+                if !improved {
+                    let movable = spec.stage.cast.contains { who in
+                        s.graph.ids.contains { s.canMove(who, to: $0) }
+                    }
+                    if !movable, findings.insert(.noMove).inserted { return .noMove }
                 }
-                if !movable, findings.insert(.noMove).inserted { return .noMove }
-                if probe, Solver.path(s, depth: 3, happy: false) == nil {
-                    if optimalAmongReachable(s) {
+                if spec.probe && !improved {
+                    if !spec.campaign && optimalAmongReachable(s) {
                         optimalCount += 1
                         if findings.insert(.optimal).inserted { return .optimal }
                     } else if findings.insert(.noImprovement).inserted {
@@ -88,8 +106,9 @@ private struct Monitor {
             let a = move.from.raw
             let b = move.to.raw
             let x = move.mover.rawValue
-            let y = move.displaced?.rawValue ?? 8
-            let key = (10 * min(a, b) + max(a, b)) * 100 + 10 * min(x, y) + max(x, y)
+            let y = move.displaced?.rawValue ?? Species.allCases.count
+            let seats = min(a, b) << 4 | max(a, b)
+            let key = (seats << 8) | (min(x, y) << 4) | max(x, y)
             var recent = pairs[key, default: []].filter { s.tick - $0 <= 600 }
             recent.append(s.tick)
             pairs[key] = recent
@@ -109,17 +128,16 @@ private func archive(
     let file = folder.appendingPathComponent(
         "\(persona.rawValue)-\(seed)-\(spec.label)-\(issue.rawValue).json")
     func write(_ events: [Command]) throws {
-        let log = Replay(
-            seed: seed, tuning: spec.tuning, commitGuard: spec.guarded,
-            inputs: events, ticks: end)
+        let log = spec.replay(seed, events, ticks: end)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         try encoder.encode(log).write(to: file, options: .atomic)
     }
     // Persist first. A failure during minimization must not lose the counterexample.
     try write(inputs)
+    if spec.campaign { return }  // Preserve the exact stream and phase of each campaign failure.
     func reproduces(_ events: [Command]) -> Bool {
-        var state = State(seed: seed, tuning: spec.tuning, commitGuard: spec.guarded)
+        var state = spec.start(seed)
         var monitor = Monitor()
         var i = 0
         var probePending = true
@@ -142,7 +160,7 @@ private func archive(
                 }
             } else if issue == .oscillation {
                 if !state.lastCommits.isEmpty && monitor.recordCommits(state) == issue { return true }
-            } else if monitor.inspect(state, probe: spec.probe) == issue {
+            } else if monitor.inspect(state, spec: spec) == issue {
                 return true
             }
         }
@@ -185,23 +203,28 @@ struct Session {
     let successes, disruptions, censored: Int
     let violations, softlocks, unresolved, optimal, oscillations: Int
     let cpu: [UInt64]
+    let checks: Int
+    let route: [Int]
 }
 
 func simulate(_ spec: RunSpec, seed: UInt64, persona: Persona) throws -> Session {
-    var s = State(seed: seed, tuning: spec.tuning, commitGuard: spec.guarded)
-    var player = Player(persona, seed: seed)
+    var s = spec.start(seed)
+    var player = Player(persona, seed: seed, cast: spec.stage.cast)
     var monitor = Monitor()
     var history: [Command] = []
     var pending: Int? = 0
     var recovery: [Int] = []
     var wins = 0
     var windows = 0
+    let witness = spec.campaign && persona == .minimum
+    var baseline = 0
+    var route = witness ? [s.happy ? 0 : -1] : []
     var samples: [UInt64] = []
     samples.reserveCapacity(1 + spec.ticks / 64)
     let sampleOffset = Int((seed & 63) % UInt64(min(spec.ticks, 64)))
 
     for t in 1...spec.ticks {
-        let inputs = player.events(s)
+        let inputs = player.events(s, plans: spec.plans)
         for event in inputs { history.append(Command(tick: t, event: event)) }
         if (t - 1) & 63 == sampleOffset {
             let start = threadNanos()
@@ -214,19 +237,29 @@ func simulate(_ spec: RunSpec, seed: UInt64, persona: Persona) throws -> Session
             player.disrupted(s)
             windows += 1
             pending = t
+            if witness {
+                baseline = s.metrics.committed
+                route.append(-1)
+            }
         }
         if let since = pending {
             if s.happy {
                 recovery.append(t - since)
+                if witness { route[windows] = s.metrics.committed - baseline }
                 if since != 0 { wins += 1 }
                 pending = nil
             } else if t - since >= 1800 {
                 pending = nil
             }
         }
-        if let issue = monitor.inspect(s, probe: spec.probe) {
+        if let issue = monitor.inspect(s, spec: spec),
+            !spec.campaign || issue != .oscillation || persona == .greedy
+        {
             try archive(issue, history, at: s, spec: spec, seed: seed, persona: persona)
         }
+    }
+    if witness && route.contains(-1) {
+        try archive(.certificate, history, at: s, spec: spec, seed: seed, persona: persona)
     }
     // The final interval can be right-censored by a shortened smoke run.
     let censored = !s.ended && (pending ?? 0) > 0 ? 1 : 0
@@ -240,5 +273,6 @@ func simulate(_ spec: RunSpec, seed: UInt64, persona: Persona) throws -> Session
         softlocks: problems.intersection([.stalled, .noMove]).count,
         unresolved: problems.contains(.noImprovement) ? 1 : 0,
         optimal: monitor.optimalCount,
-        oscillations: problems.contains(.oscillation) ? 1 : 0, cpu: samples)
+        oscillations: problems.contains(.oscillation) ? 1 : 0, cpu: samples, checks: monitor.checks,
+        route: route)
 }

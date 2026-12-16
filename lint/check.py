@@ -15,7 +15,42 @@ CORE_RULES = {
     'unstable-hash': r'\b(?:Hasher|hashValue)\b',
     'floating-point': r'\b(?:Float(?:16|32|64|80)?|CGFloat|Double|TimeInterval)\b|(?<![$.])\b[0-9]+\.[0-9]+\b',
 }
-LABELS = r'\b(?:SKLabelNode|UILabel|Text|TextField|TextEditor|Label|UITextView|UITextField|CATextLayer|UIProgressView|ProgressView|Gauge|UISlider)\b'
+LABELS = r'\b(?:SKLabelNode|UILabel|Text|TextField|TextEditor|Label|UITextView|UITextField|CATextLayer|UIProgressView|ProgressView|Gauge|UISlider|NSAttributedString|NSMutableAttributedString|CTLineDraw|CTFrameDraw)\b'
+# Restrict geometry patterns to seat operations. There are five bot personas and ten-second
+# metrics windows, and wire bytes may be 10. None of these describe the width of a row.
+SEAT_LITERAL = (
+    r'\bSeatID\s*\.\s*all\b'
+    r'|\b(?:0|5)\s*\.\.<\s*10\b|\b0\s*\.\.\.\s*9\b'
+    r'|\b(?:seats?|seatCount|cushions?|columns?|columnCount|rowWidth|seatsPerRow|layout|places|intents|recent|graph)'
+    r'(?:\.count)?\s*(?::\s*(?:U?Int\d*)\s*)?(?:==|[<>]=?|=|:)\s*(?:5|10)\b'
+    r'|\b(?:raw|seat|index|position|slot|seatIndex|seatID|seatId)\s*[/%*+-]\s*(?:5|10)\b'
+    r'|\b(?:5|10)\s*\*\s*(?:min\s*\(|row\b|seat\b)'
+    r'|\b(?:layout|seats|places|occupants)\s*\.\s*(?:prefix|suffix|dropFirst|dropLast)\(\s*(?:5|10)\s*\)'
+    r'|\b(?:layout|seats|places|occupants)\s*\[\s*0\s*\.\.<\s*5\b'
+    r'|\bSeatID\s*\(\s*[^)\n]*\bnext\(\s*(?:5|10)\s*\)'
+    r'|\bSeatID\s*\([^\n]*?%\s*(?:5|10)\b'
+    r'|\b(?:Array|\[\w+\??\])\s*\(\s*repeating:[^)\n]*?,\s*count:\s*10\b'
+    r'|\b(?:seat|cushion|position|index)\s*(?:<|>=)\s*10\b'
+    r'|\bInt\.min\s*,\s*-1\s*,\s*10\s*,\s*Int\.max'
+)
+STAGE_LITERAL = (
+    r'\b(?:stage|level)(?:Id|ID|\.id|\.rawValue)?\s*(?:==|!=)\s*[1-9]\d*\b'
+    r'|\b(?:StageDefinition|StageID)\s*\(\s*(?:id\s*:\s*)?[1-9]\d*\b'
+    r'|\bswitch\s+(?:\w+\.)*(?:stage|level)(?:Id|ID|\.id|\.rawValue)?\s*\{[^{}]*?\bcase\s+[1-9]\d*\b'
+    r'|\b(?:func|struct|class|enum)\s+(?:build|make|draw|install|load)?(?:Stage|stage)\d+\b'
+)
+PLAY_TEXT = (
+    r'\b(?:storyText|storyBeat|narration|caption|dialogue|subtitle|dialogText)\b'
+    r'|\b(?:story|prologue|epilogue|chapter|title|dialog)\s*(?::\s*String\s*)?=\s*"'
+    r'|\.\s*(?:text|attributedText|title)\s*=(?!=)'
+    r'|\b(?:drawText|drawString|renderText|showStory|showDialogue)\s*\('
+)
+STATE_WRITE = (
+    r'\b(?:bus|state|snapshot|simulation)\s*\.\s*(?:advance|drain|handle|restore|finish|interrupt|evaluateRoom|transit)\s*\('
+    r'|\b(?:bus|state|snapshot|simulation)\s*(?:\.\s*\w+\s*)+(?:[&+\-*/]?=)(?!=)'
+    r'|\binout\s+(?:SeatCore\.)?State\b'
+    r'|\b(?:bus|state|snapshot|simulation)\s*(?::\s*State\s*)?=\s*State\s*\('
+)
 FEEL = (r'\b(?:bufferTicks|confirmTicks|cancelTicks|seatGraceTicks|animTicks|maxLatencyTicks|'
         r'telegraphTicks|perCharTicks|venueTicks|liftPoints|minTargetPoints|happyPercent|duckDb|maxCues)'
         r'\b(?:\s*:\s*\w+)?\s*(?:=|:)\s*[+-]?\d')
@@ -34,8 +69,18 @@ def inspect(path, source):
             yield flag('suppression', hit)
     if path.startswith('swarm/'):
         rules['headless'] = r'\bimport\s+(?:UIKit|SpriteKit|SwiftUI|AVFoundation|AppKit|SeatSwarm)\b'
+    if path.startswith('stageio/'):
+        rules['stage-loader'] = r'\bimport\s+(?!(?:Swift|Foundation|SeatCore)\b)\w+'
+    # Ride.swift is generated from the legacy venue JSON. tools/bake.py --check owns
+    # the complete file, including the original row width for v1 replay compatibility.
+    if path.startswith(('core/', 'stageio/', 'swarm/', 'tests/')) and path != 'core/Ride.swift':
+        rules['seat-graph'] = SEAT_LITERAL
+    if path.startswith(('core/', 'stageio/', 'app/')):
+        rules['stage-data'] = STAGE_LITERAL
     if path.startswith(GAME):
         rules['INV-19'] = LABELS
+        rules['INV-30'] = PLAY_TEXT
+        rules['read-only-render'] = STATE_WRITE
     if path.startswith(('app/', 'core/')) and path != 'core/Ride.swift':
         rules['tuning'] = FEEL
     code = COMMENTS.sub(lambda m: re.sub(r'[^\n]', ' ', m.group()), source)
@@ -71,6 +116,32 @@ def negative_controls():
         ('core', 'private func roll() {}\nfunc play() { roll() }', None),
         (GAME, 'sprite.accessibilityLabel = "Owl"', None),
         ('app/Debug', 'let info = UILabel()', None),
+        ('stageio', 'import SpriteKit', 'stage-loader'),
+        ('stageio', 'import Foundation\nimport SeatCore', None),
+        ('tests', 'let seats = (0..<10).map(SeatID.init)', 'seat-graph'),
+        ('tests', 'let last = SeatID(5)', None),
+        ('swarm', 'let target = SeatID(rng.next(10))', 'seat-graph'),
+        ('swarm', 'let key = 10 * min(a,b) + max(a,b)', 'seat-graph'),
+        ('swarm', 'let rounds = sessions.count / 5', None),
+        ('core', 'let row = position.raw / 5', 'seat-graph'),
+        ('core', 'let columns = 5', 'seat-graph'),
+        ('core', 'let seatCount: Int = 10', 'seat-graph'),
+        ('tests', 'let row = layout[0..<5]', 'seat-graph'),
+        ('core', 'let seats = graph.ids', None),
+        ('core', 'let recent = Array(repeating: -100, count: 10)', 'seat-graph'),
+        ('core', 'if stage.id == 12 { openCurtains() }', 'stage-data'),
+        ('core', 'if stage.id == 0 { useLegacyReplay() }', None),
+        ('stageio', 'let bus = StageDefinition(id: 1, venue: .bus)', 'stage-data'),
+        (GAME, 'switch bus.stage.id { case 17: break; default: break }', 'stage-data'),
+        (GAME, 'showStory(stage.storyBeat)', 'INV-30'),
+        (GAME, 'let text = NSAttributedString(string: "The end")', 'INV-19'),
+        (GAME, 'bus.advance(pending)', 'read-only-render'),
+        (GAME, 'state.metrics.committed += 1', 'read-only-render'),
+        (GAME, 'private var state = State()', 'read-only-render'),
+        (GAME, 'var bus: State { session.state }', None),
+        (GAME, 'let sunlight = WindowLight(State())', None),
+        (GAME, 'if snapshot.tick == 0 { draw() }', None),
+        ('app/Menu', 'let title = SKLabelNode(text: "Journey")', None),
     ]
     for folder, source, expected in tests:
         found = {key for key, _, _ in inspect(folder.rstrip('/') + '/Probe.swift', source)}
@@ -87,7 +158,11 @@ if __name__ == '__main__':
     if options.self_test:
         sys.exit(0)
     failures = 0
-    files = [p for folder in ('app', 'core', 'swarm') for p in sorted((ROOT / folder).rglob('*.swift'))]
+    files = [p for folder in ('app', 'core', 'stageio', 'swarm', 'tests')
+             for p in sorted((ROOT / folder).rglob('*.swift'))]
+    for item in (ROOT / 'content').rglob('*.swift'):
+        print(f'{item.relative_to(ROOT)}: stage definitions belong in JSON.', file=sys.stderr)
+        failures += 1
     for src in files:
         relative = src.relative_to(ROOT).as_posix()
         for rule, line, detail in inspect(relative, src.read_text(encoding='utf-8')):

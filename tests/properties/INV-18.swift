@@ -27,7 +27,7 @@ final class GuardTests: XCTestCase {
             let protected = State(seed: seed, commitGuard: true)
             XCTAssertEqual(free.seating, protected.seating)
             for who in animals {
-                for to in seats {
+                for to in free.graph.ids {
                     guard let result = free.projected(who, to: to) else { continue }
                     let displaced = free.seating.occupant(to)
                     let movers = [who] + [displaced].compactMap { $0 }

@@ -10,7 +10,8 @@ extension Audit {
         if after.lastCommits.isEmpty { return before.occupants == after.occupants }
         var expected = before.occupants
         for move in after.lastCommits {
-            guard seats.contains(move.from), seats.contains(move.to), move.from != move.to,
+            guard before.graph.ids.contains(move.from), before.graph.ids.contains(move.to),
+                move.from != move.to,
                 expected[move.from.raw] == move.mover, expected[move.to.raw] == move.displaced
             else { return false }
             expected.swapAt(move.from.raw, move.to.raw)

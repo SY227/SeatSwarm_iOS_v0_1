@@ -30,13 +30,21 @@ enum RideLog {
             } catch { print("Seat log write failed", error) }
         }
     }
+    static func route(for replay: Replay) throws -> StageDefinition {
+        guard let id = replay.stageId else { return .legacy }
+        guard let stage = try StageCatalog.load().first(where: { $0.id == id }) else {
+            throw Validation.version
+        }
+        return stage
+    }
     static func latest() throws -> Replay {
         let file = directory.appendingPathComponent("LastRide.json")
         let data = try Data(contentsOf: file)
         guard Replay.validBytes(Array(data)) else { throw Validation.input }
         let replay = try JSONDecoder().decode(Replay.self, from: data)
-        try replay.validate()
-        guard replay.ticks == State.duration else { throw Validation.input }
+        let stage = try route(for: replay)
+        try replay.validate(stage: stage)
+        guard replay.ticks == stage.duration else { throw Validation.input }
         return replay
     }
     static func golden() throws -> Replay {

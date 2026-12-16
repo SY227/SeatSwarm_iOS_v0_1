@@ -9,7 +9,9 @@ let package = Package(
     ],
     targets: [
         .target(name: "SeatCore", path: "core", exclude: ["Venues"]),
-        .executableTarget(name: "SeatSwarm", dependencies: ["SeatCore"], path: "swarm/Sources"),
-        .executableTarget(name: "SeatReplay", dependencies: ["SeatCore"], path: "tools/SeatReplay"),
-        .testTarget(name: "SeatCoreTests", dependencies: ["SeatCore"], path: "tests"),
+        .target(name: "StageIO", dependencies: ["SeatCore"], path: "stageio"),
+        .executableTarget(name: "SeatSwarm", dependencies: ["SeatCore", "StageIO"], path: "swarm/Sources"),
+        .executableTarget(
+            name: "SeatReplay", dependencies: ["SeatCore", "StageIO"], path: "tools/SeatReplay"),
+        .testTarget(name: "SeatCoreTests", dependencies: ["SeatCore", "StageIO"], path: "tests"),
     ])

@@ -67,12 +67,24 @@ final class RideController: UIViewController {
             canvas.scene == nil
         else { return }
         game.size = canvas.bounds.size
+        let args = ProcessInfo.processInfo.arguments
+        if !args.contains("-classic"), let catalog = try? StageCatalog.load() {
+            let requested =
+                args.firstIndex(of: "-stage").flatMap { $0 + 1 < args.count ? Int(args[$0 + 1]) : nil } ?? 1
+            if let stage = catalog.first(where: { $0.id == requested }) {
+                game.reset(
+                    seed: 227, guarded: !args.contains("-free"), stage: stage,
+                    systemic: !args.contains("-visualOnly"))
+            }
+        }
         canvas.presentScene(game)
         setRunning(active)
         if ProcessInfo.processInfo.arguments.contains("-qaReplay") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in
                 guard let self else { return }
-                let clean = self.game.hasNoOverlay() && self.game.cabin.ready
+                let firstStage = try? StageCatalog.load().first?.id
+                let clean =
+                    self.game.hasNoOverlay() && self.game.cabin.ready && self.game.bus.stage.id == firstStage
                 RideLog.runQA(clean: clean)
             }
         }

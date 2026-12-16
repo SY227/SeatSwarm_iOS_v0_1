@@ -1,0 +1,208 @@
+public enum Venue: String, Codable, CaseIterable { case bus, cafe, theater, wedding, ferry, concert }
+public enum Side: String, Codable { case left, right, front, both, none }
+public enum Scenery: String, Codable { case landmark, nature, water, street, tunnel, wall, screen, stage }
+
+public struct Segment: Codable, Equatable {
+    public let at: Int, scenery: Scenery, side: Side, light: Int
+    public func visible(from seat: Side) -> Bool {
+        if side == .front || side == .both { return seat != .none }
+        return seat == .both || seat == side
+    }
+}
+public enum StageError: Error, Equatable {
+    case malformed, capacity, unknownSeat, links, partition, duplicate, unreachableWindow, invalidEvent,
+        missingLead, cast, invalidRule, identity, invalidPlacement
+}
+
+public struct Cushion: Decodable, Equatable {
+    public let x: Int, y: Int, row: Int, column: Int, group: Int
+    public let side: Side, neighbors: [Int], front: Int?, across: Int?, tags: [String]
+}
+
+public struct SeatGraph: Decodable, Equatable {
+    public let seats: [Cushion], ids: [SeatID]
+    let contacts: [[Int]], chatter: [[Int]]
+    public var count: Int { seats.count }
+    public func contains(_ seat: SeatID) -> Bool { seats.indices.contains(seat.raw) }
+    public subscript(_ seat: SeatID) -> Cushion { seats[seat.raw] }
+    public func links(_ seat: SeatID) -> [Int] { contacts[seat.raw] }
+    public func audible(_ seat: SeatID) -> [Int] { chatter[seat.raw] }
+    enum Keys: String, CodingKey { case seats }
+    public init(from decoder: Decoder) throws {
+        let raw = try decoder.container(keyedBy: Keys.self)
+        try self.init(seats: raw.decode([Cushion].self, forKey: .seats))
+    }
+    public init(seats: [Cushion]) throws {
+        guard (2...16).contains(seats.count) else { throw StageError.capacity }
+        var contactList = [[Int]](), coords = Set<Int>(), layout = Set<Int>()
+        for (i, seat) in seats.enumerated() {
+            guard (0..<16).contains(seat.group), (0..<16).contains(seat.row), (0..<16).contains(seat.column),
+                layout.insert(seat.row * 16 + seat.column).inserted
+            else { throw StageError.partition }
+            guard (85...1764).contains(seat.x), (195...796).contains(seat.y),
+                coords.insert(seat.x * 1024 + seat.y).inserted
+            else { throw StageError.invalidPlacement }
+            guard
+                seat.tags.contains("window")
+                    == (seat.side == .left || seat.side == .right || seat.side == .both),
+                seat.side != .left || seat.x < 925, seat.side != .right || seat.x > 925,
+                seat.side != .front || seat.tags.contains("screen") || seat.tags.contains("stage")
+            else { throw StageError.unreachableWindow }
+            guard Set(seat.neighbors).count == seat.neighbors.count else { throw StageError.links }
+            for index in seat.neighbors + [seat.front, seat.across].compactMap({ $0 }) {
+                guard seats.indices.contains(index), index != i else { throw StageError.unknownSeat }
+            }
+            for index in seat.neighbors {
+                guard seats[index].neighbors.contains(i), seats[index].group == seat.group else {
+                    throw StageError.links
+                }
+            }
+            if let front = seat.front, seats[front].row >= seat.row { throw StageError.links }
+            var links = seat.neighbors
+            if let pair = seat.across {
+                guard seats[pair].across == i else { throw StageError.links }
+                if !links.contains(pair) { links.append(pair) }
+            }
+            contactList.append(links)
+        }
+        guard seats.contains(where: { $0.side != .none }) else { throw StageError.unreachableWindow }
+        self.seats = seats
+        ids = seats.indices.map(SeatID.init)
+        contacts = contactList
+        chatter = seats.indices.map { i in
+            Set(contactList[i] + contactList[i].flatMap { contactList[$0] }).subtracting([i]).sorted()
+        }
+    }
+    static let classic: SeatGraph = {
+        let width = Ride.columns
+        return try! SeatGraph(
+            seats: Ride.points.indices.map { i in
+                let row = i / width, col = i % width
+                let side: Side = col == 0 ? .left : (col == width - 1 ? .right : .none)
+                let links = [i - 1, i + 1].filter { Ride.points.indices.contains($0) && $0 / width == row }
+                return Cushion(
+                    x: Ride.points[i][0], y: Ride.points[i][1], row: row, column: col, group: row, side: side,
+                    neighbors: links, front: row == 0 ? nil : i - width, across: nil,
+                    tags: side == .none ? [] : ["window"])
+            })
+    }()
+}
+
+public struct StageDefinition: Decodable {
+    public let id: Int, venue: Venue, title: String, storyBeat: String, duration: Int, target: Int
+    public let graph: SeatGraph, initial: [Species?], events: [Stop], timeline: [Segment], twists: [String],
+        reserved: [Int], cast: [Species]
+    public let profiles: [[Rule]]
+    public let fingerprint: UInt64
+    public static let legacy = StageDefinition()
+    private init() {
+        id = 0; venue = .bus; title = "Countryside"; storyBeat = "bus"; duration = Ride.duration
+        target = Ride.happyPercent; graph = .classic; initial = Ride.initial; events = Ride.events
+        timeline = [Segment(at: 0, scenery: .nature, side: .both, light: 82)]
+        twists = []; reserved = []; cast = Species.allCases; profiles = Species.profiles
+        fingerprint = 0
+    }
+    private struct File: Decodable {
+        let id: Int, venue: Venue, title: String, storyBeat: String, duration: Int, target: Int
+        let graph: SeatGraph, initial: [Species?], events: [Stop], timeline: [Segment], twists: [String],
+            reserved: [Int], cast: [Species]
+        let rules: [[String]]
+    }
+    public init(from decoder: Decoder) throws {
+        let f = try File(from: decoder)
+        guard (1...4096).contains(f.id), !f.title.isEmpty, !f.storyBeat.isEmpty,
+            (120 * Ride.hz...310 * Ride.hz).contains(f.duration),
+            (1...100).contains(f.target)
+        else { throw StageError.identity }
+        guard f.initial.count == f.graph.count, f.reserved.allSatisfy({ f.graph.seats.indices.contains($0) })
+        else { throw StageError.unknownSeat }
+        let onBoard = f.initial.compactMap { $0 }
+        guard Set(onBoard).count == onBoard.count, Set(f.cast).count == f.cast.count,
+            Set(f.reserved).count == f.reserved.count
+        else { throw StageError.duplicate }
+        guard (6...Species.allCases.count).contains(f.cast.count), Set(f.cast) == Set(onBoard),
+            f.initial.count > f.cast.count + f.reserved.count,
+            f.reserved.allSatisfy({ f.initial[$0] == nil })
+        else { throw StageError.cast }
+        guard f.rules.count == Species.allCases.count else { throw StageError.invalidRule }
+        let parsed = try f.rules.map { tokens -> [Rule] in
+            guard (1...3).contains(tokens.count), Set(tokens).count == tokens.count else {
+                throw StageError.invalidRule
+            }
+            return try tokens.map(Rule.init(token:))
+        }
+        for who in f.cast {
+            for rule in parsed[who.rawValue] {
+                if case .near(let friend) = rule.preference, !f.cast.contains(friend) || friend == who {
+                    throw StageError.cast
+                }
+            }
+        }
+        var missing: Species?
+        var last = 0
+        for stop in f.events {
+            guard stop.at > 0 && stop.at <= f.duration - Ride.maxLatencyTicks else {
+                throw StageError.invalidEvent
+            }
+            guard stop.at - last >= Ride.perCharTicks else { throw StageError.missingLead }
+            last = stop.at
+            if stop.change.isTransit {
+                guard let rider = stop.change.rider, f.cast.contains(rider) else { throw StageError.cast }
+                if stop.change == .dogOff || stop.change == .skunkOff {
+                    guard missing == nil else { throw StageError.invalidEvent }
+                    missing = rider
+                } else {
+                    guard missing == rider else { throw StageError.invalidEvent }
+                    missing = nil
+                }
+            }
+        }
+        guard missing == nil, f.timeline.first?.at == 0, f.timeline.count > 1 else {
+            throw StageError.invalidEvent
+        }
+        var previous = -Ride.perCharTicks
+        for seg in f.timeline {
+            guard (0...100).contains(seg.light), seg.side != .none, seg.at >= 0,
+                seg.at <= f.duration - Ride.maxLatencyTicks
+            else { throw StageError.invalidEvent }
+            guard seg.at - previous >= Ride.perCharTicks else { throw StageError.missingLead }
+            previous = seg.at
+            guard
+                f.graph.ids.contains(where: { id in
+                    if f.reserved.contains(id.raw) { return false }
+                    let side = f.graph[id].side
+                    if seg.scenery == .tunnel || seg.scenery == .wall {
+                        return side != .none && !seg.visible(from: side)
+                    }
+                    return seg.visible(from: side)
+                })
+            else { throw StageError.unreachableWindow }
+        }
+        let changes = Set(f.events.map(\.at) + f.timeline.map(\.at)).sorted()
+        for (a, b) in zip(changes, changes.dropFirst()) where b - a < Ride.perCharTicks {
+            throw StageError.missingLead
+        }
+        id = f.id; venue = f.venue; title = f.title; storyBeat = f.storyBeat; duration = f.duration;
+        target = f.target
+        graph = f.graph; initial = f.initial; events = f.events; timeline = f.timeline; twists = f.twists;
+        reserved = f.reserved; cast = f.cast; profiles = parsed
+        var h: UInt64 = 14695981039346656037
+        func mix(_ value: String) {
+            for b in value.utf8 { h = (h ^ UInt64(b)) &* 1099511628211 }
+            h = (h ^ 255) &* 1099511628211
+        }
+        mix(String(id)); mix(venue.rawValue); mix(String(duration)); mix(String(target))
+        for c in f.graph.seats {
+            mix(
+                "\(c.x),\(c.y),\(c.row),\(c.column),\(c.group),\(c.side.rawValue),\(c.front ?? -1),\(c.across ?? -1)"
+            )
+            for n in c.neighbors { mix("n\(n)") }; for t in c.tags { mix("t" + t) }
+        }
+        for rider in f.initial { mix("r\(rider?.rawValue ?? -1)") }
+        for e in f.events { mix("e\(e.at),\(e.change.rawValue)") }
+        for e in f.timeline { mix("s\(e.at),\(e.light)," + e.scenery.rawValue + e.side.rawValue) }
+        for group in f.rules { mix(group.joined(separator: ",")) }
+        for i in f.reserved { mix("b\(i)") }; for t in f.twists { mix("t" + t) }
+        fingerprint = h
+    }
+}

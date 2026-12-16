@@ -3,8 +3,8 @@ extension State {
     /// At a due change, a stream of replacement touches must not restart
     /// the same animation indefinitely. New affected drops wait in the FIFO.
     private func needsEvent(_ m: Move) -> Bool {
-        guard cursor < Ride.events.count else { return false }
-        let stop = Ride.events[cursor]
+        guard cursor < stage.events.count else { return false }
+        let stop = stage.events[cursor]
         guard tick >= stop.at, !stop.change.isTransit else { return false }
         if let who = stop.change.rider { return m.touches(who) }
         return m.touches(.owl) || m.touches(.cat)
@@ -53,7 +53,7 @@ extension State {
             let taken = m.displaced != nil && tick - recent[to.raw] <= tuning.seatGraceTicks
             if !tuning.append { intents.removeAll { $0.who == who || $0.to == to } }
             if busy || taken || needsEvent(m) {
-                if intents.count < 10 {
+                if intents.count < graph.count {
                     intents.append(Intent(who: who, to: to, at: tick, ready: tick + (taken ? 1 : 0)))
                 } else {
                     metrics.expired += 1

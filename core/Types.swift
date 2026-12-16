@@ -5,10 +5,6 @@ public enum Species: Int, CaseIterable, Codable {
 public struct SeatID: Hashable, Codable {
     public let raw: Int
     public init(_ raw: Int) { self.raw = raw }
-    public var valid: Bool { (0..<10).contains(raw) }
-    public var row: Int { raw / 5 }
-    public var column: Int { raw % 5 }
-    public static let all = (0..<10).map(SeatID.init)
 }
 public enum Location: Equatable { case seated(SeatID), waiting, departed }
 public enum InputEvent: Codable, Equatable {
@@ -81,7 +77,8 @@ public struct Metrics: Codable, Equatable {
 public struct Move: Equatable {
     public let mover: Species, from: SeatID, to: SeatID, displaced: Species?
     init?(_ mover: Species, to: SeatID, in seating: Seating) {
-        guard to.valid, let from = seating.seat(of: mover), from != to, !seating.locked(to) else {
+        guard seating.graph.contains(to), let from = seating.seat(of: mover), from != to, !seating.locked(to)
+        else {
             return nil
         }
         self.mover = mover; self.from = from; self.to = to
@@ -100,7 +97,7 @@ public struct Swap {
     public var committing: Bool { phase == .committing }
 }
 struct Intent { let who: Species, to: SeatID, at: Int, ready: Int }
-public enum Change: Int {
+public enum Change: Int, Codable {
     case sunLeft, sunRight, frontNoise, rearNoise, dogOff, dogOn, skunkOff, skunkOn, openSky
     public var rider: Species? {
         switch self {
@@ -112,4 +109,4 @@ public enum Change: Int {
         }
     }
 }
-public struct Stop { public let at: Int, change: Change }
+public struct Stop: Codable { public let at: Int, change: Change }

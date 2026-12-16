@@ -1,10 +1,21 @@
 public struct Replay: Codable {
     public let version: Int, seed: UInt64, venueId: String, tuning: Tuning, commitGuard: Bool
+    public let stageId: Int?, exteriorSystemic: Bool?, stageHash: UInt64?
     public let inputs: [Command], ticks: Int
     public init(seed: UInt64, tuning: Tuning, commitGuard: Bool, inputs: [Command], ticks: Int) {
-        version = 1; venueId = "bus"
+        version = 1; venueId = "bus"; stageId = nil; exteriorSystemic = nil; stageHash = nil
         self.seed = seed; self.tuning = tuning; self.commitGuard = commitGuard
         self.inputs = inputs; self.ticks = ticks
+    }
+    public init(
+        stage: StageDefinition, seed: UInt64, tuning: Tuning, commitGuard: Bool, inputs: [Command],
+        ticks: Int, exteriorSystemic: Bool = true
+    ) {
+        self.version = 2; self.stageId = stage.id; self.venueId = stage.venue.rawValue;
+        self.stageHash = stage.fingerprint
+        self.seed = seed; self.tuning = tuning; self.commitGuard = commitGuard; self.inputs = inputs;
+        self.ticks = ticks
+        self.exteriorSystemic = exteriorSystemic
     }
     /// Replay v1 has ASCII-only keys and values. Check wire bytes before
     /// Foundation decoding. Swift 6.0.3 can trap on damaged UTF-8 object keys.
@@ -28,23 +39,34 @@ public struct Replay: Codable {
         }
         return depth == 0 && !quoted
     }
-    public func validate() throws {
-        guard version == 1, venueId == "bus" else { throw Validation.version }
-        guard (0...State.duration).contains(ticks), inputs.count <= 100_000 else { throw Validation.input }
+    public func validate(stage: StageDefinition? = nil) throws {
+        let route = stage ?? .legacy
+        if version == 1, venueId == "bus" {
+            guard stageId == nil && route.id == 0 && stageHash == nil && exteriorSystemic == nil else {
+                throw Validation.version
+            }
+        } else {
+            guard version == 2, route.id != 0, stageId == route.id, route.fingerprint == stageHash,
+                route.venue.rawValue == venueId, exteriorSystemic != nil
+            else { throw Validation.version }
+        }
+        guard (0...route.duration).contains(ticks), inputs.count <= 100_000 else { throw Validation.input }
         var last = 1
         for command in inputs {
             guard command.tick >= last && command.tick <= ticks else { throw Validation.input }
             last = command.tick
             switch command.event {
             case .drop(_, let seat), .retarget(_, let seat):
-                if !seat.valid { throw Validation.input }
+                if !route.graph.contains(seat) { throw Validation.input }
             default: break
             }
         }
     }
-    public func hashes() -> [UInt64] {
-        guard (try? validate()) != nil else { return [] }
-        var s = State(seed: seed, tuning: tuning, commitGuard: commitGuard)
+    public func hashes(stage: StageDefinition? = nil) -> [UInt64] {
+        guard (try? validate(stage: stage)) != nil else { return [] }
+        var s = State(
+            stage: stage ?? .legacy, seed: seed, tuning: tuning, commitGuard: commitGuard,
+            exteriorSystemic: exteriorSystemic ?? true)
         var log = [UInt64](), index = 0
         log.reserveCapacity(ticks)
         while s.tick < ticks {
@@ -65,6 +87,11 @@ extension State {
         var value: UInt64 = 14695981039346656037
         func word(_ n: UInt64) { value = (value ^ n) &* 1099511628211 }
         func add(_ n: Int) { word(UInt64(truncatingIfNeeded: n)) }
+        if stage.id != 0 {
+            add(stage.id); word(stage.fingerprint); add(phase); add(scenicOffset);
+            add(exteriorSystemic ? 1 : 0)
+            add(exterior.at); add(exterior.light); add(upcoming?.at ?? -1)
+        }
         word(seed); add(tick); add(commitGuard ? 1 : 0); add(cursor); add(lastChange)
         add(tuning.bufferTicks); add(tuning.confirmTicks); add(tuning.cancelTicks)
         add(tuning.animTicks); add(tuning.seatGraceTicks); add(tuning.append ? 1 : 0)
@@ -79,7 +106,7 @@ extension State {
             }
             add(Int(satisfaction(who)))
         }
-        for i in SeatID.all { add(seating.locked(i) ? 1 : 0); add(recent[i.raw]) }
+        for i in graph.ids { add(seating.locked(i) ? 1 : 0); add(recent[i.raw]) }
         add(swaps.count)
         for s in swaps {
             add(s.move.mover.rawValue); add(s.move.from.raw); add(s.move.to.raw)

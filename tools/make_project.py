@@ -20,7 +20,7 @@ def quote(text):
 
 
 def build_project():
-    """Compile the core and app sources into the same iOS target."""
+    """Compile core, StageIO and the app into a single native iOS target."""
     sections = defaultdict(list)
 
     def obj(kind, label, fields):
@@ -34,6 +34,7 @@ def build_project():
     # A blue folder reference preserves asset names and subdirectories on device.
     extra_files = {
         "app/Assets": "folder",
+        "content": "folder",
         "app/Assets.xcassets": "folder.assetcatalog",
         "app/Info.plist": "text.plist.xml",
         "app/PrivacyInfo.xcprivacy": "text.xml",
@@ -42,7 +43,7 @@ def build_project():
         "replays/golden/ride.json": "text.json",
         "replays/golden/ride.hashes": "text",
     }
-    sources = sorted(p.relative_to(ROOT).as_posix() for d in ("app", "core")
+    sources = sorted(p.relative_to(ROOT).as_posix() for d in ("app", "core", "stageio")
                      for p in (ROOT / d).rglob("*.swift"))
     basenames = set()
     for name in sources:
@@ -96,10 +97,10 @@ def build_project():
     }
     app_common = {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
-        "CODE_SIGN_STYLE": "Automatic", "CURRENT_PROJECT_VERSION": "1",
+        "CODE_SIGN_STYLE": "Automatic", "CURRENT_PROJECT_VERSION": "2",
         "GENERATE_INFOPLIST_FILE": "NO", "INFOPLIST_FILE": "app/Info.plist",
         "LD_RUNPATH_SEARCH_PATHS": "$(inherited) @executable_path/Frameworks",
-        "MARKETING_VERSION": "0.1.0",
+        "MARKETING_VERSION": "0.2.0",
         "PRODUCT_BUNDLE_IDENTIFIER": "ai.foxforgestudio.SeatSwarmPrototype",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator", "SUPPORTS_MACCATALYST": "NO",

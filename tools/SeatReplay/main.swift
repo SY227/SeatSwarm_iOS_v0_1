@@ -1,5 +1,6 @@
 import Foundation
 import SeatCore
+import StageIO
 
 let root = URL(fileURLWithPath: "replays/golden", isDirectory: true)
 let args = Array(CommandLine.arguments.dropFirst())
@@ -33,15 +34,22 @@ func read(_ file: URL) throws -> Replay {
     let payload = try Data(contentsOf: file)
     guard Replay.validBytes(Array(payload)) else { throw Validation.input }
     let data = try JSONDecoder().decode(Replay.self, from: payload)
-    try data.validate()
     return data
 }
 
-func trace(_ run: Replay, _ label: String, _ record: Bool = false, _ check: Bool = false) throws {
-    try run.validate()
-    let hashes = run.hashes()
-    guard hashes == run.hashes(), hashes.count == run.ticks else { throw Validation.input }
-    let text = hashes.map { String($0, radix: 16) }.joined(separator: "\n") + "\n"
+func trace(
+    _ run: Replay, _ label: String, _ record: Bool = false, _ check: Bool = false,
+    stage: StageDefinition? = nil
+) throws {
+    try run.validate(stage: stage)
+    let hashes = run.hashes(stage: stage)
+    guard hashes == run.hashes(stage: stage), hashes.count == run.ticks else { throw Validation.input }
+    if let stage, record || check {
+        let witness = try validateWitness(run, stage: stage, expected: hashes)
+        print("Stage \(stage.id) • \(stage.venue.rawValue) • swaps by interval \(witness)")
+    }
+    let traceValues = stage == nil ? hashes : blockHashes(hashes)
+    let text = traceValues.map { String($0, radix: 16) }.joined(separator: "\n") + "\n"
     let log = root.appendingPathComponent(label + ".hashes")
     if record {
         let encoder = JSONEncoder()
@@ -54,7 +62,10 @@ func trace(_ run: Replay, _ label: String, _ record: Bool = false, _ check: Bool
         guard stored == text else {
             let mismatch = zip(stored.split(separator: "\n"), text.split(separator: "\n")).enumerated().first
             { $0.element.0 != $0.element.1 }
-            print("Hash mismatch for \(label) at tick \((mismatch?.offset ?? hashes.count) + 1)")
+            let index = mismatch?.offset ?? min(stored.split(separator: "\n").count, traceValues.count)
+            print(
+                "Hash mismatch for \(label) at block beginning tick \(index * (stage == nil ? 1 : Ride.hz) + 1)"
+            )
             throw Validation.input
         }
     }
@@ -73,14 +84,27 @@ do {
         for label in ["ride", "free", "empty"] {
             try trace(read(root.appendingPathComponent(label + ".json")), label, false, true)
         }
+    case "--record-stages", "--check-stages":
+        guard args.count <= 2 else { throw Validation.input }
+        try stageGoldens(args.count == 2 ? args[1] : "all", record: args.first == "--record-stages")
     case "--file":
         guard args.count == 2 else { throw Validation.input }
-        try trace(read(URL(fileURLWithPath: args[1])), "local")
+        let run = try read(URL(fileURLWithPath: args[1]))
+        if let id = run.stageId {
+            guard let stage = try StageCatalog.load().first(where: { $0.id == id }) else {
+                throw Validation.input
+            }
+            try trace(run, "local", stage: stage)
+        } else {
+            try trace(run, "local")
+        }
     case "--seed":
         guard args.count == 2, let seed = UInt64(args[1]) else { throw Validation.input }
         try trace(demo(seed, guarded: true), "solver")
     default:
-        print("SeatReplay --check | --file path | --seed 227 | --record")
+        print(
+            "SeatReplay --check | --check-stages [all|bus|ID] | --file path | --seed 227 | --record | --record-stages [all|bus|ID]"
+        )
         exit(2)
     }
 } catch {

@@ -6,7 +6,8 @@ final class RideScene: SKScene {
     private let sound = BusAudio()
     private let spoken = SeatAccess()
     private var nextSpokenTick = 0
-    private(set) var bus = State()
+    private let session = RideSession()
+    var bus: State { session.state }
     private var accumulated: TimeInterval = 0
     private var previousFrame: TimeInterval?
     private var runningTime: CGFloat = 0
@@ -62,21 +63,24 @@ final class RideScene: SKScene {
     }
     func saveProgress() {
         guard playback == nil, bus.tick > 0 else { return }
-        let replay = Replay(
-            seed: bus.seed, tuning: bus.tuning, commitGuard: bus.commitGuard, inputs: commands,
-            ticks: bus.tick)
+        let replay = session.trace(commands)
         let summary = RideLog.Summary(
             seed: bus.seed, tick: bus.tick, finished: bus.ended, counters: bus.metrics,
             recoveryTicks: recovery, finalHash: String(bus.hash, radix: 16),
             peakFrameMilliseconds: peakFrame, slowFrames: slowFrames)
         RideLog.save(replay, summary: summary)
     }
-    func reset(seed: UInt64, tuning: Tuning = Tuning(), guarded: Bool = true) {
+    func reset(
+        seed: UInt64, tuning: Tuning = Tuning(), guarded: Bool = true, stage: StageDefinition? = nil,
+        systemic: Bool? = nil
+    ) {
         saveProgress()
         nextSpokenTick = 0
         playback = nil
         playbackIndex = 0
-        bus = State(seed: seed, tuning: tuning, commitGuard: guarded)
+        session.start(
+            stage ?? bus.stage, seed: seed, tuning: tuning, guarded: guarded,
+            systemic: systemic ?? bus.exteriorSystemic)
         commands.removeAll()
         pending.removeAll()
         recovery = [nil]; disrupted = 0; slowFrames = 0; peakFrame = 0
@@ -90,12 +94,15 @@ final class RideScene: SKScene {
     }
     func watchLast() {
         guard let ride = try? RideLog.latest() else { return }
-        reset(seed: ride.seed, tuning: ride.tuning, guarded: ride.commitGuard)
+        guard let route = try? RideLog.route(for: ride) else { return }
+        reset(
+            seed: ride.seed, tuning: ride.tuning, guarded: ride.commitGuard, stage: route,
+            systemic: ride.exteriorSystemic)
         playback = ride
     }
     func watchDemo() {
         guard let film = try? RideLog.golden() else { return }
-        reset(seed: film.seed, tuning: film.tuning, guarded: film.commitGuard)
+        reset(seed: film.seed, tuning: film.tuning, guarded: film.commitGuard, stage: .legacy)
         playback = film
     }
     override func update(_ currentTime: TimeInterval) {
@@ -120,13 +127,14 @@ final class RideScene: SKScene {
         if bus.tick - selectedTick > 220 && hand == nil && !UIAccessibility.isVoiceOverRunning {
             chosen = nil
         }
-        if bus.tick >= nextSpokenTick || bus.ended && nextSpokenTick <= State.duration {
-            spoken.refresh(self, selected: chosen)
-            nextSpokenTick = bus.tick + 12
-        }
         cabin.draw(
             bus, lift: hand, focus: chosen, time: runningTime, idle: bus.tick - lastInteraction,
             reduced: reduced)
+        if bus.tick >= nextSpokenTick || bus.ended && nextSpokenTick <= bus.stage.duration {
+            spoken.refresh(self, selected: chosen)
+            nextSpokenTick = bus.tick + 12
+        }
+
     }
     private func advance() {
         if let playback {
@@ -140,19 +148,19 @@ final class RideScene: SKScene {
             commands += pending.map { Command(tick: bus.tick + 1, event: $0) }
             lastInteraction = bus.tick
         }
-        let oldHappy = bus.happy, oldWarning = bus.warning
+        let oldHappy = bus.happy, oldWarning = bus.warning, oldScenery = bus.upcoming
         let beforeUndo = bus.metrics.undos
-        bus.advance(pending)
+        session.dispatch(pending)
         pending.removeAll(keepingCapacity: true)
-        if bus.warning != nil && oldWarning == nil {
+        if (bus.warning != nil && oldWarning == nil) || (bus.upcoming != nil && oldScenery == nil) {
             sound.cue(bus.warning?.isTransit == true ? "door" : "breeze")
         }
-        if let event = bus.event {
+        if bus.disruption {
             disrupted = bus.tick
             recovery.append(nil)
             lastInteraction = bus.tick
             nextVoice = bus.tick + 30
-            if event.isTransit { sound.cue("door") }
+            if bus.event?.isTransit == true { sound.cue("door") }
             if let rider = tracking, bus.seating.seat(of: rider) == nil { cancelTouch() }
             if let rider = chosen, bus.seating.seat(of: rider) == nil { chosen = nil }
         }
@@ -247,7 +255,7 @@ final class RideScene: SKScene {
         let hit = cabin.hit(current)
         let target = hit.flatMap { bus.canMove(rider, to: $0) ? $0 : nil }
         let neutral = reduced ? 0 : (cabin.passenger(rider).height * 0.19)
-        let y = Art.feet(seat).y - origin.y + neutral
+        let y = cabin.feet(seat).y - origin.y + neutral
         hand = Lift(rider: rider, position: current.adding(0, max(-145, min(12, y))), target: target)
         previous = current
     }

@@ -13,7 +13,7 @@ public enum Solver {
             var next = [(Move, State)]()
             for rider in Species.allCases {
                 guard let id = bus.seating.seat(of: rider) else { continue }
-                for dest in SeatID.all {
+                for dest in bus.graph.ids {
                     if dest.raw < id.raw && bus.seating.occupant(dest) != nil { continue }
                     guard let m = Move(rider, to: dest, in: bus.seating),
                         let p = bus.projected(rider, to: dest)

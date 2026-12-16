@@ -13,11 +13,9 @@ enum Art {
     static let size = CGSize(width: 1849, height: 851)
     static let center = CGPoint(x: size.width / 2, y: size.height / 2)
     static let door = CGPoint(x: CGFloat(Ride.door[0]), y: size.height - CGFloat(Ride.door[1]))
-    static let points = Ride.points.map { CGPoint(x: CGFloat($0[0]), y: size.height - CGFloat($0[1])) }
     static let names = ["cat", "owl", "parrot", "skunk", "bunny", "duckling", "parentDuck", "dog"]
-    static func feet(_ seat: SeatID) -> CGPoint { points[seat.raw] }
-    static func load(_ name: String, _ folder: String = "Assets") -> SKTexture {
-        guard let path = Bundle.main.path(forResource: name, ofType: "png", inDirectory: folder),
+    static func load(_ name: String, _ folder: String = "Assets", _ suffix: String = "png") -> SKTexture {
+        guard let path = Bundle.main.path(forResource: name, ofType: suffix, inDirectory: folder),
             let image = UIImage(contentsOfFile: path)
         else { preconditionFailure("Missing bundled art \(name)") }
         let texture = SKTexture(image: image)

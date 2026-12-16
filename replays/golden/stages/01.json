@@ -1,0 +1,97 @@
+{
+  "commitGuard" : true,
+  "exteriorSystemic" : true,
+  "inputs" : [
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 1,
+          "_1" : {
+            "raw" : 5
+          }
+        }
+      },
+      "tick" : 60
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 1,
+          "_1" : {
+            "raw" : 6
+          }
+        }
+      },
+      "tick" : 1560
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 0,
+          "_1" : {
+            "raw" : 5
+          }
+        }
+      },
+      "tick" : 1620
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 3,
+          "_1" : {
+            "raw" : 5
+          }
+        }
+      },
+      "tick" : 3060
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 0,
+          "_1" : {
+            "raw" : 5
+          }
+        }
+      },
+      "tick" : 4560
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 3,
+          "_1" : {
+            "raw" : 5
+          }
+        }
+      },
+      "tick" : 6060
+    },
+    {
+      "event" : {
+        "drop" : {
+          "_0" : 0,
+          "_1" : {
+            "raw" : 5
+          }
+        }
+      },
+      "tick" : 7560
+    }
+  ],
+  "seed" : 227,
+  "stageHash" : 15780381041861776297,
+  "stageId" : 1,
+  "ticks" : 9000,
+  "tuning" : {
+    "animTicks" : 24,
+    "append" : false,
+    "bufferTicks" : 9,
+    "cancelTicks" : 15,
+    "confirmTicks" : 12,
+    "seatGraceTicks" : 7
+  },
+  "venueId" : "bus",
+  "version" : 2
+}

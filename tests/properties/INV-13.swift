@@ -18,7 +18,7 @@ final class EvaluationTests: XCTestCase {
                 current.waitTicks(stop.at - current.tick)
                 let hash = current.hash
                 for who in animals {
-                    for target in seats {
+                    for target in current.graph.ids {
                         let projected = current.projected(who, to: target)
                         XCTAssertEqual(current.canMove(who, to: target), projected != nil)
                         if let trial = projected {

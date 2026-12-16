@@ -20,6 +20,9 @@ private func percent(_ n: Int, _ d: Int) -> String { d == 0 ? "—" : "\(number(
 struct Report {
     var lines: [String] = []
     var csv: [String] = []
+    private var pacing: [String] = []
+    private var certificates: [String] = []
+    private var findings: [String] = []
     var failure = false
     var missed = false
 
@@ -48,15 +51,18 @@ struct Report {
 
     mutating func append(_ spec: RunSpec, _ sessions: [Session]) {
         let tune = spec.tuning
-        lines += [
-            "## \(spec.label)",
-            "",
-            "Confirm \(tune.confirmTicks), cancel \(tune.cancelTicks), animation \(tune.animTicks), buffer \(tune.bufferTicks) ticks. \(tune.append ? "Append" : "Replace") on retouch.",
-            "",
-            "| Persona | Happy | Recovery | Timely returns | Swaps/min | Friction | Outside | Undo | Longest commit | CPU p50 / p99 (µs) |",
-            "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
-        ]
+        if !spec.campaign {
+            lines += [
+                "## \(spec.label)",
+                "",
+                "Confirm \(tune.confirmTicks), cancel \(tune.cancelTicks), animation \(tune.animTicks), buffer \(tune.bufferTicks) ticks. \(tune.append ? "Append" : "Replace") on retouch.",
+                "",
+                "| Persona | Happy | Recovery | Timely returns | Swaps/min | Friction | Outside | Undo | Longest commit | CPU p50 / p99 (µs) |",
+                "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+            ]
+        }
         var shares: [Persona: Double] = [:]
+        var informed: [String] = []
         var highCPU = 0.0
         var recovered = 0
         var attempts = 0
@@ -85,7 +91,10 @@ struct Report {
                 worst == 0 ? "—" : "\(worst) ticks",
                 number(cpu(samples, 50)) + " / " + number(p99),
             ]
-            lines.append("| " + row.joined(separator: " | ") + " |")
+            if !spec.campaign { lines.append("| " + row.joined(separator: " | ") + " |") }
+            if spec.campaign && (persona == .greedy || persona == .minimum) {
+                informed += [row[2], row[4], row[5]]
+            }
             if persona == .minimum {
                 recovered = successes
                 attempts = windows
@@ -102,7 +111,7 @@ struct Report {
         let informedFloor = min(greedy, shares[.minimum, default: 0])
         let spam = shares[.griefer, default: 0]
         let idling = shares[.idle, default: 0]
-        let cycles = ratio(oscillation, sessions.count / 5)
+        let cycles = ratio(oscillation, sessions.count / Persona.allCases.count)
         let censored = sessions.reduce(0) { $0 + $1.censored }
         let checks: [(Bool, String)] = [
             (
@@ -124,6 +133,29 @@ struct Report {
         ]
         failure = failure || !checks[0].0
         missed = missed || checks.contains { !$0.0 }
+        if spec.campaign {
+            let label = "\(spec.stage.id) · \(spec.stage.venue.rawValue) | \(spec.guarded ? "On" : "Off")"
+            let solutions = sessions.filter { $0.persona == .minimum }
+            let route = solutions.first?.route ?? []
+            let valid =
+                solutions.allSatisfy { $0.route.count == $0.disruptions + 1 && !$0.route.contains(-1) }
+                && !route.isEmpty
+            if !valid { failure = true; findings.append("- \(spec.label) missed a solver window.") }
+            let status = checks.allSatisfy { $0.0 } && valid ? "Pass" : "Review"
+            for (ok, detail) in checks where !ok { findings.append("- \(spec.label) · \(detail)") }
+            let happiness = Persona.allCases.map { number(shares[$0, default: 0]) }.joined(separator: " | ")
+            lines.append("| \(label) | \(spec.ticks / Ride.hz) | \(happiness) | \(status) |")
+            pacing.append("| \(label) | " + informed.joined(separator: " | ") + " | \(number(highCPU)) |")
+            let checksRun = sessions.reduce(0) { $0 + $1.checks }
+            let solved = solutions.reduce(0) { $0 + $1.route.filter { $0 >= 0 }.count }
+            let total = solutions.reduce(0) { $0 + $1.route.count }
+            let moves = route.map { $0 < 0 ? "×" : String($0) }.joined(separator: " · ")
+            certificates.append(
+                "| \(label) | \(moves) | \(solved)/\(total) | \(checksRun) | \(stalls + unresolved) | \(violations) |"
+            )
+            appendCSV(spec, sessions)
+            return
+        }
         lines += ["", "### S2 observations", ""]
         for (ok, detail) in checks { lines.append("- \(ok ? "Pass" : "Review") · \(detail)") }
         lines += [
@@ -143,6 +175,10 @@ struct Report {
                 "",
             ]
         }
+        appendCSV(spec, sessions)
+    }
+
+    mutating func appendCSV(_ spec: RunSpec, _ sessions: [Session]) {
         if !csv.isEmpty {
             for r in sessions {
                 let m = r.metrics
@@ -172,7 +208,7 @@ extension Report {
     mutating func compareTraces(_ configurations: [RunSpec], seed: UInt64) {
         let reference = State(seed: seed)
         for who in Species.allCases {
-            let seats = SeatID.all.filter { reference.canMove(who, to: $0) }
+            let seats = reference.graph.ids.filter { reference.canMove(who, to: $0) }
             guard seats.count >= 2 else { continue }
             lines += [
                 "## Identical input trials",
@@ -209,5 +245,45 @@ extension Report {
         }
         lines.append("No rider had two valid targets on the initial bus. Identical input trials unavailable.")
         failure = true
+    }
+}
+
+extension Report {
+    mutating func beginStages(_ stages: Int, perStage: Int, first: UInt64, seeds: Int, guards: Int) {
+        lines = [
+            "# Stage swarm",
+            "",
+            "Stage count \(stages) × \(perStage) complete sessions = \(stages * perStage) simulations. Each stage uses \(guards) guard configurations × \(Persona.allCases.count) personas × \(seeds) seeds (\(first)–\(first + UInt64(seeds-1))).",
+            "",
+            "All runs use the systemic exterior and the default V1 coyote time and input buffering. Each row reports median happy time as a percentage. S2 requires no structural, latency, stall or solver findings, idle ≤30%, greedy ≥20 percentage points above random, at least 95% timely min-swap recoveries, griefer at or below both informed medians, greedy cycles ≤1% and p99 step CPU ≤1 ms.",
+            "",
+            "| Stage | Guard | Seconds | Random | Greedy | Min-swap | Idle | Griefer | S2 |",
+            "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+        ]
+    }
+
+    mutating func finishStages() {
+        lines +=
+            [
+                "", "## Pacing", "",
+                "G is greedy. M is min-swap. Recovery is the median wait for happiness among successful returns before the next change and within 30 seconds, including the start. A room that stays happy needs no time to recover. Rates are median commits per minute. Friction is cancellations, retargets and rejections per queued swap. A dash means no opportunities. The 4–12 swaps per minute pacing target guides playtesting.",
+                "",
+                "CPU is the largest persona p99 in microseconds sampled every 64 ticks on the simulation thread. This excludes bot planning, solver checks and drawing.",
+                "",
+                "| Stage | Guard | G recovery | G rate | G friction | M recovery | M rate | M friction | CPU µs |",
+                "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+            ] + pacing + [
+                "", "## Solver certificates", "",
+                "The first seed’s sequence counts committed swaps to happiness at the start and after each change. A zero means the room was already happy. The certificate counts successful intervals over all min-swap seeds. Every move uses the input queue and must complete before the next change or stage end.",
+                "",
+                "For all five personas the solver looks for an improvement within three legal exchanges at the first settled unhappy position after a change, commit or undo. These checks cover the positions visited in this run. Blocks include overdue work, no legal moves or no route to improvement. Faults count sessions with invariant or release latency violations. Reproduction logs for failures go to `replays/seeds/`.",
+                "",
+                "| Stage | Guard | Swaps by interval | Certified | Probes | Blocks | Faults |",
+                "| --- | --- | --- | ---: | ---: | ---: | ---: |",
+            ] + certificates
+        if !findings.isEmpty { lines += ["", "## Findings", ""] + findings }
+        lines += [
+            "", "S2 result · \(failure || missed ? "Review findings" : "All sampled stages met the checks").",
+        ]
     }
 }

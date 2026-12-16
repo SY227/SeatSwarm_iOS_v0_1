@@ -9,8 +9,8 @@ final class SpokenSeat: UIAccessibilityElement {
 
 final class SeatAccess {
     private var elements: [SpokenSeat] = []
+    private var stage: Int?
     private let names = ["Cat", "Owl", "Parrot", "Skunk", "Bunny", "Duckling", "Parent duck", "Dog"]
-    private let columns = ["left window", "left aisle", "middle", "right aisle", "right window"]
 
     private func reason(_ bus: State, _ who: Species) -> String {
         guard let concern = bus.concern(who) else { return "content" }
@@ -20,47 +20,81 @@ final class SeatAccess {
                 return sun == 0 ? "wants the left window" : "wants the right window"
             }
             return "wants a window"
-        case .freshAir: return "too close to the skunk"
+        case .openView:
+            return "wants an open view" + direction(bus.preferredView)
+        case .scenery(let scene): return "wants a view of the " + scene.rawValue
+        case .freshAir: return "needs fresh air"
         case .sightline: return "the dog blocks the view"
-        case .alone: return "wants empty seats on both sides"
+        case .clearSightline: return "needs a clear sightline"
+        case .alone: return "wants an empty place beside them on each side"
         case .near(let friend): return "wants to sit beside the " + names[friend.rawValue]
+        case .nearGroup: return "wants to sit with the ducks"
         case .quiet: return "needs quiet"
         case .company: return "wants some company"
+        case .likesNoise: return "wants a livelier spot"
+        case .sheltered: return "wants shelter from the breeze"
+        case .faceTravel: return "wants to face the direction of travel"
         }
     }
+
+    private func direction(_ side: Side) -> String {
+        switch side {
+        case .left: return " on the left"
+        case .right: return " on the right"
+        case .front: return " ahead"
+        case .both: return " on both sides"
+        case .none: return ""
+        }
+    }
+    private func seatName(_ seat: Cushion, in bus: State) -> String {
+        var name = "Row \(seat.row + 1), seat \(seat.column + 1)"
+        if seat.side != .none {
+            let view = bus.exterior
+            if seat.tags.contains("window") { name += ", window" + direction(seat.side) }
+            if view.visible(from: seat.side) { name += ", " + view.scenery.rawValue }
+            if let next = bus.upcoming {
+                name += ", approaching " + next.scenery.rawValue + direction(next.side)
+            }
+        }
+        return name
+    }
+
     func refresh(_ scene: RideScene, selected: Species?) {
         guard let canvas = scene.view else { return }
         guard UIAccessibility.isVoiceOverRunning else {
             if !elements.isEmpty { canvas.accessibilityElements = nil; elements.removeAll() }
             return
         }
-        if elements.isEmpty {
+        let bus = scene.bus
+        if stage != bus.stage.id || elements.isEmpty {
+            stage = bus.stage.id
             canvas.isAccessibilityElement = false
-            elements = SeatID.all.map { seat in
+            elements = bus.graph.ids.map { seat in
                 let item = SpokenSeat(accessibilityContainer: canvas)
                 item.choose = { [weak scene] in scene?.chooseSpoken(seat) ?? false }
                 return item
             }
             canvas.accessibilityElements = elements
         }
-        let bus = scene.bus
-        for id in SeatID.all {
+        for id in bus.graph.ids {
             let item = elements[id.raw]
             let center = scene.cabin.head(id)
+            let size = scene.cabin.targetSize(id)
             let root = scene.cabin.root
             let p = root.position.adding(center.x * root.xScale, center.y * root.yScale)
-            let w = max(44, 235 * root.xScale), h = max(44, 270 * root.yScale)
+            let minimum = CGFloat(Ride.minTargetPoints)
+            let w = max(minimum, size.width * root.xScale), h = max(minimum, size.height * root.yScale)
             item.accessibilityFrameInContainerSpace = CGRect(
                 x: p.x - w / 2, y: canvas.bounds.height - p.y - h / 2, width: w, height: h)
-            let label = (id.row == 0 ? "Front, " : "Rear, ") + columns[id.column]
+            let label = seatName(bus.graph[id], in: bus)
             let rider = bus.seating.occupant(id)
             let detail =
                 rider.map { names[$0.rawValue] + ", " + reason(bus, $0) }
                 ?? (bus.seating.locked(id) ? "reserved" : "empty")
-            item.accessibilityLabel = bus.ended ? "Ride complete" : label + ". " + detail
+            item.accessibilityLabel = bus.ended ? "Stop complete" : label + ". " + detail
             item.accessibilityTraits = .button
             if bus.ended {
-                item.accessibilityHint = "Double tap for a new ride."
+                item.accessibilityHint = "Double tap to continue."
             } else if let selected {
                 if rider == selected {
                     item.accessibilityTraits.insert(.selected)

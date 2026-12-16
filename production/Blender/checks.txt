@@ -1,0 +1,12 @@
+$ blender -b --factory-startup -t 2 --python-exit-code 1 --python production/Blender/verify.py
+CHECK Bus GLB triangles=39496 size_m=5.0048,2.8180,3.4875 bytes=959328
+CHECK Bus FBX triangles=39496 size_m=5.0048,2.8180,3.4875 bytes=813052
+CHECK Lantern GLB triangles=15684 size_m=0.5009,0.5259,0.8312 bytes=394896
+CHECK Lantern FBX triangles=15684 size_m=0.5009,0.5259,0.8312 bytes=346124
+CHECK Blanket GLB triangles=7024 size_m=0.9530,0.3715,0.4695 bytes=171284
+CHECK Blanket FBX triangles=7024 size_m=0.9530,0.3715,0.4695 bytes=164748
+CHECK Ticket GLB triangles=1888 size_m=0.2600,0.1320,0.0096 bytes=67700
+CHECK Ticket FBX triangles=1888 size_m=0.2600,0.1320,0.0096 bytes=53276
+CHECK 4 props, 8 mesh imports and 4 alpha renders
+Blender 4.3.2
+Exit 0

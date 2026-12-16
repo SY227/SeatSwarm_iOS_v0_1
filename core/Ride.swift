@@ -21,6 +21,7 @@ public enum Ride {
     public static let maxCues = 2
     public static let haptics = true
     public static let minCharHeightPt = 48
+    public static let columns = 5
     public static let points = [[405, 420], [660, 420], [925, 420], [1190, 420], [1445, 420], [282, 741], [590, 741], [923, 741], [1256, 741], [1564, 741]]
     public static let door = [1760, 433]
     static let initial: [Species?] = [.owl, .parentDuck, .parrot, .dog, .cat, .duckling, .skunk, nil, .bunny, nil]

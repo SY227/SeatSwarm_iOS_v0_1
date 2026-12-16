@@ -1,11 +1,13 @@
 # Linux and Mac, no package resolution beyond the toolchain.
 SEED ?= 227
+STAGES ?=
+BOTS ?= 500
 SESSIONS ?= 100
 TICKS ?= 7200
 GUARD ?= on
 REPORT ?= swarm/reports/latest.md
 
-.PHONY: verify format format-check build lint evals test golden smoke swarm variants replay deep mutate full-swarm nightly milestone ios-qa run
+.PHONY: verify format format-check build lint evals test golden smoke swarm variants replay deep mutate full-swarm nightly milestone ios-qa run run-sim stages
 
 # Use a recipe so that even "make -j verify" stops on the first failed gate.
 verify:
@@ -14,6 +16,7 @@ verify:
 	$(MAKE) lint evals
 	$(MAKE) test
 	$(MAKE) golden
+	$(MAKE) stages
 	$(MAKE) smoke
 
 format:
@@ -29,7 +32,7 @@ build:
 	python3 ci/check-package.py
 	swift build -c release --target SeatCore -Xswiftc -warnings-as-errors
 	swift build -c release
-	find app core -name '*.swift' -print0 | xargs -0 swiftc -frontend -parse
+	find app core stageio -name '*.swift' -print0 | xargs -0 swiftc -frontend -parse
 
 lint:
 	bash lint/check-boundaries.sh
@@ -45,10 +48,18 @@ golden:
 	swift run -c release SeatReplay --check
 
 smoke:
-	$(MAKE) swarm SESSIONS=100 TICKS=7200 GUARD=on REPORT=swarm/reports/smoke.md
+	$(MAKE) swarm STAGES= SESSIONS=100 TICKS=7200 GUARD=on REPORT=swarm/reports/smoke.md
+
+stages:
+	swift run -c release SeatReplay --check-stages all
+	swift test -c release --filter 'StageSolutionTests|StageProgressTests|StageValidationTests|GraphTests'
 
 swarm:
+ifneq ($(strip $(STAGES)),)
+	swift run -c release SeatSwarm --seed "$(SEED)" --stages "$(STAGES)" --sessions "$(BOTS)" --strict --report swarm/reports/stages.md
+else
 	swift run -c release SeatSwarm --seed "$(SEED)" --sessions "$(SESSIONS)" --ticks "$(TICKS)" --guard "$(GUARD)" --report "$(REPORT)"
+endif
 
 variants:
 	swift run -c release SeatSwarm --seed "$(SEED)" --sessions "$(SESSIONS)" --ticks 18600 --guard both --variants --probe --strict --report swarm/reports/variants.md
@@ -69,6 +80,7 @@ nightly:
 	$(MAKE) deep
 	$(MAKE) mutate
 	$(MAKE) full-swarm
+	$(MAKE) swarm STAGES=all BOTS=$(BOTS)
 
 milestone:
 	swift run -c release SeatSwarm --seed "$(SEED)" --sessions 10000 --ticks 18600 --guard both --probe --strict --report swarm/reports/milestone.md
@@ -76,5 +88,9 @@ milestone:
 ios-qa:
 	bash ci/mac-qa.sh
 
-run:
+run run-sim:
 	bash Run_Seat_Swarm.sh
+
+.PHONY: campaign-swarm
+campaign-swarm:
+	$(MAKE) swarm STAGES=all BOTS=$(BOTS)
