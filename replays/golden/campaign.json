@@ -74,7 +74,7 @@
         "reload after 40 -> opening",
         "skip -> menu",
         "resume -> stage 41",
-        "complete 41 with 8077 happy ticks -> stage 42",
+        "complete 41 with 7717 happy ticks -> stage 42",
         "complete 42 with 7237 happy ticks -> stage 43",
         "complete 43 with 8173 happy ticks -> stage 44",
         "complete 44 with 7453 happy ticks -> stage 45",
@@ -84,7 +84,7 @@
         "complete 48 with 10561 happy ticks -> ending lanternNight",
         "skip -> menu"
       ],
-      "happyTicks" : 412068,
+      "happyTicks" : 411708,
       "route" : "solver",
       "stages" : [
         {
@@ -488,11 +488,11 @@
           "venue" : "ferry"
         },
         {
-          "allTicks" : "8c657c9582c68e21",
-          "commits" : 7,
-          "happyTicks" : 8077,
+          "allTicks" : "dded796f5454fe17",
+          "commits" : 13,
+          "happyTicks" : 7717,
           "id" : 41,
-          "lastHash" : "2f7c498110519009",
+          "lastHash" : "9994ff098dd16900",
           "seed" : 227,
           "ticks" : 8640,
           "venue" : "concert"
@@ -1059,11 +1059,11 @@
           "venue" : "ferry"
         },
         {
-          "allTicks" : "f91853ec40f51ad7",
+          "allTicks" : "e9abc4e18eeb89e4",
           "commits" : 0,
           "happyTicks" : 0,
           "id" : 41,
-          "lastHash" : "22aa42c9af011853",
+          "lastHash" : "f4d78459a2e3c15",
           "seed" : 227,
           "ticks" : 8640,
           "venue" : "concert"

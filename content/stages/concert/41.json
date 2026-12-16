@@ -90,7 +90,8 @@
         "side": "right",
         "tags": [
           "window",
-          "stage"
+          "stage",
+          "pillar"
         ]
       },
       {
@@ -144,7 +145,8 @@
         "side": "left",
         "tags": [
           "window",
-          "stage"
+          "stage",
+          "pillar"
         ]
       },
       {
@@ -218,20 +220,41 @@
     ]
   },
   "initial": [
-    5,
-    1,
-    4,
     null,
     null,
-    null,
-    6,
     0,
     null,
+    6,
     null,
-    null,
-    2
+    1,
+    3,
+    2,
+    4,
+    5,
+    7
   ],
-  "events": [],
+  "events": [
+    {
+      "at": 1440,
+      "change": 3
+    },
+    {
+      "at": 2880,
+      "change": 2
+    },
+    {
+      "at": 4320,
+      "change": 3
+    },
+    {
+      "at": 5760,
+      "change": 2
+    },
+    {
+      "at": 7200,
+      "change": 3
+    }
+  ],
   "timeline": [
     {
       "at": 0,
@@ -270,15 +293,20 @@
       "light": 35
     }
   ],
-  "twists": [],
+  "twists": [
+    "tall",
+    "speakers"
+  ],
   "reserved": [],
   "cast": [
     0,
     1,
     2,
+    3,
     4,
     5,
-    6
+    6,
+    7
   ],
   "rules": [
     [
@@ -290,7 +318,7 @@
       "quiet!"
     ],
     [
-      "company"
+      "likesNoise!"
     ],
     [
       "company"

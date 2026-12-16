@@ -26,6 +26,9 @@ jobs:
       - run: apt-get update -qq && apt-get install -y --no-install-recommends make python3
       - run: swift --version | grep -F "Swift version $(cat .swift-version)"
       - run: make verify
+      - name: Collect independent compiler diagnostics on failure
+        if: failure()
+        run: swift test -c release
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

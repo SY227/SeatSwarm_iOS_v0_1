@@ -88,7 +88,18 @@ public struct SeatGraph: Decodable, Equatable {
     }()
 }
 
+public struct LanternTargets: Decodable {
+    public let silver: Int, gold: Int, moves: Int
+    static let standard = LanternTargets(silver: 75, gold: 80, moves: 12)
+}
+
 public struct StageDefinition: Decodable {
+    public let lanterns: LanternTargets
+    public let isTutorial: Bool
+    public var lastWaveTick: Int {
+        isTutorial ? 0 : max(timeline.last?.at ?? 0, events.last?.at ?? 0)
+    }
+
     public let id: Int, venue: Venue, title: String, storyBeat: String, duration: Int, target: Int
     public let graph: SeatGraph, initial: [Species?], events: [Stop], timeline: [Segment], twists: [String],
         reserved: [Int], cast: [Species]
@@ -100,6 +111,8 @@ public struct StageDefinition: Decodable {
         target = Ride.happyPercent; graph = .classic; initial = Ride.initial; events = Ride.events
         timeline = [Segment(at: 0, scenery: .nature, side: .both, light: 82)]
         twists = []; reserved = []; cast = Species.allCases; profiles = Species.profiles
+        lanterns = .standard
+        isTutorial = false
         fingerprint = 0
     }
     private struct File: Decodable {
@@ -107,9 +120,17 @@ public struct StageDefinition: Decodable {
         let graph: SeatGraph, initial: [Species?], events: [Stop], timeline: [Segment], twists: [String],
             reserved: [Int], cast: [Species]
         let rules: [[String]]
+        let lanterns: LanternTargets?
+        let tutorial: Bool?
     }
     public init(from decoder: Decoder) throws {
         let f = try File(from: decoder)
+        let targets = f.lanterns ?? .standard
+        guard (5...100).contains(targets.gold), targets.silver == targets.gold - 5,
+            (1...128).contains(targets.moves)
+        else { throw StageError.invalidRule }
+        lanterns = targets
+        isTutorial = f.tutorial ?? false
         guard (1...4096).contains(f.id), !f.title.isEmpty, !f.storyBeat.isEmpty,
             (120 * Ride.hz...310 * Ride.hz).contains(f.duration),
             (1...100).contains(f.target)

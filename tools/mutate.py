@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "swarm/reports/mutations.md"
-MINIMUM = 90
+MINIMUM = 95
 # The temporary package deliberately excludes the app, bots, CLI and generated build products.
 PACKAGE = """// swift-tools-version: 5.9
 import PackageDescription
@@ -107,6 +107,16 @@ EDITS = [
      "max(scores[id - 1], happyTicks)", "min(scores[id - 1], happyTicks)", "testEndingThreshold"),
     ("flow/Journey", "Move the lantern ending past the exact threshold", "happy * 100 >= possible * threshold",
      "happy * 100 > possible * threshold", "testEndingThreshold"),
+    ("flow/Journey", "Replay mistakenly proceeds to another room", "if best > 0 { screen = .map",
+     "if best > 0 { screen = .stage(id)", "testReplaysReturnToMap"),
+    ("flow/Journey", "A replay replaces a better lantern result", "max(best, lastAward)",
+     "lastAward", "testReplaysReturnToMap"),
+    ("flow/Journey", "Exclude the hundredth lantern", "totalLanterns >= Self.lanternGoal",
+     "totalLanterns > Self.lanternGoal", "testLanternCutoffAndReplayEnding"),
+    ("flow/Journey", "Deny the last par swap", "swaps <= target.moves + 2",
+     "swaps < target.moves + 2", "testLanternBandsAndPauseOptions"),
+    ("flow/Journey", "Exclude exact silver thresholds", "happy * 100 >= elapsed * target.silver",
+     "happy * 100 > elapsed * target.silver", "testLanternBandsAndPauseOptions"),
 ]
 
 
