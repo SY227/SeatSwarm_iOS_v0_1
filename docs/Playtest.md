@@ -1,3 +1,19 @@
+# Build 4 first-use checks
+
+Use separate sessions with five first-time players and keep timing notes verbatim. Start with a clean Debug installation in landscape and skip the opening. Leave the controls unexplained. Time from the first interactive frame. Show a single room for ten seconds before asking each adjacency question.
+
+| Player | Who sits next to Duckling? | Which seats have windows? | Who is unhappy and why? | First rule named, seconds | First correct swap, seconds | Raw comments |
+| --- | --- | --- | --- | --- | --- | --- |
+| A | | | | | | |
+| B | | | | | | |
+| C | | | | | | |
+| D | | | | | | |
+| E | | | | | | |
+
+The targets are 14 correct answers out of 15 or better, and four of five players naming a rule within 30 seconds and swapping correctly within 15 seconds. Record mistakes, including taps on a sign or near a seat edge. Keep this sheet blank until a session occurs.
+
+On an iPhone 12 or comparable phone, play the concert for five minutes. Measure the share of frame intervals over 25 ms. The goal is at most 1%. Test Reduce Motion, the XL text size and VoiceOver. Confirm that a selected note remains open through a world change, a rejected exchange and undo. Check sound, interrupt handling and haptics on the device.
+
 # First iPhone playtest
 
 Allow one uninterrupted ride for each of five to eight players. Leave the controls unexplained during their first attempt. Include people who regularly play mobile puzzles and people who play occasionally.

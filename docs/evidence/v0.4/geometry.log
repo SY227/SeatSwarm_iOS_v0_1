@@ -1,0 +1,4 @@
+SE painted-pad hit model 480,000/480,000, worst stage 100.00%.
+INV-50 560 seat and rider boxes, clear paths. Smallest target 56.19 pt.
+INV-57 6 profiles, 1152 camera transforms. Minimum gutter 8 pt.
+Native frame dumps and the live transform probe are separate simulator checks.

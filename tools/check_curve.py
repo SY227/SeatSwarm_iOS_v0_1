@@ -12,6 +12,8 @@ LESSONS = "teach teach twist twist combine combine challenge finale".split()
 CUES = set("landmark tunnel glare band construction horn bakery fishmarket flowers".split())
 BANDS = (
     # First ID, opening min/max, waves min/max, content min/max, greedy min, random gap.
+    # With four timed exchanges per minute, the same minimum-swap
+    # reaction model yields 80–82% on the bus. Keep the greedy floor.
     (1, 1, 3, 0, 4, 80, 92, 70, 25),
     (9, 2, 4, 3, 6, 80, 88, 62, 25),
     (25, 3, 5, 4, 7, 76, 85, 55, 20),
@@ -47,15 +49,19 @@ def loss(moves, seed, animation):
 
 
 def check_report(path):
-    rows = {}
+    rows, rates = {}, {}
     for line in path.read_text(encoding="utf-8").splitlines():
+        if re.match(r"^\| \d+ · \w+ \| On \| \d+[.]\d+ s \|", line):
+            pace = [x.strip() for x in line.strip("|").split("|")]
+            rates[int(pace[0].split()[0])] = float(pace[6])
         if not re.match(r"^\| \d+ · \w+ \| On \| \d+ \|", line):
             continue
         cols = [x.strip() for x in line.strip("|").split("|")]
         if len(cols) == 9:
             rows[int(cols[0].split()[0])] = cols
     assert sorted(rows) == list(range(1, 49)), "Expected 48 guarded stage swarm summary rows"
-    return rows
+    assert sorted(rates) == sorted(rows), "Expected 48 guarded min-swap pace measurements"
+    return {sid: (cols, rates[sid]) for sid, cols in rows.items()}
 
 
 def verify(report):
@@ -85,7 +91,10 @@ def verify(report):
             if len(openings) % 8 == 0:
                 assert moves[0] <= median(openings[-8:]), (sid, openings[-8:])
         openings.append(moves[0])
-        paced += 4 * duration <= 3600 * sum(moves) <= 12 * duration
+        on_pace = 4 * duration <= 3600 * sum(moves) <= 12 * duration
+        if stage["venue"] == "bus" and not stage.get("tutorial"):
+            assert on_pace, ("bus pace", sid, sum(moves), duration)
+        paced += on_pace
         losses = [loss(moves, seed, replay["tuning"]["animTicks"]) for seed in range(227, 277)]
         expected = 100 * (duration - median(losses)) / duration
         if sid == 1:
@@ -108,7 +117,9 @@ def verify(report):
                 assert 2 * max(par, pars[-1]) <= 3 * min(par, pars[-1]), (sid, pars[-1], par)
             pars.append(par)
         if report:
-            cols = report[sid]
+            cols, measured_rate = report[sid]
+            expected_rate = 3600 * sum(moves) / duration
+            assert abs(measured_rate - expected_rate) < 0.006, (sid, measured_rate, expected_rate)
             random, informed, minimum = map(float, cols[3:6])
             assert int(cols[2]) * 60 == duration and abs(minimum - expected) < 0.006, (sid, cols)
             assert informed >= greedy and informed - random >= gap, (sid, cols)

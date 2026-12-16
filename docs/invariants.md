@@ -22,7 +22,7 @@ The links open the corresponding Swift tests. The application also checks its li
 | INV-16 | Undo restores seating and recomputes mood | [INV-16.swift](../tests/properties/INV-16.swift) |
 | INV-17 | Bounded recovery on the scripted route | [INV-17.swift](../tests/properties/INV-17.swift) |
 | INV-18 | Guard protects moved riders and sum | [INV-18.swift](../tests/properties/INV-18.swift) |
-| INV-19 | No labels or meters in play | [INV-19.swift](../tests/properties/INV-19.swift) |
+| INV-19 | No labels or meters inside the SpriteKit play area | [INV-19.swift](../tests/properties/INV-19.swift) |
 | INV-20 | Graph capacity, topology and side tags match the seating | [INV-20.swift](../tests/properties/INV-20.swift) |
 | INV-21 | Scenery timeline and hash are deterministic | [INV-21.swift](../tests/properties/INV-21.swift) |
 | INV-22 | Systemic view follows visibility or ignores it with the flag off | [INV-22.swift](../tests/properties/INV-22.swift) |
@@ -33,7 +33,7 @@ The links open the corresponding Swift tests. The application also checks its li
 | INV-27 | Legal flow edges, all screens reachable and equivalent skips | [INV-27.swift](../tests/properties/INV-27.swift) |
 | INV-28 | Save round trips and safe rejection of corrupt or future files | [INV-28.swift](../tests/properties/INV-28.swift) |
 | INV-29 | Legacy campaign ending based on weighted happy ticks | [INV-29.swift](../tests/properties/INV-29.swift) |
-| INV-30 | No text or meters during play across all venues | [INV-30.swift](../tests/properties/INV-30.swift) |
+| INV-30 | Keep text and meters outside the padded room in every venue | [INV-30.swift](../tests/properties/INV-30.swift) |
 | INV-31 | The original bus traces preserve every v1 hash | [INV-31.swift](../tests/properties/INV-31.swift) |
 | INV-32 | VIEW changes give at least 144 ticks of warning | [INV-32.swift](../tests/properties/INV-32.swift) |
 | INV-33 | Stage signatures remain distinct when seats are relabeled | [Regression](../tests/regressions/StageUniquenessTests.swift) |

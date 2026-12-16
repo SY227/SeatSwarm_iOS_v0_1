@@ -1,0 +1,103 @@
+Preference Seat Swarm • v0.4 Build 4
+Evidence excerpts from GitHub Actions. A starter revision can have failed jobs after an expected red test or a later step. See the report for scope.
+
+Job 153253708413
+48 lesson sequences and lantern targets checked. 40/48 in pacing range. 9 cue bindings. Bot timing projected from replay routes.
+Proved improving paths for 1862 sampled unhappy arrangements
+Executed 77 tests, with 0 failures (0 unexpected) in 13.163 (13.163) seconds
+Stage replay count 48
+Campaign golden matched both routes.
+- Pass · 0 sessions with invariant or latency failures, 0 stall or no-move findings, unmeasured unresolved searches
+
+Job 153256771125
+tests/regressions/LiveReadoutTests.swift:12: error: LiveReadoutTests.testSelectionStaysAndModalEntryBlocksAllInputs : XCTAssertFalse failed -
+Proved improving paths for 1862 sampled unhappy arrangements
+
+Job 153256771608
+Build3 t=0.25 view=(0.0, 0.0, 874.0, 402.0) panel=(218.0, 6.0, 438.0, 76.66666666666666) zoom=0.6499999883770945 glide=true
+Build3 t=1.0 view=(0.0, 0.0, 874.0, 402.0) panel=(218.0, 6.0, 438.0, 76.66666666666666) zoom=0.6499999883770945 glide=true
+Build3 t=1.95 view=(0.0, 0.0, 874.0, 402.0) panel=(218.0, 6.0, 438.0, 76.66666666666666) zoom=0.6499999883770945 glide=true
+Build3 t=2.5 view=(0.0, 0.0, 874.0, 402.0) panel=(218.0, 6.0, 438.0, 76.66666666666666) zoom=0.6499999883770945 glide=true
+
+Job 153261179715
+Stage replay count 48
+Campaign golden matched both routes.
+Proved improving paths for 1892 sampled unhappy arrangements
+Completed 325 timed solution windows across 48 stages, guard=true
+Completed 325 timed solution windows across 48 stages, guard=false
+Test Case 'FloorPlanTests.testINV50PathsAndTouchTargets' passed (0.023 seconds)
+Test Case 'FloorProjectionTests.testINV50ProjectedSeatTargets' passed (0.023 seconds)
+Test Case 'RiderSignLayoutTests.testINV46TwoHundredSeatingsPerStage' passed (0.109 seconds)
+Test Case 'RuleReadoutTests.testINV44SignTruthAndINV54LivePips' passed (0.17 seconds)
+Test Case 'RuleReadoutTests.testINV45CompleteSymbolAndSpokenCoverage' passed (0.0 seconds)
+Test Case 'RuleReadoutTests.testINV47VisibilityAndProjectionNeverInfluenceReplay' passed (0.054 seconds)
+Test Case 'RuleReadoutTests.testINV48AndINV58HoverMatchesTheActualCommit' passed (0.037 seconds)
+Test Case 'RuleReadoutTests.testINV53NotesMatchOrderedRulesAndToday' passed (0.029 seconds)
+Executed 93 tests, with 0 failures (0 unexpected) in 22.986 (22.986) seconds
+
+Job 153263477604
+Stage replay count 48
+Campaign golden matched both routes.
+Test Case 'FloorPlanTests.testINV50PathsAndTouchTargets' passed (0.023 seconds)
+Test Case 'FloorProjectionTests.testINV50ProjectedSeatTargets' passed (0.022 seconds)
+Test Case 'PlateauSeeds.testFreeChoiceAfterTableAndCabinExchanges' passed (0.593 seconds)
+Test Case 'RiderSignLayoutTests.testINV46TwoHundredSeatingsPerStage' passed (0.114 seconds)
+Test Case 'RuleReadoutTests.testINV44SignTruthAndINV54LivePips' passed (0.995 seconds)
+Test Case 'RuleReadoutTests.testINV45CompleteSymbolAndSpokenCoverage' passed (0.0 seconds)
+Test Case 'RuleReadoutTests.testINV47VisibilityAndProjectionNeverInfluenceReplay' passed (0.056 seconds)
+Test Case 'RuleReadoutTests.testINV48AndINV58HoverMatchesTheActualCommit' passed (0.037 seconds)
+Test Case 'RuleReadoutTests.testINV53NotesMatchOrderedRulesAndToday' passed (0.029 seconds)
+Test Case 'SignContextTests.testINV45NewPreferencesCannotFallThroughTheIconSwitch' passed (0.0 seconds)
+Proved improving paths for 6503 sampled unhappy arrangements
+Completed 325 timed solution windows across 48 stages, guard=true
+Completed 325 timed solution windows across 48 stages, guard=false
+Executed 97 tests, with 0 failures (0 unexpected) in 64.0 (64.0) seconds
+
+Job 153263478174
+Stage replay count 48
+Campaign golden matched both routes.
+47 of 47 changes detected (100.0%). 0 survived. 0 errors.
+
+Job 153263477864
+Stage replay count 48
+Campaign golden matched both routes.
+Stage count 48 × 500 complete sessions = 24000 simulations. Each stage uses 2 guard configurations × 5 personas × 50 seeds (227–276).
+S2 result · All sampled stages met the checks.
+48 lesson sequences and lantern targets checked. 47/48 in pacing range. 9 cue bindings. Checked guarded swarm medians.
+
+Job 153263478021
+Stage replay count 48
+Campaign golden matched both routes.
+Each configuration uses 5000 sessions of 18000 ticks (300.00 s) at 60 Hz. Every persona uses seeds 227 through 1226.
+- Pass · 0 sessions with invariant or latency failures, 0 stall or no-move findings, 0 unresolved searches
+
+
+Job 153263477823
+Swift version 6.0.3 (swift-6.0.3-RELEASE)
+G0 checked 120 Swift files. Updated 0.
+Stage replay count 48
+Campaign golden matched both routes.
+Proved improving paths for 1877 sampled unhappy arrangements
+Completed 325 timed solution windows across 48 stages, guard=true
+Completed 325 timed solution windows across 48 stages, guard=false
+Checked 48 app sources, 48 stage files, 6 venues, 22 PNGs, 15 JPEGs, 18 PCM files and 37 AAC tracks.
+Checked the local StoreKit product and its isolation from the default scheme.
+SE painted-pad hit model 480,000/480,000, worst stage 100.00%.
+INV-50 560 seat and rider boxes, clear paths. Smallest target 56.19 pt.
+INV-57 6 profiles, 1152 camera transforms. Minimum gutter 8 pt.
+48 lesson sequences and lantern targets checked. 47/48 in pacing range. 9 cue bindings. Bot timing projected from replay routes.
+Drive score: 22 music tracks, 9 world sounds, 128 unique calls.
+G2 passed 59 boundary controls.
+E1 passed 10 contributor guide reference checks.
+Test Case 'FloorPlanTests.testINV49GeometryIsAuthoritative' passed (0.157 seconds)
+Test Case 'RiderSignLayoutTests.testINV46TwoHundredSeatingsPerStage' passed (0.101 seconds)
+Test Case 'RuleReadoutTests.testINV44SignTruthAndINV54LivePips' passed (0.228 seconds)
+Test Case 'RuleReadoutTests.testINV45CompleteSymbolAndSpokenCoverage' passed (0.1 seconds)
+Test Case 'RuleReadoutTests.testINV47VisibilityAndProjectionNeverInfluenceReplay' passed (0.063 seconds)
+Test Case 'RuleReadoutTests.testINV48AndINV58HoverMatchesTheActualCommit' passed (0.043 seconds)
+Test Case 'SignContextTests.testDepartedRiderDropsOutOfTheTicketUntilReboarding' passed (0.024 seconds)
+Test Case 'SignContextTests.testINV45NewPreferencesCannotFallThroughTheIconSwitch' passed (0.0 seconds)
+Test Case 'SignContextTests.testRetargetingDuringTheConfirmWindowUsesTheNewForecast' passed (0.0 seconds)
+Executed 97 tests, with 0 failures (0 unexpected) in 35.544 (35.544) seconds
+Each configuration uses 100 sessions of 7200 ticks (120.00 s) at 60 Hz. Every persona uses seeds 227 through 246.
+- Pass · 0 sessions with invariant or latency failures, 0 stall or no-move findings, unmeasured unresolved searches

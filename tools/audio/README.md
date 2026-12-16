@@ -1,4 +1,4 @@
-# Diorama Drive audio
+# Build 4 audio
 
 Xcode copies the finished sounds from [Sound](../../app/Assets/Sound). The app requires no network access or audio build tools. The 96-second music layers, story themes, crossings, sounds from the street and rider calls are in [Drive](../../app/Assets/Sound/Drive).
 
@@ -35,10 +35,11 @@ The meter uses EBU R128 integrated loudness and true peak. Targets are −23 LUF
 
 ## Regeneration
 
-These commands overwrite the generated files. Use Python 3 with NumPy, SciPy, FFmpeg and FFprobe. The original WAV clips provide the source voices, and the original venue renderer supplies the six environmental loops. The old scores remain available to the v0.2 regression checks. The last command generates the v0.3 material and its SHA-256 manifest. AAC output can vary by encoder version.
+These commands overwrite the generated files. Use Python 3 with NumPy, SciPy, FFmpeg and FFprobe. The original WAV clips provide the source voices, and the original venue renderer supplies the six environmental loops. The Drive script creates the adaptive material and its SHA-256 manifest. The last command generates two original bell accents and the paper stamp. The five superseded v0.2 scores are retired. AAC output can vary by encoder version.
 
 ```sh
 python3 -B tools/audio/render.py
 python3 -B tools/audio/venues.py
 python3 -B tools/audio/drive.py
+python3 -B tools/audio/signs.py
 ```

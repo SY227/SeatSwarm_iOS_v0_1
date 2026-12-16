@@ -1,3 +1,23 @@
+# Build 4 decisions
+
+## What counts as a happy rider
+
+The checklist, lantern pips and spoken count use the currently seated riders. A rider meets the ticket goal when every required wish holds. Bonus wishes still influence comfort. A departure takes a rider out of the denominator until they board again. A dotted badge indicates a seat exchange in progress. Outline badges predict a legal hover. The ticket continues to show the committed count next to the forecast. A world change inside the confirmation window can change the outcome.
+
+A tap selects, replaces or clears an inspection. A drag commits on release. VoiceOver users can choose the origin and destination using two activations. A two-finger tap undoes a swap. This keeps the paper note useful for comparing two riders without exchanging them. Inspection, zoom and sign visibility stay out of the recorded command stream. The most recent 1,024 readout changes can be reviewed in local ride metrics.
+
+## Framing and controls
+
+The [camera and sign comparison](camera-screening.md) selected the 76° treatment with overhead signs. Its projected silhouette met the minimum size without putting bodies in the aisle. The alternatives were evaluated as geometry models. Only the winning renderer ships. A crop node keeps the room inside a fixed, padded aperture at all zooms. The surroundings fill the rest of the landscape. This leaves the full-size paper controls available when pinching or focusing. The stage title is a noninteractive view limited to the top strip. Dismissing it releases input only after its removal.
+
+Changing the layout invalidates an in-progress room's replay fingerprint. Build 4 preserves progression and settings. The legacy replay and Classic mode continue to use the original graph. A journey that cannot apply an old checkpoint restarts that room.
+
+## Pacing
+
+The tutorial deliberately takes one exchange. Applying a strict 1.5× ratio from a par of one would forbid the first increase to two. The [curve gate](../tools/check_curve.py) checks the one-swap onboarding separately, applies the adjacent ratio and two-swap step limits from Stop 2 onward, and checks the four-to-twelve swaps per minute band on every timed bus stop. A four-swap-per-minute minimum yields about 80% happy time with the original simulated reaction delays. The bus calibration band starts at 80%, while the greedy floor stays at 70%.
+
+We kept the [failed inputs](evidence/v0.4/counterexamples.csv) from the first complete timed sweep. Their associated [command logs](evidence/v0.4/inputs.ndjson.gz) refer to the earlier layouts at commit `4219ab4`. Use that revision to replay those exact inputs. [Regression seeds](../tests/regressions/PlateauSeeds.swift) cover the separately observed cases from repeated legal exchanges at each change. The production commit guard and search depth stayed in place.
+
 # Prototype 0.2 decisions
 
 ## What the player reads

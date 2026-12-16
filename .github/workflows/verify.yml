@@ -25,21 +25,6 @@ jobs:
           persist-credentials: false
       - run: apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=15 update -qq && apt-get install -y --no-install-recommends make python3
       - run: swift --version | grep -F "Swift version $(cat .swift-version)"
-      - name: Report formatting differences before regenerating
-        if: contains(github.event.head_commit.message, '[record]')
-        run: python3 ci/format.py || echo "Resolve the reported patch before verification."
-      - name: Intentionally refresh authored solution witnesses
-        if: contains(github.event.head_commit.message, '[record]') && github.ref == 'refs/heads/v0.4'
-        run: |
-          swift run -c release SeatReplay --record-stages all
-          swift run -c release SeatCampaign --record
-          make stages
-          make campaign
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always() && contains(github.event.head_commit.message, '[record]')
-        with:
-          name: witnesses
-          path: replays/golden
       - run: make verify
       - name: Collect independent compiler diagnostics on failure
         if: failure()
@@ -68,10 +53,9 @@ jobs:
             $(find app core stageio flow -name '*.swift' -print)
 
   simulator:
-    if: "!contains(github.event.head_commit.message, '[compile]')"
     name: G1 and G5 · simulator builds, replay checks and captures
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -89,6 +73,11 @@ jobs:
           cd "$RUNNER_TEMP/SeatSwarm_iOS_v0.4"
           shasum -a 256 -c SHA256SUMS > "$RUNNER_TEMP/archive-check.txt"
           tail -1 "$RUNNER_TEMP/archive-check.txt"
+          make run-sim
+          echo "Started the game from a clean archive."
+      - name: Verify Debug and Release replays and capture screens
+        run: |
+          cd "$RUNNER_TEMP/SeatSwarm_iOS_v0.4"
           make ios-qa
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
@@ -135,11 +124,6 @@ jobs:
         with:
           persist-credentials: false
       - run: apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=15 update -qq && apt-get install -y --no-install-recommends make python3
-      - name: Prepare fresh witnesses for the recording pass
-        if: contains(github.event.head_commit.message, '[record]')
-        run: |
-          swift run -c release SeatReplay --record-stages all
-          swift run -c release SeatCampaign --record
       - run: make "${{ matrix.gate }}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
