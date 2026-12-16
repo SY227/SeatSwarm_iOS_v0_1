@@ -26,6 +26,8 @@ jobs:
           python3 ci/scope.py
           python3 ci/check-package.py
           python3 ci/build6.py
+          python3 ci/evidence.py
+          python3 ci/study_evidence.py --playtest
           python3 tools/make_project.py --check
           bash lint/check-boundaries.sh
           sha256sum --quiet --check SHA256SUMS
@@ -81,7 +83,6 @@ jobs:
             $(find app core stageio flow -name '*.swift' -print)
 
   simulator:
-    if: "!contains(github.event.head_commit.message, '[compile]')"
     name: G3 · simulator builds, replay checks and captures
     runs-on: macos-latest
     timeout-minutes: 40

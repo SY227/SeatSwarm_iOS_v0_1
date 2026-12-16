@@ -1,0 +1,1 @@
+17,288 intervals. p95 18.255 ms. Max 3703.810 ms. >33 ms per minute [23, 15, 27, 25, 13].

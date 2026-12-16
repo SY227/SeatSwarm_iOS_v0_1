@@ -1,0 +1,12 @@
+INV-51 bus bake saturation ratio 0.242 Sobel density ratio 0.215
+INV-51 Debug-bus.jpg saturation ratio 0.300 Sobel density ratio 0.315
+INV-51 cafe bake saturation ratio 0.251 Sobel density ratio 0.111
+INV-51 Debug-cafe.jpg saturation ratio 0.313 Sobel density ratio 0.178
+INV-51 theater bake saturation ratio 0.116 Sobel density ratio 0.000
+INV-51 Debug-theater.jpg saturation ratio 0.159 Sobel density ratio 0.056
+INV-51 wedding bake saturation ratio 0.240 Sobel density ratio 0.053
+INV-51 Debug-wedding.jpg saturation ratio 0.281 Sobel density ratio 0.052
+INV-51 ferry bake saturation ratio 0.264 Sobel density ratio 0.240
+INV-51 Debug-ferry.jpg saturation ratio 0.336 Sobel density ratio 0.125
+INV-51 concert bake saturation ratio 0.198 Sobel density ratio 0.000
+INV-51 Debug-concert.jpg saturation ratio 0.259 Sobel density ratio 0.070

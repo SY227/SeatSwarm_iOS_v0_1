@@ -1,0 +1,275 @@
+Selected GitHub Actions output · Run 49917840683 · commit 8c576513114547a8f8853cafee266beda259687b
+
+Job 153848222037
+Swift version 6.0.3 (swift-6.0.3-RELEASE)
+G0 checked 159 Swift files. Updated 0.
+INV-74/75 engagement and CHANGELOG checks passed for 0.6.0 build 6.
+L7 checked 48 native lantern bands. Lantern Night in 134/200 first attempts.
+Build 6 L1–L7, flags, restart and result checks passed.
+D21 verified the 48 stops, six venues, preference set and exhaustive forecast switches.
+INV-76 negative controls rejected detached hull and glass pixels.
+INV-51 quiet saturation ratio 0.123 Sobel density ratio 0.000
+INV-51 counterexample saturation ratio 1.244 Sobel density ratio 0.000
+INV-51 counterexample saturation ratio 0.000 Sobel density ratio 1.000
+INV-74/75 rejected purchase, notification, engagement, version, source and capture mutations.
+INV-87 6,720 compact tablet arrangements with independent top and bottom controls.
+INV-81 288 compact prop centers excluded from extra touch padding.
+INV-50 556 seat and rider boxes, clear paths. Smallest target 56.19 pt.
+INV-57 6 profiles, 1152 camera transforms. Minimum gutter 8 pt.
+INV-67 aperture widths {'SE': 66.12, '12': 61.07, '15': 61.04, 'Max': 61.06, 'iPad': 66.02, 'iPad 11': 66.08}
+48 lesson sequences and lantern targets checked. 47/48 in pacing range. 9 cue bindings. Bot timing projected from replay routes.
+INV-40 passed room and rider cooldowns and all four rotations.
+G2 passed 59 boundary controls.
+G2 inspected 154 files.
+INV-96 human: 59 attempts, 48 gold, 14 sweeps, 18 stamps
+INV-96 human: 4/4 Daily families, missing wishes []
+Rejected 395 truncated saves and 512 seeded save mutations
+INV-73/86/91 checked 100 UTC dates twice. 4 families, pars [6, 7, 8, 9, 10, 11, 12].
+INV-30 inspected 14 gameplay sources and 6 venue capture bindings
+SW-1 stop 1 slots 12 trials 23232 refusals 0 silent 0
+SW-1 stop 2 slots 12 trials 10560 refusals 0 silent 0
+SW-1 stop 7 slots 12 trials 20548 refusals 0 silent 0
+SW-1 stop 8 slots 12 trials 25674 refusals 0 silent 0
+SW-1 stop 15 slots 11 trials 21200 refusals 0 silent 0
+SW-1 stop 23 slots 11 trials 25900 refusals 0 silent 0
+SW-1 stop 24 slots 10 trials 25416 refusals 0 silent 0
+SW-1 stop 48 slots 12 trials 42240 refusals 0 silent 0
+SW-1 8 stops, 194770 rider-slot checks, 69166 adverse, 0 refusals, 0 locks, 0 silent
+Audited 18600 generated transitions per guard setting
+INV-84 stop 1 silver 2, gold 1, novice gold 2 / 2. Ticks 330 1200
+INV-84 stop 2 silver 2, gold 1, novice gold 2 / 2. Ticks 742 1200
+INV-84 stop 3 silver 2, gold 1, novice gold 2 / 2. Ticks 742 1200
+INV-84 stop 4 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 5 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 6 silver 2, gold 1, novice gold 2 / 2. Ticks 1908 2422
+INV-84 stop 7 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 8 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 9 silver 2, gold 2, novice gold 2 / 2. Ticks 1201 1202
+INV-84 stop 10 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 11 silver 2, gold 1, novice gold 2 / 2. Ticks 2057 3187
+INV-84 stop 12 silver 2, gold 1, novice gold 2 / 2. Ticks 1933 2057
+INV-84 stop 13 silver 2, gold 1, novice gold 2 / 2. Ticks 742 1200
+INV-84 stop 14 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 15 silver 2, gold 1, novice gold 2 / 2. Ticks 1908 2071
+INV-84 stop 16 silver 2, gold 1, novice gold 2 / 2. Ticks 1594 1615
+INV-84 stop 17 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 18 silver 2, gold 1, novice gold 2 / 2. Ticks 742 1200
+INV-84 stop 19 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 20 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 21 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 22 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 23 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 24 silver 2, gold 1, novice gold 2 / 2. Ticks 742 1200
+INV-84 stop 25 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 26 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 27 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 28 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 29 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 30 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 31 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 32 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 33 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 34 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 35 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 36 silver 2, gold 1, novice gold 2 / 2. Ticks 1933 2057
+INV-84 stop 37 silver 2, gold 1, novice gold 2 / 2. Ticks 2422 2812
+INV-84 stop 38 silver 2, gold 1, novice gold 2 / 2. Ticks 1933 2057
+INV-84 stop 39 silver 2, gold 1, novice gold 2 / 2. Ticks 1933 2057
+INV-84 stop 40 silver 2, gold 1, novice gold 2 / 2. Ticks 2422 3584
+INV-84 stop 41 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 1908
+INV-84 stop 42 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 1908
+INV-84 stop 43 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 1908
+INV-84 stop 44 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 1908
+INV-84 stop 45 silver 2, gold 1, novice gold 2 / 2. Ticks 2057 3653
+INV-84 stop 46 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 4867
+INV-84 stop 47 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 1933
+INV-84 stop 48 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 3187
+INV-84 Lantern Night 2/2. Human errors 31/359, undos 24.
+INV-61 stop 1 reached all happy 200/200. Median first correct 169 ticks. Median win 169 ticks.
+INV-61 stop 2 reached all happy 200/200. Median first correct 165 ticks. Median win 341 ticks.
+INV-61 stop 3 reached all happy 199/200. Median first correct 166 ticks. Median win 341 ticks.
+INV-61 stop 4 reached all happy 200/200. Median first correct 166 ticks. Median win 516 ticks.
+INV-61 stop 5 reached all happy 200/200. Median first correct 166 ticks. Median win 523 ticks.
+INV-61 stop 6 reached all happy 200/200. Median first correct 167 ticks. Median win 884 ticks.
+INV-61 stop 7 reached all happy 200/200. Median first correct 166 ticks. Median win 569 ticks.
+INV-61 stop 8 reached all happy 200/200. Median first correct 164 ticks. Median win 528 ticks.
+INV-61 all eight 199/200, wrong seats 907/5594
+INV-87 22456 arrangements at 401 gutter widths.
+INV-65 86400 camera positions. 236327 unhappy riders outside, one pip each.
+Test Case 'PausedV5Tests.testBuild5GoldenCommandsAndChecksums' passed (0.142 seconds)
+Test Case 'PausedV5Tests.testINV99PhysicalSeatAndSecondResume' passed (0.143 seconds)
+Test Case 'PausedV5Tests.testINV99UndoOldSwapAfterCheckpointReload' passed (0.172 seconds)
+INV-63 29607 exact previews (14793 guarded), 740 uncertain, 0 mismatches.
+INV-63 recreated 145 incorrect projections. 123 endings, 22 exterior.
+Test Case 'ReboardingRaces.testAllRecordedReturnRaces' passed (0.117 seconds)
+Checked 267 scenery cues for 144 ticks each
+INV-69 SignLayout.place 2000 draws, up to twelve riders, p99 9565 ns
+Proved improving paths for 1878 sampled unhappy arrangements
+Audited 172800 campaign transitions with replay and independent scoring
+INV-97 novice=true: 53/54 stamps over 3 trips. Missing: []
+INV-97 novice=false: 53/54 stamps over 3 trips. Missing: []
+Checked 512 generated transaction scenarios per guard setting
+Executed 154 tests, with 0 failures (0 unexpected) in 38.947 (38.947) seconds
+solver • 48 stages • 5 transitions • 80 flow events • 424716/462420 happy ticks (91.85%) • lanternNight
+idle • 48 stages • 5 transitions • 80 flow events • 0/462420 happy ticks (0.00%) • quietRideHome
+Campaign golden matched both routes.
+Each configuration uses 100 sessions of 7200 ticks (120.00 s) at 60 Hz. Every persona uses seeds 227 through 246.
+## V1-guard
+- Pass · 0 sessions with invariant or latency failures, 0 stall or no-move findings, unmeasured unresolved searches
+- Pass · Idle happiness 0.00% (ceiling 30%)
+- Pass · Greedy advantage over random 82.51 percentage points (floor 20)
+- Pass · Minimum-swap timely returns 100/100 (floor 95%)
+- Pass · Griefer happiness 0.00% versus the lower informed median of 82.51%
+- Pass · Greedy sessions with a repeated pair 0.00% (ceiling 1%)
+- Pass · Worst persona p99 16.50 µs (ceiling 1,000 µs)
+
+Job 153848222515
+INV-96 human: 59 attempts, 48 gold, 14 sweeps, 18 stamps
+INV-96 human: 4/4 Daily families, missing wishes []
+Rejected 395 truncated saves and 10000 seeded save mutations
+INV-73/86/91 checked 3650 UTC dates twice. 4 families, pars [6, 7, 8, 9, 10, 11, 12].
+INV-30 inspected 14 gameplay sources and 6 venue capture bindings
+SW-1 stop 1 slots 12 trials 23232 refusals 0 silent 0
+SW-1 stop 2 slots 12 trials 10560 refusals 0 silent 0
+SW-1 stop 3 slots 12 trials 7920 refusals 0 silent 0
+SW-1 stop 4 slots 12 trials 13200 refusals 0 silent 0
+SW-1 stop 5 slots 12 trials 15840 refusals 0 silent 0
+SW-1 stop 6 slots 12 trials 18480 refusals 0 silent 0
+SW-1 stop 7 slots 12 trials 20548 refusals 0 silent 0
+SW-1 stop 8 slots 12 trials 25674 refusals 0 silent 0
+SW-1 stop 9 slots 12 trials 23760 refusals 0 silent 0
+SW-1 stop 10 slots 12 trials 26400 refusals 0 silent 0
+SW-1 stop 11 slots 12 trials 26400 refusals 0 silent 0
+SW-1 stop 12 slots 12 trials 26400 refusals 0 silent 0
+SW-1 stop 13 slots 12 trials 25894 refusals 0 silent 0
+SW-1 stop 14 slots 12 trials 25894 refusals 0 silent 0
+SW-1 stop 15 slots 11 trials 21200 refusals 0 silent 0
+SW-1 stop 16 slots 12 trials 28490 refusals 0 silent 0
+SW-1 stop 17 slots 12 trials 26400 refusals 0 silent 0
+SW-1 stop 18 slots 12 trials 26400 refusals 0 silent 0
+SW-1 stop 19 slots 12 trials 29040 refusals 0 silent 0
+SW-1 stop 20 slots 12 trials 29040 refusals 0 silent 0
+SW-1 stop 21 slots 12 trials 28490 refusals 0 silent 0
+SW-1 stop 22 slots 12 trials 28490 refusals 0 silent 0
+SW-1 stop 23 slots 11 trials 25900 refusals 0 silent 0
+SW-1 stop 24 slots 10 trials 25416 refusals 0 silent 0
+SW-1 stop 25 slots 10 trials 23760 refusals 0 silent 0
+SW-1 stop 26 slots 10 trials 21600 refusals 0 silent 0
+SW-1 stop 27 slots 10 trials 21600 refusals 0 silent 0
+SW-1 stop 28 slots 10 trials 21600 refusals 0 silent 0
+SW-1 stop 29 slots 10 trials 23760 refusals 0 silent 0
+SW-1 stop 30 slots 10 trials 25920 refusals 0 silent 0
+SW-1 stop 31 slots 10 trials 23760 refusals 0 silent 0
+SW-1 stop 32 slots 10 trials 25920 refusals 0 silent 0
+SW-1 stop 33 slots 12 trials 34320 refusals 0 silent 0
+SW-1 stop 34 slots 12 trials 34320 refusals 0 silent 0
+SW-1 stop 35 slots 12 trials 29040 refusals 0 silent 0
+SW-1 stop 36 slots 12 trials 29040 refusals 0 silent 0
+SW-1 stop 37 slots 12 trials 31680 refusals 0 silent 0
+SW-1 stop 38 slots 12 trials 31680 refusals 0 silent 0
+SW-1 stop 39 slots 12 trials 31680 refusals 0 silent 0
+SW-1 stop 40 slots 12 trials 31680 refusals 0 silent 0
+SW-1 stop 41 slots 12 trials 34320 refusals 0 silent 0
+SW-1 stop 42 slots 12 trials 34320 refusals 0 silent 0
+SW-1 stop 43 slots 12 trials 39600 refusals 0 silent 0
+SW-1 stop 44 slots 12 trials 36960 refusals 0 silent 0
+SW-1 stop 45 slots 12 trials 34320 refusals 0 silent 0
+SW-1 stop 46 slots 12 trials 36960 refusals 0 silent 0
+SW-1 stop 47 slots 12 trials 39600 refusals 0 silent 0
+SW-1 stop 48 slots 12 trials 42240 refusals 0 silent 0
+SW-1 48 stops, 1298748 rider-slot checks, 476824 adverse, 0 refusals, 0 locks, 0 silent
+Audited 111600 generated transitions per guard setting
+INV-84 stop 1 silver 193, gold 100, novice gold 197 / 200. Ticks 444 1200
+INV-84 stop 2 silver 180, gold 100, novice gold 200 / 200. Ticks 856 1352
+INV-84 stop 3 silver 180, gold 100, novice gold 200 / 200. Ticks 855 1369
+INV-84 stop 4 silver 180, gold 101, novice gold 200 / 200. Ticks 1341 2551
+INV-84 stop 5 silver 180, gold 100, novice gold 200 / 200. Ticks 1351 2696
+INV-84 stop 6 silver 180, gold 100, novice gold 200 / 200. Ticks 2425 2902
+INV-84 stop 7 silver 180, gold 100, novice gold 200 / 200. Ticks 1386 2691
+INV-84 stop 8 silver 180, gold 100, novice gold 200 / 200. Ticks 1310 2266
+INV-84 stop 9 silver 180, gold 147, novice gold 200 / 200. Ticks 1201 1541
+INV-84 stop 10 silver 180, gold 70, novice gold 200 / 200. Ticks 1272 2663
+INV-84 stop 11 silver 180, gold 70, novice gold 200 / 200. Ticks 2133 3335
+INV-84 stop 12 silver 180, gold 70, novice gold 200 / 200. Ticks 2047 2644
+INV-84 stop 13 silver 181, gold 70, novice gold 200 / 200. Ticks 821 1341
+INV-84 stop 14 silver 180, gold 70, novice gold 200 / 200. Ticks 1262 2331
+INV-84 stop 15 silver 182, gold 70, novice gold 200 / 200. Ticks 1711 2401
+INV-84 stop 16 silver 180, gold 70, novice gold 200 / 200. Ticks 1751 2528
+INV-84 stop 17 silver 180, gold 70, novice gold 200 / 200. Ticks 1273 1718
+INV-84 stop 18 silver 180, gold 71, novice gold 200 / 200. Ticks 823 1394
+INV-84 stop 19 silver 180, gold 70, novice gold 200 / 200. Ticks 1259 1846
+INV-84 stop 20 silver 180, gold 71, novice gold 200 / 200. Ticks 1273 2117
+INV-84 stop 21 silver 180, gold 70, novice gold 200 / 200. Ticks 1260 2425
+INV-84 stop 22 silver 180, gold 71, novice gold 200 / 200. Ticks 1262 2425
+INV-84 stop 23 silver 180, gold 70, novice gold 200 / 200. Ticks 1246 2867
+INV-84 stop 24 silver 180, gold 70, novice gold 200 / 200. Ticks 819 1369
+INV-84 stop 25 silver 180, gold 70, novice gold 200 / 200. Ticks 1272 2514
+INV-84 stop 26 silver 180, gold 70, novice gold 200 / 200. Ticks 1272 3071
+INV-84 stop 27 silver 180, gold 70, novice gold 200 / 200. Ticks 1273 3664
+INV-84 stop 28 silver 180, gold 70, novice gold 200 / 200. Ticks 1262 3182
+INV-84 stop 29 silver 180, gold 70, novice gold 200 / 200. Ticks 1695 3161
+INV-84 stop 30 silver 180, gold 70, novice gold 200 / 200. Ticks 1262 3867
+INV-84 stop 31 silver 180, gold 70, novice gold 200 / 200. Ticks 1432 4510
+INV-84 stop 32 silver 180, gold 70, novice gold 200 / 200. Ticks 1276 3627
+INV-84 stop 33 silver 180, gold 70, novice gold 200 / 200. Ticks 1259 2943
+INV-84 stop 34 silver 180, gold 71, novice gold 200 / 200. Ticks 1273 2097
+INV-84 stop 35 silver 180, gold 70, novice gold 200 / 200. Ticks 1240 2450
+INV-84 stop 36 silver 180, gold 70, novice gold 200 / 200. Ticks 2149 3394
+INV-84 stop 37 silver 180, gold 70, novice gold 200 / 200. Ticks 2599 3245
+INV-84 stop 38 silver 180, gold 70, novice gold 200 / 200. Ticks 2068 2699
+INV-84 stop 39 silver 180, gold 70, novice gold 200 / 200. Ticks 2012 3305
+INV-84 stop 40 silver 181, gold 70, novice gold 200 / 200. Ticks 2567 3800
+INV-84 stop 41 silver 180, gold 70, novice gold 200 / 200. Ticks 1710 2996
+INV-84 stop 42 silver 180, gold 70, novice gold 200 / 200. Ticks 1725 3520
+INV-84 stop 43 silver 180, gold 71, novice gold 200 / 200. Ticks 1708 2607
+INV-84 stop 44 silver 180, gold 70, novice gold 200 / 200. Ticks 1705 3322
+INV-84 stop 45 silver 180, gold 70, novice gold 200 / 200. Ticks 1950 2530
+INV-84 stop 46 silver 180, gold 70, novice gold 200 / 200. Ticks 2569 3963
+INV-84 stop 47 silver 180, gold 70, novice gold 200 / 200. Ticks 1687 2317
+INV-84 stop 48 silver 180, gold 70, novice gold 200 / 200. Ticks 2162 3002
+INV-84 Lantern Night 134/200. Human errors 8733/42840, undos 6709.
+INV-61 stop 1 reached all happy 200/200. Median first correct 169 ticks. Median win 169 ticks.
+INV-61 stop 2 reached all happy 200/200. Median first correct 165 ticks. Median win 341 ticks.
+INV-61 stop 3 reached all happy 199/200. Median first correct 166 ticks. Median win 341 ticks.
+INV-61 stop 4 reached all happy 200/200. Median first correct 166 ticks. Median win 516 ticks.
+INV-61 stop 5 reached all happy 200/200. Median first correct 166 ticks. Median win 523 ticks.
+INV-61 stop 6 reached all happy 200/200. Median first correct 167 ticks. Median win 884 ticks.
+INV-61 stop 7 reached all happy 200/200. Median first correct 166 ticks. Median win 569 ticks.
+INV-61 stop 8 reached all happy 200/200. Median first correct 164 ticks. Median win 528 ticks.
+INV-61 all eight 199/200, wrong seats 907/5594
+INV-87 22456 arrangements at 401 gutter widths.
+INV-65 86400 camera positions. 236327 unhappy riders outside, one pip each.
+Test Case 'PausedV5Tests.testBuild5GoldenCommandsAndChecksums' passed (0.212 seconds)
+Test Case 'PausedV5Tests.testINV99PhysicalSeatAndSecondResume' passed (0.235 seconds)
+Test Case 'PausedV5Tests.testINV99UndoOldSwapAfterCheckpointReload' passed (0.131 seconds)
+INV-63 118513 exact previews (59253 guarded), 2940 uncertain, 0 mismatches.
+INV-63 recreated 145 incorrect projections. 123 endings, 22 exterior.
+Test Case 'ReboardingRaces.testAllRecordedReturnRaces' passed (0.03 seconds)
+Checked 267 scenery cues for 144 ticks each
+INV-69 SignLayout.place 10000 draws, up to twelve riders, p99 13872 ns
+Proved improving paths for 7536 sampled unhappy arrangements
+Audited 924840 campaign transitions with replay and independent scoring
+INV-97 novice=true: 210/216 stamps over 12 trips. Missing: []
+INV-97 novice=false: 214/216 stamps over 12 trips. Missing: []
+Executed 154 tests, with 0 failures (0 unexpected) in 160.891 (160.891) seconds
+
+Job 153848222369
+Each configuration uses 5000 sessions of 18000 ticks (300.00 s) at 60 Hz. Every persona uses seeds 227 through 1226.
+## V1-guard
+- Pass · 0 sessions with invariant or latency failures, 0 stall or no-move findings, 0 unresolved searches
+- Pass · Idle happiness 0.00% (ceiling 30%)
+- Pass · Greedy advantage over random 71.89 percentage points (floor 20)
+- Pass · Minimum-swap timely returns 13000/13000 (floor 95%)
+- Pass · Griefer happiness 0.00% versus the lower informed median of 71.89%
+- Pass · Greedy sessions with a repeated pair 0.00% (ceiling 1%)
+- Pass · Worst persona p99 21.68 µs (ceiling 1,000 µs)
+## V1-free
+- Pass · Worst persona p99 21.83 µs (ceiling 1,000 µs)
+
+Job 153848222195
+Stage count 48 × 500 complete sessions = 24000 simulations. Each stage uses 2 guard configurations × 5 personas × 50 seeds (227–276).
+Greedy persona, sampled stops from 9 onward. 7758 chain reactions in 41216 commits (18.82%, design target 10–30%). 1200 involved at least three riders. Chains on sampled stops 1–4: 0.
+48 lesson sequences and lantern targets checked. 47/48 in pacing range. 9 cue bindings. Checked guarded swarm medians.
+
+Job 153848222377
+115 of 115 changes detected (100.0%). 0 survived. 0 errors.

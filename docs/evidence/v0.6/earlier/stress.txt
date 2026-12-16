@@ -1,0 +1,3 @@
+Stress room 200 riders and 48 signs over 300.000 seconds, 17442 intervals.
+p95 16.667 ms, peak 469.975 ms, 208 intervals above 33 ms.
+603 layouts, cached path p99 120.58 µs, 604 selections and 1216 rider voice requests.

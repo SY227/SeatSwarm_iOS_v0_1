@@ -1,10 +1,10 @@
 # Targeted mutation results
 
-**N2 passed.** 73 of 73 changes detected (100.0%). 0 survived. 0 errors. The minimum is 100% with no errors.
+**N2 passed.** 115 of 115 changes detected (100.0%). 0 survived. 0 errors. The minimum is 100% with no errors.
 
 Toolchain · Swift version 6.0.3 (swift-6.0.3-RELEASE) · Target: x86_64-unknown-linux-gnu
 
-The unmodified baseline passed all 39 selected XCTest methods. Each trial changes one expression in a temporary package. A kill requires a successful build followed by a failure of the named test. Tool failures and timeouts receive no credit.
+The unmodified baseline passed all 54 selected XCTest methods. Each trial changes one expression in a temporary package. A kill requires a successful build followed by a failure of the named test. Tool failures and timeouts receive no credit.
 
 This measures detection of the listed hand-selected edits. It does not measure all possible mutations, line coverage, rendering or device behavior. Run `make mutate` to repeat.
 
@@ -19,7 +19,7 @@ This measures detection of the listed hand-selected edits. It does not measure a
 | `Commit.swift` | Block neutral venue changes | `testPreviewAndCommitAgreeWithBothPartsOfTheGuard` | Killed |
 | `Commit.swift` | Block neutral displaced riders | `testPreviewAndCommitAgreeWithBothPartsOfTheGuard` | Killed |
 | `Commit.swift` | Retain consumed undo history | `testUndoRestoresEveryLegalOpeningMove` | Killed |
-| `Commit.swift` | Lose a pending return on undo | `testAReservedSeatSurvivesArrivalPreviewAndUndo` | Killed |
+| `Commit.swift` | Lose a pending return on undo | `testFreedSeatSurvivesArrivalPreviewAndUndo` | Killed |
 | `Buffer.swift` | Close cancellation one tick early | `testEdges` | Killed |
 | `Buffer.swift` | Close confirmation one tick early | `testEdges` | Killed |
 | `Buffer.swift` | Expire buffered drops one tick early | `testBusyRetryWindowIncludesTheLastTick` | Killed |
@@ -27,7 +27,7 @@ This measures detection of the listed hand-selected edits. It does not measure a
 | `Buffer.swift` | Allow a player to interrupt a commit | `testPlayerCannotPreemptACommit` | Killed |
 | `Step.swift` | Skip the canopy interrupt | `testStopRelaxesWindowAndInterruptsCatBeforeCommit` | Killed |
 | `Step.swift` | Reduce advance warning to one second | `testEveryScriptedChangeAnnouncedAndRateLimited` | Killed |
-| `Step.swift` | Process transit one tick late | `testAReservedSeatSurvivesArrivalPreviewAndUndo` | Killed |
+| `Step.swift` | Process transit one tick late | `testFreedSeatSurvivesArrivalPreviewAndUndo` | Killed |
 | `Step.swift` | Ignore a swap at the change tick | `testChangesDoNotLeaveAffectedPassengerInFlight` | Killed |
 | `Replay.swift` | Accept a future version | `testTruncationAndMalformedRecords` | Killed |
 | `Replay.swift` | Accept other venues | `testTruncationAndMalformedRecords` | Killed |
@@ -36,7 +36,7 @@ This measures detection of the listed hand-selected edits. It does not measure a
 | `Stage.swift` | Drop one contact from each neighboring group | `testGraphTopology` | Killed |
 | `Stage.swift` | Accept a one-way edge to an isolated seat | `testMalformedStageValidation` | Killed |
 | `Stage.swift` | Accept a happiness target over 100 percent | `testMalformedStageValidation` | Killed |
-| `Stage.swift` | Allow an occupied reservation | `testMalformedStageValidation` | Killed |
+| `Stage.swift` | Accept retired data | `testMalformedStageValidation` | Killed |
 | `Stage.swift` | Accept an invalid light level | `testMalformedStageValidation` | Killed |
 | `stageio/StageCatalog.swift` | Leak raw decoding errors | `testMalformedStageValidation` | Killed |
 | `Step.swift` | Show the scenery cue one tick late | `testSceneryTelegraphs` | Killed |
@@ -83,3 +83,45 @@ This measures detection of the listed hand-selected edits. It does not measure a
 | `stageio/StageCurve.swift` | Forbid the two-move growth allowance | `testINV60CurveLawAndOpening` | Killed |
 | `stageio/StageCurve.swift` | Allow a double par jump | `testINV60CurveLawAndOpening` | Killed |
 | `stageio/StageCurve.swift` | Reject the opening pair | `testINV60CurveLawAndOpening` | Killed |
+| `flow/MarkerLayout.swift` | Ignore the last narrow gutter | `testINV87EveryGutterAndClippedRider` | Killed |
+| `flow/MarkerLayout.swift` | Collapse the top margin | `testINV87EveryGutterAndClippedRider` | Killed |
+| `flow/MarkerLayout.swift` | Mark happy riders too | `testINV87NarrowRegressionSweep` | Killed |
+| `stageio/DailySeat.swift` | Lose par twelve | `testDailyValidity` | Killed |
+| `stageio/DailySeat.swift` | Hide daily by default | `testArchiveNeverExpires` | Killed |
+| `stageio/DailySeat.swift` | Preview unfinished dates | `testArchiveNeverExpires` | Killed |
+| `stageio/StickerAlbum.swift` | Give a pair a chain sticker | `testINV96PermanentAlbum` | Killed |
+| `stageio/StickerAlbum.swift` | Issue daily gold | `testINV96PermanentAlbum` | Killed |
+| `stageio/StickerAlbum.swift` | Duplicate album awards | `testINV96PermanentAlbum` | Killed |
+| `core/LanternBar.swift` | Lose exact gold | `testINV84HumanTiming` | Killed |
+| `core/LanternBar.swift` | Lose exact silver | `testINV84HumanTiming` | Killed |
+| `core/LanternBar.swift` | Unsolved board earns silver | `testINV84HumanTiming` | Killed |
+| `flow/Journey.swift` | Postcard sends players home | `testINV89EveryScreenHasBack` | Killed |
+| `flow/Journey.swift` | Opening Back bypasses menu | `testINV89EveryScreenHasBack` | Killed |
+| `flow/RideRules.swift` | Record last happy time | `testFirstHappyIsStableThroughSaveAndUndo` | Killed |
+| `flow/RideRules.swift` | Record time late | `testFirstHappyIsStableThroughSaveAndUndo` | Killed |
+| `flow/ExperienceFlags.swift` | Keep playing authorizes restart | `testConfirmationIsOneShotAndDefaultsToKeep` | Killed |
+| `flow/ExperienceFlags.swift` | Restart twice | `testConfirmationIsOneShotAndDefaultsToKeep` | Killed |
+| `flow/ExperienceFlags.swift` | Ignore the DailySeat switch | `testAllFeaturesOptOutSeparately` | Killed |
+| `flow/ExperienceFlags.swift` | Ignore the Album switch | `testAllFeaturesOptOutSeparately` | Killed |
+| `flow/ExperienceFlags.swift` | Ignore the Chains switch | `testAllFeaturesOptOutSeparately` | Killed |
+| `flow/ExperienceFlags.swift` | Ignore the Story switch | `testAllFeaturesOptOutSeparately` | Killed |
+| `flow/ExperienceFlags.swift` | Ignore the Juice switch | `testAllFeaturesOptOutSeparately` | Killed |
+| `flow/ExperienceFlags.swift` | Ignore the Surprises switch | `testAllFeaturesOptOutSeparately` | Killed |
+| `flow/ExperienceFlags.swift` | Ignore the Lessons switch | `testAllFeaturesOptOutSeparately` | Killed |
+| `flow/ExperienceFlags.swift` | Ignore the Completion switch | `testAllFeaturesOptOutSeparately` | Killed |
+| `flow/StoryBook.swift` | Shorten surprise lead | `testINV94OnlyCampaignSurprisesWithLeadAndAffordableSolution` | Killed |
+| `flow/StoryBook.swift` | Start surprise on first bus | `testINV94OnlyCampaignSurprisesWithLeadAndAffordableSolution` | Killed |
+| `flow/StoryBook.swift` | Ignore first exchange | `testINV98SkippingCannotLoseAnAward` | Killed |
+| `flow/StoryBook.swift` | Repeat stamps | `testINV98SkippingCannotLoseAnAward` | Killed |
+| `Commit.swift` | Choose the furthest empty seat | `testINV83ReturnChoosesClosestEmptySlot` | Killed |
+| `Commit.swift` | Return without boarding | `testINV83ReturnChoosesClosestEmptySlot` | Killed |
+| `FloorPlan.swift` | Shift slots right | `testINV81DistinctSeatInventory` | Killed |
+| `flow/LandingFeel.swift` | Cancel the wrong drop | `testINV82EveryReleaseHasOneResult` | Killed |
+| `flow/LandingFeel.swift` | Lose outside cue | `testINV82EveryReleaseHasOneResult` | Killed |
+| `flow/LandingFeel.swift` | Delay demo by a tick | `testINV90FirstAppearanceAndIdleBoundary` | Killed |
+| `flow/LandingFeel.swift` | Skip pending glyphs | `testINV90FirstAppearanceAndIdleBoundary` | Killed |
+| `flow/LandingFeel.swift` | Repeat first lesson | `testINV90FirstAppearanceAndIdleBoundary` | Killed |
+| `flow/LandingFeel.swift` | Deliver late stamp | `testINV92And93OnlyCommitsCanCascade` | Killed |
+| `flow/LandingFeel.swift` | Disable every chain | `testINV92And93OnlyCommitsCanCascade` | Killed |
+| `flow/LandingFeel.swift` | Ignore chain preference | `testINV92And93OnlyCommitsCanCascade` | Killed |
+| `flow/LandingFeel.swift` | Fire a spark without a chain | `testINV92And93OnlyCommitsCanCascade` | Killed |

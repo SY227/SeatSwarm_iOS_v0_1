@@ -1,0 +1,6 @@
+F	B	9287b9bd577d4797957c5fd73e444d84d63c60ee	5e085c26d5c9d57c21ee326c7ca12608e70635d0	a3eebd60011aa468e3d4f3896775b1647210ece9	PASS S-F=B S-K=B commits=2 worse=1 chains=1 size=3 dispatchCPUus=783.67,168.33
+G	B	9287b9bd577d4797957c5fd73e444d84d63c60ee	f092d18c1bfe9939e04370c8fe49ab4495ac2722	f0ce8b301cc66bd848db76acc0fb517af4d41275	S-G B first happy 20s, cap 60s, lanterns 3
+H	B	9287b9bd577d4797957c5fd73e444d84d63c60ee	636315927ee7489c8ba8862654d19f63373c50be	f7bf6bd1e2dd81a74bc15a50a98b1c7769f48085	S-H six 30/30 dates · 6 families · 7 pars · breeze=5 partners=5 quiet=5 space=5 views=5 windows=5
+I	B	9287b9bd577d4797957c5fd73e444d84d63c60ee	03c72f68bfddbc01dc6ad4f9bdd222a4032915d7	b2fa28a92bb77cb381a6bab5165c4e5650a69802	PASS S-I=B 0 direct markers, 8 after expansion, extra tap
+J	B	9287b9bd577d4797957c5fd73e444d84d63c60ee	ce477f8982781f1abbdc6476f2650ac97c47ded3	502d669ac659b272596631b473d58e3c9f510d56	story vignette seals=2 map=0 speakers=3 setupMS=22.8321249999226
+K	B	9287b9bd577d4797957c5fd73e444d84d63c60ee	ead069269beabfbf7a5e9b4c32b7247d1989d8ec	f3212e6e89eee03fe5bb74b1e60c4127a8d556e7	PASS S-F=B S-K=B commits=2 worse=1 chains=1 size=3 dispatchCPUus=1395.46,430.71

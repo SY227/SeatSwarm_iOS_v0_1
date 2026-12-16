@@ -1,0 +1,6 @@
+F	C	9287b9bd577d4797957c5fd73e444d84d63c60ee	275bcf6e1ed347bb4f02d0ac1db3b82404f6de38	0518bdbc50b26f707c1a07d505a31aba36088ac8	PASS S-F=C S-K=B commits=2 worse=1 chains=1 size=3 dispatchCPUus=118.54,367.54
+G	C	9287b9bd577d4797957c5fd73e444d84d63c60ee	b1af3f48ad5c42a73dfb04c2e1e19892ce1b96e4	525f5e305e798106bf6b510649a29332e3b6e00d	S-G C first happy 20s, cap 60s, lanterns 2
+H	C	9287b9bd577d4797957c5fd73e444d84d63c60ee	e56eb81f8c967ea7b1cc234b3567bf981658e207	1ccdaffa17fde8314579fb0f6d18a31cc75e3200	S-H composer 30/30 dates · 6 families · 7 pars · breeze=5 partners=5 quiet=5 space=5 views=5 windows=5
+I	C	9287b9bd577d4797957c5fd73e444d84d63c60ee	29b55b6d18cf3e2aeaaf5c15fc3931d5f70aaf38	21661a81b95b28a0e3460e284e0e4e197ac91274	PASS S-I=C 8 markers, camera moved from 1.7999999141693157 to 1.0 without input
+J	C	9287b9bd577d4797957c5fd73e444d84d63c60ee	b35068e6522784786e24fd73f5c58bfa28dd851f	e76875a2673223e977bc7667f6d4c0f03b72d6d7	story diorama seals=2 map=2 speakers=0 setupMS=11.75591666674336
+K	C	9287b9bd577d4797957c5fd73e444d84d63c60ee	73255ffd1da173a54363ca806de0d47fe6647755	cd45d83623a9b9c84673e73eab4f32dda976cbb5	PASS S-F=B S-K=C commits=2 worse=1 chains=1 size=3 dispatchCPUus=1741.96,298.25

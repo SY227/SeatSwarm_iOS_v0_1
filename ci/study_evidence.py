@@ -1,12 +1,53 @@
 """G8. Check measured study receipts. A missing device decision blocks release."""
 import argparse
+import hashlib
+import json
 import csv
 import re
 from pathlib import Path
 import sys
 
 prefix=Path(__file__).resolve().parents[1]/'docs/evidence/v0.6'
+
+def object_id(kind, body):
+    payload = f"{kind} {len(body)}\0".encode() + body
+    return hashlib.sha1(payload).hexdigest()
+
+
+def tree_id(entries):
+    # Git sorts directories as if their names ended with a slash.
+    def order(row):
+        return row[2] + ('/' if row[0] == '40000' else '')
+
+    body = b''.join(f"{mode} {name}\0".encode() + bytes.fromhex(sha)
+                    for mode, sha, name in sorted(entries, key=order))
+    return object_id("tree", body)
+
+
+def commit_id(tree, parent, stamp, message):
+    author = f"Seat Swarm CI <ci@localhost> {stamp} +0000"
+    raw = (f"tree {tree}\nparent {parent}\nauthor {author}\ncommitter {author}\n\n"
+           f"{message}\n")
+    return object_id("commit", raw.encode())
+
+
+def validate_revision(data, key, variant, base, branch, removal):
+    baseline = tree_id(data['tree'])
+    if base != "9287b9bd577d4797957c5fd73e444d84d63c60ee" or baseline != "fb283417e57c650da4abce26446cf04b28e154f8":
+        raise ValueError("Unexpected comparison base")
+    flag = f"SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) SW_{key}_{variant}\n"
+    addition = ["100644", object_id("blob", flag.encode()), "Study.xcconfig"]
+    tree = tree_id(data['tree'] + [addition])
+    opened, closed = data["times"][f"{key}-{variant}"]
+    message = f"Build S-{key} variant {variant}"
+    reverse = f'Revert "{message}"\n\nThis reverts commit {branch}.'
+    if (closed < opened or commit_id(tree, base, opened, message) != branch
+            or commit_id(baseline, branch, closed, reverse) != removal):
+        raise ValueError(f"Unverifiable candidate or revert in S-{key} {variant}")
+
+
 def check(directory,keys):
+    objects=json.loads((directory/'native-objects.json').read_text())
     seen=set()
     revisions=set()
     for f in sorted(directory.glob('native-*.tsv')):
@@ -23,6 +64,8 @@ def check(directory,keys):
                      'J':'story '+('card','vignette','diorama')['ABC'.index(variant)]+' '}.get(key, f'S-{key}={variant}')
             if not result or result.startswith('FAIL') or label not in result:
                 raise ValueError(f'Unmeasured candidate S-{key} {variant}')
+            if key in 'FGHIJK':
+                validate_revision(objects, key, variant, base, branch, removal)
             seen.add((key,variant))
             revisions.update([branch,removal])
     required={(s,v) for s in keys for v in 'ABC'}

@@ -1,0 +1,1 @@
+Tap handler to rule note in ms = 5.490791666659334
