@@ -83,11 +83,20 @@ seat_setup() {
     mkdir -p "$BUILD_DIR"
     LOGS="$(mktemp -d "$BUILD_DIR/$1-$(date +%Y%m%d-%H%M%S)-XXXXXX")"
     echo "Logs in $LOGS"
-    if ! seat_limit 10 xcrun python3 -V >/dev/null 2>&1; then
-        echo "Xcode could not run Python 3 for simulator discovery. Complete Xcode setup or install Python 3." >&2
+    if ! seat_limit 10 python3 -V >/dev/null 2>&1; then
+        echo "Python 3 is required for simulator discovery. Complete Xcode setup or install Python 3." >&2
         return 1
     fi
-    SIM_ID="$(seat_limit 45 xcrun python3 "$ROOT/ci/simulator.py")" || return 1
+    # Do not nest simctl under xcrun's Python. On a cold Mac runner the
+    # simulator service may need time to start before it can list devices.
+    local sdk inventory
+    sdk="$(seat_limit 15 xcrun --sdk iphonesimulator --show-sdk-version 2>/dev/null || true)"
+    inventory="$LOGS/available.json"
+    if ! seat_limit 75 xcrun simctl list devices available --json > "$inventory"; then
+        echo "Retrying simulator inventory after startup." >&2
+        seat_limit 90 xcrun simctl list devices available --json > "$inventory" || return 1
+    fi
+    SIM_ID="$(seat_limit 45 python3 "$ROOT/ci/simulator.py" "$inventory" "$sdk")" || return 1
     if ! seat_limit 150 xcrun simctl bootstatus "$SIM_ID" -b &&
        ! { [[ "${GITHUB_ACTIONS:-}" == true ]] && seat_limit 60 xcrun simctl bootstatus "$SIM_ID" -b; }; then
         echo "The selected iPhone could not boot. Check its runtime in Xcode Settings or set SIMULATOR_DEVICE to a different iPhone." >&2

@@ -18,7 +18,7 @@ seat_qa_exit() {
     return "$result"
 }
 trap seat_qa_exit EXIT
-seat_limit 20 xcrun python3 "$ROOT/tools/make_project.py" --check
+seat_limit 20 python3 "$ROOT/tools/make_project.py" --check
 for config in Debug Release; do
     seat_install "$config"
     app="$DERIVED/Build/Products/$config-iphonesimulator/SeatSwarm.app"

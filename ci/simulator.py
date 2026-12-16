@@ -15,10 +15,19 @@ def model_rank(name):
     return (int(match.group(1)) if match else 0, name.endswith(" Pro"), " Pro" in name, name)
 
 
-def choose(inventory, wanted):
+def choose(inventory, wanted, sdk=""):
     options = []
     runtimes = []
-    for runtime in inventory["runtimes"]:
+    supported = tuple(map(int, re.findall(r"\d+", sdk)[:2]))
+    # 'list devices available' groups by runtime without an extra runtimes array.
+    rows = inventory.get("runtimes")
+    if rows is None:
+        rows = []
+        for rid in inventory["devices"]:
+            if ".SimRuntime.iOS-" in rid:
+                version = rid.split(".SimRuntime.iOS-")[-1].replace("-", ".")
+                rows.append(dict(identifier=rid, version=version, name="iOS " + version))
+    for runtime in rows:
         rid = runtime["identifier"]
         if ".SimRuntime.iOS-" not in rid or not runtime.get("isAvailable", True):
             continue
@@ -33,14 +42,21 @@ def choose(inventory, wanted):
                 continue
             if wanted and wanted.lower() not in (name.lower(), udid.lower()):
                 continue
-            options.append((device.get("state") == "Booted", version, model_rank(name), udid,
+            options.append((not supported or version[:2] <= supported,
+                            device.get("state") == "Booted", version, model_rank(name), udid,
                             name, runtime["name"]))
     if options:
-        _, _, _, udid, name, os_name = max(options)
+        _, _, _, _, udid, name, os_name = max(options)
         print(f"Using {name} ({os_name})", file=sys.stderr)
         return udid
     if wanted:
         sys.exit(f"No available iPhone on iOS 16+ matches {wanted!r}. Check xcrun simctl list devices available.")
+    if "runtimes" not in inventory:
+        # Only a fresh install without any iPhone needs the full runtime catalog.
+        full = json.loads(run("list", "--json"))
+        if "runtimes" not in full:
+            sys.exit("No simulator runtimes were listed. Open Xcode Settings to install iOS.")
+        return choose(full, wanted, sdk)
     if not runtimes:
         sys.exit("Install an iOS 16 or newer Simulator runtime in Xcode Settings, then retry.")
     # New Xcode installations may have an iOS runtime but no created phones.
@@ -56,6 +72,12 @@ def choose(inventory, wanted):
 
 if __name__ == "__main__":
     try:
-        print(choose(json.loads(run("list", "--json")), os.getenv("SIMULATOR_DEVICE", "").strip()))
+        if len(sys.argv) == 3:
+            with open(sys.argv[1], encoding="utf-8") as source:
+                inventory = json.load(source)
+            sdk = sys.argv[2]
+        else:
+            inventory, sdk = json.loads(run("list", "--json")), ""
+        print(choose(inventory, os.getenv("SIMULATOR_DEVICE", "").strip(), sdk))
     except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as exc:
         sys.exit(f"Simulator inventory could not be loaded ({exc}). Open Xcode once to finish setup.")

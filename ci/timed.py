@@ -19,6 +19,13 @@ except subprocess.TimeoutExpired:
             os.killpg(child.pid, sig)
         except ProcessLookupError:
             break
+        except PermissionError:
+            # macOS may place protected helpers in the same process group.
+            # Signal only our child when a whole-group signal is disallowed.
+            try:
+                child.send_signal(sig)
+            except (ProcessLookupError, PermissionError):
+                break
         if sig == signal.SIGTERM:
             time.sleep(1)
     sys.exit(124)
