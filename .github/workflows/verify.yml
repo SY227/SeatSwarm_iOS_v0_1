@@ -52,8 +52,8 @@ jobs:
       - name: Build both configurations from a clean source archive
         run: |
           make zip
-          ditto -x -k dist/SeatSwarm_iOS_v0.2.zip "$RUNNER_TEMP"
-          cd "$RUNNER_TEMP/SeatSwarm_iOS_v0.2"
+          ditto -x -k dist/SeatSwarm_iOS_v0.3.zip "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/SeatSwarm_iOS_v0.3"
           shasum -a 256 -c SHA256SUMS > "$RUNNER_TEMP/archive-check.txt"
           tail -1 "$RUNNER_TEMP/archive-check.txt"
           make ios-qa
@@ -61,13 +61,13 @@ jobs:
         if: always()
         with:
           name: simulator-review
-          path: ${{ runner.temp }}/SeatSwarm_iOS_v0.2/.ios-build/qa-*/
+          path: ${{ runner.temp }}/SeatSwarm_iOS_v0.3/.ios-build/qa-*/
           include-hidden-files: true
           if-no-files-found: warn
 
   nightly:
     name: Nightly · ${{ matrix.gate }}
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.ref == 'refs/heads/v0.3' && contains(github.event.head_commit.message, '[gates]'))
     needs: portable
     runs-on: ubuntu-24.04
     container: swift:6.0.3-jammy@sha256:ae8eacc602559b7060d5aabdfcdf69f79a9fcaac778162ec1be291b71c018331

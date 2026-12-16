@@ -38,5 +38,16 @@ with tempfile.TemporaryDirectory(prefix='seat-format-') as tmp:
     elif changed:
         for path in changed:
             print(f'{path}: formatting differs')
+        # Emit a portable repair patch for contributors on a different Swift version.
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            import base64
+            import difflib
+            import gzip
+            for path in changed:
+                delta = ''.join(difflib.unified_diff(
+                    path.read_text().splitlines(True), (target / path).read_text().splitlines(True),
+                    fromfile=f"a/{path}", tofile=f"b/{path}"))
+                if delta:
+                    print("FormatPatch " + base64.b64encode(gzip.compress(delta.encode())).decode())
         sys.exit('Run make format using the Swift version in .swift-version.')
     print(f'G0 checked {len(files)} Swift files. Updated {len(changed)}.')
