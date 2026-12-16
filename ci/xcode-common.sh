@@ -3,6 +3,18 @@ BUNDLE_ID=ai.foxforgestudio.SeatSwarmPrototype
 BUILD_DIR="$ROOT/.ios-build"
 DERIVED="$BUILD_DIR/DerivedData"
 
+# QA logs go to fd 3 so that probes and captured IDs remain machine-readable.
+seat_limit() {
+    local deadline="$1"
+    shift
+    if [[ "${SEAT_QA_LIMITS:-}" == 1 ]]; then
+        printf '[%s] %s (%ss)\n' "$(date -u +%T)" "$*" "$deadline" >&3
+        python3 "$ROOT/ci/timed.py" "$deadline" "$@"
+    else
+        "$@"
+    fi
+}
+
 # Probe the tools used by the build. Their locations inside Xcode may vary.
 # A failed probe only changes this launcher's process environment.
 seat_probe_xcode() {
@@ -15,13 +27,13 @@ seat_probe_xcode() {
     else
         unset DEVELOPER_DIR
     fi
-    if ! version="$(xcrun xcodebuild -version 2>&1)" || [[ "$version" != *"Xcode "* ]]; then
+    if ! version="$(seat_limit 15 xcrun xcodebuild -version 2>&1)" || [[ "$version" != *"Xcode "* ]]; then
         if [[ -z "$build_error" || "$candidate" == *.app/Contents/Developer ]]; then
             build_error="${candidate:-System selection} — $version"
         fi
         return 1
     fi
-    if ! simtool="$(xcrun --find simctl 2>&1)" || [[ -z "$simtool" ]]; then
+    if ! simtool="$(seat_limit 15 xcrun --find simctl 2>&1)" || [[ -z "$simtool" ]]; then
         sim_error="${candidate:-System selection} — $simtool"
         return 1
     fi
@@ -39,7 +51,7 @@ seat_select_xcode() {
     if [[ -n "$requested" ]] && seat_probe_xcode "$requested"; then return 0; fi
     # A stale DEVELOPER_DIR can also affect xcode-select itself.
     unset DEVELOPER_DIR
-    selected="$(xcode-select -p 2>/dev/null || true)"
+    selected="$(seat_limit 8 xcode-select -p 2>/dev/null || true)"
     if seat_probe_xcode ""; then return 0; fi
     if [[ -n "$selected" && "$selected" != "$requested" ]] && seat_probe_xcode "$selected"; then return 0; fi
     for candidate in /Applications/Xcode.app /Applications/Xcode*.app "$HOME"/Applications/Xcode*.app; do
@@ -47,12 +59,12 @@ seat_select_xcode() {
     done
     # Discover renamed bundles and installations outside /Applications.
     unset DEVELOPER_DIR
-    candidate="$(osascript -e 'POSIX path of (path to application id "com.apple.dt.Xcode")' 2>/dev/null || true)"
+    candidate="$(seat_limit 8 osascript -e 'POSIX path of (path to application id "com.apple.dt.Xcode")' 2>/dev/null || true)"
     if [[ "$candidate" == /*.app || "$candidate" == /*.app/ ]] && seat_probe_xcode "$candidate"; then return 0; fi
     unset DEVELOPER_DIR
     while IFS= read -r candidate; do
         if [[ "$candidate" == /*.app ]] && seat_probe_xcode "$candidate"; then return 0; fi
-    done < <(mdfind "kMDItemCFBundleIdentifier == 'com.apple.dt.Xcode'" 2>/dev/null || true)
+    done < <(seat_limit 10 mdfind "kMDItemCFBundleIdentifier == 'com.apple.dt.Xcode'" 2>/dev/null || true)
     if [[ -n "$sim_error" ]]; then
         printf 'Xcode responded, but simctl is unavailable. Open Xcode to complete component installation.\n%s\n' "$sim_error" >&2
     else
@@ -71,19 +83,22 @@ seat_setup() {
     mkdir -p "$BUILD_DIR"
     LOGS="$(mktemp -d "$BUILD_DIR/$1-$(date +%Y%m%d-%H%M%S)-XXXXXX")"
     echo "Logs in $LOGS"
-    if ! xcrun python3 -V >/dev/null 2>&1; then
+    if ! seat_limit 10 xcrun python3 -V >/dev/null 2>&1; then
         echo "Xcode could not run Python 3 for simulator discovery. Complete Xcode setup or install Python 3." >&2
         return 1
     fi
-    SIM_ID="$(xcrun python3 "$ROOT/ci/simulator.py")" || return 1
-    if ! xcrun simctl bootstatus "$SIM_ID" -b; then
+    SIM_ID="$(seat_limit 45 xcrun python3 "$ROOT/ci/simulator.py")" || return 1
+    if ! seat_limit 150 xcrun simctl bootstatus "$SIM_ID" -b &&
+       ! { [[ "${GITHUB_ACTIONS:-}" == true ]] && seat_limit 60 xcrun simctl bootstatus "$SIM_ID" -b; }; then
         echo "The selected iPhone could not boot. Check its runtime in Xcode Settings or set SIMULATOR_DEVICE to a different iPhone." >&2
         return 1
     fi
+    # simctl and screenshots work without a foreground Simulator window.
+    if [[ "${GITHUB_ACTIONS:-}" == true ]]; then return 0; fi
     local developer
-    developer="${DEVELOPER_DIR:-$(xcode-select -p 2>/dev/null || true)}"
-    if ! open -a "$developer/Applications/Simulator.app" --args -CurrentDeviceUDID "$SIM_ID" 2>/dev/null &&
-       ! open -a Simulator --args -CurrentDeviceUDID "$SIM_ID" 2>/dev/null; then
+    developer="${DEVELOPER_DIR:-$(seat_limit 8 xcode-select -p 2>/dev/null || true)}"
+    if ! seat_limit 10 open -a "$developer/Applications/Simulator.app" --args -CurrentDeviceUDID "$SIM_ID" 2>/dev/null &&
+       ! seat_limit 10 open -a Simulator --args -CurrentDeviceUDID "$SIM_ID" 2>/dev/null; then
         echo "The iPhone is booted. Open Simulator from Xcode > Open Developer Tool to show its window. Continuing the build." >&2
     fi
 }
@@ -92,18 +107,18 @@ seat_install() {
     local config="$1" app
     app="$DERIVED/Build/Products/$config-iphonesimulator/SeatSwarm.app"
     echo "Building SeatSwarm ($config)…"
-    xcrun xcodebuild -quiet -project "$ROOT/SeatSwarm.xcodeproj" -scheme SeatSwarm \
-        -configuration "$config" -sdk iphonesimulator -destination "platform=iOS Simulator,id=$SIM_ID" \
+    seat_limit 300 xcrun xcodebuild -quiet -project "$ROOT/SeatSwarm.xcodeproj" -scheme SeatSwarm \
+        -configuration "$config" -destination-timeout 40 -sdk iphonesimulator -destination "platform=iOS Simulator,id=$SIM_ID" \
         -derivedDataPath "$DERIVED" build 2>&1 | tee "$LOGS/$config-build.log"
     if [[ ! -x "$app/SeatSwarm" ]]; then
         echo "Missing app executable at $app/SeatSwarm" >&2
         return 1
     fi
     # Preserve the app container and previous local playtest files.
-    xcrun simctl terminate "$SIM_ID" "$BUNDLE_ID" >/dev/null 2>&1 || true
-    xcrun simctl install "$SIM_ID" "$app"
+    seat_limit 12 xcrun simctl terminate "$SIM_ID" "$BUNDLE_ID" >/dev/null 2>&1 || true
+    seat_limit 45 xcrun simctl install "$SIM_ID" "$app"
 }
 
 seat_launch() {
-    xcrun simctl launch --terminate-running-process "$SIM_ID" "$BUNDLE_ID" "$@"
+    seat_limit 45 xcrun simctl launch --terminate-running-process "$SIM_ID" "$BUNDLE_ID" "$@"
 }

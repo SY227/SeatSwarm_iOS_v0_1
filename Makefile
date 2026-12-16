@@ -25,6 +25,7 @@ format-check:
 build:
 	python3 tools/bake.py --check
 	python3 tools/make_project.py --check
+	python3 ci/baseline.py
 	python3 ci/check-package.py
 	swift build -c release --target SeatCore -Xswiftc -warnings-as-errors
 	swift build -c release

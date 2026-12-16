@@ -1,0 +1,28 @@
+python3 tools/mutate.py
+Baseline passed all 13 targeted XCTest methods.
+Evaluate · Keep direct sunlight under the stop canopy · Killed
+Evaluate · Ignore one-sided scents · Killed
+Evaluate · Shorten the chatter radius · Killed
+Evaluate · Check the wrong sightline · Killed
+Evaluate · Require the same duck on both sides · Killed
+Evaluate · Give wishes the weight of needs · Killed
+Commit · Block neutral venue changes · Killed
+Commit · Block neutral displaced riders · Killed
+Commit · Retain consumed undo history · Killed
+Commit · Lose a pending return on undo · Killed
+Buffer · Close cancellation one tick early · Killed
+Buffer · Close confirmation one tick early · Killed
+Buffer · Expire buffered drops one tick early · Killed
+Buffer · Shorten seat grace · Killed
+Buffer · Allow a player to interrupt a commit · Killed
+Step · Skip the canopy interrupt · Killed
+Step · Reduce advance warning to one second · Killed
+Step · Process transit one tick late · Killed
+Step · Ignore a swap at the change tick · Killed
+Replay · Accept a future version · Killed
+Replay · Accept other venues · Killed
+Replay · Accept out-of-order inputs · Killed
+Replay · Replay inputs one tick late · Killed
+23 of 23 changes detected (100.0%). 0 survived. 0 errors.
+
+exit 0

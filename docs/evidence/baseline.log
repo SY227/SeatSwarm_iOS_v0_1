@@ -1,0 +1,418 @@
+make format-check
+make[1]: Entering directory '<checkout>'
+python3 ci/format.py
+G0 checked 48 Swift files. Updated 0.
+make[1]: Leaving directory '<checkout>'
+make build
+make[1]: Entering directory '<checkout>'
+python3 tools/bake.py --check
+python3 tools/make_project.py --check
+SeatSwarm.xcodeproj is in sync.
+python3 ci/check-package.py
+App target, metadata, 18 PNGs and 15 PCM files passed.
+swift build -c release --target SeatCore -Xswiftc -warnings-as-errors
+Building for production...
+[0/2] Write sources
+[1/2] Write swift-version-714C6D43E5A1E799.txt
+[3/3] Compiling SeatCore Buffer.swift
+Build of target: 'SeatCore' complete! (4.46s)
+swift build -c release
+[0/1] Planning build
+Building for production...
+[0/6] Write sources
+[2/7] Write swift-version-714C6D43E5A1E799.txt
+[4/8] Compiling SeatCore Buffer.swift
+[5/10] Compiling SeatReplay main.swift
+[5/10] Write Objects.LinkFileList
+[6/10] Linking SeatReplay
+[8/10] Compiling SeatSwarm Players.swift
+[8/10] Write Objects.LinkFileList
+[9/10] Linking SeatSwarm
+Build complete! (11.30s)
+find app core -name '*.swift' -print0 | xargs -0 swiftc -frontend -parse
+make[1]: Leaving directory '<checkout>'
+make lint evals
+make[1]: Entering directory '<checkout>'
+bash lint/check-boundaries.sh
+G2 passed 20 boundary controls.
+G2 inspected 21 files.
+python3 ci/evals.py
+E1 passed 7 contributor guide reference checks.
+make[1]: Leaving directory '<checkout>'
+make test
+make[1]: Entering directory '<checkout>'
+swift test -c release
+[0/1] Planning build
+Building for production...
+[0/8] Write sources
+[1/10] Write swift-version-714C6D43E5A1E799.txt
+[3/11] Compiling SeatCore Buffer.swift
+[4/14] Compiling SeatReplay main.swift
+[4/15] Write Objects.LinkFileList
+[5/15] Linking SeatReplay
+[7/15] Compiling SeatSwarm Players.swift
+[7/16] Write Objects.LinkFileList
+[8/16] Linking SeatSwarm
+[10/16] Compiling SeatCoreTests Fixtures.swift
+[10/16] <checkout>/.build/x86_64-unknown-linux-gnu/release/PreferenceSeatSwarmPackageDiscoveredTests.derived/all-discovered-tests.swift
+[11/16] Write sources
+[13/17] Compiling PreferenceSeatSwarmPackageDiscoveredTests SeatCoreTests.swift
+[13/17] <checkout>/.build/x86_64-unknown-linux-gnu/release/PreferenceSeatSwarmPackageTests.derived/runner.swift
+[14/17] Write sources
+[16/18] Compiling PreferenceSeatSwarmPackageTests runner.swift
+[16/18] Write Objects.LinkFileList
+[17/18] Linking PreferenceSeatSwarmPackageTests.xctest
+Build complete! (19.17s)
+Test Suite 'All tests' started at 2026-12-15 16:46:04.020
+Test Suite 'release.xctest' started at 2026-12-15 16:46:04.024
+Test Suite 'BufferTests' started at 2026-12-15 16:46:04.024
+Test Case 'BufferTests.testBusyDropExpiresAndNeverResurrects' started at 2026-12-15 16:46:04.024
+Test Case 'BufferTests.testBusyDropExpiresAndNeverResurrects' passed (0.001 seconds)
+Test Case 'BufferTests.testBusyRetryWindowIncludesTheLastTick' started at 2026-12-15 16:46:04.025
+Test Case 'BufferTests.testBusyRetryWindowIncludesTheLastTick' passed (0.0 seconds)
+Test Case 'BufferTests.testFreshlyOccupiedAndFreedSeatGrace' started at 2026-12-15 16:46:04.025
+Test Case 'BufferTests.testFreshlyOccupiedAndFreedSeatGrace' passed (0.0 seconds)
+Test Case 'BufferTests.testRetryAfterBusySeatFrees' started at 2026-12-15 16:46:04.025
+Test Case 'BufferTests.testRetryAfterBusySeatFrees' passed (0.0 seconds)
+Test Suite 'BufferTests' passed at 2026-12-15 16:46:04.026
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'CancellationTests' started at 2026-12-15 16:46:04.026
+Test Case 'CancellationTests.testCancelLeavesNoDelayedCommit' started at 2026-12-15 16:46:04.026
+Test Case 'CancellationTests.testCancelLeavesNoDelayedCommit' passed (0.001 seconds)
+Test Suite 'CancellationTests' passed at 2026-12-15 16:46:04.027
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ConflictTests' started at 2026-12-15 16:46:04.027
+Test Case 'ConflictTests.testAppendQueuesRetouchWithoutStealingReservation' started at 2026-12-15 16:46:04.027
+Test Case 'ConflictTests.testAppendQueuesRetouchWithoutStealingReservation' passed (0.001 seconds)
+Test Case 'ConflictTests.testIndependentDropsMayShareATick' started at 2026-12-15 16:46:04.027
+Test Case 'ConflictTests.testIndependentDropsMayShareATick' passed (0.0 seconds)
+Test Case 'ConflictTests.testLatestDropOwnsSource' started at 2026-12-15 16:46:04.028
+Test Case 'ConflictTests.testLatestDropOwnsSource' passed (0.0 seconds)
+Test Suite 'ConflictTests' passed at 2026-12-15 16:46:04.028
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'CoyoteTests' started at 2026-12-15 16:46:04.028
+Test Case 'CoyoteTests.testEdges' started at 2026-12-15 16:46:04.028
+Test Case 'CoyoteTests.testEdges' passed (0.0 seconds)
+Test Case 'CoyoteTests.testRejectInvalidWindows' started at 2026-12-15 16:46:04.029
+Test Case 'CoyoteTests.testRejectInvalidWindows' passed (0.0 seconds)
+Test Suite 'CoyoteTests' passed at 2026-12-15 16:46:04.029
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'EvaluationTests' started at 2026-12-15 16:46:04.029
+Test Case 'EvaluationTests.testPureEvaluationAndProjection' started at 2026-12-15 16:46:04.029
+Test Case 'EvaluationTests.testPureEvaluationAndProjection' passed (0.013 seconds)
+Test Suite 'EvaluationTests' passed at 2026-12-15 16:46:04.042
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.013 (0.013) seconds
+Test Suite 'GameplayBoundaryTests' started at 2026-12-15 16:46:04.042
+Test Case 'GameplayBoundaryTests.testNoTextOrMetersInGameplay' started at 2026-12-15 16:46:04.042
+Test Case 'GameplayBoundaryTests.testNoTextOrMetersInGameplay' passed (0.007 seconds)
+Test Suite 'GameplayBoundaryTests' passed at 2026-12-15 16:46:04.049
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+Test Suite 'GeneratedTests' started at 2026-12-15 16:46:04.049
+Test Case 'GeneratedTests.testSeededStreams' started at 2026-12-15 16:46:04.049
+Audited 18600 generated transitions per guard setting
+Test Case 'GeneratedTests.testSeededStreams' passed (0.211 seconds)
+Test Suite 'GeneratedTests' passed at 2026-12-15 16:46:04.260
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.211 (0.211) seconds
+Test Suite 'GuardTests' started at 2026-12-15 16:46:04.260
+Test Case 'GuardTests.testPreviewAndCommitAgreeWithBothPartsOfTheGuard' started at 2026-12-15 16:46:04.260
+Test Case 'GuardTests.testPreviewAndCommitAgreeWithBothPartsOfTheGuard' passed (0.001 seconds)
+Test Suite 'GuardTests' passed at 2026-12-15 16:46:04.261
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'InvalidInputTests' started at 2026-12-15 16:46:04.261
+Test Case 'InvalidInputTests.testRejectedWithoutReservation' started at 2026-12-15 16:46:04.261
+Test Case 'InvalidInputTests.testRejectedWithoutReservation' passed (0.0 seconds)
+Test Suite 'InvalidInputTests' passed at 2026-12-15 16:46:04.262
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'LocalityTests' started at 2026-12-15 16:46:04.262
+Test Case 'LocalityTests.testOutsideRadiusDoesNotAffectSatisfaction' started at 2026-12-15 16:46:04.262
+Test Case 'LocalityTests.testOutsideRadiusDoesNotAffectSatisfaction' passed (0.001 seconds)
+Test Suite 'LocalityTests' passed at 2026-12-15 16:46:04.263
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'PriorityTests' started at 2026-12-15 16:46:04.263
+Test Case 'PriorityTests.testPlayerCannotPreemptACommit' started at 2026-12-15 16:46:04.263
+Test Case 'PriorityTests.testPlayerCannotPreemptACommit' passed (0.0 seconds)
+Test Case 'PriorityTests.testUndoAtFirstCommittingTickIsDeferred' started at 2026-12-15 16:46:04.263
+Test Case 'PriorityTests.testUndoAtFirstCommittingTickIsDeferred' passed (0.0 seconds)
+Test Suite 'PriorityTests' passed at 2026-12-15 16:46:04.263
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'RapidDragTests' started at 2026-12-15 16:46:04.263
+Test Case 'RapidDragTests.testIndependentRapidDragsCannotStealEachOthersPassenger' started at 2026-12-15 16:46:04.263
+Test Case 'RapidDragTests.testIndependentRapidDragsCannotStealEachOthersPassenger' passed (0.0 seconds)
+Test Suite 'RapidDragTests' passed at 2026-12-15 16:46:04.264
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'RecoveryTests' started at 2026-12-15 16:46:04.264
+Test Case 'RecoveryTests.testScriptedRecovery' started at 2026-12-15 16:46:04.264
+Test Case 'RecoveryTests.testScriptedRecovery' passed (0.003 seconds)
+Test Suite 'RecoveryTests' passed at 2026-12-15 16:46:04.267
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'ReplayFileTests' started at 2026-12-15 16:46:04.267
+Test Case 'ReplayFileTests.testInvalidKeyBytesAreRejectedBeforeJSONDecoder' started at 2026-12-15 16:46:04.267
+Test Case 'ReplayFileTests.testInvalidKeyBytesAreRejectedBeforeJSONDecoder' passed (0.0 seconds)
+Test Case 'ReplayFileTests.testTruncationAndMalformedRecords' started at 2026-12-15 16:46:04.267
+Test Case 'ReplayFileTests.testTruncationAndMalformedRecords' passed (0.008 seconds)
+Test Suite 'ReplayFileTests' passed at 2026-12-15 16:46:04.275
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.008 (0.008) seconds
+Test Suite 'ReplayTests' started at 2026-12-15 16:46:04.275
+Test Case 'ReplayTests.testReplayMatchesLiveEveryTick' started at 2026-12-15 16:46:04.275
+Test Case 'ReplayTests.testReplayMatchesLiveEveryTick' passed (0.21 seconds)
+Test Suite 'ReplayTests' passed at 2026-12-15 16:46:04.485
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.21 (0.21) seconds
+Test Suite 'ScriptEdgeTests' started at 2026-12-15 16:46:04.485
+Test Case 'ScriptEdgeTests.testAReservedSeatSurvivesArrivalPreviewAndUndo' started at 2026-12-15 16:46:04.485
+Test Case 'ScriptEdgeTests.testAReservedSeatSurvivesArrivalPreviewAndUndo' passed (0.0 seconds)
+Test Case 'ScriptEdgeTests.testDepartureWinsAgainstCommitOnSameTick' started at 2026-12-15 16:46:04.486
+Test Case 'ScriptEdgeTests.testDepartureWinsAgainstCommitOnSameTick' passed (0.0 seconds)
+Test Case 'ScriptEdgeTests.testRetouchesCannotStarveTheRoute' started at 2026-12-15 16:46:04.486
+Test Case 'ScriptEdgeTests.testRetouchesCannotStarveTheRoute' passed (0.0 seconds)
+Test Case 'ScriptEdgeTests.testStopRelaxesWindowAndInterruptsCatBeforeCommit' started at 2026-12-15 16:46:04.486
+Test Case 'ScriptEdgeTests.testStopRelaxesWindowAndInterruptsCatBeforeCommit' passed (0.0 seconds)
+Test Suite 'ScriptEdgeTests' passed at 2026-12-15 16:46:04.487
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'TelegraphTests' started at 2026-12-15 16:46:04.487
+Test Case 'TelegraphTests.testChangesDoNotLeaveAffectedPassengerInFlight' started at 2026-12-15 16:46:04.487
+Test Case 'TelegraphTests.testChangesDoNotLeaveAffectedPassengerInFlight' passed (0.0 seconds)
+Test Case 'TelegraphTests.testEveryScriptedChangeAnnouncedAndRateLimited' started at 2026-12-15 16:46:04.487
+Test Case 'TelegraphTests.testEveryScriptedChangeAnnouncedAndRateLimited' passed (0.007 seconds)
+Test Suite 'TelegraphTests' passed at 2026-12-15 16:46:04.494
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+Test Suite 'TransactionTests' started at 2026-12-15 16:46:04.494
+Test Case 'TransactionTests.testTransactionsAtUpcomingChanges' started at 2026-12-15 16:46:04.494
+Checked 512 generated transaction scenarios per guard setting
+Test Case 'TransactionTests.testTransactionsAtUpcomingChanges' passed (0.079 seconds)
+Test Suite 'TransactionTests' passed at 2026-12-15 16:46:04.573
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.079 (0.079) seconds
+Test Suite 'UndoTests' started at 2026-12-15 16:46:04.573
+Test Case 'UndoTests.testUndoRestoresEveryLegalOpeningMove' started at 2026-12-15 16:46:04.573
+Test Case 'UndoTests.testUndoRestoresEveryLegalOpeningMove' passed (0.001 seconds)
+Test Suite 'UndoTests' passed at 2026-12-15 16:46:04.574
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'release.xctest' passed at 2026-12-15 16:46:04.574
+	 Executed 31 tests, with 0 failures (0 unexpected) in 0.549 (0.549) seconds
+Test Suite 'All tests' passed at 2026-12-15 16:46:04.574
+	 Executed 31 tests, with 0 failures (0 unexpected) in 0.549 (0.549) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.0.3 (18c42c19cac3faf)
+✔ Test run with 0 tests passed after 0.001 seconds.
+make[1]: Leaving directory '<checkout>'
+make golden
+make[1]: Entering directory '<checkout>'
+swift run -c release SeatReplay --check
+[0/1] Planning build
+Building for production...
+[0/2] Write swift-version-714C6D43E5A1E799.txt
+[2/3] Compiling SeatCore Buffer.swift
+[3/5] Compiling SeatReplay main.swift
+[3/5] Write Objects.LinkFileList
+[4/5] Linking SeatReplay
+Build of product 'SeatReplay' complete! (6.72s)
+ride • seed 227 • 18600 ticks • 14 inputs • hash 20ec41eedc13b23c
+free • seed 419 • 18600 ticks • 14 inputs • hash fc092e6be97fe3e3
+empty • seed 0 • 0 ticks • 0 inputs • hash 0
+swift run -c release SeatReplay --check
+Building for production...
+[0/2] Write swift-version-714C6D43E5A1E799.txt
+Build of product 'SeatReplay' complete! (0.26s)
+ride • seed 227 • 18600 ticks • 14 inputs • hash 20ec41eedc13b23c
+free • seed 419 • 18600 ticks • 14 inputs • hash fc092e6be97fe3e3
+empty • seed 0 • 0 ticks • 0 inputs • hash 0
+make[1]: Leaving directory '<checkout>'
+make smoke
+make[1]: Entering directory '<checkout>'
+make swarm SESSIONS=100 TICKS=7200 GUARD=on REPORT=swarm/reports/smoke.md
+make[2]: Entering directory '<checkout>'
+swift run -c release SeatSwarm --seed "227" --sessions "100" --ticks "7200" --guard "on" --report "swarm/reports/smoke.md"
+[0/1] Planning build
+Building for production...
+[0/2] Write swift-version-714C6D43E5A1E799.txt
+[2/4] Compiling SeatSwarm Players.swift
+[2/4] Write Objects.LinkFileList
+[3/4] Linking SeatSwarm
+Build of product 'SeatSwarm' complete! (7.44s)
+# Bus simulation
+
+Each configuration uses 100 sessions of 7200 ticks (120.00 s) at 60 Hz. Every persona uses seeds 227 through 246.
+
+Happiness and swaps per minute are session medians. Recovery is the median wait among successes from the start or after a disruption. Timely returns count scripted disruptions resolved before the next one and within 30 s. A truncated final window with no return is excluded.
+
+Friction combines cancellations, retargets and guard rejections per queued move. Outside drops divide by all drops. Undo divides by commits. A dash means no opportunities. Timing samples the calling thread inside the simulation step every 64 ticks, with phase set by seed. It excludes bot planning, checks and rendering.
+
+The monitor checks structural violations, overdue requests and whether an unhappy room offers any action at the first settled tick after each disruption. Run with `--probe` to search each of those positions for an improvement within three moves.
+
+## V1-guard
+
+Confirm 12, cancel 15, animation 24, buffer 9 ticks. Replace on retouch.
+
+| Persona | Happy | Recovery | Timely returns | Swaps/min | Friction | Outside | Undo | Longest commit | CPU p50 / p99 (µs) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| random | 24.40% | 0.00 s | 34.48% | 6.00 | 0.00% | 0.00% | 0.00% | 24 ticks | 0.27 / 1.04 |
+| greedy | 82.09% | 1.57 s | 78.95% | 1.75 | 0.00% | 0.00% | 0.00% | 24 ticks | 0.28 / 1.00 |
+| min-swap | 91.91% | 0.00 s | 100.00% | 2.00 | 0.00% | 0.00% | 0.00% | 24 ticks | 0.27 / 0.85 |
+| idle | 0.00% | — | 0.00% | 0.00 | — | — | — | — | 0.27 / 0.82 |
+| griefer | 24.62% | 4.28 s | 50.59% | 16.00 | 82.25% | 23.04% | 40.70% | 24 ticks | 0.30 / 2.10 |
+
+### S2 observations
+
+- Pass · 0 sessions with invariant or latency failures, 0 stall or no-move findings, unmeasured unresolved searches
+- Pass · Idle happiness 0.00% (ceiling 30%)
+- Pass · Greedy advantage over random 57.69 percentage points (floor 20)
+- Pass · Minimum-swap timely returns 100/100 (floor 95%)
+- Pass · Griefer happiness 24.62% versus the lower informed median of 82.09%
+- Pass · Greedy sessions with a repeated pair 0.00% (ceiling 1%)
+- Pass · Worst persona p99 2.10 µs (ceiling 1,000 µs)
+
+2 sessions across all personas repeated a pair three times within 10 s. 53 shortened windows were excluded.
+
+Each run saves reduced traces in `replays/seeds/` by persona, seed, configuration and finding.
+
+make[2]: Leaving directory '<checkout>'
+make[1]: Leaving directory '<checkout>'
+DEEP=1 swift test -c release
+[0/1] Planning build
+Building for production...
+[0/5] Write swift-version-714C6D43E5A1E799.txt
+[2/6] Compiling SeatCore Buffer.swift
+[3/11] Compiling SeatReplay main.swift
+[3/11] Write Objects.LinkFileList
+[4/11] Linking SeatReplay
+[6/11] Compiling SeatCoreTests Fixtures.swift
+[6/11] <checkout>/.build/x86_64-unknown-linux-gnu/release/PreferenceSeatSwarmPackageDiscoveredTests.derived/all-discovered-tests.swift
+[7/12] Write sources
+[9/13] Compiling SeatSwarm Players.swift
+[9/13] Write Objects.LinkFileList
+[11/13] Compiling PreferenceSeatSwarmPackageDiscoveredTests SeatCoreTests.swift
+[11/14] Write Objects.LinkFileList
+[12/14] Linking SeatSwarm
+[13/14] Linking PreferenceSeatSwarmPackageTests.xctest
+Build complete! (13.46s)
+Test Suite 'All tests' started at 2026-12-15 16:46:38.207
+Test Suite 'release.xctest' started at 2026-12-15 16:46:38.209
+Test Suite 'BufferTests' started at 2026-12-15 16:46:38.209
+Test Case 'BufferTests.testBusyDropExpiresAndNeverResurrects' started at 2026-12-15 16:46:38.209
+Test Case 'BufferTests.testBusyDropExpiresAndNeverResurrects' passed (0.002 seconds)
+Test Case 'BufferTests.testBusyRetryWindowIncludesTheLastTick' started at 2026-12-15 16:46:38.211
+Test Case 'BufferTests.testBusyRetryWindowIncludesTheLastTick' passed (0.0 seconds)
+Test Case 'BufferTests.testFreshlyOccupiedAndFreedSeatGrace' started at 2026-12-15 16:46:38.211
+Test Case 'BufferTests.testFreshlyOccupiedAndFreedSeatGrace' passed (0.102 seconds)
+Test Case 'BufferTests.testRetryAfterBusySeatFrees' started at 2026-12-15 16:46:38.313
+Test Case 'BufferTests.testRetryAfterBusySeatFrees' passed (0.0 seconds)
+Test Suite 'BufferTests' passed at 2026-12-15 16:46:38.313
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.104 (0.104) seconds
+Test Suite 'CancellationTests' started at 2026-12-15 16:46:38.313
+Test Case 'CancellationTests.testCancelLeavesNoDelayedCommit' started at 2026-12-15 16:46:38.313
+Test Case 'CancellationTests.testCancelLeavesNoDelayedCommit' passed (0.0 seconds)
+Test Suite 'CancellationTests' passed at 2026-12-15 16:46:38.314
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'ConflictTests' started at 2026-12-15 16:46:38.314
+Test Case 'ConflictTests.testAppendQueuesRetouchWithoutStealingReservation' started at 2026-12-15 16:46:38.314
+Test Case 'ConflictTests.testAppendQueuesRetouchWithoutStealingReservation' passed (0.0 seconds)
+Test Case 'ConflictTests.testIndependentDropsMayShareATick' started at 2026-12-15 16:46:38.314
+Test Case 'ConflictTests.testIndependentDropsMayShareATick' passed (0.1 seconds)
+Test Case 'ConflictTests.testLatestDropOwnsSource' started at 2026-12-15 16:46:38.414
+Test Case 'ConflictTests.testLatestDropOwnsSource' passed (0.001 seconds)
+Test Suite 'ConflictTests' passed at 2026-12-15 16:46:38.415
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.101 (0.101) seconds
+Test Suite 'CoyoteTests' started at 2026-12-15 16:46:38.415
+Test Case 'CoyoteTests.testEdges' started at 2026-12-15 16:46:38.415
+Test Case 'CoyoteTests.testEdges' passed (0.001 seconds)
+Test Case 'CoyoteTests.testRejectInvalidWindows' started at 2026-12-15 16:46:38.416
+Test Case 'CoyoteTests.testRejectInvalidWindows' passed (0.001 seconds)
+Test Suite 'CoyoteTests' passed at 2026-12-15 16:46:38.417
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'EvaluationTests' started at 2026-12-15 16:46:38.417
+Test Case 'EvaluationTests.testPureEvaluationAndProjection' started at 2026-12-15 16:46:38.417
+Test Case 'EvaluationTests.testPureEvaluationAndProjection' passed (0.009 seconds)
+Test Suite 'EvaluationTests' passed at 2026-12-15 16:46:38.425
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.009 (0.009) seconds
+Test Suite 'GameplayBoundaryTests' started at 2026-12-15 16:46:38.425
+Test Case 'GameplayBoundaryTests.testNoTextOrMetersInGameplay' started at 2026-12-15 16:46:38.425
+Test Case 'GameplayBoundaryTests.testNoTextOrMetersInGameplay' passed (0.004 seconds)
+Test Suite 'GameplayBoundaryTests' passed at 2026-12-15 16:46:38.430
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'GeneratedTests' started at 2026-12-15 16:46:38.430
+Test Case 'GeneratedTests.testSeededStreams' started at 2026-12-15 16:46:38.430
+Audited 111600 generated transitions per guard setting
+Test Case 'GeneratedTests.testSeededStreams' passed (1.277 seconds)
+Test Suite 'GeneratedTests' passed at 2026-12-15 16:46:39.707
+	 Executed 1 test, with 0 failures (0 unexpected) in 1.277 (1.277) seconds
+Test Suite 'GuardTests' started at 2026-12-15 16:46:39.707
+Test Case 'GuardTests.testPreviewAndCommitAgreeWithBothPartsOfTheGuard' started at 2026-12-15 16:46:39.707
+Test Case 'GuardTests.testPreviewAndCommitAgreeWithBothPartsOfTheGuard' passed (0.001 seconds)
+Test Suite 'GuardTests' passed at 2026-12-15 16:46:39.708
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'InvalidInputTests' started at 2026-12-15 16:46:39.708
+Test Case 'InvalidInputTests.testRejectedWithoutReservation' started at 2026-12-15 16:46:39.708
+Test Case 'InvalidInputTests.testRejectedWithoutReservation' passed (0.0 seconds)
+Test Suite 'InvalidInputTests' passed at 2026-12-15 16:46:39.708
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'LocalityTests' started at 2026-12-15 16:46:39.708
+Test Case 'LocalityTests.testOutsideRadiusDoesNotAffectSatisfaction' started at 2026-12-15 16:46:39.708
+Test Case 'LocalityTests.testOutsideRadiusDoesNotAffectSatisfaction' passed (0.001 seconds)
+Test Suite 'LocalityTests' passed at 2026-12-15 16:46:39.710
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'PriorityTests' started at 2026-12-15 16:46:39.710
+Test Case 'PriorityTests.testPlayerCannotPreemptACommit' started at 2026-12-15 16:46:39.710
+Test Case 'PriorityTests.testPlayerCannotPreemptACommit' passed (0.0 seconds)
+Test Case 'PriorityTests.testUndoAtFirstCommittingTickIsDeferred' started at 2026-12-15 16:46:39.710
+Test Case 'PriorityTests.testUndoAtFirstCommittingTickIsDeferred' passed (0.0 seconds)
+Test Suite 'PriorityTests' passed at 2026-12-15 16:46:39.710
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'RapidDragTests' started at 2026-12-15 16:46:39.710
+Test Case 'RapidDragTests.testIndependentRapidDragsCannotStealEachOthersPassenger' started at 2026-12-15 16:46:39.710
+Test Case 'RapidDragTests.testIndependentRapidDragsCannotStealEachOthersPassenger' passed (0.0 seconds)
+Test Suite 'RapidDragTests' passed at 2026-12-15 16:46:39.710
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'RecoveryTests' started at 2026-12-15 16:46:39.710
+Test Case 'RecoveryTests.testScriptedRecovery' started at 2026-12-15 16:46:39.710
+Test Case 'RecoveryTests.testScriptedRecovery' passed (0.004 seconds)
+Test Suite 'RecoveryTests' passed at 2026-12-15 16:46:39.714
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'ReplayFileTests' started at 2026-12-15 16:46:39.714
+Test Case 'ReplayFileTests.testInvalidKeyBytesAreRejectedBeforeJSONDecoder' started at 2026-12-15 16:46:39.714
+Test Case 'ReplayFileTests.testInvalidKeyBytesAreRejectedBeforeJSONDecoder' passed (0.0 seconds)
+Test Case 'ReplayFileTests.testTruncationAndMalformedRecords' started at 2026-12-15 16:46:39.715
+Test Case 'ReplayFileTests.testTruncationAndMalformedRecords' passed (0.039 seconds)
+Test Suite 'ReplayFileTests' passed at 2026-12-15 16:46:39.754
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.039 (0.039) seconds
+Test Suite 'ReplayTests' started at 2026-12-15 16:46:39.754
+Test Case 'ReplayTests.testReplayMatchesLiveEveryTick' started at 2026-12-15 16:46:39.754
+Test Case 'ReplayTests.testReplayMatchesLiveEveryTick' passed (0.241 seconds)
+Test Suite 'ReplayTests' passed at 2026-12-15 16:46:39.995
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.241 (0.241) seconds
+Test Suite 'ScriptEdgeTests' started at 2026-12-15 16:46:39.995
+Test Case 'ScriptEdgeTests.testAReservedSeatSurvivesArrivalPreviewAndUndo' started at 2026-12-15 16:46:39.995
+Test Case 'ScriptEdgeTests.testAReservedSeatSurvivesArrivalPreviewAndUndo' passed (0.0 seconds)
+Test Case 'ScriptEdgeTests.testDepartureWinsAgainstCommitOnSameTick' started at 2026-12-15 16:46:39.995
+Test Case 'ScriptEdgeTests.testDepartureWinsAgainstCommitOnSameTick' passed (0.0 seconds)
+Test Case 'ScriptEdgeTests.testRetouchesCannotStarveTheRoute' started at 2026-12-15 16:46:39.996
+Test Case 'ScriptEdgeTests.testRetouchesCannotStarveTheRoute' passed (0.0 seconds)
+Test Case 'ScriptEdgeTests.testStopRelaxesWindowAndInterruptsCatBeforeCommit' started at 2026-12-15 16:46:39.996
+Test Case 'ScriptEdgeTests.testStopRelaxesWindowAndInterruptsCatBeforeCommit' passed (0.0 seconds)
+Test Suite 'ScriptEdgeTests' passed at 2026-12-15 16:46:39.996
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'TelegraphTests' started at 2026-12-15 16:46:39.996
+Test Case 'TelegraphTests.testChangesDoNotLeaveAffectedPassengerInFlight' started at 2026-12-15 16:46:39.996
+Test Case 'TelegraphTests.testChangesDoNotLeaveAffectedPassengerInFlight' passed (0.0 seconds)
+Test Case 'TelegraphTests.testEveryScriptedChangeAnnouncedAndRateLimited' started at 2026-12-15 16:46:39.996
+Test Case 'TelegraphTests.testEveryScriptedChangeAnnouncedAndRateLimited' passed (0.008 seconds)
+Test Suite 'TelegraphTests' passed at 2026-12-15 16:46:40.004
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.008 (0.008) seconds
+Test Suite 'TransactionTests' started at 2026-12-15 16:46:40.004
+Test Case 'TransactionTests.testTransactionsAtUpcomingChanges' started at 2026-12-15 16:46:40.004
+Checked 100000 generated transaction scenarios per guard setting
+Test Case 'TransactionTests.testTransactionsAtUpcomingChanges' passed (8.056 seconds)
+Test Suite 'TransactionTests' passed at 2026-12-15 16:46:48.061
+	 Executed 1 test, with 0 failures (0 unexpected) in 8.056 (8.056) seconds
+Test Suite 'UndoTests' started at 2026-12-15 16:46:48.061
+Test Case 'UndoTests.testUndoRestoresEveryLegalOpeningMove' started at 2026-12-15 16:46:48.061
+Test Case 'UndoTests.testUndoRestoresEveryLegalOpeningMove' passed (0.001 seconds)
+Test Suite 'UndoTests' passed at 2026-12-15 16:46:48.061
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'release.xctest' passed at 2026-12-15 16:46:48.061
+	 Executed 31 tests, with 0 failures (0 unexpected) in 9.85 (9.85) seconds
+Test Suite 'All tests' passed at 2026-12-15 16:46:48.061
+	 Executed 31 tests, with 0 failures (0 unexpected) in 9.85 (9.85) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.0.3 (18c42c19cac3faf)
+✔ Test run with 0 tests passed after 0.001 seconds.
+
+exit 0
