@@ -86,8 +86,8 @@ final class RideCard: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         if banner {
-            let w = min(438, bounds.width)
-            let h = min(46, bounds.height)
+            let w = min(330, bounds.width)
+            let h = min(40, bounds.height)
             panel.frame = CGRect(x: bounds.midX - w / 2, y: bounds.midY - h / 2, width: w, height: h)
             stack.frame = panel.bounds.insetBy(dx: 12, dy: 3)
             return
@@ -131,11 +131,10 @@ final class RideCard: UIView {
         button.addAction(UIAction { _ in work() }, for: .touchUpInside)
         stack.addArrangedSubview(button)
     }
-    func goal(_ title: String, _ beat: String) {
-        line(title, size: 18)
-        line(beat, size: 14, detail: true)
+    func goal(_ title: String) {
+        line(title, size: 20)
         panel.isAccessibilityElement = true
-        panel.accessibilityLabel = "\(title). \(beat) Swap seats to make everyone comfortable."
+        panel.accessibilityLabel = title
     }
     func festivalGoal() {
         line("Gold lanterns light the festival: \(Journey.lanternGoal) needed", size: 15, detail: true)

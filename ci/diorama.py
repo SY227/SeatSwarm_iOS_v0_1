@@ -17,12 +17,16 @@ def sources():
     cabin = (GAME / "Cabin.swift").read_text()
     world = (GAME / "VenueLayers.swift").read_text()
     art = (GAME / "Cutaway.swift").read_text()
-    for fragment in ("0.50", "0.66", "0.61", "1.55", "0.85", "1.8", "0.65", "0.58",
+    for fragment in ("tablet ? 0.66", "0.66", "0.61", "1.55", "0.85", "1.8", "0.65", "0.58",
                      "SKCameraNode()", "safeAreaInsets", "seatSize * manual < 56", "duration: 1.1",
                      "room.maskNode = aperture", "room.addChild(root)", "let pad: CGFloat = 8",
-                     "let topHeight: CGFloat = 54", "let edge: CGFloat = 5", "(safe.width - 667) * 0.30",
+                     "let topHeight: CGFloat = 54", "let edge: CGFloat = 5", "let rail: CGFloat = 54",
                      "playFrame.width / scale", "playFrame.height / scale"):
         assert fragment in camera, fragment
+    assert 'duration: reduced ? 0 : 0.25' in camera
+    assert 'SignCache()' in (GAME / "RiderSigns.swift").read_text()
+    assert 'Viewport(' in (GAME / "RiderSigns.swift").read_text()
+    assert 'GutterRect' in (ROOT / 'flow/MarkerLayout.swift').read_text()
     for fragment in ("Art.planSize.height - CGFloat(seat.y)", ".adding(0, -112)", ".adding(0, -74)",
                      "pitch / 306", "max(56 / unit, pitch)", "dx <= width && dy <= height", "height: CGFloat = 236",
                      "height *= 0.963", "signs.draw(", "exterior: backdrop"):
@@ -52,18 +56,21 @@ DEVICES = {
     "12": (844, 390, 47, 47, 0, 21, 0.61),
     "15": (852, 393, 59, 59, 0, 21, 0.61),
     "Max": (956, 440, 62, 62, 0, 21, 0.61),
-    "iPad": (1024, 768, 0, 0, 24, 20, 0.50),
-    "iPad 11": (1194, 834, 0, 0, 24, 20, 0.50),
+    "iPad": (1024, 768, 0, 0, 24, 20, 0.66),
+    "iPad 11": (1194, 834, 0, 0, 24, 20, 0.66),
 }
 
 
 def window(device):
     w, h, left, right, top, bottom, share = DEVICES[device]
     safe = w - left - right
-    side = min(150, max(100, math.floor((safe - 667) * .30 + 100)))
-    x = left + side + 13
+    width = math.ceil(min(safe - 226, safe * share))
+    side = min(150, math.floor((safe - width) / 2) - 13)
+    x = left + (safe - width) / 2
     y = top + 62
-    width = safe - 2 * (side + 13)
+    assert side >= 100 and h - y - bottom - 59 > 160
+    low, high = (.6, .72) if device.startswith('iPad') else ((.64, 1) if device == 'SE' else (.55, .65))
+    assert low <= width/safe <= high, (device, width/safe)
     height = h - y - bottom - 5
     unit = min(width / W, safe * share / W, height / H)
     assert abs(unit * W / safe - share) < 1E-6, (device, unit * W / safe)
@@ -159,6 +166,8 @@ def measure():
     print(f"SE painted-pad hit model {correct:,}/{total:,}, worst stage {worst:.2%}.")
     print(f"INV-50 {boxes} seat and rider boxes, clear paths. Smallest target {smallest:.2f} pt.")
     print(f"INV-57 {len(DEVICES)} profiles, {transforms} camera transforms. Minimum gutter 8 pt.")
+    print("INV-67 aperture widths", {name: round(100 * window(name)[0] /
+          (values[0] - values[2] - values[3]), 2) for name, values in DEVICES.items()})
     print("Native frame dumps and the live transform probe are separate simulator checks.")
 
 

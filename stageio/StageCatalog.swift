@@ -61,6 +61,7 @@ public enum StageCatalog {
         else { throw StageError.malformed }
         let urls = files.compactMap { $0 as? URL }.filter { $0.pathExtension == "json" }
         var result = [Int: StageDefinition]()
+        var origins = [Int: URL]()
         for url in urls.sorted(by: { $0.path < $1.path }) {
             do {
                 let stage = try decode(Data(contentsOf: url))
@@ -70,11 +71,21 @@ public enum StageCatalog {
                 else { throw StageError.identity }
                 guard result[stage.id] == nil else { throw StageError.duplicate }
                 result[stage.id] = stage
+                origins[stage.id] = url
             } catch {
                 report(url, error)
             }
         }
         guard !result.isEmpty else { throw StageError.identity }
-        return result.values.sorted { $0.id < $1.id }
+        var campaign = [StageDefinition]()
+        for stage in result.values.sorted(by: { $0.id < $1.id }) {
+            do {
+                try StageCurve.validate(stage, after: campaign.last)
+                campaign.append(stage)
+            } catch {
+                report(origins[stage.id] ?? root, error)
+            }
+        }
+        return campaign
     }
 }

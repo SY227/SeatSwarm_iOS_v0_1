@@ -292,6 +292,23 @@ enum RuleArt {
         guard !yes.isEmpty, yes.count == no.count else { return false }
         let delta = zip(yes, no).reduce(0) { $0 + Int($1.1) - Int($1.0) }
         let changed = zip(yes, no).filter { ($0.0 > 220) != ($0.1 > 220) }
-        return delta >= 18 * yes.count && changed.count > 200
+        // Downsample each master to half resolution with a two-by-two
+        // box filter. Compare the marks again on the blurred images.
+        func half(_ pixels: [UInt8]) -> [Int] {
+            var result = [Int]()
+            for y in stride(from: 0, to: 64, by: 2) {
+                for x in stride(from: 0, to: 64, by: 2) {
+                    let i = y * 64 + x
+                    let top = Int(pixels[i]) + Int(pixels[i + 1])
+                    let bottom = Int(pixels[i + 64]) + Int(pixels[i + 65])
+                    result.append((top + bottom) / 4)
+                }
+            }
+            return result
+        }
+        let a = half(yes), b = half(no)
+        let blurred = zip(a, b).reduce(0) { $0 + $1.1 - $1.0 }
+        let marks = zip(a, b).filter { ($0.0 > 220) != ($0.1 > 220) }
+        return delta >= 18 * yes.count && changed.count > 200 && blurred >= 18 * a.count && marks.count > 45
     }
 }

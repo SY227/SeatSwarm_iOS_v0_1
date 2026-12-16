@@ -301,12 +301,12 @@
     1,
     6,
     5,
-    null,
+    4,
     2,
     3,
     7,
     0,
-    4,
+    null,
     null,
     null,
     null
@@ -342,10 +342,10 @@
   ],
   "rules": [
     [
-      "window!"
+      "company!"
     ],
     [
-      "quiet!"
+      "company!"
     ],
     [
       "company!"
@@ -354,7 +354,7 @@
       "company!"
     ],
     [
-      "alone!"
+      "company!"
     ],
     [
       "parent!"
@@ -384,9 +384,7 @@
     "Passenger"
   ],
   "today": [
-    [
-      "freshAir"
-    ],
+    [],
     [],
     [],
     [],

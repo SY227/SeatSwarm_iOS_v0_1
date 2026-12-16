@@ -2,8 +2,8 @@
   "id": 5,
   "venue": "bus",
   "title": "The Old Mill",
-  "storyBeat": "Dog hops out to sniff the mill.",
-  "duration": 8100,
+  "storyBeat": "Owl needs a quiet spot by the mill.",
+  "duration": 5400,
   "target": 80,
   "graph": {
     "layout": {
@@ -298,39 +298,29 @@
     ]
   },
   "initial": [
-    5,
-    3,
-    4,
-    1,
-    7,
-    6,
-    0,
-    null,
-    null,
-    null,
     2,
-    null
+    null,
+    3,
+    0,
+    5,
+    7,
+    null,
+    1,
+    null,
+    6,
+    null,
+    4
   ],
   "events": [
     {
-      "at": 1785,
+      "at": 1500,
       "change": 3,
       "cue": "horn"
     },
     {
-      "at": 3570,
+      "at": 3000,
       "change": 2,
       "cue": "horn"
-    },
-    {
-      "at": 5355,
-      "change": 4,
-      "cue": "landmark"
-    },
-    {
-      "at": 7140,
-      "change": 5,
-      "cue": "landmark"
     }
   ],
   "timeline": [
@@ -342,37 +332,28 @@
       "cue": "landmark"
     },
     {
-      "at": 1785,
+      "at": 1500,
       "scenery": "water",
       "side": "left",
       "light": 78,
       "cue": "glare"
     },
     {
-      "at": 3570,
+      "at": 3000,
       "scenery": "street",
       "side": "right",
       "light": 82,
       "cue": "landmark"
     },
     {
-      "at": 5355,
+      "at": 4500,
       "scenery": "landmark",
-      "side": "both",
+      "side": "left",
       "light": 86,
       "cue": "glare"
-    },
-    {
-      "at": 7140,
-      "scenery": "nature",
-      "side": "right",
-      "light": 90,
-      "cue": "landmark"
     }
   ],
-  "twists": [
-    "stops"
-  ],
+  "twists": [],
   "reserved": [],
   "cast": [
     0,
@@ -398,7 +379,7 @@
       "avoid(bunny)!"
     ],
     [
-      "alone!"
+      "company!"
     ],
     [
       "parent!"
@@ -412,9 +393,9 @@
   ],
   "lesson": "combine",
   "lanterns": {
-    "gold": 80,
-    "silver": 75,
-    "moves": 9
+    "gold": 81,
+    "silver": 76,
+    "moves": 6
   },
   "roles": [
     "Sightseer",

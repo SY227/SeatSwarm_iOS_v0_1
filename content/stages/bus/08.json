@@ -313,22 +313,22 @@
   ],
   "events": [
     {
-      "at": 2010,
+      "at": 2025,
       "change": 2,
       "cue": "horn"
     },
     {
-      "at": 4020,
+      "at": 4050,
       "change": 3,
       "cue": "horn"
     },
     {
-      "at": 6030,
+      "at": 6075,
       "change": 6,
       "cue": "flowers"
     },
     {
-      "at": 8040,
+      "at": 8100,
       "change": 7,
       "cue": "flowers"
     }
@@ -342,28 +342,28 @@
       "cue": "landmark"
     },
     {
-      "at": 2010,
+      "at": 2025,
       "scenery": "nature",
       "side": "right",
       "light": 90,
       "cue": "glare"
     },
     {
-      "at": 4020,
+      "at": 4050,
       "scenery": "tunnel",
       "side": "right",
       "light": 35,
       "cue": "tunnel"
     },
     {
-      "at": 6030,
+      "at": 6075,
       "scenery": "street",
       "side": "both",
       "light": 78,
       "cue": "glare"
     },
     {
-      "at": 8040,
+      "at": 8100,
       "scenery": "landmark",
       "side": "left",
       "light": 82,

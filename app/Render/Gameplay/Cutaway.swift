@@ -135,6 +135,12 @@ struct Cutaway {
         flooring(in: floor)
         for aisle in stage.layout?.aisle ?? [] { runner(aisle.paintingBounds) }
         c.restoreGState()
+        c.saveGState()
+        if venue == .ferry {
+            // The rails and gangway follow the curved hull, even where the
+            // rectangular door polygon continues all the way to the edge.
+            UIBezierPath(roundedRect: border, cornerRadius: radius).addClip()
+        }
         for wall in stage.layout?.walls ?? [] {
             let b = wall.paintingBounds
             let side = b.width < b.height
@@ -164,7 +170,14 @@ struct Cutaway {
         case .ferry: deck()
         }
         for table in stage.layout?.tables ?? [] { diningTable(table.paintingBounds) }
-        for door in stage.layout?.doors ?? [] { entrance(door.paintingBounds) }
+        for door in stage.layout?.doors ?? [] {
+            if venue == .ferry {
+                gangway(door.paintingBounds)
+            } else {
+                entrance(door.paintingBounds)
+            }
+        }
+        c.restoreGState()
     }
 
     private func flooring(in b: CGRect) {
@@ -253,6 +266,27 @@ struct Cutaway {
                 0.61)
         }
         c.restoreGState()
+    }
+
+    private func gangway(_ door: CGRect) {
+        let landing = door.insetBy(dx: 12, dy: 0)
+        let top = door.minY + 102
+        let span = (door.maxY - top) / 9
+        for j in 0..<9 {
+            let y = top + CGFloat(j) * span
+            let teak = j.isMultiple(of: 2) ? 0xCB8F5F : 0xE5AB72
+            rect(landing.minX, y, landing.width, span - 2, 4, teak)
+            rect(landing.minX, y, landing.width, 3, 1, cream, 0.57)
+        }
+        for x in [landing.minX, landing.maxX] {
+            rect(x - 5, top, 10, door.maxY - top, 5, ink)
+            rect(x - 3, top, 6, door.maxY - top, 3, cream)
+            for y in [top, top + span * 4, top + span * 8] {
+                disc(x, y, 15, ink)
+                disc(x, y - 3, 12, brass)
+                disc(x - 3, y - 6, 6, cream)
+            }
+        }
     }
 
     private func entrance(_ b: CGRect) {

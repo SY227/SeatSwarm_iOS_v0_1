@@ -176,6 +176,7 @@ else
 fi
 if [[ "${SEAT_FRAMES_ONLY:-}" != 1 ]]; then
     for config in Debug Release; do
+        seat_limit 60 python3 "$ROOT/ci/islands.py" "$LOGS/$config-palette"
         seat_limit 120 python3 "$ROOT/ci/calm.py" "$LOGS/$config-layout.json" "$LOGS/$config-palette" | tee "$LOGS/$config-calm.txt"
     done
 fi

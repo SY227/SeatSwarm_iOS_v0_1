@@ -1,5 +1,7 @@
 """Check installed Drive assets. Add --loudness for an FFmpeg EBU R128 pass."""
 import argparse
+import ast
+import array
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
@@ -32,6 +34,43 @@ def samples(name):
         index += length
     assert index==len(payload) and len(set(result))==16, name
     return result
+
+
+def verify_phrases():
+    source = ast.parse((ROOT/'tools/audio/drive.py').read_text())
+    values = {node.targets[0].id: ast.literal_eval(node.value) for node in source.body
+              if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
+              and node.targets[0].id in ('MOTIF_BAR', 'TUNE')}
+    assert 'MOTIF_BAR' in values, 'Missing four-bar venue phrases'
+    bars = values['MOTIF_BAR']
+    tune = values['TUNE']
+    assert set(bars) == set(VENUES)
+    assert all(0 <= n <= len(tune)-4 and n % 4 == 0 for n in bars.values())
+    assert len({str(tune[n:n+4]) for n in bars.values()}) == len(VENUES)
+    synth = ast.parse((ROOT/'tools/audio/venues.py').read_text())
+    assert any(isinstance(f, ast.FunctionDef) and f.name=='note' for f in synth.body)
+    player = (ROOT/'app/Audio/BusAudio.swift').read_text()
+    for venue, bar in bars.items():
+        assert f'case .{venue}: return {bar}' in player, venue
+    return bars
+
+
+def verify_quotes(bars):
+    # Cross-correlate the ACTUAL decoded lead with each crossing, including
+    # its accompaniment. Two bars of each opening phrase last four seconds.
+    def excerpt(name, offset):
+        raw = subprocess.check_output(['ffmpeg','-v','error','-ss',str(offset),'-i',
+            str(DRIVE/(name+'.m4a')), '-t','3.6','-ac','1','-ar','8000','-f','s16le','-'])
+        return array.array('h', raw)
+
+    def dot(a, b):
+        return sum(x*y for x, y in zip(a, b))
+
+    for venue, bar in bars.items():
+        x, y = excerpt('color-'+venue, 2*bar), excerpt('sting-'+venue, 0)
+        corr = dot(x, y)/(dot(x,x)*dot(y,y))**.5
+        print(f'Quote {venue:8} bars {bar+1:2}–{bar+4:2}, lead correlation {corr:.3f}')
+        assert corr > .6, venue
 
 
 def verify():
@@ -104,8 +143,10 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--loudness',action='store_true')
     opts=parser.parse_args()
+    bars = verify_phrases()
     verify()
     if opts.loudness:
+        verify_quotes(bars)
         with ThreadPoolExecutor(3) as pool:
             results = list(pool.map(meter,jobs()))
         print('Loudness passed',sum(results),'of',len(results))

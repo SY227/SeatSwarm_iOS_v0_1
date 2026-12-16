@@ -13,6 +13,7 @@ final class RideRulesTests: XCTestCase {
         let phases = try XCTUnwrap(data["timeline"] as? [[String: Any]])
         var last = try XCTUnwrap(phases.last)
         last["at"] = Ride.hz * 45
+        data["duration"] = Ride.hz * 120
         data["timeline"] = [phases[0], last]
         data["events"] = []
         if control {

@@ -25,6 +25,16 @@ jobs:
           persist-credentials: false
       - run: apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=15 update -qq && apt-get install -y --no-install-recommends make python3
       - run: swift --version | grep -F "Swift version $(cat .swift-version)"
+      - name: Refresh edited stops and route witnesses
+        if: contains(github.event.head_commit.message, '[record]')
+        run: |
+          swift run -c release SeatReplay --record-stages all
+          swift run -c release SeatCampaign --record
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always() && contains(github.event.head_commit.message, '[record]')
+        with:
+          name: witnesses
+          path: replays/golden/
       - run: make verify
       - name: Collect independent compiler diagnostics on failure
         if: failure()
@@ -51,8 +61,12 @@ jobs:
           xcrun --sdk iphonesimulator swiftc -typecheck -parse-as-library -whole-module-optimization -D DEBUG -swift-version 5 \
             -target "$(uname -m)-apple-ios16.0-simulator" -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
             $(find app core stageio flow -name '*.swift' -print)
+          xcrun --sdk iphonesimulator swiftc -typecheck -parse-as-library -whole-module-optimization -D SEAT_ARCADE -swift-version 5 \
+            -target "$(uname -m)-apple-ios16.0-simulator" -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
+            $(find app core stageio flow -name '*.swift' -print)
 
   simulator:
+    if: "!contains(github.event.head_commit.message, '[compile]')"
     name: G1 and G5 · simulator builds, replay checks and captures
     runs-on: macos-latest
     timeout-minutes: 40
@@ -69,21 +83,21 @@ jobs:
       - name: Build both configurations from a clean source archive
         run: |
           make zip
-          ditto -x -k dist/SeatSwarm_iOS_v0.4.zip "$RUNNER_TEMP"
-          cd "$RUNNER_TEMP/SeatSwarm_iOS_v0.4"
+          ditto -x -k dist/SeatSwarm_iOS_v0.5.zip "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/SeatSwarm_iOS_v0.5"
           shasum -a 256 -c SHA256SUMS > "$RUNNER_TEMP/archive-check.txt"
           tail -1 "$RUNNER_TEMP/archive-check.txt"
           make run-sim
           echo "Started the game from a clean archive."
       - name: Verify Debug and Release replays and capture screens
         run: |
-          cd "$RUNNER_TEMP/SeatSwarm_iOS_v0.4"
+          cd "$RUNNER_TEMP/SeatSwarm_iOS_v0.5"
           make ios-qa
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: simulator-review
-          path: ${{ runner.temp }}/SeatSwarm_iOS_v0.4/.ios-build/qa-*/
+          path: ${{ runner.temp }}/SeatSwarm_iOS_v0.5/.ios-build/qa-*/
           include-hidden-files: true
           if-no-files-found: warn
 
@@ -111,7 +125,7 @@ jobs:
 
   nightly:
     name: Nightly · ${{ matrix.gate }}
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.ref == 'refs/heads/v0.4' && contains(github.event.head_commit.message, '[gates]'))
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.ref == 'refs/heads/v0.5' && contains(github.event.head_commit.message, '[gates]'))
     runs-on: ubuntu-24.04
     container: swift:6.0.3-jammy@sha256:ae8eacc602559b7060d5aabdfcdf69f79a9fcaac778162ec1be291b71c018331
     timeout-minutes: 75
@@ -124,6 +138,11 @@ jobs:
         with:
           persist-credentials: false
       - run: apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=15 update -qq && apt-get install -y --no-install-recommends make python3
+      - name: Refresh edited stops and route witnesses
+        if: contains(github.event.head_commit.message, '[record]')
+        run: |
+          swift run -c release SeatReplay --record-stages all
+          swift run -c release SeatCampaign --record
       - run: make "${{ matrix.gate }}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
@@ -160,7 +179,7 @@ jobs:
 
   showcase:
     name: Store capture · ${{ matrix.device }}
-    if: github.ref == 'refs/heads/v0.4' && contains(github.event.head_commit.message, '[media]')
+    if: github.ref == 'refs/heads/v0.5' && contains(github.event.head_commit.message, '[media]')
     runs-on: macos-latest
     timeout-minutes: 30
     strategy:

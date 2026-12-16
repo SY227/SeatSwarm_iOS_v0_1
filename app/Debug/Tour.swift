@@ -207,7 +207,7 @@ extension RideController {
             let text = label.attributedText?.string ?? label.text ?? ""
             if text.contains(where: { $0.isNumber }) {
                 guard region === completionTicket, label.accessibilityIdentifier == "ride.count",
-                    text.range(of: #"^[0-8]/[0-8]( → [0-8]/[0-8])?$"#, options: .regularExpression) != nil
+                    text.range(of: #"^[0-8]/[0-8]( → (~|[0-8]/[0-8]))?$"#, options: .regularExpression) != nil
                 else { return false }
             }
         }

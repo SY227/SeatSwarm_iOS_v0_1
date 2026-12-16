@@ -16,6 +16,15 @@ final class Cabin {
     private var door = Art.door
     private var pitch: CGFloat = 236
     var playFrame: CGRect { camera.playFrame }
+    var footprint: CGRect {
+        let width = unit * Art.planSize.width
+        let height = unit * Art.planSize.height
+        return CGRect(x: playFrame.midX - width / 2, y: playFrame.midY - height / 2, width: width, height: height)
+    }
+    func pan(to rider: Species, in room: State, reduced: Bool) {
+        guard let seat = room.seating.seat(of: rider), centers.indices.contains(seat.raw) else { return }
+        camera.pan(to: head(seat), root: root, reduced: reduced)
+    }
     private(set) var ready = false
     let passengers = Species.allCases.map { Puppet($0) }
     private let scenery = SKNode()
@@ -84,6 +93,7 @@ final class Cabin {
         scenery.removeAllChildren()
         backdrop.removeAllChildren()
         world = VenueLayers(in: scenery, exterior: backdrop, stage: bus.stage)
+        signs.prewarm(bus)
         pitch = CGFloat(bus.stage.layout?.pitch ?? 236)
         if let entry = bus.stage.layout?.doors.first {
             door = CGPoint(

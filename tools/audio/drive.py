@@ -23,6 +23,8 @@ CUES = ('landmark', 'tunnel', 'glare', 'band', 'construction', 'horn', 'bakery',
 MUSIC = ['base-'+v for v in VENUES] + ['color-'+v for v in VENUES] + ['joy']
 THEMES = {'opening': 30, 'lanternNight': 60, 'quietRideHome': 45}
 LEADS = ['piano', 'keys', 'horn', 'string', 'flute', 'glass']
+# Each venue opens on its own four-bar phrase of this score (zero-based).
+MOTIF_BAR = {'bus':0, 'cafe':4, 'theater':16, 'wedding':24, 'ferry':32, 'concert':12}
 # Shared D major progression. The middle eight visits the relative minor.
 HARMONY = [0,1,2,3,4,5,6,7, 0,1,2,3,4,5,6,15,
            16,17,18,19,20,21,22,23, 2,3,4,5,6,2,20,21,
@@ -133,16 +135,18 @@ def score(name):
 
 def story(name):
     if name.startswith('sting-'):
-        idx = VENUES.index(name[6:])
-        x = np.zeros((SR*4,2))
-        for j, key in enumerate([[69,73,76,74],[66,69,73,76],[62,66,69,74],[71,74,79,78],
-                                  [74,69,71,76],[69,74,78,81]][idx]):
-            at = [0,.33,.62,1.09][j]
-            add(x, at, voice(key,1.86, LEADS[idx]), -.24+j*.16)
-            if j==3:
-                add(x, at, note(38,2.2,'pluck')*.69)
-                add(x, at+.09, chime(key+12)*.24, -.28)
-        return x
+        venue = name[6:]
+        idx = VENUES.index(venue)
+        # Quote the opening two bars on the same instrument, against a
+        # plucked bass and a bell at each downbeat. Leave space for tails.
+        x = np.zeros((SR*6,2))
+        for i in range(2):
+            bar = MOTIF_BAR[venue]+i
+            chord = CHORDS[HARMONY[bar]]
+            motif(x, 2*i, 2/3, bar, idx)
+            add(x, 2*i, note(chord[0],1.8,'pluck')*.45, -.16)
+            add(x, 2*i+.028, chime(chord[2]+12)*.18, .22)
+        return x[:4*SR]
     x = np.zeros((SR*THEMES[name],2))
     if name=='quietRideHome':
         bars = list(range(8))+list(range(16,24))+list(range(40,48))

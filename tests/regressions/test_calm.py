@@ -26,6 +26,24 @@ class CalmBackdrop(unittest.TestCase):
                 self.assertGreater(x - 118, 78)
                 self.assertLess(x + 118, 1771)
 
+    def test_ferry_corner_and_isolated_foreground(self):
+        islands = runpy.run_path(str(root / 'ci' / 'islands.py'))
+        # A gangway painted to the bottom of the old 1200-point door leaks
+        # below the hull even when it touches the central deck component.
+        deck = [bytearray(462) for _ in range(300)]
+        glass = [bytearray(462) for _ in range(300)]
+        for y in range(24, 284):
+            deck[y][48:425] = b'\xff' * 377
+        islands['verify'](deck, glass, ferry=True)
+        glass[2][2] = 255
+        with self.assertRaises(ValueError):
+            islands['verify'](deck, glass, ferry=True)
+        glass[2][2] = 0
+        for y in range(196, 300):
+            deck[y][395:432] = b'\xff' * 37
+        with self.assertRaises(ValueError):
+            islands['verify'](deck, glass, ferry=True)
+
     def test_can_reject_colour_and_edges_independently(self):
         def layer(a, b):
             return gate['metrics']([[a if (x // 4 + y // 4) % 2 else b for x in range(64)] for y in range(64)])

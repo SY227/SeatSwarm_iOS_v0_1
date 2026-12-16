@@ -126,24 +126,27 @@ private final class WishRow: UIView {
         let changed = check.line?.status != line.status
         check.line = line
         copy.text = line.text
+        accessibilityLabel = line.spoken
+        isAccessibilityElement = true
+        accessibilityTraits = .staticText
         if animated && changed { Stationery.squash(check, beat: 0.08, follow: line.status == .satisfied) }
     }
 
-    /// At phone widths the checkbox sits on the lower edge of its icon.
-    func arrange(y: CGFloat, width: CGFloat, size: CGFloat, compact: Bool) -> CGFloat {
+    /// Large text gets the full column under the shape and portrait.
+    func arrange(y: CGFloat, width: CGFloat, size: CGFloat) -> CGFloat {
         copy.font = Stationery.font(size, .medium)
-        copy.isHidden = compact
-        let paired = compact || width >= 119
-        let left: CGFloat = paired ? 42 : 26
-        let room = max(1, width - left - 1)
-        let lines = compact ? 0 : ceil(copy.sizeThatFits(CGSize(width: room, height: 1000)).height)
-        let h = max(lines + 10, paired ? 31 : 44)
+        let stacked = size >= 19 || width < 80
+        let paired = width >= 119
+        let left: CGFloat = stacked ? 3 : (paired ? 42 : 26)
+        let room = max(1, width - left - 2)
+        let lines = ceil(copy.sizeThatFits(CGSize(width: room, height: 6000)).height)
+        let h = stacked ? lines + 35 : max(lines + 7, paired ? 31 : 40)
         frame = CGRect(x: 0, y: y, width: width, height: h)
-        copy.frame = CGRect(x: left, y: (h - lines) / 2, width: room, height: lines)
-        if paired {
-            let x = compact ? (width - 37) / 2 : 2
-            check.frame = CGRect(x: x, y: (h - 16) / 2, width: 16, height: 16)
-            icon.frame = CGRect(x: x + 18, y: (h - 20) / 2, width: 20, height: 20)
+        copy.frame = CGRect(x: left, y: stacked ? 28 : (h - lines) / 2, width: room, height: lines)
+        if paired || stacked {
+            let cy: CGFloat = stacked ? 15 : h / 2
+            check.frame = CGRect(x: 2, y: cy - 8, width: 16, height: 16)
+            icon.frame = CGRect(x: 20, y: cy - 10, width: 20, height: 20)
         } else {
             icon.frame = CGRect(x: 1, y: h / 2 - 18, width: 21, height: 21)
             check.frame = CGRect(x: 8, y: h / 2, width: 16, height: 16)
@@ -154,18 +157,23 @@ private final class WishRow: UIView {
 }
 
 final class RideNote: UIView {
+    var onHint: (() -> Void)?
+    var onUndo: (() -> Void)?
+    let hintButton = UIButton(type: .system)
+    let undoButton = UIButton(type: .system)
     private var reading: RuleReadout?
     private var lane = CGRect.zero
-    private var headerEnd: CGFloat = 0
+    private let header = UIView()
     private let portrait = UIImageView()
     private let name = UILabel()
     private let role = UILabel()
     private let sheet = UIScrollView()
+    private let verb = UILabel()
     private let cue = UILabel()
     private var rows: [WishRow] = []
-    private var expanded = false
     private lazy var narration = UIAccessibilityElement(accessibilityContainer: self)
-    private lazy var reveal = UITapGestureRecognizer(target: self, action: #selector(toggleCopy))
+    private var auditCategory: UIContentSizeCategory?
+    var verbVisible: Bool { !verb.isHidden && !(verb.text ?? "").isEmpty }
 
     init() {
         super.init(frame: .zero)
@@ -177,33 +185,57 @@ final class RideNote: UIView {
         isAccessibilityElement = false
         accessibilityContainerType = .semanticGroup
         narration.accessibilityTraits = .staticText
-        accessibilityElements = [narration]
-        addGestureRecognizer(reveal)
+        header.backgroundColor = Stationery.teal
+        header.layer.cornerRadius = 5
         portrait.contentMode = .scaleAspectFit
         portrait.backgroundColor = Stationery.paper
         portrait.layer.borderWidth = 1
         portrait.layer.borderColor = Art.gold.cgColor
         portrait.layer.masksToBounds = true
-        name.numberOfLines = 0
         name.textColor = Stationery.paper
-        role.numberOfLines = 0
         role.textAlignment = .center
         role.layer.masksToBounds = true
-        role.layer.cornerRadius = 6
+        role.layer.cornerRadius = 5
         role.backgroundColor = Art.gold
         role.textColor = Stationery.ink
-        cue.numberOfLines = 0
+        verb.textColor = Stationery.teal
+        verb.textAlignment = .center
+        verb.accessibilityIdentifier = "ride.verb"
         cue.textColor = Stationery.teal
+        for text in [name, role, cue, verb] { text.numberOfLines = 0 }
         sheet.contentInsetAdjustmentBehavior = .never
         sheet.showsHorizontalScrollIndicator = false
         sheet.indicatorStyle = .black
-        sheet.addSubview(cue)
-        for item in [portrait, name, role, sheet] { addSubview(item) }
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(resizeType(_:)), name: UIContentSizeCategory.didChangeNotification,
-            object: nil)
+        for item in [header, portrait, name, role, verb, cue] { sheet.addSubview(item) }
+        addSubview(sheet)
+        prepare(hintButton, label: "Hint", symbol: "lightbulb.fill", id: "ride.hint")
+        prepare(undoButton, label: "Undo", symbol: "arrow.uturn.backward", id: "ride.undo")
+        hintButton.accessibilityHint = "Show the next clue."
+        undoButton.accessibilityHint = "Restore the previous seating."
+        hintButton.addAction(UIAction { [weak self] _ in self?.onHint?() }, for: .touchUpInside)
+        undoButton.addAction(UIAction { [weak self] _ in self?.onUndo?() }, for: .touchUpInside)
     }
     required init?(coder: NSCoder) { nil }
+
+    private func prepare(_ button: UIButton, label: String, symbol: String, id: String) {
+        button.accessibilityIdentifier = id
+        button.accessibilityLabel = label
+        button.accessibilityTraits = .button
+        button.isAccessibilityElement = true
+        button.isHidden = true
+        button.showsLargeContentViewer = true
+        button.largeContentTitle = label
+        button.largeContentImage = UIImage(systemName: symbol)
+        button.addInteraction(UILargeContentViewerInteraction())
+        addSubview(button)
+    }
+
+    func setTools(hints: Bool, canUndo: Bool) {
+        guard hintButton.isHidden == hints || undoButton.isHidden == canUndo else { return }
+        hintButton.isHidden = !hints
+        undoButton.isHidden = !canUndo
+        reflow()
+    }
 
     func place(in window: PlayWindow) {
         guard lane != window.left else { return }
@@ -213,20 +245,20 @@ final class RideNote: UIView {
 
     func update(_ next: RuleReadout, reduced: Bool) {
         if let old = reading, old.selected == next.selected, old.lines == next.lines, old.name == next.name,
-            old.cue == next.cue, old.role == next.role
+            old.cue == next.cue, old.role == next.role, old.instruction == next.instruction
         {
             return
         }
         let changed = reading?.selected != next.selected || reading?.name != next.name
         if changed {
-            expanded = false
             sheet.contentOffset = .zero
             portrait.image = next.selected.map { RuleArt.portrait($0) }
         }
         name.text = next.name
         role.text = next.role
         cue.text = next.cue
-        narration.accessibilityLabel = next.spoken
+        verb.text = next.instruction
+        narration.accessibilityLabel = (next.instruction.map { $0 + ". " } ?? "") + next.spoken
         while rows.count > next.lines.count { rows.removeLast().removeFromSuperview() }
         while rows.count < next.lines.count {
             let row = WishRow()
@@ -236,77 +268,111 @@ final class RideNote: UIView {
         for (row, line) in zip(rows, next.lines) {
             row.configure(line, animated: !changed && !reduced)
         }
+        let needsLayout = changed || reading?.cue != next.cue || reading?.role != next.role
+            || reading?.instruction != next.instruction || reading?.lines.map(\.text) != next.lines.map(\.text)
         reading = next
-        reflow()
+        if needsLayout { reflow() }
     }
 
-    @objc private func toggleCopy() {
-        expanded.toggle()
-        reflow()
-    }
-
-    // Keep an unhandled tap on the paper from reaching SKView as an empty-seat tap.
+    // Unhandled paper touches never reach SpriteKit as empty-seat taps.
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {}
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {}
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {}
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {}
 
-    @objc private func resizeType(_ change: Notification) { reflow() }
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
+            reflow()
+        }
+    }
 
+    #if DEBUG
+        func qaTextSize(_ category: UIContentSizeCategory?) {
+            auditCategory = category
+            reflow()
+        }
+    #endif
+
+    private func tools(_ buttons: [UIButton], width: CGFloat, y: CGFloat, size: CGFloat) {
+        let span = width / CGFloat(max(1, buttons.count))
+        for (index, button) in buttons.enumerated() {
+            let ticket = button === undoButton
+            var style = UIButton.Configuration.filled()
+            style.baseForegroundColor = ticket ? Stationery.ink : .white
+            style.baseBackgroundColor = ticket ? Art.gold : Stationery.teal
+            style.cornerStyle = .medium
+            style.image = button.largeContentImage
+            style.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(
+                pointSize: size > 15 ? 21 : 16, weight: .bold)
+            if size <= 15 {
+                var title = AttributedString(button.accessibilityLabel ?? "")
+                title.font = Stationery.font(13, .bold)
+                style.attributedTitle = title
+                style.imagePlacement = buttons.count == 1 ? .leading : .top
+                style.imagePadding = buttons.count == 1 ? 5 : 1
+            }
+            style.contentInsets = NSDirectionalEdgeInsets(top: 1, leading: 1, bottom: 1, trailing: 1)
+            button.configuration = style
+            button.frame = CGRect(x: 5 + CGFloat(index) * span, y: y, width: span - 1, height: 44)
+        }
+    }
+
+    /// The footer never scrolls. Even the title and role join the vertical
+    /// scroll region so AX5 cannot squeeze the requests out of the column.
     private func reflow() {
         guard let reading, lane.width > 0, lane.height > 0 else { return }
         let w = min(150, lane.width)
-        reveal.isEnabled = w < 100 || lane.height < 145
-        let compact = reveal.isEnabled && !expanded
-        let regular = UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traitCollection)
-        let size = min(15, max(13, regular.pointSize))
-        let available = w - 12
+        let body = max(1, w - 10)
+        let traits = auditCategory.map { UITraitCollection(preferredContentSizeCategory: $0) } ?? traitCollection
+        let size = max(13, UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traits).pointSize)
         let face: CGFloat = w >= 120 ? 34 : 28
         let today = reading.selected == nil
         name.font = Stationery.font(size + (w >= 120 ? 2 : 0), .heavy)
         role.font = Stationery.font(size, .semibold)
-        let gap: CGFloat = 4
-        let remaining = available - face - gap
-        let stackFace = !today && name.intrinsicContentSize.width > remaining
-        let titleX: CGFloat = today || stackFace ? 6 : face + gap + 6
-        let titleW = max(1, w - titleX - 6)
-        let limit = CGSize(width: titleW, height: 200)
+        let stackFace = !today && max(name.intrinsicContentSize.width, role.intrinsicContentSize.width + 4)
+            > body - face - 9
+        let titleX: CGFloat = today || stackFace ? 3 : face + 5
+        let titleW = max(1, body - titleX - 3)
+        let start: CGFloat = 4 + (stackFace ? face + 1 : 0)
+        let limit = CGSize(width: titleW, height: 5000)
         let nameH = ceil(name.sizeThatFits(limit).height)
-        let chip = role.sizeThatFits(CGSize(width: max(1, titleW - 4), height: 120))
-        role.isHidden = today || compact || reading.role.isEmpty
-        let chipH = role.isHidden ? 0 : ceil(chip.height) + 2
+        role.isHidden = today || reading.role.isEmpty
+        let chipH = role.isHidden ? 0 : ceil(role.sizeThatFits(limit).height) + 2
         let textH = nameH + (chipH > 0 ? chipH + 2 : 0)
-        let headH = max(textH, today || stackFace ? 24 : face)
-        let start: CGFloat = 14 + (stackFace ? face + 1 : 0)
+        let headH = max(textH, today || stackFace ? 0 : face)
         let nameY = start + (headH - textH) / 2
         name.frame = CGRect(x: titleX, y: nameY, width: titleW, height: nameH)
         name.textAlignment = today || stackFace ? .center : .left
-        let chipW = min(titleW, ceil(chip.width) + 8)
-        role.frame = CGRect(
-            x: stackFace ? (w - chipW) / 2 : titleX, y: name.frame.maxY + 2, width: chipW, height: chipH)
+        role.frame = CGRect(x: titleX, y: name.frame.maxY + 2, width: titleW, height: chipH)
         portrait.isHidden = today
         portrait.frame = CGRect(
-            x: stackFace ? (w - face) / 2 : 6, y: stackFace ? 13 : start + (headH - face) / 2,
+            x: stackFace ? (body - face) / 2 : 2, y: stackFace ? 3 : start + (headH - face) / 2,
             width: face, height: face)
         portrait.layer.cornerRadius = face / 2
-        headerEnd = start + headH + 5
-        let body = max(1, w - 10)
-        cue.isHidden = compact || reading.cue == nil
+        var length = start + headH + 4
+        header.frame = CGRect(x: 0, y: 0, width: body, height: length)
+        verb.isHidden = reading.instruction == nil
+        verb.font = Stationery.font(size, .bold)
+        cue.isHidden = reading.cue == nil
         cue.font = .italicSystemFont(ofSize: size)
-        let cueH = ceil(cue.sizeThatFits(CGSize(width: max(1, body - 8), height: 400)).height)
-        cue.frame = CGRect(x: 4, y: 4, width: body - 8, height: cueH)
-        var length = cue.isHidden ? 0 : cueH + 6
-        var visible = length
-        for (i, row) in rows.enumerated() {
-            length += row.arrange(y: length, width: body, size: size, compact: compact)
-            if i < 5 { visible = length }
+        for item in [verb, cue] where !item.isHidden {
+            let width = max(1, body - 4)
+            let height = ceil(item.sizeThatFits(CGSize(width: width, height: 6000)).height)
+            item.frame = CGRect(x: 2, y: length + 3, width: width, height: height)
+            length += height + 4
         }
-        let h = min(lane.height, headerEnd + visible + 11)
+        for row in rows { length += row.arrange(y: length, width: body, size: size) }
+        let buttons = [undoButton, hintButton].filter { !$0.isHidden }
+        let footer: CGFloat = buttons.isEmpty ? 0 : 47
+        let h = min(lane.height, length + footer + 19)
         frame = CGRect(x: lane.minX, y: lane.maxY - h, width: w, height: h)
-        sheet.frame = CGRect(x: 5, y: headerEnd, width: body, height: max(0, h - headerEnd - 10))
+        sheet.frame = CGRect(x: 5, y: 10, width: body, height: max(1, h - footer - 19))
         sheet.contentSize = CGSize(width: body, height: length)
         sheet.isScrollEnabled = length > sheet.bounds.height
-        narration.accessibilityFrameInContainerSpace = bounds
+        tools(buttons, width: body, y: sheet.frame.maxY + 3, size: size)
+        narration.accessibilityFrameInContainerSpace = sheet.frame
+        accessibilityElements = [narration as Any] + buttons.map { $0 as Any }
         setNeedsDisplay()
     }
 
@@ -326,15 +392,6 @@ final class RideNote: UIView {
         }
         page.close()
         Stationery.parchment(page, in: bounds, context: g)
-        g.saveGState()
-        page.addClip()
-        g.setFillColor(Stationery.teal.cgColor)
-        g.fill(CGRect(x: 0, y: 0, width: w, height: headerEnd))
-        g.setFillColor(UIColor.white.withAlphaComponent(0.09).cgColor)
-        g.fill(CGRect(x: 0, y: 8, width: w, height: 3))
-        g.setFillColor(Art.gold.cgColor)
-        g.fill(CGRect(x: 0, y: headerEnd - 1, width: w, height: 1.5))
-        g.restoreGState()
         let pin = CGRect(x: bounds.midX - 5.5, y: 1, width: 11, height: 11)
         Stationery.fill(
             UIBezierPath(ovalIn: pin.offsetBy(dx: 0, dy: 2)), Stationery.ink.withAlphaComponent(0.48))

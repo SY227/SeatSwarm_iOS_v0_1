@@ -4,13 +4,27 @@ import SpriteKit
 /// The spoken controls share the same selection, preview, guard and input queue.
 final class SpokenSeat: UIAccessibilityElement {
     var choose: (() -> Bool)?
+    private lazy var move = UIAccessibilityCustomAction(
+        name: "Move to seat…", target: self, selector: #selector(moveToSeat(_:)))
     override func accessibilityActivate() -> Bool { choose?() ?? false }
+
+    func offerMove(_ available: Bool) {
+        accessibilityCustomActions = available ? [move] : nil
+    }
+
+    @objc func moveToSeat(_ action: UIAccessibilityCustomAction) -> Bool {
+        guard action === move, accessibilityCustomActions?.first === action else { return false }
+        return accessibilityActivate()
+    }
 }
 
 final class SeatAccess {
     private var elements: [SpokenSeat] = []
     private var stage: Int?
+    private var signs: [UIAccessibilityElement] = []
     private var included: [ObjectIdentifier] = []
+    private var route = [NSObject]()
+    private var cursor = 0
 
     private func detail(_ room: State, _ who: Species) -> String {
         var words = RuleReadout(room, selected: who).spoken
@@ -74,37 +88,68 @@ final class SeatAccess {
         return name
     }
 
-    private func controls(_ canvas: SKView) -> [UIView] {
-        canvas.subviews.filter {
-            !$0.isHidden && $0.alpha > 0
-                && ($0 is RideTicket || $0.accessibilityIdentifier == "ride.note"
-                    || $0.accessibilityIdentifier == "ride.completion")
+    /// A rotor step follows one passenger's sign, then the pinned paper
+    /// and the ticket. Stepping past the ticket reaches the next passenger.
+    private func rotor() -> UIAccessibilityCustomRotor {
+        UIAccessibilityCustomRotor(name: "Riders and wishes") { [weak self] search in
+            guard let self, !self.route.isEmpty else { return nil }
+            let count = self.route.count
+            let current = search.currentItem.targetElement as AnyObject
+            let forward = search.searchDirection == .next
+            let from: Int
+            if self.cursor < count, self.route[self.cursor] === current {
+                from = self.cursor
+            } else {
+                from = self.route.firstIndex { $0 === current } ?? (forward ? -1 : count)
+            }
+            let index = (from + (forward ? 1 : -1) + count) % count
+            self.cursor = index
+            return UIAccessibilityCustomRotorItemResult(targetElement: self.route[index], targetRange: nil)
         }
     }
+
     func refresh(_ scene: RideScene, selected: Species?) {
         guard let canvas = scene.view else { return }
         guard UIAccessibility.isVoiceOverRunning else {
-            if !elements.isEmpty { canvas.accessibilityElements = nil; elements.removeAll() }
+            if !elements.isEmpty {
+                canvas.accessibilityElements = nil
+                canvas.accessibilityCustomRotors = nil
+                elements.removeAll()
+                signs.removeAll()
+                route.removeAll()
+            }
             return
         }
+        assemble(scene, in: canvas, selected: selected)
+    }
+
+    private func assemble(_ scene: RideScene, in canvas: SKView, selected: Species?) {
         let bus = scene.bus
-        if stage != bus.stage.id || elements.isEmpty {
+        if stage != bus.stage.id || elements.count != bus.graph.count {
             stage = bus.stage.id
+            cursor = 0
             canvas.isAccessibilityElement = false
             elements = bus.graph.ids.map { seat in
                 let item = SpokenSeat(accessibilityContainer: canvas)
-                item.choose = { [weak scene] in scene?.chooseSpoken(seat) ?? false }
+                item.choose = { [weak scene] in
+                    guard let scene, scene.view?.isPaused == false, !scene.entryHeld else { return false }
+                    return scene.chooseSpoken(seat)
+                }
                 return item
             }
+            signs = bus.graph.ids.map { _ in UIAccessibilityElement(accessibilityContainer: canvas) }
             included.removeAll()
-            canvas.accessibilityElements = nil
+            canvas.accessibilityCustomRotors = [rotor()]
         }
-        let current = controls(canvas)
-        let ids = current.map { ObjectIdentifier($0) }
-        if ids != included || canvas.accessibilityElements == nil {
-            included = ids
-            canvas.accessibilityElements = current.map { $0 as Any } + elements.map { $0 as Any }
-        }
+        let controls = canvas.subviews.filter { !$0.isHidden && $0.alpha > 0 }
+        let note = controls.compactMap { $0 as? RideNote }.first
+        let spokenNote = note?.accessibilityElements?.first as? UIAccessibilityElement
+        let ticket = controls.first { $0.accessibilityIdentifier == "ride.completion" }
+        let markers = controls.filter { $0.accessibilityIdentifier?.hasPrefix("rider.marker.") == true }
+        var order: [NSObject] = []
+        var empty: [NSObject] = []
+        route.removeAll(keepingCapacity: true)
+        let interactive = !canvas.isPaused && !scene.entryHeld && !scene.awaitingAdvance && !bus.ended
         for id in bus.graph.ids {
             let item = elements[id.raw]
             let center = scene.cabin.head(id)
@@ -118,11 +163,11 @@ final class SeatAccess {
                 x: p.x - w / 2, y: p.y - h / 2, width: w, height: h)
             let label = seatName(bus.graph[id], in: bus)
             let rider = bus.seating.occupant(id)
-            let detail =
-                rider.map { self.detail(bus, $0) }
-                ?? (bus.seating.locked(id) ? "reserved" : "empty")
+            let detail = rider.map { self.detail(bus, $0) } ?? (bus.seating.locked(id) ? "reserved" : "empty")
             item.accessibilityLabel = bus.ended ? "Stop complete" : label + ". " + detail
             item.accessibilityTraits = .button
+            let legal = selected.map { bus.canMove($0, to: id) } ?? (rider != nil)
+            item.offerMove(interactive && legal)
             if bus.ended {
                 item.accessibilityHint =
                     scene.awaitingAdvance
@@ -131,14 +176,70 @@ final class SeatAccess {
                 if rider == selected {
                     item.accessibilityTraits.insert(.selected)
                     item.accessibilityHint = "Double tap to deselect."
-                } else if bus.canMove(selected, to: id) {
-                    item.accessibilityHint = "Double tap to move " + selected.riderName + " here."
+                } else if legal {
+                    item.accessibilityHint = "Double tap or use Move to seat to move " + selected.riderName + " here."
                 } else {
                     item.accessibilityHint = "Unavailable for this move."
                 }
             } else {
-                item.accessibilityHint = rider == nil ? nil : "Double tap to select."
+                item.accessibilityHint = rider == nil ? nil : "Choose Move to seat, then choose a destination."
             }
+            guard let rider else {
+                empty.append(item)
+                continue
+            }
+            order.append(item)
+            route.append(item)
+            if let frame = scene.cabin.signs.positions[rider] {
+                let sign = signs[id.raw]
+                sign.accessibilityFrameInContainerSpace = frame
+                sign.accessibilityTraits = .staticText
+                let wishes = RuleReadout(bus, selected: rider).lines.filter(\.need).map(\.spoken)
+                sign.accessibilityLabel = rider.riderName + " sign. " + wishes.joined(separator: " ")
+                order.append(sign)
+                route.append(sign)
+            }
+            if let spokenNote { route.append(spokenNote) }
+            if let ticket { route.append(ticket) }
+        }
+        order.append(contentsOf: empty)
+        order.append(contentsOf: markers)
+        if let note { order.append(note) }
+        if let ticket { order.append(ticket) }
+        order.append(contentsOf: controls.filter { $0 is RideTicket })
+        let ids = order.map { ObjectIdentifier($0) }
+        if ids != included || canvas.accessibilityElements == nil {
+            included = ids
+            canvas.accessibilityElements = order.map { $0 as Any }
         }
     }
+
+    #if DEBUG
+        /// Invoke the installed selectors on the real virtual seat elements.
+        /// This does not simulate iOS speech or gesture recognition.
+        static func qaSwap(_ scene: RideScene, from rider: Species, to target: SeatID) -> Bool {
+            guard scene.isolated, let canvas = scene.view,
+                let source = scene.bus.seating.seat(of: rider), scene.bus.graph.contains(target)
+            else { return false }
+            let original = canvas.accessibilityElements
+            let rotors = canvas.accessibilityCustomRotors
+            let container = canvas.isAccessibilityElement
+            defer {
+                canvas.accessibilityElements = original
+                canvas.accessibilityCustomRotors = rotors
+                canvas.isAccessibilityElement = container
+            }
+            let access = SeatAccess()
+            func invoke(_ seat: SeatID, selected: Species?) -> Bool {
+                access.assemble(scene, in: canvas, selected: selected)
+                let control = access.elements[seat.raw]
+                guard !access.route.isEmpty, canvas.accessibilityCustomRotors?.count == 1,
+                    access.route.allSatisfy({ !($0.accessibilityLabel ?? "").isEmpty }),
+                    let action = control.accessibilityCustomActions?.first, action.name == "Move to seat…"
+                else { return false }
+                return control.moveToSeat(action)
+            }
+            return invoke(source, selected: nil) && invoke(target, selected: rider)
+        }
+    #endif
 }

@@ -195,8 +195,9 @@ public struct StageDefinition: Decodable {
         lanterns = targets
         lesson = f.lesson ?? .teach
         isTutorial = f.tutorial ?? false
+        let minimumSeconds = f.venue == .bus ? 30 : 120
         guard (1...4096).contains(f.id), !f.title.isEmpty, !f.storyBeat.isEmpty,
-            (120 * Ride.hz...310 * Ride.hz).contains(f.duration),
+            (minimumSeconds * Ride.hz...310 * Ride.hz).contains(f.duration),
             (1...100).contains(f.target)
         else { throw StageError.identity }
         guard f.initial.count == f.graph.count, f.reserved.allSatisfy({ f.graph.seats.indices.contains($0) })
@@ -259,7 +260,9 @@ public struct StageDefinition: Decodable {
                 }
             }
         }
-        guard missing == nil, f.timeline.first?.at == 0, f.timeline.count > 1 else {
+        // A short teaching ride can settle without a scenery interruption.
+        let singleScene = f.venue == .bus && lesson == .teach && targets.moves == 2 && f.events.isEmpty
+        guard missing == nil, f.timeline.first?.at == 0, singleScene || f.timeline.count > 1 else {
             throw StageError.invalidEvent
         }
         var previous = -Ride.perCharTicks

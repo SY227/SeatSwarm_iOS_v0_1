@@ -10,8 +10,7 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
     private static let foley = ["lift", "land", "door", "happy", "breeze", "ruleTick", "ruleChord", "stamp"]
     private static let folder = "Assets/Sound/Drive"
     private static let leadLevels: [Float] = [0.42, 0.61, 0.28]
-    private let duckGain: Float
-    private let maxVoices: Int
+    private var mixer: VoiceAllocator
     private let session = AVAudioSession.sharedInstance()
     private var venue: Venue?
     private var theme = "opening"
@@ -26,14 +25,9 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
     private var banks: [String: [Data]] = [:]
     private var moods: [String: CallRotation.Mood] = [:]
     private var calls = CallRotation()
-    private var playing: [String] = []
-    private var waiting: [String] = []
     private var active = false
     private var audible = false
-    private var happy = false
     private var ducked = false
-    private var accent = false
-    private var accentID = 0
     private var share: Float = 0
     private var variation = 0
     private var lastBeat: TimeInterval = 0
@@ -46,8 +40,7 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
     var outputIsZero: Bool { session.outputVolume == 0 }
 
     init(duckDb: Float = Float(Ride.duckDb), maxCues: Int = Ride.maxCues) {
-        duckGain = pow(10, min(0, duckDb) / 20)
-        maxVoices = min(2, max(1, maxCues))
+        mixer = VoiceAllocator(limit: maxCues, decibels: Int(duckDb))
         super.init()
         let center = NotificationCenter.default
         center.addObserver(
@@ -144,7 +137,7 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
         if let venue, let base { playheads[venue.rawValue] = (base.currentTime, variation) }
         venue = next
         theme = name
-        happy = false
+        _ = mixer.settle(false)
         share = 0
         variation = 0
         lastBeat = 0
@@ -168,6 +161,19 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
         if audible { playScore() }
     }
 
+    /// First visits open with a four-bar phrase. The crossing quotes its
+    /// first two bars. Later visits resume the score from the bookmark.
+    private static func entryBar(_ venue: Venue) -> Int {
+        switch venue {
+        case .bus: return 0
+        case .cafe: return 4
+        case .theater: return 16
+        case .wedding: return 24
+        case .ferry: return 32
+        case .concert: return 12
+        }
+    }
+
     private func playScore() {
         if base == nil {
             base = load(theme == "firstBus" ? "opening" : theme)
@@ -179,6 +185,8 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
                 if let bookmark = playheads[venue.rawValue] {
                     base?.currentTime = bookmark.offset
                     variation = bookmark.variation
+                } else {
+                    base?.currentTime = TimeInterval(Self.entryBar(venue) * 2)
                 }
             }
             for loop in stems {
@@ -234,12 +242,9 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
     }
 
     private func clearCues() {
-        for name in playing { voices[name]?.stop() }
-        playing.removeAll()
-        waiting.removeAll()
+        for cue in mixer.active { voices[cue.name]?.stop() }
+        mixer.silence()
         ducked = false
-        accent = false
-        accentID &+= 1
     }
 
     @objc private func interrupted(_ note: Notification) {
@@ -271,13 +276,7 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
     }
 
     func setHappy(_ value: Bool) {
-        guard happy != value else { return }
-        happy = value
-        if happy {
-            waiting.removeAll { Self.passengers.contains($0) }
-        } else {
-            waiting.removeAll { $0 == "happy" }
-        }
+        if mixer.settle(value) { cue("happy") }
     }
 
     func observe(_ room: State) {
@@ -334,8 +333,11 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
     /// Constant-power stem balance. Alternate the lead on successive laps of the
     /// 48-bar score. The joy layer responds continuously to rider comfort.
     private func mix(fade: TimeInterval) {
-        let underlay: Float = ducked ? duckGain : 1
-        let music: Float = musicEnabled ? underlay * (accent ? 0.7943282 : 1) : 0
+        // A change of room colour or comfort cannot extend an in-flight duck.
+        let attack = TimeInterval(VoiceAllocator.attackMilliseconds) / 1000
+        let fade = mixer.attenuation < 0 ? min(fade, attack) : fade
+        let underlay = pow(Float(10), Float(mixer.attenuation) / 20)
+        let music: Float = musicEnabled ? underlay : 0
         let gain: Float = theme == "firstBus" ? 0.18 : Self.leadLevels[variation]
         let lead: Float = color == nil ? 0 : gain
         let warmth: Float = joy == nil ? 0 : 0.48 * share
@@ -344,8 +346,8 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
         color?.setVolume(lead * music, fadeDuration: fade)
         joy?.setVolume(warmth * music, fadeDuration: fade)
         ambience?.setVolume(effectsEnabled ? underlay : 0, fadeDuration: fade)
-        for name in playing where name.hasPrefix("cue-") {
-            voices[name]?.setVolume(0.82 * underlay, fadeDuration: fade)
+        for cue in mixer.active where cue.name.hasPrefix("cue-") {
+            voices[cue.name]?.setVolume(0.82 * underlay, fadeDuration: fade)
         }
     }
 
@@ -354,50 +356,35 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
         cue(count >= 3 ? "ruleChord" : "ruleTick")
     }
 
-    private func duckAccent() {
-        accentID &+= 1
-        let id = accentID
-        accent = true
-        mix(fade: 0.012)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
-            guard let self, self.accentID == id else { return }
-            self.accent = false
-            self.mix(fade: 0.045)
-        }
-    }
-
-    private func priority(_ name: String) -> Int {
-        if name == "ruleTick" || name == "ruleChord" || name == "stamp" { return 4 }
-        if Self.passengers.contains(name) { return 3 }
-        if name == "door" || name == "happy" || name.hasPrefix("cue-") { return 2 }
-        return 1
-    }
-
     func cue(_ name: String) {
-        guard audible, effectsEnabled, voices[name] != nil || banks[name] != nil,
-            !playing.contains(name), !waiting.contains(name)
-        else { return }
-        if priority(name) == 4 && playing.count >= maxVoices,
-            let index = playing.firstIndex(where: { priority($0) < 4 })
-        {
-            let old = playing.remove(at: index)
-            voices[old]?.stop()
+        guard audible, effectsEnabled, voices[name] != nil || banks[name] != nil else { return }
+        let request: VoiceAllocator.Cue
+        switch name {
+        case "ruleTick", "ruleChord", "stamp": request = .stamp(name)
+        case "happy": request = .swell
+        case "door": request = .world(name)
+        default:
+            if banks[name] != nil {
+                request = .rider(name)
+            } else {
+                request = name.hasPrefix("cue-") ? .world(name) : .foley(name)
+            }
         }
-        if playing.count == maxVoices && (name == "lift" || name == "land") { return }
-        let index = waiting.firstIndex { priority($0) < priority(name) } ?? waiting.endIndex
-        waiting.insert(name, at: index)
-        if waiting.count > maxVoices { waiting.removeLast() }
+        if let old = mixer.enqueue(request) { voices[old]?.stop() }
         fillVoices()
     }
 
     private func fillVoices() {
-        while playing.count < maxVoices && !waiting.isEmpty {
-            let name = waiting.removeFirst()
+        while let request = mixer.start() {
+            let name = request.name
             if let clips = banks[name] {
                 guard
                     let take = calls.take(
                         name, mood: moods[name] ?? .uneasy, now: ProcessInfo.processInfo.systemUptime)
-                else { continue }
+                else {
+                    mixer.finish(name)
+                    continue
+                }
                 var player: AVAudioPlayer?
                 if clips.indices.contains(take) { player = try? AVAudioPlayer(data: clips[take]) }
                 let call = player ?? load(name, "wav", "Assets/Sound")
@@ -405,18 +392,20 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
                 call?.volume = 0.82
                 voices[name] = call
             }
-            guard let sound = voices[name] else { continue }
-            if name.hasPrefix("cue-") { sound.volume = ducked ? 0.82 * duckGain : 0.82 }
-            sound.currentTime = 0
-            if sound.play() {
-                playing.append(name)
-                if priority(name) == 4 { duckAccent() }
+            guard let sound = voices[name] else {
+                mixer.finish(name)
+                continue
             }
+            if name.hasPrefix("cue-") {
+                sound.volume = 0.82 * pow(Float(10), Float(mixer.attenuation) / 20)
+            }
+            sound.currentTime = 0
+            if !sound.play() { mixer.finish(name) }
         }
-        let pressing = playing.contains { Self.passengers.contains($0) }
+        let pressing = mixer.attenuation < 0
         if pressing != ducked {
             ducked = pressing
-            mix(fade: pressing ? 0.046 : 0.34)
+            mix(fade: pressing ? TimeInterval(VoiceAllocator.attackMilliseconds) / 1000 : 0.34)
         }
     }
 
@@ -430,7 +419,8 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
 
     private func retire(_ player: AVAudioPlayer) {
         guard audible, !player.isPlaying else { return }
-        playing.removeAll { voices[$0] === player }
+        guard let request = mixer.active.first(where: { voices[$0.name] === player }) else { return }
+        mixer.finish(request.name)
         fillVoices()
     }
 }

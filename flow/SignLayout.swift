@@ -2,6 +2,12 @@
 /// of the clipped room. The exact same solver runs in SpriteKit and Linux.
 public struct SignBox: Equatable {
     public let x, y, width, height: Int
+    public init(x: Int, y: Int, width: Int, height: Int) {
+        self.x = x
+        self.y = y
+        self.width = width
+        self.height = height
+    }
     public var right: Int { x + width }
     public var bottom: Int { y + height }
     public var area: Int { width * height }
@@ -31,9 +37,39 @@ public struct SignAnchor: Equatable {
     }
 }
 
+/// Cache a single projected frame. Idle breathing, tint changes and changing
+/// rule badges leave the projected geometry alone.
+public final class SignCache {
+    private var last = [SignAnchor]()
+    private var size = 0
+    private var width = 0
+    private var height = 0
+    private var boxes = [SignBox]()
+    public private(set) var recomputations = 0
+    public init() {}
+
+    public func place(_ anchors: [SignAnchor], width: Int, height: Int, size: Int) -> [SignBox] {
+        if size == self.size && width == self.width && height == self.height && anchors == last {
+            return boxes
+        }
+        recomputations += 1
+        last = anchors
+        self.size = size
+        self.width = width
+        self.height = height
+        boxes = SignLayout.place(anchors, width: width, height: height, size: size)
+        return boxes
+    }
+}
+
 public enum SignLayout {
+    public static func height(for rider: Int, tablet: Bool) -> Int {
+        let base = max(22, (rider * 42 + 99) / 100)
+        return tablet ? (base * 5 + 3) / 4 : base
+    }
+
     public static func place(_ anchors: [SignAnchor], width: Int, height: Int, size: Int) -> [SignBox] {
-        let h = max(22, min(34, size))
+        let h = max(22, size)
         var obstacles = anchors.map(\.face)
         let empty = SignBox(x: 0, y: 0, width: 0, height: 0)
         var boxes = Array(repeating: empty, count: anchors.count)
@@ -70,14 +106,18 @@ public enum SignLayout {
             // head. Stack in the nearest available gap beside the seat.
             if best == empty {
                 for dx in [a.height / 3 + w / 2, -a.height / 3 - w / 2] {
-                    for dy in stride(from: -h, through: a.height + h, by: 4) {
-                        _ = test(dx, dy)
+                    for dy in stride(from: -h, through: a.height + h, by: max(4, h / 4)) {
+                        if test(dx, dy) { break }
                     }
                 }
             }
             if best == empty {
-                for dy in stride(from: -height, through: height, by: h / 2) {
-                    for dx in stride(from: -width, through: width, by: w / 2) { _ = test(dx, dy) }
+                // A first-fit scan only visits points in the usable aperture.
+                // Stop at the first gap, rather than scoring the full grid.
+                search: for y in stride(from: 0, through: height, by: h / 2) {
+                    for x in stride(from: 0, through: width, by: w / 2) {
+                        if test(x - baseX, y - baseY) { break search }
+                    }
                 }
             }
             boxes[index] = best

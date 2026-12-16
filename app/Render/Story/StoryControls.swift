@@ -3,6 +3,11 @@ import UIKit
 /// UIKit gives the map, menus and switches standard focus, VoiceOver and hit testing.
 /// This entire view is detached before a playable room is presented.
 final class StoryControls: UIView {
+    var daily: (() -> Void)? {
+        didSet {
+            if page == .menu && !subviews.isEmpty { rebuild() }
+        }
+    }
     var select: ((FlowEvent) -> Void)?
     var unlock: (() -> Void)? { didSet { refreshStore() } }
     var restore: (() -> Void)? { didSet { refreshStore() } }
@@ -166,6 +171,13 @@ final class StoryControls: UIView {
             "Journey map", "map.fill", night.withAlphaComponent(0.87), cream, 18 * u
         ) { [weak self] in self?.select?(.journey) }
         let diameter = max(44, 46 * u)
+        if let daily {
+            _ = button(
+                CGRect(
+                    x: safe.maxX - diameter - 179 * u, y: safe.minY + 14 * u,
+                    width: 155 * u, height: diameter),
+                "Daily Seat", "calendar", mint, night, 17 * u, daily)
+        }
         let gear = button(
             CGRect(
                 x: safe.maxX - diameter - 12 * u, y: safe.minY + 14 * u, width: diameter, height: diameter),

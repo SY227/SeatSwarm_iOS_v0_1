@@ -3,7 +3,7 @@
   "venue": "bus",
   "title": "The Orchard Road",
   "storyBeat": "Dog needs a little space from Skunk.",
-  "duration": 7200,
+  "duration": 1800,
   "target": 80,
   "graph": {
     "layout": {
@@ -300,16 +300,16 @@
   "initial": [
     7,
     3,
-    null,
-    null,
+    5,
     0,
-    null,
     1,
-    2,
-    null,
     6,
+    2,
     4,
-    5
+    null,
+    null,
+    null,
+    null
   ],
   "events": [],
   "timeline": [
@@ -319,27 +319,6 @@
       "side": "left",
       "light": 82,
       "cue": "landmark"
-    },
-    {
-      "at": 1800,
-      "scenery": "street",
-      "side": "right",
-      "light": 86,
-      "cue": "glare"
-    },
-    {
-      "at": 3600,
-      "scenery": "landmark",
-      "side": "left",
-      "light": 90,
-      "cue": "landmark"
-    },
-    {
-      "at": 5400,
-      "scenery": "nature",
-      "side": "right",
-      "light": 94,
-      "cue": "glare"
     }
   ],
   "twists": [],
@@ -356,10 +335,10 @@
   ],
   "rules": [
     [
-      "window!"
+      "company!"
     ],
     [
-      "quiet!"
+      "company!"
     ],
     [
       "company!"
@@ -368,13 +347,13 @@
       "company!"
     ],
     [
-      "alone!"
+      "company!"
     ],
     [
       "parent!"
     ],
     [
-      "child!"
+      "company!"
     ],
     [
       "company!"
@@ -382,9 +361,9 @@
   ],
   "lesson": "teach",
   "lanterns": {
-    "gold": 80,
-    "silver": 75,
-    "moves": 8
+    "gold": 79,
+    "silver": 74,
+    "moves": 2
   },
   "roles": [
     "Sightseer",
@@ -397,12 +376,8 @@
     "Passenger"
   ],
   "today": [
-    [
-      "openView!"
-    ],
-    [
-      "openView!"
-    ],
+    [],
+    [],
     [],
     [],
     [],

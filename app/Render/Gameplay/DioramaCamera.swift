@@ -11,7 +11,7 @@ struct PlayWindow {
     let unit: CGFloat
 
     init(safe: CGRect, tablet: Bool) {
-        let side = min(150, max(100, floor((safe.width - 667) * 0.30 + 100)))
+        let ratio: CGFloat = tablet ? 0.66 : (safe.width <= 700 ? 0.66 : 0.61)
         let topHeight: CGFloat = 54
         let edge: CGFloat = 5
         let pad: CGFloat = 8
@@ -19,12 +19,16 @@ struct PlayWindow {
         let first = safe.minY + topHeight + pad
         let last = safe.maxY - edge
         let depth = max(1, last - first)
-        left = CGRect(x: safe.minX + edge, y: first, width: side, height: depth)
-        right = CGRect(x: safe.maxX - side - edge, y: first, width: side, height: depth)
-        let gap = edge + side + pad
-        frame = CGRect(x: safe.minX + gap, y: first, width: max(1, safe.width - 2 * gap), height: depth)
-        let ratio: CGFloat = tablet ? 0.50 : (safe.width <= 700 ? 0.66 : 0.61)
-        let width = min(frame.width, safe.width * ratio)
+        // Limit the clipping aperture as well as the artwork so a pinch
+        // cannot make the iPad playfield spill out into its reading columns.
+        let width = min(max(1, safe.width - 226), safe.width * ratio)
+        let aperture = ceil(width)
+        frame = CGRect(x: safe.midX - aperture / 2, y: first, width: aperture, height: depth)
+        let side = min(150, floor((safe.width - aperture) / 2) - edge - pad)
+        let rail: CGFloat = 54
+        let paper = max(1, depth - rail)
+        left = CGRect(x: safe.minX + edge, y: first + rail, width: side, height: paper)
+        right = CGRect(x: safe.maxX - side - edge, y: first + rail, width: side, height: paper)
         unit = max(0.05, min(width / Art.planSize.width, depth / Art.planSize.height))
     }
 }
@@ -145,6 +149,16 @@ final class DioramaCamera {
             max(-x, min(x, proposed.x - center.x)), max(-y, min(y, proposed.y - center.y)))
     }
 
+    func pan(to target: CGPoint, root: SKNode, reduced: Bool) {
+        guard !establishing else { return }
+        focused = false
+        dragging = false
+        manual = zoom
+        manualCenter = root.position.adding(
+            target.x * root.xScale - offset.x / manual, target.y * root.yScale - offset.y / manual)
+        move(manual, to: manualCenter, duration: reduced ? 0 : 0.25, easeOut: true)
+    }
+
     func pinch(scale: CGFloat, at point: CGPoint, began: Bool, root: SKNode) {
         guard !establishing else { return }
         let delta = CGPoint(x: point.x - home.x, y: home.y - point.y)
@@ -176,7 +190,7 @@ final class DioramaCamera {
         }
     }
 
-    private func move(_ scale: CGFloat, to point: CGPoint, duration: TimeInterval) {
+    private func move(_ scale: CGFloat, to point: CGPoint, duration: TimeInterval, easeOut: Bool = false) {
         lens.removeAllActions()
         if duration == 0 {
             apply(scale, at: point)
@@ -187,7 +201,7 @@ final class DioramaCamera {
         let glide = SKAction.customAction(withDuration: duration) { [weak self] _, elapsed in
             guard let self else { return }
             let t = min(1, elapsed / CGFloat(duration))
-            let u = self.focused ? 1 - (1 - t) * (1 - t) * (1 - t) : t * t * (3 - 2 * t)
+            let u = (self.focused || easeOut) ? 1 - (1 - t) * (1 - t) * (1 - t) : t * t * (3 - 2 * t)
             self.apply(initial + (scale - initial) * u, at: start.mixed(point, u))
         }
         lens.run(glide) { [weak self] in

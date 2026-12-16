@@ -9,6 +9,20 @@ public struct RideHint: Equatable {
     public let rider: Species
     public let target: SeatID?
 
+    /// The button advances from the stronger of an existing request and
+    /// the automatic hint that the player is already seeing.
+    public static func next(after request: Level?, visible: Int?) -> Level {
+        let last = max(request?.rawValue ?? 0, visible ?? 0)
+        if last >= Level.trail.rawValue { return .ghost }
+        return last == Level.cause.rawValue ? .trail : .cause
+    }
+
+    /// A missing legal suggestion can only ever explain the cause.
+    public func showing(_ requested: Level?) -> RideHint {
+        guard let requested, requested.rawValue < level.rawValue else { return self }
+        return RideHint(level: requested, rider: rider, target: requested == .cause ? nil : target)
+    }
+
     public func seats(in room: State) -> (level: Int, from: Int, to: Int)? {
         guard let from = room.seating.seat(of: rider) else { return nil }
         return (level.rawValue, from.raw, (target ?? from).raw)

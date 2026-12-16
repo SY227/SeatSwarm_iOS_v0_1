@@ -3,7 +3,7 @@
   "venue": "bus",
   "title": "Sun on the River",
   "storyBeat": "Cat is chasing a patch of sunshine.",
-  "duration": 7200,
+  "duration": 2700,
   "target": 80,
   "graph": {
     "layout": {
@@ -298,37 +298,22 @@
     ]
   },
   "initial": [
-    null,
-    7,
     3,
-    null,
-    4,
-    2,
-    5,
     0,
-    null,
-    null,
     6,
-    1
+    4,
+    5,
+    1,
+    2,
+    7,
+    null,
+    null,
+    null,
+    null
   ],
   "events": [
     {
-      "at": 1560,
-      "change": 0,
-      "cue": "glare"
-    },
-    {
-      "at": 3120,
-      "change": 1,
-      "cue": "glare"
-    },
-    {
-      "at": 4680,
-      "change": 0,
-      "cue": "glare"
-    },
-    {
-      "at": 6240,
+      "at": 1800,
       "change": 1,
       "cue": "glare"
     }
@@ -342,32 +327,11 @@
       "cue": "landmark"
     },
     {
-      "at": 1560,
+      "at": 1800,
       "scenery": "landmark",
       "side": "left",
       "light": 90,
       "cue": "glare"
-    },
-    {
-      "at": 3120,
-      "scenery": "nature",
-      "side": "right",
-      "light": 94,
-      "cue": "landmark"
-    },
-    {
-      "at": 4680,
-      "scenery": "water",
-      "side": "left",
-      "light": 78,
-      "cue": "glare"
-    },
-    {
-      "at": 6240,
-      "scenery": "street",
-      "side": "right",
-      "light": 82,
-      "cue": "landmark"
     }
   ],
   "twists": [],
@@ -387,22 +351,22 @@
       "window!"
     ],
     [
-      "quiet!"
-    ],
-    [
       "company!"
     ],
     [
       "company!"
     ],
     [
-      "alone!"
+      "company!"
+    ],
+    [
+      "company!"
     ],
     [
       "parent!"
     ],
     [
-      "child!"
+      "company!"
     ],
     [
       "company!"
@@ -410,9 +374,9 @@
   ],
   "lesson": "twist",
   "lanterns": {
-    "gold": 81,
-    "silver": 76,
-    "moves": 8
+    "gold": 80,
+    "silver": 75,
+    "moves": 3
   },
   "roles": [
     "Sightseer",
@@ -425,14 +389,10 @@
     "Passenger"
   ],
   "today": [
-    [
-      "openView!"
-    ],
     [],
     [],
-    [
-      "avoid(parrot)!"
-    ],
+    [],
+    [],
     [],
     [],
     [],

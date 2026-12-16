@@ -3,7 +3,7 @@
   "venue": "bus",
   "title": "Through the Bluff",
   "storyBeat": "A cool shadow crosses the road.",
-  "duration": 8100,
+  "duration": 7200,
   "target": 80,
   "graph": {
     "layout": {
@@ -298,37 +298,37 @@
     ]
   },
   "initial": [
-    7,
-    4,
     null,
-    2,
-    0,
+    7,
+    6,
     null,
     null,
     5,
-    6,
-    1,
+    0,
+    2,
     null,
-    3
+    1,
+    3,
+    4
   ],
   "events": [
     {
-      "at": 1785,
+      "at": 1575,
       "change": 3,
       "cue": "horn"
     },
     {
-      "at": 3570,
+      "at": 3150,
       "change": 2,
       "cue": "horn"
     },
     {
-      "at": 5355,
+      "at": 4725,
       "change": 4,
       "cue": "landmark"
     },
     {
-      "at": 7140,
+      "at": 6300,
       "change": 5,
       "cue": "landmark"
     }
@@ -342,28 +342,28 @@
       "cue": "landmark"
     },
     {
-      "at": 1785,
+      "at": 1575,
       "scenery": "landmark",
       "side": "left",
       "light": 86,
       "cue": "glare"
     },
     {
-      "at": 3570,
+      "at": 3150,
       "scenery": "tunnel",
       "side": "left",
       "light": 35,
       "cue": "tunnel"
     },
     {
-      "at": 5355,
+      "at": 4725,
       "scenery": "water",
       "side": "both",
       "light": 94,
       "cue": "glare"
     },
     {
-      "at": 7140,
+      "at": 6300,
       "scenery": "street",
       "side": "right",
       "light": 78,
@@ -407,14 +407,14 @@
       "child!"
     ],
     [
-      "company!"
+      "freshAir!"
     ]
   ],
   "lesson": "challenge",
   "lanterns": {
-    "gold": 80,
-    "silver": 75,
-    "moves": 9
+    "gold": 81,
+    "silver": 76,
+    "moves": 8
   },
   "roles": [
     "Sightseer",

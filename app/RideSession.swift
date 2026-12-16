@@ -5,6 +5,13 @@ final class RideSession {
     private(set) var state = State()
     private(set) var invariantViolations = 0
     private var rules = RideRules()
+    private var history = RideHistory()
+    var canUndo: Bool { history.depth > 0 }
+    func undo(_ commands: inout [Command]) -> Bool {
+        guard let point = history.rewind(commands: &commands) else { return false }
+        (state, rules) = point
+        return true
+    }
     var finished: Bool { rules.finished(state) }
     var swaps: Int { state.metrics.committed }
     var canFastForward: Bool { RideRules.canFastForward(state) }
@@ -16,14 +23,17 @@ final class RideSession {
 
     func start(_ stage: StageDefinition, seed: UInt64, tuning: Tuning, guarded: Bool, systemic: Bool) {
         rules = RideRules()
+        history = RideHistory()
         invariantViolations = 0
         state = State(
             stage: stage, seed: seed, tuning: tuning, commitGuard: guarded, exteriorSystemic: systemic)
     }
     func dispatch(_ events: [InputEvent]) {
         guard !state.ended else { return }
+        history.willStep(events, state: state, rules: rules)
         state.advance(events)
         rules.observe(state)
+        history.didStep(state)
         // A sampled diagnostic survives optimized builds. Also check state
         // transitions on the exact input, disruption and landing ticks.
         if !events.isEmpty || state.disruption || !state.lastCommits.isEmpty
@@ -75,6 +85,7 @@ extension RideSession {
         guard let saved = try? Self.readSnapshot(), saved.stageID == state.stage.id,
             let restored = try? saved.restore(stage: state.stage)
         else { return nil }
+        history = restored.history
         state = restored.room
         rules = restored.rules
         return (restored.commands, restored.pending)

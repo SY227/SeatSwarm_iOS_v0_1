@@ -68,7 +68,7 @@ public struct RideSnapshot {
     }
 
     public func restore(stage: StageDefinition) throws -> (
-        room: State, rules: RideRules, commands: [Command], pending: [InputEvent]
+        room: State, rules: RideRules, commands: [Command], pending: [InputEvent], history: RideHistory
     ) {
         for event in payload.pending {
             switch event {
@@ -78,11 +78,18 @@ public struct RideSnapshot {
             }
         }
         var rules = RideRules()
-        let room = try payload.trace.reconstructed(stage: stage) { rules.observe($0) }
+        var log = RideHistory()
+        let room = try payload.trace.reconstructed(
+            stage: stage,
+            before: { log.willStep($1, state: $0, rules: rules) },
+            observe: {
+                rules.observe($0)
+                log.didStep($0)
+            })
         guard !rules.finished(room), room.seating.key == payload.seats, room.phase == payload.phase,
             Self.waveIndex(room) == payload.waveIndex, room.scenicOffset == payload.scenicOffset,
             room.hash == payload.stateHash
         else { throw Validation.input }
-        return (room, rules, payload.trace.inputs, payload.pending)
+        return (room, rules, payload.trace.inputs, payload.pending, log)
     }
 }

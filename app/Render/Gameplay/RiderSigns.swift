@@ -1,12 +1,20 @@
 import SpriteKit
 import UIKit
+import os.signpost
 
 /// All placement uses the final projected rider positions. These are ordinary
 /// sprites under the same aperture as the cabin, including while pinching.
 final class RiderSigns {
     var mode: SignMode = .always
     var reading: RuleReadout?
-    private(set) var frames: [CGRect] = []
+    private(set) var positions = [Species: CGRect]()
+    private(set) var offscreen = [Species]()
+    var visibleRiders: [Species] { Species.allCases.filter { positions[$0] != nil } }
+    var frames: [CGRect] { visibleRiders.compactMap { positions[$0] } }
+    private let cache = SignCache()
+    var recomputations: Int { cache.recomputations }
+    private static let log = OSLog(subsystem: "SeatSwarm", category: .pointsOfInterest)
+    var markerUpdate: (([OffscreenMarker], CGRect, Bool) -> Void)?
     private let signs = Species.allCases.map { _ in RiderBubble() }
     private let override: SignMode? = {
         let args = ProcessInfo.processInfo.arguments
@@ -23,8 +31,14 @@ final class RiderSigns {
 
     func reset() {
         reading = nil
-        frames.removeAll(keepingCapacity: true)
+        positions.removeAll(keepingCapacity: true)
+        offscreen.removeAll(keepingCapacity: true)
         for bubble in signs { bubble.reset() }
+    }
+
+    func prewarm(_ room: State) {
+        let icons = Set(room.stage.cast.flatMap { room.rules($0).map { RuleGlyph($0.preference) } })
+        WishCell.prewarm(icons)
     }
 
     func draw(
@@ -32,46 +46,79 @@ final class RiderSigns {
     ) {
         let root = cabin.root
         let play = cabin.playFrame
-        frames.removeAll(keepingCapacity: true)
-        for sign in signs { sign.node.isHidden = true }
         let display = override ?? mode
-        guard display != .off, let scene = root.scene, scene.view != nil, play.width > 54, play.height > 22
-        else { return }
+        positions.removeAll(keepingCapacity: true)
+        offscreen.removeAll(keepingCapacity: true)
+        guard display != .off, let scene = root.scene, let view = scene.view,
+            play.width > 54, play.height > 22
+        else {
+            for sign in signs { sign.node.isHidden = true }
+            markerUpdate?([], play, reduced)
+            return
+        }
         let current =
             reading
             ?? RuleReadout(
                 bus, selected: lift?.rider ?? focus, target: lift?.target, inFlight: lift != nil)
         let scale = root.xScale * cabin.zoom
-        let size = min(34, max(22, Int((scale * 94).rounded())))
-        var visible: [(RiderBubble, [RuleLine])] = []
+        let body = Int(ceil(236 * scale))
+        let size = SignLayout.height(for: body, tablet: view.traitCollection.userInterfaceIdiom == .pad)
+        let viewport = Viewport(width: Int(play.width), height: Int(play.height))
+        var visible = [(Species, [RuleLine])]()
         var anchors = [SignAnchor]()
+        var targets = [MarkerTarget]()
         for who in bus.stage.cast {
             let puppet = cabin.passenger(who)
-            guard !puppet.body.isHidden, bus.seating.seat(of: who) != nil else { continue }
-            let foot = scene.convertPoint(toView: root.convert(puppet.body.position, to: scene))
-            let body = 443 * abs(puppet.body.yScale) * scale
-            let center = foot.adding(0, -body * 0.56)
-            guard play.contains(center) else { continue }
+            guard !puppet.body.isHidden, let seat = bus.seating.seat(of: who) else { continue }
+            // A breathing pose should not force eight new placements. Where a
+            // rider moves between seats, follow its actual position instead.
+            let moving = lift?.rider == who || puppet.arrival != nil || bus.swaps.contains { $0.move.touches(who) }
+            let origin = moving ? puppet.body.position : cabin.feet(seat)
+            let foot = scene.convertPoint(toView: root.convert(origin, to: scene))
+            let x = Int(floor(foot.x - play.minX))
+            let y = Int(floor(foot.y - play.minY - 112 * scale))
+            let unhappy = bus.rules(who).contains { $0.need && !bus.satisfied($0.preference, for: who) }
+            let target = MarkerTarget(rider: who, x: x, y: y, unhappy: unhappy)
+            if !viewport.includes(target) {
+                if unhappy { targets.append(target) }
+                continue
+            }
             let lines = current.signs(for: who, mode: display)
-            visible.append((signs[who.rawValue], lines))
-            anchors.append(
-                SignAnchor(
-                    x: Int((foot.x - play.minX).rounded()), foot: Int((foot.y - play.minY).rounded()),
-                    height: Int(body.rounded()), count: lines.count))
+            visible.append((who, lines))
+            anchors.append(SignAnchor(x: x, foot: Int((foot.y - play.minY).rounded()), height: body, count: lines.count))
         }
-        let boxes = SignLayout.place(anchors, width: Int(play.width), height: Int(play.height), size: size)
-        for (i, box) in boxes.enumerated() where box.area > 0 {
-            let (bubble, lines) = visible[i]
+        os_signpost(.begin, log: Self.log, name: "Sign layout")
+        let boxes = cache.place(anchors, width: viewport.width, height: viewport.height, size: size)
+        os_signpost(.end, log: Self.log, name: "Sign layout")
+        for (i, box) in boxes.enumerated() {
+            let (who, lines) = visible[i]
+            guard box.area > 0 else {
+                if !lines.isEmpty && bus.rules(who).contains(where: { $0.need && !bus.satisfied($0.preference, for: who) }) {
+                    let cut = anchors[i].x < viewport.width / 2 ? -1 : viewport.width
+                    targets.append(MarkerTarget(rider: who, x: cut, y: 0, unhappy: true))
+                }
+                continue
+            }
             let rect = CGRect(
                 x: play.minX + CGFloat(box.x), y: play.minY + CGFloat(box.y),
                 width: CGFloat(box.width), height: CGFloat(box.height))
-            frames.append(rect)
+            positions[who] = rect
             let center = CGPoint(x: rect.midX, y: rect.midY)
+            let bubble = signs[who.rawValue]
             bubble.node.position = root.convert(scene.convertPoint(fromView: center), from: scene)
             bubble.node.setScale(rect.height / (22 * scale))
-            bubble.node.isHidden = false
             bubble.show(lines, time: time, reduced: reduced)
         }
+        for who in Species.allCases {
+            let node = signs[who.rawValue].node
+            let hidden = positions[who] == nil
+            if node.isHidden != hidden { node.isHidden = hidden }
+        }
+        let safe = view.bounds.inset(by: view.safeAreaInsets)
+        let margin = Int(min(play.minX - safe.minX, safe.maxX - play.maxX)) - 13
+        let markers = viewport.markers(for: targets, lane: margin)
+        offscreen = markers.map(\.rider)
+        markerUpdate?(markers, play, reduced)
     }
 }
 
@@ -177,19 +224,27 @@ private final class WishCell {
         }
     }
 
+    static func prewarm(_ icons: Set<RuleGlyph>) {
+        for glyph in icons where masters[glyph] == nil {
+            masters[glyph] = SKTexture(image: RuleArt.icon(glyph))
+        }
+        for status in [RuleStatus.pending, .satisfied, .violated] {
+            for preview in [false, true] {
+                let style = Style(status: status, preview: preview)
+                if rims[style] == nil {
+                    rims[style] = outline(style)
+                    badges[style] = SKTexture(image: RuleArt.badge(status, preview: preview))
+                }
+            }
+        }
+        let pages = Array(masters.values) + Array(rims.values) + Array(badges.values)
+        SKTexture.preload(pages) {}
+    }
+
     func show(_ line: RuleLine, time: CGFloat, reduced: Bool) {
         if shown != line {
-            if shown?.glyph != line.glyph {
-                if Self.masters[line.glyph] == nil {
-                    Self.masters[line.glyph] = SKTexture(image: RuleArt.icon(line.glyph))
-                }
-                icon.texture = Self.masters[line.glyph]
-            }
+            icon.texture = Self.masters[line.glyph]
             let style = Style(status: line.status, preview: line.preview)
-            if Self.rims[style] == nil {
-                Self.rims[style] = Self.outline(style)
-                Self.badges[style] = SKTexture(image: RuleArt.badge(line.status, preview: line.preview))
-            }
             rim.texture = Self.rims[style]
             badge.texture = Self.badges[style]
             changedAt = shown == nil || line.preview ? nil : time

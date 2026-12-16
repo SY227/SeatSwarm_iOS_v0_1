@@ -24,7 +24,7 @@ final class RiderSignLayoutTests: XCTestCase {
                     anchors.append(anchor)
                 }
                 let boxes = SignLayout.place(
-                    anchors, width: Int(play.width), height: Int(play.height), size: 22)
+                    anchors, width: Int(play.width), height: Int(play.height), size: SignLayout.height(for: 56, tablet: false))
                 XCTAssertEqual(boxes.count, stage.cast.count)
                 for (i, b) in boxes.enumerated() where anchors[i].count > 0 {
                     let tag = "Stop \(stage.id), seating \(sample), rider \(i)"

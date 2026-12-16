@@ -56,6 +56,30 @@ def layer(x, t, y, gain=1.):
         x[:len(y)-n] += gain * y[n:]
 
 
+def note(key, duration, voice):
+    t = seconds(duration)
+    f = pitch(key)
+    if voice == 'string':
+        drift = .035*tone(4.61, t) + .014*tone(3.9, t)
+        x = tone(f,t,drift) + .59*tone(f*1.004,t,-drift) + .28*tone(f*2,t,drift) + .09*tone(f*3,t)
+        return x * envelope(t,.145,.27) * exp(-t*.52)
+    if voice == 'horn':
+        x = tone(f,t) + .31*tone(f*2,t) + .107*tone(f*3,t) + .044*tone(f*4,t)
+        return x * envelope(t,.16,.19) * exp(-t*.85)
+    if voice == 'keys':
+        x = tone(f,t, .52*tone(2*f,t)*exp(-t*9)) + .11*tone(f*2.002,t)
+        return x * envelope(t,.005,.09) * exp(-t*2.9)
+    if voice == 'glass':
+        x = tone(f,t) + .13*tone(f*2.011,t)*exp(-t*4) + .056*tone(4.224*f,t)*exp(-t*8)
+        return x * envelope(t,.008,.122) * exp(-t*2.35)
+    if voice == 'flute':
+        x = tone(f,t,.041*tone(5.2,t)) + .078*tone(f*3,t) + .02*noise(t,800,2700)
+        return x * envelope(t,.088,.122) * exp(-t*.53)
+    x = tone(f,t) + .33*tone(f*2,t)*exp(-t*3) + .19*tone(f*3,t)*exp(-t*4)
+    return x * envelope(t,.003,.044) * exp(-t*3.2)
+
+
+
 def ambience(venue):
     t=seconds(20)
     def wind(lo,hi):

@@ -2,8 +2,8 @@
   "id": 4,
   "venue": "bus",
   "title": "Sparrow Crossing",
-  "storyBeat": "Sparrows sing at every bend.",
-  "duration": 7200,
+  "storyBeat": "Cat watches the sparrows switch sides.",
+  "duration": 4500,
   "target": 80,
   "graph": {
     "layout": {
@@ -298,31 +298,20 @@
     ]
   },
   "initial": [
-    3,
     2,
-    null,
-    6,
-    7,
-    null,
     0,
+    1,
     5,
     4,
+    7,
+    6,
+    3,
     null,
-    1,
+    null,
+    null,
     null
   ],
-  "events": [
-    {
-      "at": 1560,
-      "change": 2,
-      "cue": "construction"
-    },
-    {
-      "at": 3120,
-      "change": 3,
-      "cue": "construction"
-    }
-  ],
+  "events": [],
   "timeline": [
     {
       "at": 0,
@@ -332,31 +321,17 @@
       "cue": "landmark"
     },
     {
-      "at": 1560,
+      "at": 1800,
       "scenery": "nature",
       "side": "right",
       "light": 94,
       "cue": "glare"
     },
     {
-      "at": 3120,
+      "at": 3600,
       "scenery": "water",
       "side": "left",
       "light": 78,
-      "cue": "landmark"
-    },
-    {
-      "at": 4680,
-      "scenery": "street",
-      "side": "right",
-      "light": 82,
-      "cue": "glare"
-    },
-    {
-      "at": 6240,
-      "scenery": "landmark",
-      "side": "left",
-      "light": 86,
       "cue": "landmark"
     }
   ],
@@ -374,19 +349,19 @@
   ],
   "rules": [
     [
+      "openView!"
+    ],
+    [
       "window!"
     ],
     [
-      "quiet!"
-    ],
-    [
       "company!"
     ],
     [
       "company!"
     ],
     [
-      "alone!"
+      "company!"
     ],
     [
       "parent!"
@@ -400,9 +375,9 @@
   ],
   "lesson": "twist",
   "lanterns": {
-    "gold": 81,
-    "silver": 76,
-    "moves": 8
+    "gold": 80,
+    "silver": 75,
+    "moves": 5
   },
   "roles": [
     "Sightseer",
@@ -415,9 +390,7 @@
     "Passenger"
   ],
   "today": [
-    [
-      "openView!"
-    ],
+    [],
     [],
     [],
     [],

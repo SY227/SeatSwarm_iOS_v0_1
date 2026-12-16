@@ -6,6 +6,21 @@
 /// a forecast can reach the input queue or become part of a replay.
 public enum SignMode: String, Codable, CaseIterable { case always, unhappy, tap, off }
 
+public enum PreviewState: Equatable {
+    case exact(Int), uncertain(reason: Disruption), none
+}
+
+extension Disruption {
+    public var spoken: String {
+        switch self {
+        case .exterior: return "The view is about to change."
+        case .scheduled: return "Conditions are about to change."
+        case .stopEnding: return "The stop is ending."
+        case .pendingInput: return "Another move is pending."
+        }
+    }
+}
+
 public enum RuleStatus: Hashable {
     case pending, satisfied, violated
     var spoken: String {
@@ -106,11 +121,15 @@ public struct RuleLine: Equatable {
 public struct RuleReadout: Equatable {
     public let selected: Species?
     public let name, role: String
-    public let cue: String?
+    public let cue, instruction: String?
     public let lines: [RuleLine]
     public let pips: [Bool]
     public let happy: Int
-    public let previewHappy: Int?
+    public let preview: PreviewState
+    public var previewHappy: Int? {
+        if case .exact(let number) = preview { return number }
+        return nil
+    }
     public let satisfiedMask: UInt64
     private let rows: [[RuleLine]]
     public var allHappy: Bool { !pips.isEmpty && happy == pips.count }
@@ -130,10 +149,13 @@ public struct RuleReadout: Equatable {
     }
 
     public init(
-        _ room: State, selected: Species? = nil, target: SeatID? = nil, inFlight: Bool = false
+        _ room: State, selected: Species? = nil, target: SeatID? = nil, inFlight: Bool = false,
+        pendingInput: Bool = false
     ) {
         self.selected = selected
         let stage = room.stage
+        instruction = stage.isTutorial && room.metrics.committed == 0
+            ? "Drag Duckling to the seat beside Mum" : nil
         var forecast: State?
         var replacing: Move?
         var affected = Set<Species>()
@@ -156,6 +178,7 @@ public struct RuleReadout: Equatable {
                 if let rider = room.seating.occupant(SeatID(index)) { affected.insert(rider) }
             }
         }
+        let risk = forecast == nil ? nil : room.previewRisk(replacing: replacing, pendingInput: pendingInput)
         let projected = forecast ?? room
         var lights = [Bool]()
         var mask: UInt64 = 0
@@ -175,7 +198,8 @@ public struct RuleReadout: Equatable {
                 if next != met { affected.insert(who) }
                 return (met, next)
             }
-            let preview = affected.contains(who) && !pending
+            let unresolved = pending || (risk != nil && affected.contains(who))
+            let preview = affected.contains(who) && !unresolved
             for (index, rule) in ordered.enumerated() {
                 let (met, next) = results[index]
                 if rule.need {
@@ -184,7 +208,7 @@ public struct RuleReadout: Equatable {
                     if !next { wouldMeetAll = false }
                 }
                 let glyph = RuleGlyph(rule.preference)
-                let status: RuleStatus = pending ? .pending : (next ? .satisfied : .violated)
+                let status: RuleStatus = unresolved ? .pending : (next ? .satisfied : .violated)
                 let text = glyph.phrase(in: stage.venue) + (rule.need ? "" : " (bonus)")
                 all[who.rawValue].append(
                     RuleLine(text: text, glyph: glyph, need: rule.need, status: status, preview: preview))
@@ -197,7 +221,13 @@ public struct RuleReadout: Equatable {
         rows = all
         pips = lights
         happy = lights.filter { $0 }.count
-        previewHappy = forecast == nil ? nil : projectedHappy
+        if let risk {
+            preview = .uncertain(reason: risk)
+        } else if forecast != nil {
+            preview = .exact(projectedHappy)
+        } else {
+            preview = .none
+        }
         satisfiedMask = mask
         let world = Today(room)
         if let who = selected {
@@ -246,11 +276,21 @@ private struct Today {
             venue = "the bus stop"
             if stage.isTutorial {
                 (twist, glyph) = ("Sit Duckling with Mum", .near(.parentDuck))
-            } else if let (first, second) = avoidPair(), room.litWindow == nil {
+            } else if wants(.freshAir) {
+                (twist, glyph) = ("Find some fresh air", .freshAir)
+            } else if wants(.alone) {
+                (twist, glyph) = ("Leave a seat free beside Bunny", .alone)
+            } else if wants(.quiet) {
+                (twist, glyph) = ("Find a quiet spot for Owl", .quiet)
+            } else if wants(.openView) {
+                (twist, glyph) = ("Give Cat an open view", .openView)
+            } else if wants(.window) {
+                (twist, glyph) = ("Find the window seats", .window)
+            } else if let (first, second) = avoidPair() {
                 twist = "Keep " + first.riderName + " and " + second.riderName + " apart"
                 glyph = .avoid(second)
             } else {
-                (twist, glyph) = ("Find the window seats", .window)
+                (twist, glyph) = ("Find a neighbour", .company)
             }
         case .cafe:
             venue = "the café"
@@ -339,10 +379,23 @@ private struct Today {
             return .satisfied
         }
         let checked = goalsMet { RuleGlyph($0.preference) == glyph }
-        let current = goalsMet { $0.preference.family == cueFamily }
+        let context: RuleLine
+        if room.stage.isTutorial {
+            context = RuleLine(
+                text: "Everyone needs a neighbour", glyph: .company, need: true,
+                status: goalsMet { $0.preference == .company }, preview: false)
+        } else if case .avoid = glyph {
+            context = RuleLine(
+                text: "Sit Duckling with Mum", glyph: .near(.parentDuck), need: true,
+                status: goalsMet { $0.preference == .near(.parentDuck) }, preview: false)
+        } else {
+            context = RuleLine(
+                text: active, glyph: symbol, need: true,
+                status: goalsMet { $0.preference.family == cueFamily }, preview: false)
+        }
         return [
             RuleLine(text: twist, glyph: glyph, need: true, status: checked, preview: false),
-            RuleLine(text: active, glyph: symbol, need: true, status: current, preview: false),
+            context,
         ]
     }
 }

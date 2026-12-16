@@ -1,4 +1,4 @@
-# Build 4 audio
+# Build 5 audio
 
 Xcode copies the finished sounds from [Sound](../../app/Assets/Sound). The app requires no network access or audio build tools. The 96-second music layers, story themes, crossings, sounds from the street and rider calls are in [Drive](../../app/Assets/Sound/Drive).
 
@@ -15,23 +15,28 @@ Each venue has a 48-bar accompaniment and melody in 3/4 at 90 BPM. All six arran
 | Ferry | A flute above swaying keys | Wake and a harbor bell |
 | Concert | Hand drums and glass bells | Crowd and scattered claps |
 
-The 30-second opening grows from a music box into an ensemble. The bus vignette adds its short arrival phrase to this music. Each later crossing has its own four-second phrase. The full 60-second Lantern Night finale and 45-second solo piano Quiet Ride Home can play on into the menu. Skipping a scene never waits on the music.
+Each first visit cues a four-bar phrase. The four-second crossing quotes its opening two bars in the same rhythm and voice, with a plucked bass and a bell. The phrases start on bars 1, 5, 17, 25, 33 and 13 respectively in the table above. The music returns to the saved bar on later visits.
 
-Each animal has 16 calls. The four moods use separate pitch contours and each has four takes. Each bank stores a little-endian UInt32 byte count followed by one complete ADTS stream, repeated in mood order. Listener time determines the 20-second animal and 8-second room cooldowns. A fast-forwarded world does not speed up the animals’ voices. Calls reduce the music, ambience and world sounds by 6 dB at the default setting.
+The 30-second opening grows from a music box into an ensemble. The bus vignette adds its short arrival phrase to this music. The full 60-second Lantern Night finale and 45-second solo piano Quiet Ride Home can play on into the menu. Skipping a scene never waits on the music.
+
+Each animal has 16 calls. The four moods use separate pitch contours and each has four takes. Each bank stores a little-endian UInt32 byte count followed by one complete ADTS stream, repeated in mood order. Listener time determines the 20-second animal and 8-second room cooldowns. A fast-forwarded world does not speed up the animals’ voices. A checked sign plays a bell, with simultaneous checks voiced together. All-happy plays a single swell on each transition into a settled room.
+
+The pure Swift [VoiceAllocator](../../flow/VoiceAllocator.swift) handles playback order. A stamp can interrupt lower-priority audio and repeated stamps wait for the same player to finish. The cap is three voices, with two configured by default. Rider calls, stamps and the swell lower music, ambience and street cues by 6 dB with a 46 ms attack. See Audio ducking in [the glossary](../../docs/glossary.md) and the `duckDb` and `maxCues` settings in [default.json](../../tuning/default.json).
 
 ## Checks
 
-Run from the repository root. The manifest check needs only Python 3. The second command decodes and meters the music, representative endpoint mixes, voices, effects and ambience with FFmpeg. The standalone Swift check verifies cooldown boundaries and rotation.
+Run from the repository root. The manifest check needs only Python 3. The second command compares each decoded crossing with the melody at its entry bar, then meters the music, representative endpoint mixes, voices, effects and ambience with FFmpeg. The standalone Swift check verifies cooldown boundaries and rotation.
 
 ```sh
 python3 -B tools/audio/drive_check.py
 python3 -B tools/audio/drive_check.py --loudness
+swift test --filter VoiceAllocatorTests
 mkdir -p .build
 swiftc app/Audio/CallRotation.swift tools/audio/CallTests.swift -o .build/seat-calls
 .build/seat-calls
 ```
 
-The meter uses EBU R128 integrated loudness and true peak. Targets are −23 LUFS ±1 for music and −36 to −32 LUFS for ambience, with peaks no higher than −6 dBTP. It checks each music layer on its own and all three lead levels at zero and full comfort. The checks do not measure the final iPhone speaker mix. On a device, check two complete loops, repeated swaps, silent mode, voice ducking, Bluetooth changes, interruptions and return from the background.
+The meter uses EBU R128 integrated loudness and true peak. Targets are −23 LUFS ±1 for music and −36 to −32 LUFS for ambience, with peaks no higher than −6 dBTP. It checks each music layer on its own and all three lead levels at zero and full comfort. The checks do not measure the final iPhone speaker mix. On a device, check two complete loops, repeated swaps, the silent switch, music and stamp balance at 50% volume, voice ducking, AirPods, interruptions and return from the background.
 
 ## Regeneration
 

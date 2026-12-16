@@ -246,3 +246,22 @@ private extension RiderFeel {
     static let paired = symbol("heart.fill", Art.rose, rim: true)
     static let apart = symbol("heart.slash.fill", Art.rose, rim: true)
 }
+
+extension Cabin {
+    /// A single translucent duplicate demonstrates the motion. Never emit a move.
+    func teachDrag(_ rider: Species, from start: SeatID, to end: SeatID) {
+        let puppet = passenger(rider)
+        let copy = SKSpriteNode(texture: puppet.smiles.texture)
+        copy.name = "tutorialEcho"
+        copy.size = CGSize(width: puppet.height, height: puppet.height)
+        copy.zPosition = 68
+        copy.position = feet(start).adding(0, puppet.height / 2)
+        copy.alpha = 0
+        root.addChild(copy)
+        let move = SKAction.move(to: feet(end).adding(0, puppet.height / 2), duration: 0.82)
+        move.timingMode = .easeInEaseOut
+        copy.run(.sequence([
+            .fadeAlpha(to: 0.52, duration: 0.15), move, .fadeOut(withDuration: 0.2), .removeFromParent(),
+        ]))
+    }
+}

@@ -7,7 +7,7 @@ final class StageUniquenessTests: XCTestCase {
     /// Ignore venue, title, decorative tags, rider names and seat indices.
     /// Color the graph with each occupant's rule multiset, then refine using
     /// typed edges. Identical layouts cannot diverge through relabeling.
-    private func signature(_ stage: StageDefinition) -> [String] {
+    fileprivate static func signature(_ stage: StageDefinition) -> [String] {
         let graph = stage.graph
         var labels = graph.seats.indices.map { i -> String in
             let seat = graph.seats[i]
@@ -40,7 +40,7 @@ final class StageUniquenessTests: XCTestCase {
         let stages = try StageCatalog.load()
         var seen = [[String]: Int]()
         for stage in stages {
-            let old = seen.updateValue(stage.id, forKey: signature(stage))
+            let old = seen.updateValue(stage.id, forKey: Self.signature(stage))
             XCTAssertNil(old, "Stage \(stage.id) duplicates \(old ?? -1)")
         }
         let files = try StageFixtures.files
@@ -55,6 +55,58 @@ final class StageUniquenessTests: XCTestCase {
         copy["duration"] = source["duration"]
         let original = try StageCatalog.decode(Data(contentsOf: theater))
         let duplicate = try StageCatalog.decode(StageFixtures.bytes(copy))
-        XCTAssertEqual(signature(original), signature(duplicate))
+        XCTAssertEqual(Self.signature(original), Self.signature(duplicate))
+    }
+}
+
+final class DailySeatTests: XCTestCase {
+    func testArchiveNeverExpires() throws {
+        let policy = EngagementPolicy(dailySeat: true)
+        XCTAssertTrue(policy.offers(day: 0, today: 5000))
+        XCTAssertTrue(policy.offers(day: 5000, today: 5000))
+        XCTAssertFalse(policy.offers(day: -1, today: 5000))
+        XCTAssertFalse(policy.offers(day: 5001, today: 5000))
+        XCTAssertFalse(EngagementPolicy().offers(day: 0, today: 0))
+        let encoded = try JSONEncoder().encode(policy)
+        let keys = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Bool])
+        XCTAssertEqual(keys, ["dailySeat": true])
+        for key in ["energy", "streak", "notifications", "timedReward", "price"] {
+            let bytes = try JSONSerialization.data(withJSONObject: ["dailySeat": true, key: true])
+            XCTAssertThrowsError(try JSONDecoder().decode(EngagementPolicy.self, from: bytes))
+        }
+    }
+
+    func testDailyValidity() throws {
+        let environment = ProcessInfo.processInfo.environment
+        let requested = Int(environment["DAILY_DAYS"] ?? "") ?? 0
+        let days = max(environment["DEEP"] == "1" ? 3650 : 100, requested)
+        let generator = try DailySeat()
+        var seen = Set<[String]>()
+        var visited = Set<Venue>()
+        for source in try StageCatalog.load() {
+            seen.insert(StageUniquenessTests.signature(source))
+        }
+        for date in 0..<days {
+            let daily = try generator.generate(date: date)
+            let stage = daily.stage
+            XCTAssertEqual(stage.fingerprint, try generator.generate(date: date).stage.fingerprint)
+            XCTAssertTrue(seen.insert(StageUniquenessTests.signature(stage)).inserted, "date \(date)")
+            XCTAssertTrue((6...12).contains(stage.lanterns.moves))
+            XCTAssertEqual(daily.solution.count, stage.lanterns.moves)
+            visited.insert(stage.venue)
+            var room = State(stage: stage)
+            for command in daily.solution {
+                while room.tick + 1 < command.tick { room.advance() }
+                room.advance([command.event])
+                for _ in 0..<room.tuning.animTicks { room.advance() }
+                XCTAssertTrue(room.violations().isEmpty)
+                if room.metrics.committed.isMultiple(of: 2) { XCTAssertTrue(room.happy, "date \(date)") }
+            }
+            XCTAssertEqual(room.metrics.committed, daily.solution.count)
+            XCTAssertTrue(room.happy)
+            XCTAssertGreaterThanOrEqual(room.tick, stage.lastWaveTick)
+        }
+        XCTAssertEqual(visited, Set(Venue.allCases))
+        print("INV-73 checked \(days) UTC dates twice. Unique INV-33 signatures and guarded solutions.")
     }
 }

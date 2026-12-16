@@ -2,7 +2,10 @@ extension Replay {
     /// Rebuild private state through the same tick boundary as a live ride.
     /// This retains undo history, pending commits, the buffered input FIFO and
     /// the seed-derived scenery without a second, writable State wire format.
-    public func reconstructed(stage: StageDefinition, observe: (State) -> Void) throws -> State {
+    public func reconstructed(
+        stage: StageDefinition, before: (State, [InputEvent]) -> Void = { _, _ in },
+        observe: (State) -> Void
+    ) throws -> State {
         try validate(stage: stage)
         var room = State(
             stage: stage, seed: seed, tuning: tuning, commitGuard: commitGuard,
@@ -15,6 +18,7 @@ extension Replay {
                 events.append(inputs[index].event)
                 index += 1
             }
+            if !events.isEmpty { before(room, events) }
             room.advance(events)
             observe(room)
         }

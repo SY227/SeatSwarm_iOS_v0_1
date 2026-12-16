@@ -7,7 +7,7 @@ final class CompletionTicket: UIView {
     private let count = UILabel()
     private var lights: [Bool] = []
     private var current = 0
-    private var preview: Int?
+    private var preview: PreviewState = .none
     private var textWidth: CGFloat = 0
     private var stamped: Bool { !lights.isEmpty && current == lights.count }
 
@@ -40,16 +40,20 @@ final class CompletionTicket: UIView {
     }
 
     func update(_ reading: RuleReadout, reduced: Bool) {
-        guard lights != reading.pips || preview != reading.previewHappy || count.attributedText == nil else {
+        guard lights != reading.pips || preview != reading.preview || count.attributedText == nil else {
             return
         }
         let changed = !lights.isEmpty && current != reading.happy
         let started = !lights.isEmpty && !stamped
         current = reading.happy
-        preview = reading.previewHappy
+        preview = reading.preview
         lights = reading.pips
         accessibilityLabel = "\(current) of \(lights.count) riders happy"
-        accessibilityValue = preview.map { "Preview. \($0) of \(lights.count) riders happy" }
+        switch preview {
+        case .none: accessibilityValue = nil
+        case .exact(let number): accessibilityValue = "Preview. \(number) of \(lights.count) riders happy"
+        case .uncertain(let reason): accessibilityValue = "Preview uncertain. " + reason.spoken
+        }
         typeset()
         setNeedsLayout()
         setNeedsDisplay()
@@ -60,17 +64,23 @@ final class CompletionTicket: UIView {
     private func typeset() {
         textWidth = bounds.width
         let condensed = UIFont(name: "AvenirNextCondensed-Bold", size: 22) ?? Stationery.font(22, .heavy)
-        let face = preview == nil ? Stationery.font(27, .heavy) : condensed
+        let projection: String?
+        switch preview {
+        case .none: projection = nil
+        case .exact(let number): projection = "\(number)/\(lights.count)"
+        case .uncertain: projection = "~"
+        }
+        let face = projection == nil ? Stationery.font(27, .heavy) : condensed
         let digits = NSMutableAttributedString(
             string: "\(current)/\(lights.count)", attributes: [.font: face, .foregroundColor: Stationery.ink])
-        if let preview {
+        if let projection {
             digits.append(
                 NSAttributedString(
                     string: " → ",
                     attributes: [.font: Stationery.font(14, .black), .foregroundColor: Stationery.teal]))
             digits.append(
                 NSAttributedString(
-                    string: "\(preview)/\(lights.count)",
+                    string: projection,
                     attributes: [
                         .font: condensed, .strokeColor: Stationery.teal, .strokeWidth: 4.6,
                         .foregroundColor: Stationery.teal,
