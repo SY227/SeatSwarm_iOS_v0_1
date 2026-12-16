@@ -376,18 +376,18 @@
     ]
   },
   "initial": [
-    6,
-    0,
-    1,
-    null,
-    5,
-    7,
-    4,
-    null,
     3,
     null,
+    6,
+    4,
+    0,
+    7,
     null,
-    2
+    5,
+    null,
+    2,
+    1,
+    null
   ],
   "events": [
     {
@@ -475,9 +475,7 @@
     }
   ],
   "twists": [],
-  "reserved": [
-    7
-  ],
+  "reserved": [],
   "cast": [
     0,
     1,
@@ -508,7 +506,7 @@
       "parent!"
     ],
     [
-      "child!"
+      "company!"
     ],
     [
       "faceTravel!"
@@ -536,9 +534,7 @@
     ],
     [],
     [],
-    [
-      "avoid(dog)!"
-    ],
+    [],
     [],
     [],
     [],

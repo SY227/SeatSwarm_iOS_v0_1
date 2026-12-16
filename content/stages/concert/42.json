@@ -3,7 +3,7 @@
   "venue": "concert",
   "title": "Moonlit Seats",
   "storyBeat": "Moonlight slips through the crowd.",
-  "duration": 12600,
+  "duration": 11700,
   "target": 80,
   "graph": {
     "layout": {
@@ -341,32 +341,32 @@
     ]
   },
   "initial": [
-    null,
-    5,
-    4,
-    6,
-    7,
     3,
     null,
+    null,
     1,
+    6,
+    null,
+    2,
+    null,
     0,
-    null,
-    null,
-    2
+    4,
+    5,
+    7
   ],
   "events": [
     {
-      "at": 6984,
+      "at": 6444,
       "change": 2,
       "cue": "band"
     },
     {
-      "at": 9312,
+      "at": 8592,
       "change": 3,
       "cue": "band"
     },
     {
-      "at": 11640,
+      "at": 10740,
       "change": 2,
       "cue": "band"
     }
@@ -380,35 +380,35 @@
       "cue": "landmark"
     },
     {
-      "at": 2328,
+      "at": 2148,
       "scenery": "stage",
       "side": "right",
       "light": 34,
       "cue": "landmark"
     },
     {
-      "at": 4656,
+      "at": 4296,
       "scenery": "stage",
       "side": "left",
       "light": 27,
       "cue": "landmark"
     },
     {
-      "at": 6984,
+      "at": 6444,
       "scenery": "stage",
       "side": "right",
       "light": 31,
       "cue": "landmark"
     },
     {
-      "at": 9312,
+      "at": 8592,
       "scenery": "stage",
       "side": "left",
       "light": 35,
       "cue": "landmark"
     },
     {
-      "at": 11640,
+      "at": 10740,
       "scenery": "stage",
       "side": "right",
       "light": 36,
@@ -460,7 +460,7 @@
   "lanterns": {
     "gold": 79,
     "silver": 74,
-    "moves": 14
+    "moves": 13
   },
   "roles": [
     "Music fan",
@@ -478,9 +478,7 @@
     ],
     [],
     [],
-    [
-      "openView!"
-    ],
+    [],
     [],
     [],
     [],

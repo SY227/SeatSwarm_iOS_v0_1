@@ -92,10 +92,6 @@ extension Cutaway {
     }
 
     func driverCab() {
-        let cab =
-            stage.layout?.focus.first?.paintingBounds ?? CGRect(x: 1412, y: 274, width: 370, height: 680)
-        let x = min(1580, max(1520, cab.midX - 35))
-        let y = min(830, max(310, cab.midY))
         for cy: CGFloat in [178, 956] {
             rect(1789, cy, 60, 91, 29, ink)
             rect(1797, cy + 7, 45, 72, 22, brass)
@@ -108,6 +104,13 @@ extension Cutaway {
             rect(11, y, 37, 79, 13, ink)
             for i in 0..<4 { rect(16, y + 9 + CGFloat(i * 16), 27, 6, 3, brass) }
         }
+        if stage.layout == nil {
+            legacyCab()
+            return
+        }
+        guard let cab = stage.layout?.focus.first?.paintingBounds else { return }
+        let x = min(1580, max(1520, cab.midX - 35))
+        let y = min(830, max(310, cab.midY))
         rect(1392, 105, 370, 989, 53, ink, 0.24)
         rect(1402, 110, 354, 966, 48, 0x734027, 0.52)
         rect(1410, 116, 340, 937, 44, 0xA96943)
@@ -123,7 +126,22 @@ extension Cutaway {
             disc(1759, 410 + CGFloat(i) * 39, 14, ink)
             disc(1759, 410 + CGFloat(i) * 39, 10, i == 0 ? 0xFC7352 : 0xC1F58D)
         }
-        // The dog at the wheel has a conductor cap and gold shoulder braid.
+        driver(x, y)
+    }
+
+    /// The original recording has no spare column for the driver. Keep the
+    /// cab above both historical rows, without displacing their touch targets.
+    private func legacyCab() {
+        rect(1486, 59, 293, 233, 36, ink)
+        rect(1493, 65, 279, 214, 32, trim)
+        c.saveGState()
+        c.translateBy(x: 1614, y: 173)
+        c.scaleBy(x: 0.69, y: 0.69)
+        driver(0, 0)
+        c.restoreGState()
+    }
+
+    private func driver(_ x: CGFloat, _ y: CGFloat) {
         rect(x - 135, y - 88, 210, 238, 51, ink)
         rect(x - 128, y - 84, 195, 216, 44, 0x864C38)
         rect(x - 123, y - 80, 169, 208, 45, 0xE4A660)

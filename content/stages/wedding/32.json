@@ -3,7 +3,7 @@
   "venue": "wedding",
   "title": "One Last Waltz",
   "storyBeat": "Even Owl is tapping along.",
-  "duration": 11700,
+  "duration": 10800,
   "target": 80,
   "graph": {
     "layout": {
@@ -320,45 +320,45 @@
     ]
   },
   "initial": [
-    2,
     6,
-    3,
-    4,
     null,
-    5,
     7,
+    2,
+    0,
+    5,
+    4,
+    3,
     null,
-    1,
-    0
+    1
   ],
   "events": [
     {
-      "at": 1534,
+      "at": 1405,
       "change": 3,
       "cue": "band"
     },
     {
-      "at": 3068,
+      "at": 2811,
       "change": 2,
       "cue": "band"
     },
     {
-      "at": 4602,
+      "at": 4217,
       "change": 3,
       "cue": "band"
     },
     {
-      "at": 6137,
+      "at": 5622,
       "change": 2,
       "cue": "band"
     },
     {
-      "at": 7671,
+      "at": 7028,
       "change": 3,
       "cue": "band"
     },
     {
-      "at": 9205,
+      "at": 8434,
       "change": 2,
       "cue": "band"
     }
@@ -372,49 +372,49 @@
       "cue": "flowers"
     },
     {
-      "at": 1534,
+      "at": 1405,
       "scenery": "nature",
       "side": "right",
       "light": 76,
       "cue": "flowers"
     },
     {
-      "at": 3068,
+      "at": 2811,
       "scenery": "landmark",
       "side": "left",
       "light": 69,
       "cue": "flowers"
     },
     {
-      "at": 4602,
+      "at": 4217,
       "scenery": "nature",
       "side": "right",
       "light": 73,
       "cue": "flowers"
     },
     {
-      "at": 6137,
+      "at": 5622,
       "scenery": "landmark",
       "side": "left",
       "light": 77,
       "cue": "flowers"
     },
     {
-      "at": 7671,
+      "at": 7028,
       "scenery": "nature",
       "side": "right",
       "light": 78,
       "cue": "flowers"
     },
     {
-      "at": 9205,
+      "at": 8434,
       "scenery": "landmark",
       "side": "left",
       "light": 86,
       "cue": "flowers"
     },
     {
-      "at": 10740,
+      "at": 9840,
       "scenery": "nature",
       "side": "right",
       "light": 76,
@@ -424,9 +424,7 @@
   "twists": [
     "speakers"
   ],
-  "reserved": [
-    7
-  ],
+  "reserved": [],
   "cast": [
     0,
     1,
@@ -457,7 +455,7 @@
       "parent!"
     ],
     [
-      "child!"
+      "company!"
     ],
     [
       "nearGroup!"
@@ -465,9 +463,9 @@
   ],
   "lesson": "finale",
   "lanterns": {
-    "gold": 80,
-    "silver": 75,
-    "moves": 13
+    "gold": 81,
+    "silver": 76,
+    "moves": 12
   },
   "roles": [
     "Guest",

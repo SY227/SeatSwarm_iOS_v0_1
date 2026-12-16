@@ -320,16 +320,16 @@
     ]
   },
   "initial": [
-    7,
-    3,
-    6,
+    null,
     0,
-    null,
-    null,
+    4,
+    6,
+    3,
     5,
-    2,
     1,
-    4
+    null,
+    2,
+    7
   ],
   "events": [
     {
@@ -431,7 +431,7 @@
       "parent!"
     ],
     [
-      "child!"
+      "avoid(skunk)!"
     ],
     [
       "nearGroup!"

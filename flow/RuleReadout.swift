@@ -135,11 +135,21 @@ public struct RuleReadout: Equatable {
         self.selected = selected
         let stage = room.stage
         var forecast: State?
+        var replacing: Move?
         var affected = Set<Species>()
         if let who = selected, let to = target, let from = room.seating.seat(of: who),
             let change = room.projected(who, to: to)
         {
             forecast = change
+            // A retouch can replace a pending move. Its original displaced
+            // rider stays put, so its badge also needs to leave Pending.
+            if inFlight, room.retouch(at: from) == who,
+                let old = room.swaps.first(where: { $0.move.mover == who }),
+                room.tick + 1 - old.released <= room.tuning.confirmTicks
+            {
+                replacing = old.move
+                if let displaced = old.move.displaced { affected.insert(displaced) }
+            }
             // Include neighbours who remain satisfied. They still participated
             // in the hypothetical exchange. Long-distance changes are included below.
             for index in [from.raw, to.raw] + room.graph.links(from) + room.graph.links(to) {
@@ -153,7 +163,7 @@ public struct RuleReadout: Equatable {
         var all = Array(repeating: [RuleLine](), count: Species.allCases.count)
         for who in stage.cast {
             let seated = room.seating.seat(of: who) != nil
-            let moving = room.swaps.contains { $0.move.touches(who) }
+            let moving = room.swaps.contains { $0.move != replacing && $0.move.touches(who) }
             let pending = !seated || moving || (inFlight && who == selected && forecast == nil)
             let rules = room.rules(who)
             var metAll = true

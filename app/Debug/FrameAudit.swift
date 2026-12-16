@@ -50,8 +50,7 @@ final class FrameAudit: NSObject {
         return SKView(frame: .zero)
     }
 
-    /// The banner uses a non-interactive, clear full-screen container.
-    /// Measure its painted panel. No other overlay gets this exemption.
+    /// The clear banner is confined to the top strip. Measure its paper panel.
     private func frames(_ canvas: UIView) -> [String: CGRect] {
         var boxes = [String: CGRect]()
         func inspect(_ child: UIView) {
@@ -86,9 +85,10 @@ final class FrameAudit: NSObject {
         let canvas = owner.view!
         canvas.layoutIfNeeded()
         let controls = frames(canvas)
-        let label = owner.completionTicket.subviews.first {
-            $0.accessibilityIdentifier == "ride.count"
-        } as? UILabel
+        let label =
+            owner.completionTicket.subviews.first {
+                $0.accessibilityIdentifier == "ride.count"
+            } as? UILabel
         func countText(_ room: State) -> String {
             let cast = room.stage.cast.filter { room.seating.seat(of: $0) != nil }
             let happy = cast.filter { who in
@@ -270,6 +270,23 @@ final class FrameAudit: NSObject {
                         try await waitForHost("entry")
                         heldPanel.removeFromSuperview()
                         canvas.isPaused = false
+                    }
+                    if route.isTutorial && zoom == 1 {
+                        let tap = now()
+                        game.qaTap(.duckling)
+                        let shown = now() - tap
+                        let voice = note.accessibilityElements?.first as? UIAccessibilityElement
+                        guard voice?.accessibilityLabel?.contains("Wants to sit with Mum") == true else {
+                            throw FrameFailure.banner("Tap did not open the Duckling note")
+                        }
+                        try await Task.sleep(nanoseconds: 350_000_000)
+                        game.qaTap(.duckling)
+                        guard voice?.accessibilityLabel?.contains("Today") == true else {
+                            throw FrameFailure.banner("Tap did not restore Today")
+                        }
+                        let result = documents.appendingPathComponent("ReadNote.txt")
+                        try "Tap handler to rule note in ms = \(shown * 1000)".write(
+                            to: result, atomically: true, encoding: .utf8)
                     }
                     let point = game.cabin.feet(move.from).mixed(game.cabin.feet(move.to), 0.72)
                     game.qaFrame(Lift(rider: move.mover, position: point.adding(0, 80), target: move.to))

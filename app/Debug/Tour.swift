@@ -270,7 +270,7 @@ extension RideController {
                 action(self)
             }
         }
-        at(3.0) { $0.game.previewPeek(.skunk) }
+        at(3.0) { $0.game.previewPeek(.duckling) }
         at(4.7) { $0.game.previewPeek(nil) }
         at(5.5) { $0.game.previewSwap() }
         at(9.2) { owner in

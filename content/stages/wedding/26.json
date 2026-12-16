@@ -3,7 +3,7 @@
   "venue": "wedding",
   "title": "Plus One",
   "storyBeat": "Duckling has a seat of honour.",
-  "duration": 9900,
+  "duration": 9000,
   "target": 80,
   "graph": {
     "layout": {
@@ -321,29 +321,29 @@
   },
   "initial": [
     5,
+    null,
     3,
     6,
-    null,
     0,
     null,
-    1,
-    2,
     7,
-    4
+    1,
+    4,
+    2
   ],
   "events": [
     {
-      "at": 5364,
+      "at": 4824,
       "change": 2,
       "cue": "band"
     },
     {
-      "at": 7152,
+      "at": 6432,
       "change": 3,
       "cue": "band"
     },
     {
-      "at": 8940,
+      "at": 8040,
       "change": 2,
       "cue": "band"
     }
@@ -357,35 +357,35 @@
       "cue": "flowers"
     },
     {
-      "at": 1788,
+      "at": 1608,
       "scenery": "nature",
       "side": "right",
       "light": 76,
       "cue": "flowers"
     },
     {
-      "at": 3576,
+      "at": 3216,
       "scenery": "landmark",
       "side": "left",
       "light": 69,
       "cue": "flowers"
     },
     {
-      "at": 5364,
+      "at": 4824,
       "scenery": "nature",
       "side": "right",
       "light": 73,
       "cue": "flowers"
     },
     {
-      "at": 7152,
+      "at": 6432,
       "scenery": "landmark",
       "side": "left",
       "light": 77,
       "cue": "flowers"
     },
     {
-      "at": 8940,
+      "at": 8040,
       "scenery": "nature",
       "side": "right",
       "light": 78,
@@ -415,7 +415,7 @@
       "company!"
     ],
     [
-      "company!"
+      "avoid(bunny)!"
     ],
     [
       "freshAir!"
@@ -424,7 +424,7 @@
       "parent!"
     ],
     [
-      "child!"
+      "company!"
     ],
     [
       "nearGroup!"
@@ -432,9 +432,9 @@
   ],
   "lesson": "teach",
   "lanterns": {
-    "gold": 80,
-    "silver": 75,
-    "moves": 11
+    "gold": 81,
+    "silver": 76,
+    "moves": 10
   },
   "roles": [
     "Guest",
@@ -451,9 +451,7 @@
       "openView!"
     ],
     [],
-    [
-      "avoid(owl)!"
-    ],
+    [],
     [],
     [],
     [],

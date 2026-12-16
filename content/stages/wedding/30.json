@@ -3,7 +3,7 @@
   "venue": "wedding",
   "title": "The Second Toast",
   "storyBeat": "This time, Parrot gets the last word.",
-  "duration": 11700,
+  "duration": 10800,
   "target": 80,
   "graph": {
     "layout": {
@@ -320,45 +320,45 @@
     ]
   },
   "initial": [
-    5,
-    null,
-    null,
-    6,
     7,
-    0,
-    2,
-    1,
     3,
-    4
+    2,
+    4,
+    6,
+    1,
+    null,
+    5,
+    0,
+    null
   ],
   "events": [
     {
-      "at": 1534,
+      "at": 1405,
       "change": 2,
       "cue": "band"
     },
     {
-      "at": 4602,
+      "at": 4217,
       "change": 3,
       "cue": "band"
     },
     {
-      "at": 6137,
+      "at": 5622,
       "change": 2,
       "cue": "band"
     },
     {
-      "at": 7671,
+      "at": 7028,
       "change": 3,
       "cue": "band"
     },
     {
-      "at": 9205,
+      "at": 8434,
       "change": 2,
       "cue": "band"
     },
     {
-      "at": 10740,
+      "at": 9840,
       "change": 3,
       "cue": "band"
     }
@@ -372,49 +372,49 @@
       "cue": "flowers"
     },
     {
-      "at": 1534,
+      "at": 1405,
       "scenery": "nature",
       "side": "right",
       "light": 78,
       "cue": "flowers"
     },
     {
-      "at": 3068,
+      "at": 2811,
       "scenery": "landmark",
       "side": "left",
       "light": 86,
       "cue": "flowers"
     },
     {
-      "at": 4602,
+      "at": 4217,
       "scenery": "nature",
       "side": "right",
       "light": 76,
       "cue": "flowers"
     },
     {
-      "at": 6137,
+      "at": 5622,
       "scenery": "landmark",
       "side": "left",
       "light": 69,
       "cue": "flowers"
     },
     {
-      "at": 7671,
+      "at": 7028,
       "scenery": "nature",
       "side": "right",
       "light": 73,
       "cue": "flowers"
     },
     {
-      "at": 9205,
+      "at": 8434,
       "scenery": "landmark",
       "side": "left",
       "light": 77,
       "cue": "flowers"
     },
     {
-      "at": 10740,
+      "at": 9840,
       "scenery": "nature",
       "side": "right",
       "light": 78,
@@ -455,7 +455,7 @@
       "parent!"
     ],
     [
-      "child!"
+      "company!"
     ],
     [
       "nearGroup!"
@@ -465,7 +465,7 @@
   "lanterns": {
     "gold": 81,
     "silver": 76,
-    "moves": 13
+    "moves": 12
   },
   "roles": [
     "Guest",
@@ -482,9 +482,7 @@
       "openView!"
     ],
     [],
-    [
-      "avoid(owl)!"
-    ],
+    [],
     [],
     [],
     [],

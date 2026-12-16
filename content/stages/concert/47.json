@@ -341,18 +341,18 @@
     ]
   },
   "initial": [
-    6,
     null,
     2,
-    7,
-    3,
-    null,
     0,
     4,
     null,
-    1,
+    3,
+    7,
+    null,
+    null,
     5,
-    null
+    1,
+    6
   ],
   "events": [
     {
@@ -460,9 +460,7 @@
     "tall",
     "speakers"
   ],
-  "reserved": [
-    8
-  ],
+  "reserved": [],
   "cast": [
     0,
     1,
@@ -525,8 +523,6 @@
     [],
     [],
     [],
-    [
-      "avoid(bunny)!"
-    ]
+    []
   ]
 }

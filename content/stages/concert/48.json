@@ -3,7 +3,7 @@
   "venue": "concert",
   "title": "The Lantern Festival",
   "storyBeat": "A hundred lanterns light the way.",
-  "duration": 15300,
+  "duration": 14400,
   "target": 80,
   "graph": {
     "layout": {
@@ -341,47 +341,47 @@
     ]
   },
   "initial": [
-    2,
-    4,
-    5,
     null,
-    1,
-    0,
+    null,
+    null,
+    null,
     3,
-    6,
-    null,
+    5,
+    2,
+    1,
     7,
-    null,
-    null
+    6,
+    4,
+    0
   ],
   "events": [
     {
-      "at": 3585,
+      "at": 3360,
       "change": 3,
       "cue": "band"
     },
     {
-      "at": 5377,
+      "at": 5040,
       "change": 2,
       "cue": "band"
     },
     {
-      "at": 7170,
+      "at": 6720,
       "change": 3,
       "cue": "band"
     },
     {
-      "at": 8962,
+      "at": 8400,
       "change": 2,
       "cue": "band"
     },
     {
-      "at": 10755,
+      "at": 10080,
       "change": 3,
       "cue": "band"
     },
     {
-      "at": 14340,
+      "at": 13440,
       "change": 2,
       "cue": "band"
     }
@@ -395,56 +395,56 @@
       "cue": "landmark"
     },
     {
-      "at": 1792,
+      "at": 1680,
       "scenery": "stage",
       "side": "right",
       "light": 34,
       "cue": "landmark"
     },
     {
-      "at": 3585,
+      "at": 3360,
       "scenery": "stage",
       "side": "left",
       "light": 27,
       "cue": "landmark"
     },
     {
-      "at": 5377,
+      "at": 5040,
       "scenery": "stage",
       "side": "right",
       "light": 31,
       "cue": "landmark"
     },
     {
-      "at": 7170,
+      "at": 6720,
       "scenery": "stage",
       "side": "left",
       "light": 35,
       "cue": "landmark"
     },
     {
-      "at": 8962,
+      "at": 8400,
       "scenery": "stage",
       "side": "right",
       "light": 68,
       "cue": "landmark"
     },
     {
-      "at": 10755,
+      "at": 10080,
       "scenery": "stage",
       "side": "left",
       "light": 76,
       "cue": "landmark"
     },
     {
-      "at": 12547,
+      "at": 11760,
       "scenery": "stage",
       "side": "right",
       "light": 66,
       "cue": "landmark"
     },
     {
-      "at": 14340,
+      "at": 13440,
       "scenery": "stage",
       "side": "left",
       "light": 59,
@@ -455,9 +455,7 @@
     "tall",
     "speakers"
   ],
-  "reserved": [
-    8
-  ],
+  "reserved": [],
   "cast": [
     0,
     1,
@@ -488,7 +486,7 @@
       "parent!"
     ],
     [
-      "child!"
+      "company!"
     ],
     [
       "company!"
@@ -498,7 +496,7 @@
   "lanterns": {
     "gold": 80,
     "silver": 75,
-    "moves": 17
+    "moves": 16
   },
   "roles": [
     "Music fan",

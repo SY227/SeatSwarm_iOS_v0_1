@@ -428,7 +428,7 @@ final class RideScene: SKScene {
             }
         } else {
             // Inspection never silently exchanges the previous selection.
-            chosen = chosen == tracking ? nil : tracking
+            inspectRider(tracking)
             if let chosen {
                 sound.cue(bus.concern(chosen) == nil ? "lift" : Art.names[chosen.rawValue])
             }
@@ -466,6 +466,20 @@ final class RideScene: SKScene {
         finger = nil; hand = nil; tracking = nil; retouch = nil; multi = false
         if !keepSelection { chosen = nil }
     }
+
+    private func inspectRider(_ rider: Species?) {
+        chosen = chosen == rider ? nil : rider
+        nextSpokenTick = 0
+        let reading = RuleReadout(bus, selected: chosen)
+        onReading?(reading, reduced)
+    }
+
+    #if DEBUG
+        func qaTap(_ rider: Species?) {
+            guard isolated, !entryHeld, !finished else { return }
+            inspectRider(rider)
+        }
+    #endif
 
     var qaDragging: Bool { isolated && hand?.target != nil }
     func qaFrame(_ lift: Lift?, solution: [Move] = []) {

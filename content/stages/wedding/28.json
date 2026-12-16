@@ -3,7 +3,7 @@
   "venue": "wedding",
   "title": "A Dance for Two",
   "storyBeat": "Two left feet find the beat.",
-  "duration": 9900,
+  "duration": 9000,
   "target": 80,
   "graph": {
     "layout": {
@@ -320,45 +320,45 @@
     ]
   },
   "initial": [
-    null,
+    2,
     null,
     5,
-    2,
     0,
-    3,
-    1,
-    4,
     7,
-    6
+    4,
+    1,
+    6,
+    null,
+    3
   ],
   "events": [
     {
-      "at": 1490,
+      "at": 1340,
       "change": 2,
       "cue": "band"
     },
     {
-      "at": 2980,
+      "at": 2680,
       "change": 3,
       "cue": "band"
     },
     {
-      "at": 4470,
+      "at": 4020,
       "change": 2,
       "cue": "band"
     },
     {
-      "at": 5960,
+      "at": 5360,
       "change": 3,
       "cue": "band"
     },
     {
-      "at": 7450,
+      "at": 6700,
       "change": 2,
       "cue": "band"
     },
     {
-      "at": 8940,
+      "at": 8040,
       "change": 3,
       "cue": "band"
     }
@@ -372,42 +372,42 @@
       "cue": "flowers"
     },
     {
-      "at": 1490,
+      "at": 1340,
       "scenery": "nature",
       "side": "right",
       "light": 73,
       "cue": "flowers"
     },
     {
-      "at": 2980,
+      "at": 2680,
       "scenery": "landmark",
       "side": "left",
       "light": 77,
       "cue": "flowers"
     },
     {
-      "at": 4470,
+      "at": 4020,
       "scenery": "nature",
       "side": "right",
       "light": 78,
       "cue": "flowers"
     },
     {
-      "at": 5960,
+      "at": 5360,
       "scenery": "landmark",
       "side": "left",
       "light": 86,
       "cue": "flowers"
     },
     {
-      "at": 7450,
+      "at": 6700,
       "scenery": "nature",
       "side": "right",
       "light": 76,
       "cue": "flowers"
     },
     {
-      "at": 8940,
+      "at": 8040,
       "scenery": "landmark",
       "side": "left",
       "light": 69,
@@ -448,7 +448,7 @@
       "parent!"
     ],
     [
-      "child!"
+      "avoid(skunk)!"
     ],
     [
       "nearGroup!"
@@ -458,7 +458,7 @@
   "lanterns": {
     "gold": 81,
     "silver": 76,
-    "moves": 11
+    "moves": 10
   },
   "roles": [
     "Guest",
@@ -480,8 +480,6 @@
     [],
     [],
     [],
-    [
-      "avoid(bunny)!"
-    ]
+    []
   ]
 }

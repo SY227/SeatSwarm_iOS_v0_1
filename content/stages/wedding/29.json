@@ -3,7 +3,7 @@
   "venue": "wedding",
   "title": "To the Happy Pair",
   "storyBeat": "A toast to old friends.",
-  "duration": 10800,
+  "duration": 9900,
   "target": 80,
   "graph": {
     "layout": {
@@ -320,35 +320,35 @@
     ]
   },
   "initial": [
-    4,
-    6,
     0,
-    3,
-    7,
-    2,
     null,
+    2,
+    3,
+    4,
+    7,
+    6,
     1,
-    5,
-    null
+    null,
+    5
   ],
   "events": [
     {
-      "at": 4217,
+      "at": 3831,
       "change": 2,
       "cue": "band"
     },
     {
-      "at": 7028,
+      "at": 6385,
       "change": 3,
       "cue": "band"
     },
     {
-      "at": 8434,
+      "at": 7662,
       "change": 2,
       "cue": "band"
     },
     {
-      "at": 9840,
+      "at": 8940,
       "change": 3,
       "cue": "band"
     }
@@ -362,49 +362,49 @@
       "cue": "flowers"
     },
     {
-      "at": 1405,
+      "at": 1277,
       "scenery": "landmark",
       "side": "left",
       "light": 77,
       "cue": "flowers"
     },
     {
-      "at": 2811,
+      "at": 2554,
       "scenery": "nature",
       "side": "right",
       "light": 78,
       "cue": "flowers"
     },
     {
-      "at": 4217,
+      "at": 3831,
       "scenery": "landmark",
       "side": "left",
       "light": 86,
       "cue": "flowers"
     },
     {
-      "at": 5622,
+      "at": 5108,
       "scenery": "nature",
       "side": "right",
       "light": 76,
       "cue": "flowers"
     },
     {
-      "at": 7028,
+      "at": 6385,
       "scenery": "landmark",
       "side": "left",
       "light": 69,
       "cue": "flowers"
     },
     {
-      "at": 8434,
+      "at": 7662,
       "scenery": "nature",
       "side": "right",
       "light": 73,
       "cue": "flowers"
     },
     {
-      "at": 9840,
+      "at": 8940,
       "scenery": "landmark",
       "side": "left",
       "light": 77,
@@ -445,7 +445,7 @@
       "parent!"
     ],
     [
-      "child!"
+      "company!"
     ],
     [
       "nearGroup!"
@@ -455,7 +455,7 @@
   "lanterns": {
     "gold": 81,
     "silver": 76,
-    "moves": 12
+    "moves": 11
   },
   "roles": [
     "Guest",

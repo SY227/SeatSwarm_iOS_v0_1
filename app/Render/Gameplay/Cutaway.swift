@@ -145,6 +145,15 @@ struct Cutaway {
         switch venue {
         case .bus:
             driverCab()
+            if stage.layout == nil {
+                for seat in stage.graph.seats where seat.side != .none {
+                    c.saveGState()
+                    c.translateBy(x: seat.side == .left ? 54 : 1795, y: CGFloat(seat.y))
+                    c.rotate(by: .pi / 2)
+                    pane(CGRect(x: -102, y: -24, width: 204, height: 48))
+                    c.restoreGState()
+                }
+            }
             c.saveGState()
             c.clip(to: CGRect(x: 0, y: 1105, width: 1849, height: 95))
             for x: CGFloat in [454, 1474] { wheel(x) }
@@ -228,7 +237,8 @@ struct Cutaway {
     }
 
     private func pane(_ b: CGRect) {
-        let frame = b.height < 38
+        let frame =
+            b.height < 38
             ? CGRect(x: b.minX, y: b.midY < 600 ? b.maxY - 38 : b.minY, width: b.width, height: 38)
             : b
         box(frame, 13, ink)
@@ -238,7 +248,9 @@ struct Cutaway {
         UIBezierPath(roundedRect: pane, cornerRadius: 8).addClip()
         wash(pane, 0, 0x3F8C9C, 0xBEF0DE)
         for x in [b.minX + 12, b.midX + 16] {
-            shape([(x, frame.maxY), (x + 17, frame.minY), (x + 47, frame.minY), (x + 30, frame.maxY)], 0xFEFFE6, 0.61)
+            shape(
+                [(x, frame.maxY), (x + 17, frame.minY), (x + 47, frame.minY), (x + 30, frame.maxY)], 0xFEFFE6,
+                0.61)
         }
         c.restoreGState()
     }

@@ -376,18 +376,18 @@
     ]
   },
   "initial": [
+    7,
+    null,
+    2,
+    4,
+    0,
+    1,
     6,
     null,
+    null,
     5,
-    1,
-    0,
-    7,
-    4,
     null,
-    null,
-    3,
-    2,
-    null
+    3
   ],
   "events": [
     {
@@ -470,9 +470,7 @@
     }
   ],
   "twists": [],
-  "reserved": [
-    7
-  ],
+  "reserved": [],
   "cast": [
     0,
     1,
@@ -503,7 +501,7 @@
       "parent!"
     ],
     [
-      "child!"
+      "company!"
     ],
     [
       "faceTravel!"
@@ -530,9 +528,7 @@
       "openView!"
     ],
     [],
-    [
-      "avoid(owl)!"
-    ],
+    [],
     [],
     [],
     [],

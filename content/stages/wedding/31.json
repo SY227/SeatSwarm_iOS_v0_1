@@ -3,7 +3,7 @@
   "venue": "wedding",
   "title": "Gather Round",
   "storyBeat": "Save a view for the little ones.",
-  "duration": 11700,
+  "duration": 9900,
   "target": 80,
   "graph": {
     "layout": {
@@ -320,35 +320,35 @@
     ]
   },
   "initial": [
+    2,
+    null,
+    6,
     5,
     3,
     null,
     0,
-    6,
     4,
     1,
-    null,
-    2,
     7
   ],
   "events": [
     {
-      "at": 3068,
+      "at": 2554,
       "change": 2,
       "cue": "band"
     },
     {
-      "at": 6137,
+      "at": 5108,
       "change": 3,
       "cue": "band"
     },
     {
-      "at": 9205,
+      "at": 7662,
       "change": 2,
       "cue": "band"
     },
     {
-      "at": 10740,
+      "at": 8940,
       "change": 3,
       "cue": "band"
     }
@@ -362,49 +362,49 @@
       "cue": "flowers"
     },
     {
-      "at": 1534,
+      "at": 1277,
       "scenery": "landmark",
       "side": "left",
       "light": 86,
       "cue": "flowers"
     },
     {
-      "at": 3068,
+      "at": 2554,
       "scenery": "nature",
       "side": "right",
       "light": 76,
       "cue": "flowers"
     },
     {
-      "at": 4602,
+      "at": 3831,
       "scenery": "landmark",
       "side": "left",
       "light": 69,
       "cue": "flowers"
     },
     {
-      "at": 6137,
+      "at": 5108,
       "scenery": "nature",
       "side": "right",
       "light": 73,
       "cue": "flowers"
     },
     {
-      "at": 7671,
+      "at": 6385,
       "scenery": "landmark",
       "side": "left",
       "light": 77,
       "cue": "flowers"
     },
     {
-      "at": 9205,
+      "at": 7662,
       "scenery": "nature",
       "side": "right",
       "light": 78,
       "cue": "flowers"
     },
     {
-      "at": 10740,
+      "at": 8940,
       "scenery": "landmark",
       "side": "left",
       "light": 86,
@@ -414,9 +414,7 @@
   "twists": [
     "speakers"
   ],
-  "reserved": [
-    7
-  ],
+  "reserved": [],
   "cast": [
     0,
     1,
@@ -447,7 +445,7 @@
       "parent!"
     ],
     [
-      "child!"
+      "company!"
     ],
     [
       "nearGroup!"
@@ -457,7 +455,7 @@
   "lanterns": {
     "gold": 81,
     "silver": 76,
-    "moves": 13
+    "moves": 11
   },
   "roles": [
     "Guest",
@@ -479,8 +477,6 @@
     [],
     [],
     [],
-    [
-      "avoid(bunny)!"
-    ]
+    []
   ]
 }

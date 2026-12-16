@@ -107,6 +107,7 @@ seat_frames() {
         done
     fi
     seat_wait_ready done
+    cp "$documents/ReadNote.txt" "$LOGS/$profile-tap.txt"
     cp "$documents/TourFrames.json" "$LOGS/$profile.json"
 }
 

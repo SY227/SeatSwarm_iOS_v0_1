@@ -16,18 +16,18 @@ Only the 0.30 projection kept the paths clear and riders above 40 pt. The graph 
 
 ## Sign placement
 
-We used the [INV-46 fixture](../tests/properties/INV-46.swift) sampling method, starting the generator at 12742 and assigning each cast member to an unreserved seat without replacement. In the temporary model each stage contributed 200 seatings. Bubble width followed the combined must-rule count. Each 22 pt bubble had to stay inside the aperture and cover at most 10% of the smaller box in every pair of signs or sign and face. The side-first model tried both sides at cheek height. Both alternatives had the same horizontal nudge budget and stacking offsets.
+We used the [INV-46 fixture](../tests/properties/INV-46.swift) sampling method, starting the generator at 12742 and assigning each cast member to an unreserved seat without replacement. The model sampled 200 seatings per stage with all eight riders present at every stop. Bubble width followed the combined must-rule count. Each 22 pt bubble had to stay inside the aperture and cover at most 10% of the smaller box in every pair of signs or sign and face. The side-first model tried both sides at cheek height. Both alternatives had the same horizontal nudge budget and stacking offsets.
 
 | First choice | Seatings | Signs | Passed at first position | Needed a nudge or stack | Passed after adjustment |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| **Above the head** | 9,600 | 73,600 | 73,600 | 0 | 73,600 |
-| Beside the face | 9,600 | 73,600 | 72,513 | 1,087 | 73,600 |
+| **Above the head** | 9,600 | 76,800 | 76,800 | 0 | 76,800 |
+| Beside the face | 9,600 | 76,800 | 75,489 | 1,311 | 76,800 |
 
 The [shipped layout](../flow/SignLayout.swift) starts above the rider. It still moves a bubble if a zoomed or moving head approaches a clipped edge. The comparison used stationary projected poses. It cannot answer how quickly a player recognizes a rule or interprets a neighboring seat.
 
 ## Recorded commands
 
-The temporary Python models ran outside the project. They compared projected geometry only, with no additional iOS renderers or user studies. The two rejected camera models and the side-first model were removed after screening.
+The temporary Python models ran outside the project. They compared projected geometry only, with no additional iOS renderers or user studies. The comparison models remain outside the project. Only the winning projection and above-head placement strategy ship in the game.
 
 ```bash
 for c in roofOff70 roofOff76 plan90; do python3 ../camera-sweep.py -camera "$c"; done

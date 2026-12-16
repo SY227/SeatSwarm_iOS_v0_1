@@ -214,7 +214,9 @@ extension ScenicArt {
         c.closePath()
         c.clip()
         let colors = [Art.ivory.cgColor, Art.gold.withAlphaComponent(0).cgColor] as CFArray
-        if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: nil) {
+        if let gradient = CGGradient(
+            colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: nil)
+        {
             c.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 0, y: 448), options: [])
         }
     }

@@ -362,18 +362,18 @@
     ]
   },
   "initial": [
-    6,
-    null,
-    4,
     null,
     null,
-    0,
-    2,
     1,
     null,
     3,
+    7,
+    4,
     5,
-    7
+    2,
+    0,
+    null,
+    6
   ],
   "events": [
     {
@@ -462,10 +462,7 @@
     "scent",
     "stops"
   ],
-  "reserved": [
-    8,
-    3
-  ],
+  "reserved": [],
   "cast": [
     0,
     1,
@@ -504,8 +501,8 @@
   ],
   "lesson": "finale",
   "lanterns": {
-    "gold": 81,
-    "silver": 76,
+    "gold": 80,
+    "silver": 75,
     "moves": 11
   },
   "roles": [
@@ -530,8 +527,6 @@
     ],
     [],
     [],
-    [
-      "avoid(bunny)!"
-    ]
+    []
   ]
 }
