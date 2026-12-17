@@ -1,0 +1,127 @@
+GitHub Actions job 154482918669 · selected output
+make verify
+make format-check
+G0 checked 177 Swift files. Updated 0.
+make build
+Checked 76 app sources, 48 stage files, 6 venues, 22 PNGs, 15 JPEGs, 26 PCM files and 37 AAC tracks.
+D21 verified the 48 stops, six venues, preference set and exhaustive forecast switches.
+make lint evals
+make test
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.029 (0.029) seconds
+INV-146 checked 48 campaign rooms, 556 seats and 420 distinct pairs
+INV-146 309 bench, 79 facing, 32 row pairs. Facing takes priority at shared tables.
+INV-146 checked 72 cards, 6 geometries and 1000001 date mappings
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.395 (0.395) seconds
+INV-96 human: 53 attempts, 48 gold, 12 sweeps, 18 stamps
+INV-96 human: 4/4 Daily families, missing wishes []
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.065 (0.065) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.024 (0.024) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+INV-156 solver replays reached par in 48 rooms with 504 drops.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 1.023 (1.023) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.132 (0.132) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.025 (0.025) seconds
+INV-147 Build 7 parity across 480000 shuffled seatings and all sixteen preference kinds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.577 (0.577) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 2.97 (2.97) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 1.233 (1.233) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.233 (0.233) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.024 (0.024) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.029 (0.029) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.084 (0.084) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.106 (0.106) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.23 (0.23) seconds
+INV-154 checked 1617 committed moves, 560 rewinds and 415 replays.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.107 (0.107) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.052 (0.052) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.301 (0.301) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.13 (0.13) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.553 (0.553) seconds
+INV-151 checked 1152 settled casts and held-finger snapshots.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.174 (0.174) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.047 (0.047) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.133 (0.133) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 1.337 (1.337) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.037 (0.037) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.052 (0.052) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.34 (0.34) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.077 (0.077) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.102 (0.102) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.072 (0.072) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.044 (0.044) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 3.879 (3.879) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.033 (0.033) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.695 (0.695) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.358 (0.358) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.009 (0.009) seconds
+INV-155 checked 1680 award decisions with varied move counts.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.358 (0.358) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 176 tests, with 0 failures (0 unexpected) in 103.135 (103.135) seconds
+	 Executed 176 tests, with 0 failures (0 unexpected) in 103.135 (103.135) seconds
+make golden
+make stages
+Stage 1 • bus • swaps by interval [1, 0]
+Stage 2 • bus • swaps by interval [2]
+Stage 3 • bus • swaps by interval [2, 1]
+Stage 4 • bus • swaps by interval [3, 1, 1]
+Stage 5 • bus • swaps by interval [3, 1, 1, 1]
+Stage 6 • bus • swaps by interval [3, 2, 1, 1]
+Stage 7 • bus • swaps by interval [3, 1, 2, 1, 1]
+Stage 8 • bus • swaps by interval [3, 2, 2, 2, 1]
+Stage 9 • cafe • swaps by interval [3, 1, 1, 1, 1, 1, 1]
+Stage 10 • cafe • swaps by interval [3, 1, 2, 1, 1, 1, 1]
+Stage 11 • cafe • swaps by interval [4, 1, 1, 1, 1, 1, 1]
+Stage 12 • cafe • swaps by interval [4, 1, 1, 1, 1, 1, 1]
+Stage 13 • cafe • swaps by interval [2, 1, 2, 1, 1, 2, 1]
+Stage 14 • cafe • swaps by interval [3, 1, 2, 1, 1, 1, 1]
+Stage 15 • cafe • swaps by interval [3, 1, 1, 1, 1, 1, 1]
+Stage 16 • cafe • swaps by interval [3, 2, 2, 0, 1, 2, 1]
+Stage 17 • theater • swaps by interval [3, 1, 1, 1, 2, 1, 1]
+Stage 18 • theater • swaps by interval [2, 1, 1, 2, 2, 2]
+Stage 19 • theater • swaps by interval [3, 1, 2, 2, 1, 1, 1]
+Stage 20 • theater • swaps by interval [3, 2, 2, 1, 1, 1, 1]
+Stage 21 • theater • swaps by interval [3, 1, 2, 1, 1, 1, 2]
+Stage 22 • theater • swaps by interval [3, 1, 2, 1, 1, 2, 1]
+Stage 23 • theater • swaps by interval [3, 2, 1, 1, 1, 2, 1]
+Stage 24 • theater • swaps by interval [2, 3, 2, 1, 1, 2, 1]
+Stage 25 • wedding • swaps by interval [3, 1, 1, 1, 1, 2, 2]
+Stage 26 • wedding • swaps by interval [3, 1, 1, 2, 2, 1]
+Stage 27 • wedding • swaps by interval [3, 2, 1, 1, 1, 1, 1]
+Stage 28 • wedding • swaps by interval [3, 2, 1, 1, 1, 1, 1]
+Stage 29 • wedding • swaps by interval [3, 1, 1, 1, 1, 2, 1, 1]
+Stage 30 • wedding • swaps by interval [3, 2, 1, 2, 1, 1, 1, 1]
+Stage 31 • wedding • swaps by interval [3, 1, 2, 1, 1, 1, 1, 1]
+Stage 32 • wedding • swaps by interval [3, 1, 2, 2, 1, 1, 1, 1]
+Stage 33 • ferry • swaps by interval [3, 2, 2, 1, 1, 2, 2]
+Stage 34 • ferry • swaps by interval [3, 2, 2, 2, 2, 2]
+Stage 35 • ferry • swaps by interval [3, 2, 2, 1, 1, 1, 1]
+Stage 36 • ferry • swaps by interval [4, 1, 2, 1, 1, 1, 1]
+Stage 37 • ferry • swaps by interval [4, 2, 1, 1, 1, 1, 1, 1]
+Stage 38 • ferry • swaps by interval [4, 1, 1, 2, 1, 1, 1, 1]
+Stage 39 • ferry • swaps by interval [4, 2, 1, 1, 1, 1, 1, 1]
+Stage 40 • ferry • swaps by interval [4, 2, 1, 1, 1, 1, 1, 1]
+Stage 41 • concert • swaps by interval [4, 1, 2, 2, 2, 2]
+Stage 42 • concert • swaps by interval [4, 2, 1, 2, 2, 2]
+Stage 43 • concert • swaps by interval [4, 1, 2, 2, 2, 2, 2]
+Stage 44 • concert • swaps by interval [4, 1, 1, 3, 2, 1, 2]
+Stage 45 • concert • swaps by interval [4, 1, 1, 1, 3, 1, 1, 1]
+Stage 46 • concert • swaps by interval [4, 3, 2, 1, 1, 1, 1, 1]
+Stage 47 • concert • swaps by interval [4, 1, 3, 1, 1, 1, 1, 1, 2]
+Stage 48 • concert • swaps by interval [4, 1, 1, 2, 2, 2, 2, 1, 1]
+Stage replay count 48
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.035 (0.035) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 3.82 (3.82) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 22.978 (22.978) seconds
+make static-room
+Stage count 1 × 500 complete sessions = 500 simulations. Each stage uses 2 guard configurations × 5 personas × 50 seeds (227–276).
+S2 result · All sampled stages met the checks.
+make campaign
+make smoke
+make swarm STAGES= SESSIONS=100 TICKS=7200 GUARD=on REPORT=swarm/reports/smoke.md

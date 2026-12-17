@@ -1,0 +1,15 @@
+Variant C · based on GitHub 81336e15f95fa4ed714077e0df51b6d907897552
+CL-1 PASS adjacency
+CL-2 PASS numerals
+CL-3 PASS switches
+CL-4 PASS guidance
+CL-5 PASS copy_limits
+CL-6 compared 376 protected files. 47 stages changed only lantern ticks.
+CL-6 PASS freeze
+CL-7 PASS ethics
+
+INV-56 count only PASS
+INV-151 list mounted FAIL
+D64 select and drag FAIL
+D61 punch row FAIL
+Preflight FAIL

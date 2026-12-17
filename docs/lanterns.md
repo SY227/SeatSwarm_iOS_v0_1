@@ -2,6 +2,14 @@
 
 **D27 keeps candidate C.** Finishing a stop earns bronze. The first time every seated rider is happy determines whether the award rises to silver or gold. A later scenery change cannot take that moment away. Undo restores the earlier clock and record. A saved ride reconstructs the first solved tick from its commands. A replay can improve the saved award but cannot lower it.
 
+## Build 8 thresholds
+
+Use the [current scorecard](evidence/build8/lantern-holdout.csv) and [calibration notes](evidence/build8/lantern-method.md) for current thresholds. At The Orchard Road, gold still ends at tick 856. Silver now ends at tick 1,666. Moves describe how the rider reached the result. They have no weight when a first-happy tick is available.
+
+## Historical comparison through Build 7
+
+The following observations, tuning procedure and example thresholds describe the earlier build.
+
 ## S-G · The Orchard Road
 
 Stop 2 now allows a minute. A family that makes its first right move at 15 seconds, solves the board at 20 seconds and stays settled for five seconds earns silver. The [regression recording](../replays/seeds/stop-2-human.json) reproduces that case. Gold takes at most 856 simulation ticks (14.27 seconds) and silver takes at most 1,352 ticks (22.53 seconds). The thresholds include their last tick.

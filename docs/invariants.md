@@ -131,3 +131,24 @@ Run `make unlock-check` with Xcode and an iOS simulator. The table maps requirem
 | INV-143 | Purchase actions and price stay outside gameplay. All three ticket actions remain reachable. | [INV-74](../ci/evidence.py), [frame checks](../ci/frames.py), [ticket geometry](../SeatSwarmStoreTests/TicketLayoutTests.swift) and device step 9 for VoiceOver and large text. |
 | INV-144 | Arcade opens all eligible stops without StoreKit symbols. | [Access matrix](../tests/properties/INV-133.swift), [UL-6](../ci/unlock_lint.py) and [Arcade binary inspection](../ci/unlock-mac.sh). |
 | INV-145 | Keep Seat Swarm’s name, content, audio and OST files unchanged. | [Content scope](../ci/scope.py), [UL-5](../ci/unlock_lint.py) and [pinned parent and reviewed delta](../ci/unlock_scope.py). |
+
+## Build 8 · Clarity
+
+[Verification and measured outcomes](Verification-build8.md) describe coverage and open checks. A numerical target remains a target until the corresponding measurement passes.
+
+| ID | Invariant | Check |
+| --- | --- | --- |
+| INV-146 | Direct reach is identical to the seat graph in every campaign room and every Daily geometry. | [Seat census and date mapping](../tests/properties/INV-146.swift) |
+| INV-147 | Refactoring the evaluator cannot change the result of any preference. | [Frozen evaluator differential](../tests/properties/INV-147.swift) |
+| INV-148 | Every kind of reach has an outline treatment, a phrase and spoken directions. | [Exhaustive cases](../tests/properties/INV-148.swift) |
+| INV-149 | A changed hover updates reach immediately. A repeated target reuses the projection. | [Buffered preview](../tests/properties/INV-149.swift) |
+| INV-150 | Ring and list never change playfield hit targets. | [Input property](../tests/properties/INV-149.swift) and [native renderer probe](../app/Render/Gameplay/NeighbourRing.swift) |
+| INV-151 | List every rider once. Group by status, then by cast order. Hold order while dragging. | [List properties](../tests/properties/INV-151.swift) |
+| INV-152 | At standard text size show three complete rows, or two in narrow Split View, and a scroll cue. Use 44 pt minimum targets, 11 pt minimum text and at most eight words per row. | [UIKit samples](../ci/ClarityShots.swift) and [copy checks](../ci/clarity_lint.py) |
+| INV-153 | Keep the Build 7 aperture and eight-point gap. | [Frame verifier](../ci/frames.py) |
+| INV-154 | Standing commits, visible punches, spoken count and the completion line agree after undo. | [Move history](../tests/properties/INV-154.swift) |
+| INV-155 | A current result with the same first-happy tick receives the same lantern award at any move count. | [Award property](../tests/properties/INV-155.swift) |
+| INV-156 | Each recorded route reaches the final happy state at its recorded move par. | [Solver replay](../tests/properties/INV-156.swift) |
+| INV-157 | Separate fit and assessment samples. Check the proposed competent gold band and silver floor at every stop. | [Locked sample and scorecard](evidence/build8/lantern-method.md) |
+| INV-158 | Test refund, owned restore and the full suite three times each on both requested simulator runtimes. | [StoreKit matrix](../ci/clarity_store.py) |
+| INV-159 | Each row names its rider, state and direction. Spoken seats identify who counts as a neighbour. | [Seat description](../app/Input/SeatAccess.swift) and [live label audit](../ci/ClarityShots.swift) |

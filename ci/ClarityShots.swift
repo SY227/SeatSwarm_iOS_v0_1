@@ -5,7 +5,11 @@ import Accessibility
 
 @MainActor
 enum ClarityViewport {
-    static let key = ProcessInfo.processInfo.arguments.last ?? ""
+    static let key: String = {
+        let args = ProcessInfo.processInfo.arguments
+        guard let index = args.firstIndex(of: "-qaClarity"), index + 1 < args.count else { return "" }
+        return args[index + 1]
+    }()
     static let sizes: [String: CGSize] = [
         "iPhone": CGSize(width: 874, height: 402), "SE": CGSize(width: 667, height: 375),
         "iPad": CGSize(width: 1376, height: 1032), "narrow": CGSize(width: 458, height: 1032)
@@ -80,6 +84,8 @@ extension RideController {
                     var data: [String: Any] = [
                         "device": key, "stage": room.stage.id, "safe": safe.audit,
                         "view": view.bounds.audit, "play": game.cabin.playFrame.audit,
+                        "controllerTablet": traitCollection.userInterfaceIdiom == .pad,
+                        "canvasTablet": view.traitCollection.userInterfaceIdiom == .pad,
                         "note": note.frame.audit, "ticket": completionTicket.frame.audit,
                         "pause": ticket.frame.audit, "cast": room.stage.cast.count,
                         "clean": noHUD(in: view) && game.hasNoOverlay()
@@ -95,6 +101,7 @@ extension RideController {
                         data["elements"] = buttons.map { $0.isAccessibilityElement && $0.isEnabled && !$0.isHidden }
                         data["texts"] = rows.map { $0.text }
                         data["expected"] = rows.map { $0.spoken }
+                        data["direction"] = Adjacency.directions(in: room.graph)
                         data["rowHeight"] = buttons.map { $0.bounds.height }
                         data["seats"] = room.graph.ids.map { SeatAccess.neighbourhood($0, in: room, quiet: false) }
                         data["hits"] = game.cabin.auditRingHits(room)

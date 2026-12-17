@@ -1,0 +1,21 @@
+diff --git a/app/Render/Story/CompletionTicket.swift b/app/Render/Story/CompletionTicket.swift
+index 1e8308a..dd61bb9 100644
+--- a/app/Render/Story/CompletionTicket.swift
++++ b/app/Render/Story/CompletionTicket.swift
+@@ -58,6 +58,7 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
+         else { return }
+         if changedMoves {
+             receipt = standing
++            moves.text = "Moves " + String(standing.moves)
+             let entry = AXCustomContent(label: "Moves", value: standing.spoken)
+             entry.importance = .high
+             accessibilityCustomContent = [entry]
+@@ -160,7 +161,7 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
+         for (i, lit) in lights.enumerated() {
+             lantern(at: CGPoint(x: first + CGFloat(i) * pitch, y: center), lit: lit)
+         }
+-        if let receipt {
++        if false, let receipt {
+             let start = moves.isHidden ? center + 10 : h - 26
+             let strip = CGRect(x: 12, y: start, width: w - 19, height: h - 8 - start)
+             punches(receipt, in: strip, context: g)

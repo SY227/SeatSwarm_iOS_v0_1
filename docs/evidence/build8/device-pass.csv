@@ -1,0 +1,11 @@
+step,action,expected,tester,device,ios_version,build,date,result,trace,notes
+1,Fresh Release install. Open stop 1 with no selection.,Recognize the whole cast and their requests without assistance.,,,,,,,,
+2,Drag on the bus to seats ahead and behind.,The outline includes the bench mate only.,,,,,,,,
+3,Select and drag in the wedding venue.,A connected row behind or ahead is clearly marked.,,,,,,,,
+4,Select a café table seat.,The facing seat and bench mate are clear.,,,,,,,,
+5,Inspect the narrow iPad window.,Two full rows and a scroll cue. No overlap with play.,,,,,,,,
+6,Read one row and one seat with VoiceOver.,Rider status plus named neighbours and directions are audible.,,,,,,,,
+7,Make moves and undo one then finish.,Punches and the completion line agree. Lanterns measure time.,,,,,,,,
+8,Run the concert for five minutes and attach the device trace.,No visible hitch. Check the trace against INV-85.,,,,,,,,
+9,Compare the frown with the three-rider chain.,The frown is comfortable and softer than the chain.,,,,,,,,
+10,Complete the nine D59 sandbox checks on a dedicated installation.,Record restore and purchase results separately on the purchase sheet.,,,,,,,,

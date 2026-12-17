@@ -303,7 +303,8 @@ def clarity(folder):
             expect(all(0<len(t.split())<=8 for t in row['texts']),'INV-152 copy')
             expect(row['selected'] and row['moves'],'INV-149/154 action or spoken punches')
             expect(len(set(row['labels']))==row['cast'] and row['labels']==row['expected']
-                   and all(row['elements']) and all(('happy' in s or 'unseated' in s) and 'neighbour' in s.lower()
+                   and all(row['elements']) and all((len(s.split(', ')) >= 2 and s.split(', ')[1].split('.')[0] in ('happy','unhappy','unseated'))
+                   and {1:'same bench',9:'across the table',25:'behind',41:'same row'}[stop] in s.lower()
                    for s in row['labels']) and row['seats'] and all(s.startswith('Neighbours: ') for s in row['seats']),
                    'INV-159 spoken status and reach')
             print(f"{key} aperture {w}/{width} ({100*w/width:.2f}%) · rows {ratio:.2f} × {max(heights):.2f}pt · labels {len(row['labels'])}/{row['cast']}")

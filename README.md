@@ -8,7 +8,7 @@ Help eight animal friends find seats on their way to the Lantern Festival. Every
 
 There are six venues and 48 stops. Each room ends when the last change has passed and the riders settle, or at its time limit. Everyone gets to the festival. Your best lanterns at each stop count toward the ending.
 
-The first eight journey stops are free. Full Journey is one non-consumable purchase for the remaining 40 stops. The U.S. target price is $5.99. The app displays the StoreKit price for the current storefront. The album, Daily Seat and archive are free. The [device pass](docs/evidence/day-one-unlock/device-pass.csv) and [submission checklist](docs/AppStoreConnect-day-one-unlock.md) are for Simon.
+The first eight journey stops are free. Full Journey is one non-consumable purchase for the remaining 40 stops. The U.S. target price is $5.99. The app displays the StoreKit price for the current storefront. The album, Daily Seat and archive are free. The [Build 8 device pass](docs/evidence/build8/device-pass.csv), [D59 purchase sheet](docs/evidence/build8/purchase-pass.csv) and [submission checklist](docs/AppStoreConnect-day-one-unlock.md) are for Simon.
 
 ## Start on a Mac
 
@@ -38,15 +38,31 @@ phone="$(xcrun simctl list devices booted | sed -nE 's/.*iPhone.*\(([A-F0-9-]{36
 test -n "$phone" && open "devices://device/open?id=$phone"
 ```
 
+## Build 8 verification
+
+Inspect [the release report](docs/Verification-build8.md), [all 48 thresholds](docs/evidence/build8/lantern-holdout.csv) and [the native comparisons](docs/evidence/build8/screens/). Keep the saved-device worksheet separate from the test checkout until the device pass is complete. The original Build 7 regression record remains intact.
+
+The strict command `make clarity-check` runs the portable properties and fails when a target is missed. On macOS it additionally requires the iPad and both iPhone simulator runtimes used by the [CI matrix](.github/workflows/clarity.yml). Set `CLARITY_XCODE_26_2` and `CLARITY_XCODE_26_5` to the corresponding Xcode Contents/Developer directories if the same selection cannot run both. Use `make run-store` for normal local play. The strict checks are independent of launching the game.
+
 ## First ride
 
-1. On the first launch, watch the short opening or tap to skip. Tap Duckling to inspect the sign and read the paper note. Drag Duckling onto Owl to sit with Mum. Four seconds of comfort complete the first room.
-2. Tap a different rider to change the note. Tap the same rider or empty space to return to Today. Drag over a seat to preview the checkboxes and happy count. Release to commit. Watch for the paw trail. Tap the curved arrow after a swap or use the two-finger shortcut to undo. Tap the hint on the note for a clue, a trail and then a destination. Pinch to zoom. Tap a rider in the margin to bring them back into view. A quick tap on the original cushion can retract a pending swap.
+1. On the first launch, watch the short opening or tap to skip. Scroll the note to see what everyone needs. Tap Duckling on the list or in the bus to show all of Duckling’s wishes. Drag Duckling onto Owl to sit with Mum. Four seconds of comfort complete the first room.
+2. Tap a different rider to change the note. Tap the same rider or empty space to return to the list. Drag over a seat to preview the checkboxes and happy count. Release to commit. Watch for the paw trail. Tap the curved arrow after a swap or use the two-finger shortcut to undo. Tap the hint on the note for a clue, a trail and then a destination. Pinch to zoom. Tap a rider in the margin to bring them back into view. A quick tap on the original cushion can retract a pending swap.
 3. Tap the yellow ticket at the top left to pause. Resume, restart the stop, open Settings or return to the map. VoiceOver Escape opens this same menu. The fast-forward ticket appears while the riders are comfortable and another change is coming. Hold it to travel at triple speed.
-4. A stop always awards a lantern. The first time everyone settles sets the silver or gold award. See the [timing model](docs/lanterns.md) for the calibration behind each threshold. On the result card choose Next stop or return to the map. A replay can improve your record. Collect 100 of the 144 lanterns for Lantern Night. The other ending is Quiet Ride Home.
+4. A stop always awards a lantern. Silver and gold depend on when everyone first becomes happy. Each standing exchange punches the ticket. Undo removes the corresponding punch. The result shows your moves, the recorded route’s par and the gold time. There is no move limit. See the [timing model](docs/lanterns.md) for the calibration behind each threshold. On the result card choose Next stop or return to the map. A replay can improve your record. Collect 100 of the 144 lanterns for Lantern Night. The other ending is Quiet Ride Home.
 5. The pause ticket and backgrounding save a checkpoint. From the map, go back to the title screen and tap **Play** to continue. Selecting a different stop asks for confirmation before replacing the paused ride. Restart in Pause defaults to Keep playing. The latest checkpoint replaces the preceding one. Existing v0.2 saves retain one lantern per completed stop and keep the player's settings.
 
 ### Reading the room
+
+The note lists riders who need help first, then riders away from a seat, then happy riders. An open circle marks an unmet wish or a rider away from a seat. A filled chair marks a happy rider. Drag across a seat to see its neighbours before dropping. The dashed outline for a quiet wish includes people up to two links away.
+
+| Venue | Who counts as a neighbour |
+| --- | --- |
+| Bus | A bench mate. The row behind and the other side of the aisle do not count. |
+| Café | A bench mate or a rider directly across the same table. |
+| Theater or concert | Someone directly beside the seat in the same row. |
+| Wedding | A linked seat beside, directly ahead, directly behind or facing across the same table. |
+| Ferry | The next seat along the bench. |
 
 The signs show required wishes. A tick means satisfied, a cross means unmet, and dots mean the rider is moving. A number after the arrow predicts the result of a swap. The mark **→ ~** means the count may change before your rider lands. The paper note includes bonus wishes, which never count against the happy total. A crossed-out portrait means the two riders want space. In Settings choose Always, When unhappy or On tap. In VoiceOver, focus the rider and use the Move to seat actions. The note responds to Dynamic Type.
 
@@ -107,6 +123,7 @@ From the project directory use Make, Python 3.9 or later and Swift 6.0.3 for the
 | `make unlock-check` | On a Mac, run the Swift release tests, unlock lints, package, gallery, StoreKit tests, Release and Arcade builds, frame checks, source checks and mutations. A successful run refreshes the automated register. |
 | `make unlock-store` | Run the hosted local purchase tests and ticket layouts in an iPhone simulator. |
 | `make unlock-mutate` | Confirm that four intentionally broken policies fail their specific tests in temporary copies. |
+| `make clarity-check` | Build 8 properties, independent lantern validation, audio, evidence checks and native simulator cases. Linux marks Mac-only measurements SKIPPED. A missed target returns a non-zero exit. |
 | `make verify` | Check formatting, compilation, resources, imports, guide references, tests, reference hashes, all stages, both campaign paths and smoke sessions. |
 | `make test` | Run release XCTest. |
 | `make all-drops` | Try every seated rider at every other seat once per second across 48 stops, with both replay metadata bits. |
@@ -121,7 +138,6 @@ From the project directory use Make, Python 3.9 or later and Swift 6.0.3 for the
 | `make evidence` | Verify the source fingerprint and the files in the Release gallery. |
 | `make mutate` | Introduce at least 100 targeted defects in isolated source copies and check detection. |
 | `make nightly` | Run deep checks, mutation tests, the 10,000-session classic swarm and the stage swarm. |
-| `make unlock-check` | Run the purchase, build, frame, content, sound and mutation checks on a Mac with Xcode. |
 | `make run-store` | Show the Debug purchase boundary. Use LocalStore for the test storefront. |
 | `make run-sim` | Build and start the game in the iOS Simulator. |
 | `make ios-qa` | Build Debug and Release, check the live scene and replay, capture 27 screens per build, and sample concert frame intervals and measure clearances on iPhone and an SE-sized viewport. For the tablet matrix run `SEAT_FRAMES_ONLY=1 SIMULATOR_DEVICE="iPad Pro 13-inch" make ios-qa`. See `.ios-build/qa-*/`. |

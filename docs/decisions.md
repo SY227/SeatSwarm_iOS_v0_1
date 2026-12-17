@@ -195,3 +195,18 @@ The static second lesson's pacing measurement uses the solver's elapsed time thr
 ### Variant selection
 
 A minimized runtime changes by retaining Boolean access flags. Its [preflight](evidence/day-one-unlock/swarm/A-preflight.log) rejected the old ownership policy under INV-133/141. B introduced the typed policy but retained the original card. Its [preflight](evidence/day-one-unlock/swarm/B-preflight.log) rejected the missing D56 ticket layout. Both variants were excluded at the first failed requirement. C adds a dedicated ticket with explicit actions and room for large text. C passed the hosted StoreKit and layout checks and was kept. D59 remains open. The [trial records](evidence/day-one-unlock/swarm/) preserve the alternatives.
+
+## Build 8 · Clarity and polish
+
+- **D60.** The unselected note opens with “Make everyone happy”. Browse unhappy riders first, then those away from their seats and finally happy riders. Within a group, keep cast order. A tap selects the same rider in the room. Hold row order while dragging or scrolling.
+- **D61.** Keep lanterns based on the first all-happy tick for current runs. The existing legacy log fallback remains. Dots on the ticket mark the recorded route’s par. Punches show standing moves. Print the numbers at completion. There is no move limit.
+- **D62.** Rewinding a move also rewinds its punch. The ticket and VoiceOver share the same receipt.
+- **D63.** Use typed neighbour links for simulation, the ring and the spoken positions. A shared table takes precedence when a pair also shares a bench. Sound reaches out to a second hop.
+- **D64.** Trace only the selected or hovered seat’s reach. The stitches have no hit area. Dashed outlines show earshot for a quiet wish. Reduce Motion keeps the outline static.
+- **D65.** Name the direction of the link in the selected rule and the spoken seat. Use the first company demonstration to teach the ring.
+- **D66.** Retain wedding links directly between rows. The [geometry tests](../tests/properties/INV-146.swift) count 32 such pairs. A front sightline by itself does not confer adjacency.
+- **D67.** Keep the original 48 stops, solver routes, unlock, audio assets and product configuration. Compare the [frozen timing fit](evidence/build8/lantern-fit.csv) with the [independent results](evidence/build8/lantern-holdout.csv). Test both StoreKit runtimes and measure the concert and stress room separately. Use the [Release worksheet](evidence/build8/device-pass.csv) for remaining judgement.
+
+### Three clarity variants
+
+[Preflight logs and patches](evidence/build8/swarm/) record the decision before retirement. A alone passed all seven clarity lints and all four presentation checks. B preserved the list and selection but introduced a live move numeral, violating INV-56 and CL-2. C eliminated the list, the standing-move display and the selection ring. Its quieter interface excluded non-selected riders from the note and lost the list’s accessibility path. All three share the identical PlayWindow calculation. B and C failed mandatory preflight before frame timing or player testing, so no timing, word-count or hardware advantage is claimed for either. Keep A. Simon retains the choice of an explicit live numeral in a later design revision.

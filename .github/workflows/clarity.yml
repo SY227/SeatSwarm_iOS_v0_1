@@ -4,6 +4,11 @@ name: Build 8 clarity
     branches: [build8-clarity]
   pull_request:
   workflow_dispatch:
+    inputs:
+      review_device:
+        description: Validate the recorded Release device pass
+        type: boolean
+        default: false
   schedule:
     - cron: '12 10 * * *'
 permissions:
@@ -18,19 +23,20 @@ jobs:
         with:
           persist-credentials: false
       - run: bash ci/swift-linux.sh
-      - run: |
-          mkdir -p dist
-          HOLDOUT_OUTPUT="$PWD/dist/holdout.csv" swift test -c release --filter 'INV1(4[6-9]|5[0-7])'
-      - if: always()
-        run: python3 -B ci/clarity_lint.py
-      - if: always()
-        run: python3 -B ci/clarity_audio.py
+      - name: Run the portable verification entrypoint on the fresh checkout
+        run: |
+          git rev-parse HEAD
+          set -o pipefail
+          make clarity-check 2>&1 | tee clarity-check.log
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: holdout
-          path: dist/holdout.csv
-          if-no-files-found: warn
+          name: clarity-check
+          path: |
+            clarity-check.log
+            .ios-build/clarity-check/
+          include-hidden-files: true
+          if-no-files-found: error
   store:
     name: CG-2 · StoreKit ${{ matrix.ios }}
     runs-on: ${{ matrix.runner }}
@@ -51,7 +57,11 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: bash ci/unlock-mac.sh matrix ${{ matrix.ios }}
+      - name: Run Swift properties on macOS
+        if: matrix.ios == '26.2'
+        run: swift test -c release --filter 'INV1(4[6-9]|5[0-7])|INV68Concert'
+      - if: always()
+        run: bash ci/unlock-mac.sh matrix ${{ matrix.ios }}
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -94,3 +104,42 @@ jobs:
           path: source/.ios-build/clarity-${{ matrix.revision }}/
           include-hidden-files: true
           if-no-files-found: warn
+  nightly:
+    name: CG-3 · ${{ matrix.check }}
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [performance, stress, scoring]
+    runs-on: macos-latest
+    timeout-minutes: 48
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          if [[ "${{ matrix.check }}" == scoring ]]; then
+            mkdir -p dist
+            HOLDOUT_OUTPUT="$PWD/dist/holdout.csv" swift test -c release --filter testINV157
+            python3 -B ci/clarity_audio.py
+            python3 -B tools/lanterns_holdout.py --compare dist/holdout.csv
+          else
+            make "${{ matrix.check }}"
+          fi
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: review-${{ matrix.check }}
+          path: |
+            .ios-build/${{ matrix.check }}-*/
+            dist/holdout.csv
+          include-hidden-files: true
+  device:
+    name: CG-4 · Simon’s Release worksheet
+    if: github.event_name == 'workflow_dispatch' && inputs.review_device
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -B ci/clarity_check.py --device

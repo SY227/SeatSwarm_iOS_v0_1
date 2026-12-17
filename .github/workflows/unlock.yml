@@ -1,7 +1,7 @@
 name: Day-one unlock
 "on":
   push:
-    branches: [day-one-unlock]
+    branches: [day-one-unlock, build8-clarity]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -11,6 +11,7 @@ permissions:
 # Its simulator tour is independent of these StoreKit tests.
 jobs:
   store:
+    if: github.ref != 'refs/heads/build8-clarity' || contains(github.event.head_commit.message, '[wall]')
     name: UG-3 · Hosted StoreKit cases and ticket frames
     # iOS 26.5 CLI sessions returned SKInternalErrorDomain 3 saving the local catalog.
     # Pin only transaction tests. Both production builds use the default runner.

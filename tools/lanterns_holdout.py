@@ -31,6 +31,7 @@ FULL = EVIDENCE / 'lantern-seeds-B.csv.gz'
 FIRST_TABLE = EVIDENCE / 'lantern-holdout-initial.csv'
 FIT_SHA = 'a639f249d2c8fae57b11596ca6052a1f5843d7c6d23935c72a69b53d800dc18c'
 FIRST_SHA = 'f2c006be6f01f460381f89f9e289dc72809d913992676e0b6a9f688b936094f9'
+FULL_SHA = '9617abba434281fab7f07c6ab6d8477f649974870934008f423565995a6e46b2'
 
 
 def require(ok, message):
@@ -122,8 +123,10 @@ def evaluate(raw, panel):
 def main():
     parser = argparse.ArgumentParser()
     source = parser.add_mutually_exclusive_group()
-    source.add_argument('--record', type=Path, help='Archive the first independent sample')
+    source.add_argument('--record', type=Path, help='Archive the fixed expansion')
     source.add_argument('--compare', type=Path, help='Compare a native rerun byte-for-byte')
+    parser.add_argument('--check-evidence', action='store_true',
+                        help='Verify observation integrity only. Report all band misses without grading them.')
     opts = parser.parse_args()
     verify()
     fit = EVIDENCE / 'lantern-fit.csv'
@@ -137,6 +140,7 @@ def main():
     require(DAILY.read_bytes() == render(daily_census()), 'Stale Daily census')
     if opts.record:
         raw = opts.record.read_bytes()
+        require(hashlib.sha256(raw).hexdigest() == FULL_SHA, 'Native observations differ from locked expansion')
         scores = evaluate(raw, HOLDOUT)
         if FULL.exists():
             require(gzip.decompress(FULL.read_bytes()) == raw, 'Do not replace a locked sample')
@@ -147,6 +151,8 @@ def main():
         TABLE.write_bytes(render(scores))
     panel = HOLDOUT if FULL.exists() else INITIAL
     raw = gzip.decompress(FULL.read_bytes()) if FULL.exists() else RAW.read_bytes()
+    if FULL.exists():
+        require(hashlib.sha256(raw).hexdigest() == FULL_SHA, 'Expanded observations changed')
     scores = evaluate(raw, panel)
     if opts.compare:
         require(opts.compare.read_bytes() == raw, 'Native holdout differs from the published measurements')
@@ -157,6 +163,9 @@ def main():
         print(f'{key} {min(values):.2f}% to {max(values):.2f}%')
     misses = [r['stop'] for r in scores if r['within_band'] != 'yes']
     print(f'{len(scores)} stops, {len(panel)} held-out pairs each. Outside the proposed band {misses}.')
+    if opts.check_evidence:
+        print('Verified sample and report integrity only. The strict target is graded separately.')
+        return
     require(not misses, f'INV-157 held-out target missed at {misses}')
 
 

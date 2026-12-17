@@ -20,7 +20,11 @@ def patch(f,needle,replace):
     s=p.read_text()
     assert s.count(needle)==1,needle
     p.write_text(s.replace(needle,replace))
-patch("app/AppDelegate.swift",'window.makeKeyAndVisible()', 'window.rootViewController = ClarityHost(controller)\n        window.makeKeyAndVisible()')
+host=Path('app/AppDelegate.swift')
+delegate=host.read_text()
+start=delegate.index('        #if DEBUG', delegate.index('self.controller = controller'))
+end=delegate.index('        window.makeKeyAndVisible()', start)
+host.write_text(delegate[:start]+'        window.rootViewController = ClarityHost(controller)\n'+delegate[end:])
 patch("app/Debug/FrameAudit.swift",'return SKView(frame: .zero)','return ClarityCanvas(frame: .zero)')
 patch('app/Debug/Tour.swift','            showTourStop(documents)\n        } catch', '            clarityGallery(documents)\n        } catch')
 if sys.argv[1]=='after':

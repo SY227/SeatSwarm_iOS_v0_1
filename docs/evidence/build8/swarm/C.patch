@@ -1,0 +1,98 @@
+diff --git a/app/Render/Gameplay/Cabin.swift b/app/Render/Gameplay/Cabin.swift
+index bc9b759..7e2f0ec 100644
+--- a/app/Render/Gameplay/Cabin.swift
++++ b/app/Render/Gameplay/Cabin.swift
+@@ -335,7 +335,7 @@ final class Cabin {
+         let pulse = 0.5 + 0.5 * sin(t * 4)
+         let chosen = lift?.rider ?? focus
+         let hover = lift?.target
+-        ring.follow(bus, in: self, focus: chosen, hover: hover, time: time, reduced: reduced)
++        ring.follow(bus, in: self, focus: nil, hover: hover, time: time, reduced: reduced)
+         var preview: State?
+         if let who = chosen, let hover { preview = bus.projected(who, to: hover) }
+         if preview == nil && !bus.swaps.isEmpty {
+diff --git a/app/Render/Gameplay/NeighbourRing.swift b/app/Render/Gameplay/NeighbourRing.swift
+index b8f8d5f..e8713c0 100644
+--- a/app/Render/Gameplay/NeighbourRing.swift
++++ b/app/Render/Gameplay/NeighbourRing.swift
+@@ -101,7 +101,7 @@ final class NeighbourRing {
+             layer.removeAllActions()
+             layer.alpha = 1
+         }
+-        let source = focus.flatMap { room.seating.seat(of: $0) } ?? demonstration
++        let source: SeatID? = nil
+         let quiet = focus.map { who in room.rules(who).contains { $0.preference == .quiet } } ?? false
+         display(room, cabin: cabin, source: source, hover: hover, quiet: quiet)
+     }
+diff --git a/app/Render/Story/CompletionTicket.swift b/app/Render/Story/CompletionTicket.swift
+index 1e8308a..7d54168 100644
+--- a/app/Render/Story/CompletionTicket.swift
++++ b/app/Render/Story/CompletionTicket.swift
+@@ -60,7 +60,7 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
+             receipt = standing
+             let entry = AXCustomContent(label: "Moves", value: standing.spoken)
+             entry.importance = .high
+-            accessibilityCustomContent = [entry]
++            accessibilityCustomContent = []
+             accessibilityHint = "Dotted outlines show par. Lanterns reward time to all happy."
+         }
+         let changed = !lights.isEmpty && current != reading.happy
+@@ -119,7 +119,7 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
+         super.layoutSubviews()
+         let compact = bounds.height < 99 || bounds.width < 96
+         heading.isHidden = compact
+-        moves.isHidden = bounds.height < 85
++        moves.isHidden = true
+         moves.frame = CGRect(x: 11, y: bounds.height - 42, width: bounds.width - 16, height: 15)
+         heading.frame = CGRect(x: 11, y: 5, width: bounds.width - (stamped ? 31 : 16), height: 15)
+         count.frame = CGRect(x: 11, y: compact ? 3 : 17, width: bounds.width - 15, height: 33)
+@@ -160,7 +160,7 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
+         for (i, lit) in lights.enumerated() {
+             lantern(at: CGPoint(x: first + CGFloat(i) * pitch, y: center), lit: lit)
+         }
+-        if let receipt {
++        if false, let receipt {
+             let start = moves.isHidden ? center + 10 : h - 26
+             let strip = CGRect(x: 12, y: start, width: w - 19, height: h - 8 - start)
+             punches(receipt, in: strip, context: g)
+diff --git a/app/Render/Story/RideNote.swift b/app/Render/Story/RideNote.swift
+index 27534d3..2b216a4 100644
+--- a/app/Render/Story/RideNote.swift
++++ b/app/Render/Story/RideNote.swift
+@@ -498,10 +498,7 @@ final class RideNote: UIView {
+     }
+ 
+     func update(_ next: RuleReadout, reduced: Bool, room: State, dragging: Bool = false) {
+-        if next.selected == nil {
+-            refreshPeek(next, room: room, dragging: dragging)
+-            return
+-        }
++        // In-room only. Keep the ordinary venue note.
+         if !peekScroll.isHidden {
+             peekScroll.isHidden = true
+             peekTitle.isHidden = true
+@@ -630,10 +627,7 @@ final class RideNote: UIView {
+         let traits =
+             auditCategory.map { UITraitCollection(preferredContentSizeCategory: $0) } ?? traitCollection
+         let size = max(13, UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traits).pointSize)
+-        if reading.selected == nil {
+-            arrangePeek(reading, width: w, size: size)
+-            return
+-        }
++
+         let face: CGFloat = w >= 120 ? 34 : 28
+         let today = reading.selected == nil
+         name.font = Stationery.font(size + (w >= 120 ? 2 : 0), .heavy)
+diff --git a/flow/Journey.swift b/flow/Journey.swift
+index 59d5c58..6eb32b6 100644
+--- a/flow/Journey.swift
++++ b/flow/Journey.swift
+@@ -22,7 +22,7 @@ public struct Preferences: Codable, Equatable {
+     private var relaxChoice: Bool?
+     private var signChoice: SignMode?
+     public var signs: SignMode {
+-        get { signChoice ?? .always }
++        get { signChoice ?? .unhappy }
+         set { signChoice = newValue == .always ? nil : newValue }
+     }
+     public var hints: Bool {
