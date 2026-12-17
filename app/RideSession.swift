@@ -1,15 +1,20 @@
 import Foundation
 import os
+import QuartzCore
 
 /// Sole owner of the evolving room. SpriteKit receives snapshots and emits commands.
 final class RideSession {
     private(set) var state = State()
     private(set) var invariantViolations = 0
     private var rules = RideRules()
+    private var hintEpoch = 0
+    private var searching = false
+    private static let searchQueue = DispatchQueue(label: "SeatSwarm.hints", qos: .utility)
     private var history = RideHistory()
     var canUndo: Bool { history.depth > 0 }
     func undo(_ commands: inout [Command]) -> Bool {
         guard let point = history.rewind(commands: &commands) else { return false }
+        hintEpoch &+= 1
         (state, rules) = point
         return true
     }
@@ -20,10 +25,36 @@ final class RideSession {
     var nextWaveTick: Int? { RideRules.nextWaveTick(state) }
 
     func hint(idle: Int, enabled: Bool, requested: Bool = false) -> RideHint? {
-        rules.hint(state, idle: idle, enabled: enabled, requested: requested)
+        let start = CACurrentMediaTime()
+        os_signpost(.begin, log: BuildOptions.log, name: "Hint presentation")
+        defer {
+            os_signpost(.end, log: BuildOptions.log, name: "Hint presentation")
+            ClarityTiming.record("hint", since: start)
+        }
+        let visible = rules.hint(
+            state, idle: idle, enabled: enabled, requested: requested, deferSearch: true)
+        // Keep a cause visible while looking for a trail. Only one snapshot
+        // may be outstanding. The completion must belong to this exact room.
+        if rules.searchNeeded && !searching {
+            searching = true
+            let epoch = hintEpoch
+            let snapshot = state
+            Self.searchQueue.async { [weak self] in
+                os_signpost(.begin, log: BuildOptions.log, name: "Hint search")
+                let answer = RideRules.recommendation(snapshot)
+                os_signpost(.end, log: BuildOptions.log, name: "Hint search")
+                DispatchQueue.main.async { [weak self] in
+                    guard let self else { return }
+                    self.searching = false
+                    if self.hintEpoch == epoch { self.rules.cacheHint(answer) }
+                }
+            }
+        }
+        return visible
     }
 
     func start(_ stage: StageDefinition, seed: UInt64, tuning: Tuning, guarded: Bool, systemic: Bool) {
+        hintEpoch &+= 1
         rules = RideRules()
         history = RideHistory()
         invariantViolations = 0
@@ -33,7 +64,11 @@ final class RideSession {
     func dispatch(_ events: [InputEvent]) {
         guard !state.ended else { return }
         history.willStep(events, state: state, rules: rules)
+        let undos = state.metrics.undos
         state.advance(events)
+        if state.disruption || !state.lastCommits.isEmpty || undos != state.metrics.undos {
+            hintEpoch &+= 1
+        }
         rules.observe(state)
         history.didStep(state)
         // A sampled diagnostic survives optimized builds. Also check state
@@ -100,6 +135,7 @@ extension RideSession {
             let restored = try? saved.restore(
                 stage: state.stage, prior: old?.stage, oldMask: old?.mask ?? [])
         else { return nil }
+        hintEpoch &+= 1
         history = restored.history
         state = restored.room
         rules = restored.rules

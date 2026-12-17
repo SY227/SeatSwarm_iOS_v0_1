@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 ROOT=Path(__file__).resolve().parents[1]
-EVIDENCE=ROOT/'docs/evidence/day-one-unlock'
+EVIDENCE=ROOT/'.ios-build'
 STEPS=[
     ('Entitlement model and 3,072 contexts','testINV133EveryEntryContext'),
     ('Eight free stops','testINV133EveryEntryContext'),
@@ -29,7 +29,7 @@ def register(text,source,dest):
         w=csv.writer(f,lineterminator='\n')
         w.writerow(['invariant','build','check','automated','evidence','location','device'])
         for n,(desc,key) in enumerate(STEPS,133):
-            w.writerow(['INV-'+str(n),7,desc,'PASS',key,source,'PENDING' if n in (134,135,136,137,139,141,142,143) else ''])
+            w.writerow(['INV-'+str(n),8,desc,'PASS',key,source,'PENDING' if n in (134,135,136,137,139,141,142,143) else ''])
 def run():
     logs=ROOT/'.ios-build'
     logs.mkdir(exist_ok=True)
@@ -48,5 +48,5 @@ def run():
                     if 'TicketJPG ' not in line:out.write(line)
                 if child.wait():sys.exit('Failed '+str(command)+' see '+str(record))
     register(record.read_text(),'.ios-build/day-one-local.log',EVIDENCE/'acceptance.csv')
-    print('Build 7 automated register refreshed. Device results remain separate.')
+    print('Build 8 automated register refreshed. Device results remain separate.')
 if __name__=='__main__':run()

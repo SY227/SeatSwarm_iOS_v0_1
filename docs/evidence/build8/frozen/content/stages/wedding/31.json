@@ -1,0 +1,491 @@
+{
+  "id": 31,
+  "venue": "wedding",
+  "title": "Gather Round",
+  "storyBeat": "Save a view for the little ones.",
+  "duration": 9900,
+  "target": 80,
+  "graph": {
+    "layout": {
+      "width": 1849,
+      "height": 1200,
+      "pitch": 236,
+      "travel": false,
+      "aisle": [
+        {
+          "x": 840,
+          "y": 510,
+          "width": 160,
+          "height": 690
+        }
+      ],
+      "doors": [
+        {
+          "x": 840,
+          "y": 1100,
+          "width": 160,
+          "height": 100
+        }
+      ],
+      "focus": [
+        {
+          "x": 624,
+          "y": 30,
+          "width": 556,
+          "height": 112
+        }
+      ],
+      "tables": [
+        {
+          "x": 675,
+          "y": 360,
+          "width": 496,
+          "height": 124
+        },
+        {
+          "x": 362,
+          "y": 762,
+          "width": 236,
+          "height": 236
+        },
+        {
+          "x": 1262,
+          "y": 762,
+          "width": 236,
+          "height": 236
+        }
+      ],
+      "windows": [
+        {
+          "x": 676,
+          "y": 111,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 952,
+          "y": 111,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 233,
+          "y": 1126,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 509,
+          "y": 1126,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 1133,
+          "y": 1126,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 1409,
+          "y": 1126,
+          "width": 218,
+          "height": 24
+        }
+      ],
+      "zones": [
+        {
+          "tag": "dance",
+          "bounds": {
+            "x": 1180,
+            "y": 610,
+            "width": 460,
+            "height": 550
+          }
+        },
+        {
+          "tag": "loud",
+          "bounds": {
+            "x": 1180,
+            "y": 610,
+            "width": 460,
+            "height": 550
+          }
+        }
+      ],
+      "walls": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 1849,
+          "height": 135
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "width": 58,
+          "height": 1200
+        },
+        {
+          "x": 1791,
+          "y": 0,
+          "width": 58,
+          "height": 1200
+        },
+        {
+          "x": 0,
+          "y": 1126,
+          "width": 840,
+          "height": 74
+        },
+        {
+          "x": 1000,
+          "y": 1126,
+          "width": 849,
+          "height": 74
+        }
+      ]
+    },
+    "seats": [
+      {
+        "x": 785,
+        "y": 245,
+        "row": 0,
+        "column": 2,
+        "group": 0,
+        "neighbors": [
+          1
+        ],
+        "front": null,
+        "across": null,
+        "side": "left",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 1061,
+        "y": 245,
+        "row": 0,
+        "column": 3,
+        "group": 0,
+        "neighbors": [
+          0
+        ],
+        "front": null,
+        "across": null,
+        "side": "left",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 342,
+        "y": 742,
+        "row": 1,
+        "column": 0,
+        "group": 2,
+        "neighbors": [
+          3,
+          4
+        ],
+        "front": null,
+        "across": 5,
+        "side": "none",
+        "tags": []
+      },
+      {
+        "x": 618,
+        "y": 742,
+        "row": 1,
+        "column": 1,
+        "group": 2,
+        "neighbors": [
+          2,
+          5
+        ],
+        "front": null,
+        "across": 4,
+        "side": "none",
+        "tags": []
+      },
+      {
+        "x": 342,
+        "y": 1018,
+        "row": 2,
+        "column": 0,
+        "group": 2,
+        "neighbors": [
+          2,
+          5
+        ],
+        "front": 2,
+        "across": 3,
+        "side": "right",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 618,
+        "y": 1018,
+        "row": 2,
+        "column": 1,
+        "group": 2,
+        "neighbors": [
+          3,
+          4
+        ],
+        "front": 3,
+        "across": 2,
+        "side": "right",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 1242,
+        "y": 742,
+        "row": 1,
+        "column": 4,
+        "group": 6,
+        "neighbors": [
+          7,
+          8
+        ],
+        "front": null,
+        "across": 9,
+        "side": "none",
+        "tags": [
+          "dance",
+          "loud"
+        ]
+      },
+      {
+        "x": 1518,
+        "y": 742,
+        "row": 1,
+        "column": 5,
+        "group": 6,
+        "neighbors": [
+          6,
+          9
+        ],
+        "front": null,
+        "across": 8,
+        "side": "none",
+        "tags": [
+          "dance",
+          "loud"
+        ]
+      },
+      {
+        "x": 1242,
+        "y": 1018,
+        "row": 2,
+        "column": 4,
+        "group": 6,
+        "neighbors": [
+          6,
+          9
+        ],
+        "front": 6,
+        "across": 7,
+        "side": "right",
+        "tags": [
+          "dance",
+          "loud",
+          "window"
+        ]
+      },
+      {
+        "x": 1518,
+        "y": 1018,
+        "row": 2,
+        "column": 5,
+        "group": 6,
+        "neighbors": [
+          7,
+          8
+        ],
+        "front": 7,
+        "across": 6,
+        "side": "right",
+        "tags": [
+          "dance",
+          "loud",
+          "window"
+        ]
+      }
+    ]
+  },
+  "initial": [
+    2,
+    null,
+    6,
+    5,
+    3,
+    null,
+    0,
+    4,
+    1,
+    7
+  ],
+  "events": [
+    {
+      "at": 2554,
+      "change": 2,
+      "cue": "band"
+    },
+    {
+      "at": 5108,
+      "change": 3,
+      "cue": "band"
+    },
+    {
+      "at": 7662,
+      "change": 2,
+      "cue": "band"
+    },
+    {
+      "at": 8940,
+      "change": 3,
+      "cue": "band"
+    }
+  ],
+  "timeline": [
+    {
+      "at": 0,
+      "scenery": "nature",
+      "side": "right",
+      "light": 78,
+      "cue": "flowers"
+    },
+    {
+      "at": 1277,
+      "scenery": "landmark",
+      "side": "left",
+      "light": 86,
+      "cue": "flowers"
+    },
+    {
+      "at": 2554,
+      "scenery": "nature",
+      "side": "right",
+      "light": 76,
+      "cue": "flowers"
+    },
+    {
+      "at": 3831,
+      "scenery": "landmark",
+      "side": "left",
+      "light": 69,
+      "cue": "flowers"
+    },
+    {
+      "at": 5108,
+      "scenery": "nature",
+      "side": "right",
+      "light": 73,
+      "cue": "flowers"
+    },
+    {
+      "at": 6385,
+      "scenery": "landmark",
+      "side": "left",
+      "light": 77,
+      "cue": "flowers"
+    },
+    {
+      "at": 7662,
+      "scenery": "nature",
+      "side": "right",
+      "light": 78,
+      "cue": "flowers"
+    },
+    {
+      "at": 8940,
+      "scenery": "landmark",
+      "side": "left",
+      "light": 86,
+      "cue": "flowers"
+    }
+  ],
+  "twists": [
+    "speakers"
+  ],
+  "cast": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "rules": [
+    [
+      "window!"
+    ],
+    [
+      "quiet!"
+    ],
+    [
+      "likesNoise!"
+    ],
+    [
+      "company!"
+    ],
+    [
+      "freshAir!"
+    ],
+    [
+      "parent!"
+    ],
+    [
+      "company!"
+    ],
+    [
+      "nearGroup!"
+    ]
+  ],
+  "lesson": "challenge",
+  "lanterns": {
+    "gold": 81,
+    "silver": 76,
+    "moves": 11,
+    "bar": {
+      "bronze": "complete",
+      "gold": {
+        "ticks": 1432
+      },
+      "silver": {
+        "ticks": 4510
+      }
+    },
+    "source": "human-persona@e51b5bdbc78e5eb0ca07f61bcab8092725cc1059715775e2988adb3007e91a11"
+  },
+  "roles": [
+    "Guest",
+    "Poet",
+    "Singer",
+    "Guest",
+    "Florist",
+    "Little one",
+    "Parent",
+    "Usher"
+  ],
+  "today": [
+    [
+      "openView!"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
+}

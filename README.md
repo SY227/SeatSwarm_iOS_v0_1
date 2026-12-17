@@ -1,6 +1,6 @@
 # Seat Swarm
 
-**Full Journey** · iOS 0.7.0 · Build 7
+**Clarity and polish** · iOS 0.8.0 · Build 8
 
 ![The countryside bus in the iPhone simulator](docs/Captures/Release-bus.jpg)
 
@@ -12,12 +12,12 @@ The first eight journey stops are free. Full Journey is one non-consumable purch
 
 ## Start on a Mac
 
-Install full Xcode and open it once to finish setup, including an iOS Simulator runtime. This project supports iOS 16 and later. Download `SeatSwarm_day_one_unlock.zip` to Downloads. Paste this block into Terminal at a normal shell prompt. Press Control-C first if zsh is waiting at `dquote>`.
+Install full Xcode and open it once to finish setup, including an iOS Simulator runtime. This project supports iOS 16 and later. Download `SeatSwarm_build8_clarity.zip` to Downloads. Paste this block into Terminal at a normal shell prompt. Press Control-C first if zsh is waiting at `dquote>`.
 
 ```bash
-dest="$(mktemp -d "$HOME/Desktop/SeatSwarm-Build7.XXXXXX")" &&
-ditto -x -k "$HOME/Downloads/SeatSwarm_day_one_unlock.zip" "$dest" &&
-cd "$dest/SeatSwarm_day_one_unlock" &&
+dest="$(mktemp -d "$HOME/Desktop/SeatSwarm-Build8.XXXXXX")" &&
+ditto -x -k "$HOME/Downloads/SeatSwarm_build8_clarity.zip" "$dest" &&
+cd "$dest/SeatSwarm_build8_clarity" &&
 shasum -a 256 --quiet -c SHA256SUMS &&
 make run-store
 ```
@@ -126,7 +126,7 @@ From the project directory use Make, Python 3.9 or later and Swift 6.0.3 for the
 | `make run-sim` | Build and start the game in the iOS Simulator. |
 | `make ios-qa` | Build Debug and Release, check the live scene and replay, capture 27 screens per build, and sample concert frame intervals and measure clearances on iPhone and an SE-sized viewport. For the tablet matrix run `SEAT_FRAMES_ONLY=1 SIMULATOR_DEVICE="iPad Pro 13-inch" make ios-qa`. See `.ios-build/qa-*/`. |
 | `make store-captures` | Record an isolated tutorial exchange and a venue tour at native resolution. Select a device with `SIMULATOR_DEVICE`. Captures go in `.ios-build/showcase-*/`. |
-| `make zip` | Write and recheck `dist/SeatSwarm_day_one_unlock.zip` and `.zip.sha256`. Git checkouts include tracked paths. Extracted copies use the embedded file list. |
+| `make zip` | Write and recheck `dist/SeatSwarm_build8_clarity.zip` and `.zip.sha256`. Git checkouts include tracked paths. Extracted copies use the embedded file list. |
 
 Direct portable equivalents follow. Adding `--strict` makes the swarm return a failure status for an unmet acceptance threshold.
 
@@ -164,6 +164,6 @@ xcrun simctl launch --terminate-running-process "$UDID" ai.foxforgestudio.SeatSw
 | `production/` | Blender scene and scripts, GLB and FBX props, optional Unity and Unreal import helpers. |
 | `tools/`, `tests/`, `ci/` | Generation, test harnesses, content checks and packaging. |
 | `replays/`, `swarm/reports/` | Golden recordings, diagnostic seeds and measured bot results. |
-| `docs/` | [Verification](docs/Verification-day-one-unlock.md), [Build 7 gallery](docs/Captures/), [design decisions](docs/decisions.md), [invariants](docs/invariants.md) and [phone playtest](docs/Playtest.md). |
+| `docs/` | [Verification](docs/Verification-build8.md), [Build 8 gallery](docs/Captures/), [design decisions](docs/decisions.md), [invariants](docs/invariants.md) and [phone playtest](docs/Playtest.md). |
 
 Regenerate the project after adding Swift sources with `python3 tools/make_project.py`. After intentional stage edits, inspect the solver results before using `swift run -c release SeatReplay --record-stages all` and `swift run -c release SeatCampaign --record`. For classic tuning, edit `tuning/default.json` and run `python3 tools/bake.py`. See the [changelog](CHANGELOG.md) for compatibility and [production notes](production/README.md) for editable assets.

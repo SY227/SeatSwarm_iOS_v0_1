@@ -1,0 +1,431 @@
+{
+  "id": 5,
+  "venue": "bus",
+  "title": "The Old Mill",
+  "storyBeat": "Owl needs a quiet spot by the mill.",
+  "duration": 5400,
+  "target": 80,
+  "graph": {
+    "layout": {
+      "width": 1849,
+      "height": 1200,
+      "pitch": 236,
+      "travel": true,
+      "aisle": [
+        {
+          "x": 70,
+          "y": 562,
+          "width": 1390,
+          "height": 148
+        },
+        {
+          "x": 850,
+          "y": 562,
+          "width": 150,
+          "height": 608
+        }
+      ],
+      "doors": [
+        {
+          "x": 850,
+          "y": 1090,
+          "width": 150,
+          "height": 110
+        }
+      ],
+      "focus": [
+        {
+          "x": 1440,
+          "y": 210,
+          "width": 282,
+          "height": 408
+        }
+      ],
+      "tables": [],
+      "windows": [
+        {
+          "x": 146,
+          "y": 62,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 146,
+          "y": 1184,
+          "width": 218,
+          "height": 16
+        },
+        {
+          "x": 546,
+          "y": 62,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 546,
+          "y": 1184,
+          "width": 218,
+          "height": 16
+        },
+        {
+          "x": 1141,
+          "y": 62,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 1141,
+          "y": 1184,
+          "width": 218,
+          "height": 16
+        }
+      ],
+      "zones": [],
+      "walls": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 1849,
+          "height": 86
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "width": 58,
+          "height": 1200
+        },
+        {
+          "x": 1791,
+          "y": 0,
+          "width": 58,
+          "height": 1200
+        },
+        {
+          "x": 0,
+          "y": 1184,
+          "width": 850,
+          "height": 16
+        },
+        {
+          "x": 1000,
+          "y": 1184,
+          "width": 849,
+          "height": 16
+        }
+      ]
+    },
+    "seats": [
+      {
+        "x": 255,
+        "y": 196,
+        "row": 2,
+        "column": 0,
+        "group": 0,
+        "neighbors": [
+          1
+        ],
+        "front": 4,
+        "across": null,
+        "side": "left",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 255,
+        "y": 444,
+        "row": 2,
+        "column": 1,
+        "group": 0,
+        "neighbors": [
+          0
+        ],
+        "front": 5,
+        "across": null,
+        "side": "none",
+        "tags": []
+      },
+      {
+        "x": 255,
+        "y": 828,
+        "row": 2,
+        "column": 2,
+        "group": 2,
+        "neighbors": [
+          3
+        ],
+        "front": 6,
+        "across": null,
+        "side": "none",
+        "tags": []
+      },
+      {
+        "x": 255,
+        "y": 1076,
+        "row": 2,
+        "column": 3,
+        "group": 2,
+        "neighbors": [
+          2
+        ],
+        "front": 7,
+        "across": null,
+        "side": "right",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 655,
+        "y": 196,
+        "row": 1,
+        "column": 0,
+        "group": 4,
+        "neighbors": [
+          5
+        ],
+        "front": 8,
+        "across": null,
+        "side": "left",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 655,
+        "y": 444,
+        "row": 1,
+        "column": 1,
+        "group": 4,
+        "neighbors": [
+          4
+        ],
+        "front": 9,
+        "across": null,
+        "side": "none",
+        "tags": []
+      },
+      {
+        "x": 655,
+        "y": 828,
+        "row": 1,
+        "column": 2,
+        "group": 6,
+        "neighbors": [
+          7
+        ],
+        "front": 10,
+        "across": null,
+        "side": "none",
+        "tags": []
+      },
+      {
+        "x": 655,
+        "y": 1076,
+        "row": 1,
+        "column": 3,
+        "group": 6,
+        "neighbors": [
+          6
+        ],
+        "front": 11,
+        "across": null,
+        "side": "right",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 1250,
+        "y": 196,
+        "row": 0,
+        "column": 0,
+        "group": 8,
+        "neighbors": [
+          9
+        ],
+        "front": null,
+        "across": null,
+        "side": "left",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 1250,
+        "y": 444,
+        "row": 0,
+        "column": 1,
+        "group": 8,
+        "neighbors": [
+          8
+        ],
+        "front": null,
+        "across": null,
+        "side": "none",
+        "tags": []
+      },
+      {
+        "x": 1250,
+        "y": 828,
+        "row": 0,
+        "column": 2,
+        "group": 10,
+        "neighbors": [
+          11
+        ],
+        "front": null,
+        "across": null,
+        "side": "none",
+        "tags": []
+      },
+      {
+        "x": 1250,
+        "y": 1076,
+        "row": 0,
+        "column": 3,
+        "group": 10,
+        "neighbors": [
+          10
+        ],
+        "front": null,
+        "across": null,
+        "side": "right",
+        "tags": [
+          "window"
+        ]
+      }
+    ]
+  },
+  "initial": [
+    2,
+    null,
+    3,
+    0,
+    5,
+    7,
+    null,
+    1,
+    null,
+    6,
+    null,
+    4
+  ],
+  "events": [
+    {
+      "at": 1500,
+      "change": 3,
+      "cue": "horn"
+    },
+    {
+      "at": 3000,
+      "change": 2,
+      "cue": "horn"
+    }
+  ],
+  "timeline": [
+    {
+      "at": 0,
+      "scenery": "nature",
+      "side": "right",
+      "light": 94,
+      "cue": "landmark"
+    },
+    {
+      "at": 1500,
+      "scenery": "water",
+      "side": "left",
+      "light": 78,
+      "cue": "glare"
+    },
+    {
+      "at": 3000,
+      "scenery": "street",
+      "side": "right",
+      "light": 82,
+      "cue": "landmark"
+    },
+    {
+      "at": 4500,
+      "scenery": "landmark",
+      "side": "left",
+      "light": 86,
+      "cue": "glare"
+    }
+  ],
+  "twists": [],
+  "cast": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "rules": [
+    [
+      "window!"
+    ],
+    [
+      "quiet!"
+    ],
+    [
+      "company!"
+    ],
+    [
+      "avoid(bunny)!"
+    ],
+    [
+      "company!"
+    ],
+    [
+      "parent!"
+    ],
+    [
+      "child!"
+    ],
+    [
+      "company!"
+    ]
+  ],
+  "lesson": "combine",
+  "lanterns": {
+    "gold": 81,
+    "silver": 76,
+    "moves": 6,
+    "bar": {
+      "bronze": "complete",
+      "gold": {
+        "ticks": 1351
+      },
+      "silver": {
+        "ticks": 2696
+      }
+    },
+    "source": "human-persona@c3f0c8f9cb25cd21e53725573591267573919bcb3eb49f952cc90ca6840cca72"
+  },
+  "roles": [
+    "Sightseer",
+    "Reader",
+    "Singer",
+    "Guest",
+    "Hiker",
+    "Little one",
+    "Parent",
+    "Passenger"
+  ],
+  "today": [
+    [
+      "openView!"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
+}

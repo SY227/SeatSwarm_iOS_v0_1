@@ -1,5 +1,9 @@
 # Change history
 
+## 0.8.0 · Build 8
+
+Browse every rider’s needs in the margin. Select a rider to see which seats count, then drag to preview another seat. The ticket punches once per standing move. Lanterns still measure time to first happiness.
+
 ## 0.7.0 · Build 7 · December 16, 2026
 
 - A single journey ticket appears before stop 9. The first eight stops, Daily Seat, the archive and the album stay free.

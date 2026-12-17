@@ -2,7 +2,7 @@ public enum Species: Int, CaseIterable, Codable {
     case cat, owl, parrot, skunk, bunny, duckling, parentDuck, dog
 }
 
-public struct SeatID: Hashable, Codable {
+public struct SeatID: Hashable, Codable, Sendable {
     public let raw: Int
     public init(_ raw: Int) { self.raw = raw }
 }

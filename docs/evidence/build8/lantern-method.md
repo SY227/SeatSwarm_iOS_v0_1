@@ -1,0 +1,29 @@
+# Build 8 lantern audit
+
+## Fit once, grade separately
+
+The [existing 9,600 native pairs](../../../swarm/reports/lantern-samples.csv) are set A, seeds 227–426 at each of 48 stops. The [fit sheet](lantern-fit.csv) is derived exclusively from A. Each original stage source identifier is checked against the original mechanics, paired observations and Build 7 bar. For Build 8, the final column in the fit sheet binds those same inputs to the new bar with SHA-256. Only the tick fields inside the stage’s lantern bar can change. The [Python calibration](../../../tools/build_lanterns.py) and [native survey](../../../swarm/Personas/LanternPersona.swift) independently implement the same fit.
+
+- Gold uses the competent median, choosing the side of a shared first-happy tick closest to a 50% award rate. The original 98th percentile safeguard for the fast profile and the end-of-ride cap remain.
+- Silver uses the competent 95th percentile to leave headroom for the proposed 85% held-out floor. It stays at least 20 seconds and one tick beyond gold, subject to the ride limit.
+- Equal first-happy times get equal awards. The scorer has no move-count tie breaker. At stop 9, 29 of 200 calibration trials finish before tick 1,201 and 147 finish by that tick. That jump from 14.5% to 73.5% leaves no intermediate attainable rate with one inclusive threshold.
+
+The [native holdout](../../../tests/properties/INV-157.swift) runs the same two profiles on set B, seeds 1,227–1,426. Each pair uses one shared seed, separate rooms and the existing first-happy stop rule. [Raw B](lantern-seeds-B.csv) stores first-happy ticks, with −1 for no solve. [Per-stop results](lantern-holdout.csv) grade both clocks on those same observations. Silver-or-better includes gold. Adjacent tick rates expose bunched outcomes. A missed target stays visible. Never move a threshold after consulting B.
+
+## Why novice gold is so high
+
+The profile called novice is actually the faster and more accurate of the two. The native persona gives that profile 90–180 ticks per decision and a 15% chance of a mistaken target. The competent profile gets 300–480 ticks and a 20% error chance. Both use the same choice search, fallback hint solver and undo recovery. The gold calibration also protects the fast profile’s 98th percentile. Those choices make high novice gold expected. The score cannot establish that a human beginner would earn gold. Keep this profile for INV-84 comparisons and use the device pass to assess actual beginner comprehension.
+
+## Daily Seat
+
+The [annual census](daily-year.csv) follows the generator’s date modulo the [compiled 72-card deck](../../../stageio/DailyDeck.swift). It includes 24 ferry cards and three wedding cards. Over seeds 0–364 the ferry appears 121 times and the wedding 16 times. Extending to 3,650 dates reproduces the earlier 1,215 and 153. The skew follows the authored deck. There is no evidence of a selection bug. No venue weights or authored deals changed.
+
+## Reproduce at the repository root
+
+```sh
+python3 -B tools/build_lanterns.py
+swift test -c release --filter testINV156
+mkdir -p dist
+HOLDOUT_OUTPUT=dist/holdout.csv swift test -c release --filter testINV157
+python3 -B tools/lanterns_holdout.py --compare dist/holdout.csv
+```

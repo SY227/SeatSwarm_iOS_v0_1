@@ -13,6 +13,10 @@ final class Cabin {
     let root = SKNode()
     let sky = SKNode()
     let signs = RiderSigns()
+    let ring = NeighbourRing()
+    #if DEBUG || targetEnvironment(simulator)
+        func auditRingHits(_ room: State) -> Bool { ring.audit(room, cabin: self) }
+    #endif
     let storyArt = StoryVisitArt()
     private let backdrop = SKNode()
     private var door = Art.door
@@ -102,6 +106,7 @@ final class Cabin {
         air.install(in: sky)
         feel.install(in: root)
         signs.install(in: root)
+        ring.install(in: root)
         for _ in 0..<4 {
             let puff = root.sprite(Art.light, Art.cream, 68, 42, 8)
             puff.alpha = 0
@@ -127,6 +132,7 @@ final class Cabin {
         backdrop.removeAllChildren()
         world = VenueLayers(in: scenery, exterior: backdrop, stage: bus.stage)
         signs.prewarm(bus)
+        ring.prepare(bus.graph.count)
         pitch = CGFloat(bus.stage.layout?.pitch ?? 236)
         if let entry = bus.stage.layout?.doors.first {
             door = CGPoint(
@@ -179,6 +185,7 @@ final class Cabin {
         endTick = 0; warmth = 0; shown = false
         feel.reset()
         signs.reset()
+        ring.reset()
         for node in flecks { node.removeAllActions(); node.alpha = 0 }
         for puppet in passengers { puppet.reset() }
     }
@@ -328,6 +335,7 @@ final class Cabin {
         let pulse = 0.5 + 0.5 * sin(t * 4)
         let chosen = lift?.rider ?? focus
         let hover = lift?.target
+        ring.follow(bus, in: self, focus: chosen, hover: hover, time: time, reduced: reduced)
         var preview: State?
         if let who = chosen, let hover { preview = bus.projected(who, to: hover) }
         if preview == nil && !bus.swaps.isEmpty {
@@ -413,7 +421,7 @@ final class Cabin {
                 }
             }
             if reason == .freshAir, let scent = bus.seating.seat(of: .skunk),
-                bus.graph.links(seat).contains(scent.raw)
+                Adjacency.indices(of: seat, in: bus.graph).contains(scent.raw)
             {
                 rotation += foot.x > feet(scent).x ? -0.115 : 0.115
             }

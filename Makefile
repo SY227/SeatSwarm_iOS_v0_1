@@ -170,7 +170,7 @@ ost-check:
 	@python3 -B tools/audio/drive_check.py --loudness
 	@$(OST_PY)/measure.py $(OST_SOUND)
 	@$(OST_PY)/melody.py --check
-	@$(OST_PY)/frown.py
+	@python3 -B ci/unlock_scope.py run tools/ost/frown.py
 	@$(OST_PY)/takes.py
 	@$(OST_PY)/routing.py
 	@$(OST_PY)/layout.py --book "$(OST_PDF)"

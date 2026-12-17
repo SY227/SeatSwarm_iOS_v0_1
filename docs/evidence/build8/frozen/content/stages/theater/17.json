@@ -1,0 +1,508 @@
+{
+  "id": 17,
+  "venue": "theater",
+  "title": "The Matinee",
+  "storyBeat": "Two ducks share one ticket.",
+  "duration": 9000,
+  "target": 80,
+  "graph": {
+    "layout": {
+      "width": 1849,
+      "height": 1200,
+      "pitch": 236,
+      "travel": false,
+      "aisle": [
+        {
+          "x": 95,
+          "y": 120,
+          "width": 164,
+          "height": 1080
+        },
+        {
+          "x": 1550,
+          "y": 120,
+          "width": 164,
+          "height": 1080
+        }
+      ],
+      "doors": [
+        {
+          "x": 95,
+          "y": 1080,
+          "width": 164,
+          "height": 120
+        },
+        {
+          "x": 1550,
+          "y": 1080,
+          "width": 164,
+          "height": 120
+        }
+      ],
+      "focus": [
+        {
+          "x": 545,
+          "y": 24,
+          "width": 725,
+          "height": 116
+        }
+      ],
+      "tables": [],
+      "windows": [
+        {
+          "x": 371,
+          "y": 156,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 647,
+          "y": 156,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 923,
+          "y": 156,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 1199,
+          "y": 156,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 371,
+          "y": 1158,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 647,
+          "y": 1158,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 923,
+          "y": 1158,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 1199,
+          "y": 1158,
+          "width": 218,
+          "height": 24
+        }
+      ],
+      "zones": [
+        {
+          "tag": "loud",
+          "bounds": {
+            "x": 1180,
+            "y": 140,
+            "width": 355,
+            "height": 650
+          }
+        }
+      ],
+      "walls": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 1849,
+          "height": 180
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "width": 58,
+          "height": 1200
+        },
+        {
+          "x": 1791,
+          "y": 0,
+          "width": 58,
+          "height": 1200
+        },
+        {
+          "x": 0,
+          "y": 1158,
+          "width": 95,
+          "height": 42
+        },
+        {
+          "x": 259,
+          "y": 1158,
+          "width": 1291,
+          "height": 42
+        },
+        {
+          "x": 1714,
+          "y": 1158,
+          "width": 135,
+          "height": 42
+        }
+      ]
+    },
+    "seats": [
+      {
+        "x": 480,
+        "y": 290,
+        "row": 0,
+        "column": 0,
+        "group": 0,
+        "neighbors": [
+          1
+        ],
+        "front": null,
+        "across": null,
+        "side": "left",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 756,
+        "y": 290,
+        "row": 0,
+        "column": 1,
+        "group": 0,
+        "neighbors": [
+          0,
+          2
+        ],
+        "front": null,
+        "across": null,
+        "side": "left",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 1032,
+        "y": 290,
+        "row": 0,
+        "column": 2,
+        "group": 0,
+        "neighbors": [
+          1,
+          3
+        ],
+        "front": null,
+        "across": null,
+        "side": "left",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 1308,
+        "y": 290,
+        "row": 0,
+        "column": 3,
+        "group": 0,
+        "neighbors": [
+          2
+        ],
+        "front": null,
+        "across": null,
+        "side": "left",
+        "tags": [
+          "loud",
+          "window"
+        ]
+      },
+      {
+        "x": 480,
+        "y": 670,
+        "row": 1,
+        "column": 0,
+        "group": 4,
+        "neighbors": [
+          5
+        ],
+        "front": 0,
+        "across": null,
+        "side": "none",
+        "tags": []
+      },
+      {
+        "x": 756,
+        "y": 670,
+        "row": 1,
+        "column": 1,
+        "group": 4,
+        "neighbors": [
+          4,
+          6
+        ],
+        "front": 1,
+        "across": null,
+        "side": "none",
+        "tags": []
+      },
+      {
+        "x": 1032,
+        "y": 670,
+        "row": 1,
+        "column": 2,
+        "group": 4,
+        "neighbors": [
+          5,
+          7
+        ],
+        "front": 2,
+        "across": null,
+        "side": "none",
+        "tags": []
+      },
+      {
+        "x": 1308,
+        "y": 670,
+        "row": 1,
+        "column": 3,
+        "group": 4,
+        "neighbors": [
+          6
+        ],
+        "front": 3,
+        "across": null,
+        "side": "none",
+        "tags": [
+          "loud"
+        ]
+      },
+      {
+        "x": 480,
+        "y": 1050,
+        "row": 2,
+        "column": 0,
+        "group": 8,
+        "neighbors": [
+          9
+        ],
+        "front": 4,
+        "across": null,
+        "side": "right",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 756,
+        "y": 1050,
+        "row": 2,
+        "column": 1,
+        "group": 8,
+        "neighbors": [
+          8,
+          10
+        ],
+        "front": 5,
+        "across": null,
+        "side": "right",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 1032,
+        "y": 1050,
+        "row": 2,
+        "column": 2,
+        "group": 8,
+        "neighbors": [
+          9,
+          11
+        ],
+        "front": 6,
+        "across": null,
+        "side": "right",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 1308,
+        "y": 1050,
+        "row": 2,
+        "column": 3,
+        "group": 8,
+        "neighbors": [
+          10
+        ],
+        "front": 7,
+        "across": null,
+        "side": "right",
+        "tags": [
+          "window"
+        ]
+      }
+    ]
+  },
+  "initial": [
+    0,
+    2,
+    3,
+    null,
+    1,
+    null,
+    5,
+    null,
+    null,
+    7,
+    6,
+    4
+  ],
+  "events": [
+    {
+      "at": 4020,
+      "change": 2,
+      "cue": "band"
+    },
+    {
+      "at": 5360,
+      "change": 3,
+      "cue": "band"
+    },
+    {
+      "at": 6700,
+      "change": 2,
+      "cue": "band"
+    }
+  ],
+  "timeline": [
+    {
+      "at": 0,
+      "scenery": "screen",
+      "side": "right",
+      "light": 51,
+      "cue": "landmark"
+    },
+    {
+      "at": 1340,
+      "scenery": "screen",
+      "side": "left",
+      "light": 59,
+      "cue": "landmark"
+    },
+    {
+      "at": 2680,
+      "scenery": "screen",
+      "side": "right",
+      "light": 49,
+      "cue": "landmark"
+    },
+    {
+      "at": 4020,
+      "scenery": "screen",
+      "side": "left",
+      "light": 42,
+      "cue": "landmark"
+    },
+    {
+      "at": 5360,
+      "scenery": "screen",
+      "side": "right",
+      "light": 46,
+      "cue": "landmark"
+    },
+    {
+      "at": 6700,
+      "scenery": "screen",
+      "side": "left",
+      "light": 50,
+      "cue": "landmark"
+    },
+    {
+      "at": 8040,
+      "scenery": "screen",
+      "side": "right",
+      "light": 51,
+      "cue": "landmark"
+    }
+  ],
+  "twists": [
+    "tall"
+  ],
+  "cast": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "rules": [
+    [
+      "window!"
+    ],
+    [
+      "quiet!"
+    ],
+    [
+      "company!"
+    ],
+    [
+      "company!"
+    ],
+    [
+      "clearSightline!"
+    ],
+    [
+      "parent!"
+    ],
+    [
+      "child!"
+    ],
+    [
+      "company!"
+    ]
+  ],
+  "lesson": "teach",
+  "lanterns": {
+    "gold": 81,
+    "silver": 76,
+    "moves": 10,
+    "bar": {
+      "bronze": "complete",
+      "gold": {
+        "ticks": 1273
+      },
+      "silver": {
+        "ticks": 1718
+      }
+    },
+    "source": "human-persona@6eb52af5a4de4e54ddd0dd91333b7b2715ce9d46a18a59bb970b11a6ff8b80de"
+  },
+  "roles": [
+    "Film fan",
+    "Critic",
+    "Singer",
+    "Guest",
+    "Film fan",
+    "Little one",
+    "Parent",
+    "Guest"
+  ],
+  "today": [
+    [
+      "openView!"
+    ],
+    [],
+    [],
+    [
+      "avoid(parrot)!"
+    ],
+    [],
+    [],
+    [],
+    []
+  ]
+}

@@ -444,10 +444,10 @@
     "bar": {
       "bronze": "complete",
       "gold": {
-        "ticks": 1272
+        "ticks": 1352
       },
       "silver": {
-        "ticks": 2514
+        "ticks": 2632
       }
     },
     "source": "human-persona@bcc9fbcbca99b371b4f921c5f5e90e4e396e192b6752aa31f81c93823422a527"

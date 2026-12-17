@@ -1,0 +1,506 @@
+{
+  "id": 41,
+  "venue": "concert",
+  "title": "The Harbor Stage",
+  "storyBeat": "Find a gap between the pillars.",
+  "duration": 11700,
+  "target": 80,
+  "graph": {
+    "layout": {
+      "width": 1849,
+      "height": 1200,
+      "pitch": 236,
+      "travel": false,
+      "aisle": [
+        {
+          "x": 840,
+          "y": 214,
+          "width": 168,
+          "height": 986
+        }
+      ],
+      "doors": [
+        {
+          "x": 840,
+          "y": 1090,
+          "width": 168,
+          "height": 110
+        }
+      ],
+      "focus": [
+        {
+          "x": 546,
+          "y": 14,
+          "width": 757,
+          "height": 138
+        }
+      ],
+      "tables": [],
+      "windows": [
+        {
+          "x": 219,
+          "y": 130,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 499,
+          "y": 130,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 1131,
+          "y": 130,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 1411,
+          "y": 130,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 219,
+          "y": 1152,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 499,
+          "y": 1152,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 1131,
+          "y": 1152,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 1411,
+          "y": 1152,
+          "width": 218,
+          "height": 24
+        }
+      ],
+      "zones": [
+        {
+          "tag": "loud",
+          "bounds": {
+            "x": 1400,
+            "y": 100,
+            "width": 320,
+            "height": 676
+          }
+        },
+        {
+          "tag": "pillar",
+          "bounds": {
+            "x": 488,
+            "y": 900,
+            "width": 238,
+            "height": 256
+          }
+        },
+        {
+          "tag": "pillar",
+          "bounds": {
+            "x": 1120,
+            "y": 900,
+            "width": 240,
+            "height": 256
+          }
+        }
+      ],
+      "walls": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 1849,
+          "height": 154
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "width": 58,
+          "height": 1200
+        },
+        {
+          "x": 1791,
+          "y": 0,
+          "width": 58,
+          "height": 1200
+        },
+        {
+          "x": 0,
+          "y": 1152,
+          "width": 840,
+          "height": 48
+        },
+        {
+          "x": 1008,
+          "y": 1152,
+          "width": 841,
+          "height": 48
+        }
+      ]
+    },
+    "seats": [
+      {
+        "x": 328,
+        "y": 264,
+        "row": 0,
+        "column": 0,
+        "group": 0,
+        "neighbors": [
+          1
+        ],
+        "front": null,
+        "across": null,
+        "side": "left",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 608,
+        "y": 264,
+        "row": 0,
+        "column": 1,
+        "group": 0,
+        "neighbors": [
+          0
+        ],
+        "front": null,
+        "across": null,
+        "side": "left",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 1240,
+        "y": 264,
+        "row": 0,
+        "column": 2,
+        "group": 2,
+        "neighbors": [
+          3
+        ],
+        "front": null,
+        "across": null,
+        "side": "left",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 1520,
+        "y": 264,
+        "row": 0,
+        "column": 3,
+        "group": 2,
+        "neighbors": [
+          2
+        ],
+        "front": null,
+        "across": null,
+        "side": "left",
+        "tags": [
+          "loud",
+          "window"
+        ]
+      },
+      {
+        "x": 328,
+        "y": 654,
+        "row": 1,
+        "column": 0,
+        "group": 4,
+        "neighbors": [
+          5
+        ],
+        "front": 0,
+        "across": null,
+        "side": "none",
+        "tags": []
+      },
+      {
+        "x": 608,
+        "y": 654,
+        "row": 1,
+        "column": 1,
+        "group": 4,
+        "neighbors": [
+          4
+        ],
+        "front": 1,
+        "across": null,
+        "side": "none",
+        "tags": []
+      },
+      {
+        "x": 1240,
+        "y": 654,
+        "row": 1,
+        "column": 2,
+        "group": 6,
+        "neighbors": [
+          7
+        ],
+        "front": 2,
+        "across": null,
+        "side": "none",
+        "tags": []
+      },
+      {
+        "x": 1520,
+        "y": 654,
+        "row": 1,
+        "column": 3,
+        "group": 6,
+        "neighbors": [
+          6
+        ],
+        "front": 3,
+        "across": null,
+        "side": "none",
+        "tags": [
+          "loud"
+        ]
+      },
+      {
+        "x": 328,
+        "y": 1044,
+        "row": 2,
+        "column": 0,
+        "group": 8,
+        "neighbors": [
+          9
+        ],
+        "front": 4,
+        "across": null,
+        "side": "right",
+        "tags": [
+          "window"
+        ]
+      },
+      {
+        "x": 608,
+        "y": 1044,
+        "row": 2,
+        "column": 1,
+        "group": 8,
+        "neighbors": [
+          8
+        ],
+        "front": 5,
+        "across": null,
+        "side": "right",
+        "tags": [
+          "pillar",
+          "window"
+        ]
+      },
+      {
+        "x": 1240,
+        "y": 1044,
+        "row": 2,
+        "column": 2,
+        "group": 10,
+        "neighbors": [
+          11
+        ],
+        "front": 6,
+        "across": null,
+        "side": "right",
+        "tags": [
+          "pillar",
+          "window"
+        ]
+      },
+      {
+        "x": 1520,
+        "y": 1044,
+        "row": 2,
+        "column": 3,
+        "group": 10,
+        "neighbors": [
+          10
+        ],
+        "front": 7,
+        "across": null,
+        "side": "right",
+        "tags": [
+          "window"
+        ]
+      }
+    ]
+  },
+  "initial": [
+    6,
+    1,
+    2,
+    0,
+    7,
+    null,
+    4,
+    5,
+    null,
+    null,
+    null,
+    3
+  ],
+  "events": [
+    {
+      "at": 2148,
+      "change": 3,
+      "cue": "band"
+    },
+    {
+      "at": 4296,
+      "change": 2,
+      "cue": "band"
+    },
+    {
+      "at": 6444,
+      "change": 3,
+      "cue": "band"
+    },
+    {
+      "at": 8592,
+      "change": 2,
+      "cue": "band"
+    },
+    {
+      "at": 10740,
+      "change": 3,
+      "cue": "band"
+    }
+  ],
+  "timeline": [
+    {
+      "at": 0,
+      "scenery": "stage",
+      "side": "right",
+      "light": 36,
+      "cue": "landmark"
+    },
+    {
+      "at": 2148,
+      "scenery": "stage",
+      "side": "left",
+      "light": 44,
+      "cue": "landmark"
+    },
+    {
+      "at": 4296,
+      "scenery": "stage",
+      "side": "right",
+      "light": 34,
+      "cue": "landmark"
+    },
+    {
+      "at": 6444,
+      "scenery": "stage",
+      "side": "left",
+      "light": 27,
+      "cue": "landmark"
+    },
+    {
+      "at": 8592,
+      "scenery": "stage",
+      "side": "right",
+      "light": 31,
+      "cue": "landmark"
+    },
+    {
+      "at": 10740,
+      "scenery": "stage",
+      "side": "left",
+      "light": 35,
+      "cue": "landmark"
+    }
+  ],
+  "twists": [
+    "tall",
+    "speakers"
+  ],
+  "cast": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "rules": [
+    [
+      "window!"
+    ],
+    [
+      "quiet!"
+    ],
+    [
+      "likesNoise!"
+    ],
+    [
+      "company!"
+    ],
+    [
+      "clearSightline!"
+    ],
+    [
+      "parent!"
+    ],
+    [
+      "child!"
+    ],
+    [
+      "company!"
+    ]
+  ],
+  "lesson": "teach",
+  "lanterns": {
+    "gold": 80,
+    "silver": 75,
+    "moves": 13,
+    "bar": {
+      "bronze": "complete",
+      "gold": {
+        "ticks": 1710
+      },
+      "silver": {
+        "ticks": 2996
+      }
+    },
+    "source": "human-persona@c2c601f30733ade45ce312e4b95317bc8d812a091738e09c504c82f4653aa694"
+  },
+  "roles": [
+    "Music fan",
+    "Critic",
+    "Singer",
+    "Guest",
+    "Music fan",
+    "Little one",
+    "Parent",
+    "Guest"
+  ],
+  "today": [
+    [
+      "openView!"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
+}

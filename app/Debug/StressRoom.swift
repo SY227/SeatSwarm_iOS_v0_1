@@ -135,6 +135,7 @@
                 voiceRequests: voiceRequests, seconds: frames.reduce(0, +) / 1000, warmup: warmup,
                 frameMS: frames, layoutUS: costs)
             do {
+                try ClarityTiming.export(to: destination)
                 try JSONEncoder().encode(report).write(
                     to: destination.appendingPathComponent("StressProfile.json"), options: .atomic)
             } catch {

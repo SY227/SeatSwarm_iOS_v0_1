@@ -78,7 +78,7 @@ public struct ArcBeat: Hashable, Codable {
             let bunny = room.graph[b], cat = room.graph[c]
             if venue == .bus { return (bunny.column < 2) != (cat.column < 2) }
             if venue == .cafe { return bunny.group == cat.group }
-            return room.graph.links(b).contains(c.raw)
+            return Adjacency.indices(of: b, in: room.graph).contains(c.raw)
         case .firstTrip:
             guard let chick = room.seating.seat(of: .duckling),
                 let mum = room.seating.seat(of: .parentDuck), happy(.duckling), happy(.parentDuck)
@@ -94,7 +94,7 @@ public struct ArcBeat: Hashable, Codable {
                 let twoSeats = span >= 9 * pitch * pitch && span < 25 * pitch * pitch
                 return twoSeats && room.satisfied(.near(.dog), for: .duckling)
             }
-            return room.graph.links(chick).contains(mum.raw)
+            return Adjacency.indices(of: chick, in: room.graph).contains(mum.raw)
         }
     }
 }

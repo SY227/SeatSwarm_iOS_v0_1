@@ -90,6 +90,11 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             self.catalogue.accessibilityElements = nil
         }
         game.onEntrySkipped = { [weak self] in self?.dismissEntry() }
+        note.onRider = { [weak self] rider in
+            guard let self, self.interactive, !self.game.isManipulating else { return }
+            if self.game.entryHeld { self.dismissEntry() }
+            self.game.selectFromList(rider)
+        }
         note.onUndo = { [weak self] in self?.undoRide() }
         note.onHint = { [weak self] in
             guard let self, self.interactive else { return }
@@ -107,10 +112,11 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             self.note.setTools(
                 hints: self.game.preferences.hints && !RideRules.allContent(self.game.bus),
                 canUndo: self.game.canUndo)
-            self.note.update(reading, reduced: reduced)
+            let game = self.game
+            self.note.update(reading, reduced: reduced, room: game.bus, dragging: game.isManipulating)
             os_signpost(.end, log: self.clocks, name: "Rule note")
             os_signpost(.begin, log: self.clocks, name: "Ticket")
-            self.completionTicket.update(reading, reduced: reduced)
+            self.completionTicket.update(reading, reduced: reduced, room: self.game.bus)
             os_signpost(.end, log: self.clocks, name: "Ticket")
             if !self.tour && self.journal.enabled { self.journal.observe(self.game.bus) }
             if self.storyFlow && !self.tour && self.daily == nil && BuildOptions.story {
@@ -498,6 +504,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         let page = RideCard(frame: view.bounds)
         page.line(game.bus.stage.title)
         page.lanterns(journey.lastAward)
+        page.line(MoveReceipt(game.bus).completion, size: 13, detail: true)
         page.line("Journey total  ·  \(journey.totalLanterns) / 144", size: 16, detail: true)
         page.festivalGoal()
         let ending = id == stages.last?.id

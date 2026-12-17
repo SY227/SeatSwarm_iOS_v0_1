@@ -79,6 +79,25 @@ public enum RuleGlyph: Hashable {
         }
     }
 
+    /// Keep the original short glyph names for signs. Spoken and paper rows
+    /// explain which seats count, using the actual links of this room.
+    public func directionalPhrase(in graph: SeatGraph, venue: Venue) -> String {
+        let request: String
+        switch self {
+        case .near(let other):
+            request = venue == .bus ? phrase(in: venue) : "Near " + other.riderName
+        case .avoid(let other): request = "Avoid " + other.riderName
+        case .company: request = "Wants a neighbour"
+        case .alone: request = "No neighbours"
+        case .nearGroup: request = "Near the ducks"
+        case .freshAir: request = "Fresh air"
+        case .quiet: return "Quiet (hears neighbours and dashed seats)"
+        case .bakery, .window, .sightline, .openView, .scenery, .likesNoise, .sheltered, .faceTravel:
+            return phrase(in: venue)
+        }
+        return request + " (" + Adjacency.directions(in: graph) + ")"
+    }
+
     public func phrase(in venue: Venue) -> String {
         switch self {
         case .near(let other): return "Wants to sit with " + other.riderName
@@ -113,8 +132,22 @@ public struct RuleLine: Equatable {
     public let need: Bool
     public let status: RuleStatus
     public let preview: Bool
+    public let displayText: String
+
+    init(
+        text: String, glyph: RuleGlyph, need: Bool, status: RuleStatus, preview: Bool,
+        displayText: String? = nil
+    ) {
+        self.text = text
+        self.glyph = glyph
+        self.need = need
+        self.status = status
+        self.preview = preview
+        self.displayText = displayText ?? text
+    }
+
     public var spoken: String {
-        (preview ? "Preview. " : "") + text + ": " + status.spoken + "."
+        (preview ? "Preview. " : "") + displayText + ": " + status.spoken + "."
     }
 }
 
@@ -175,7 +208,8 @@ public struct RuleReadout: Equatable {
             }
             // Include neighbours who remain satisfied. They still participated
             // in the hypothetical exchange. Long-distance changes are included below.
-            for index in [from.raw, to.raw] + room.graph.links(from) + room.graph.links(to) {
+            let nearby = Adjacency.indices(of: from, in: room.graph) + Adjacency.indices(of: to, in: room.graph)
+            for index in [from.raw, to.raw] + nearby {
                 if let rider = room.seating.occupant(SeatID(index)) { affected.insert(rider) }
             }
         }
@@ -210,9 +244,13 @@ public struct RuleReadout: Equatable {
                 }
                 let glyph = RuleGlyph(rule.preference)
                 let status: RuleStatus = unresolved ? .pending : (next ? .satisfied : .violated)
-                let text = glyph.phrase(in: stage.venue) + (rule.need ? "" : " (bonus)")
+                let suffix = rule.need ? "" : " (bonus)"
+                let text = glyph.phrase(in: stage.venue) + suffix
+                let directional = glyph.directionalPhrase(in: stage.graph, venue: stage.venue) + suffix
                 all[who.rawValue].append(
-                    RuleLine(text: text, glyph: glyph, need: rule.need, status: status, preview: preview))
+                    RuleLine(
+                        text: text, glyph: glyph, need: rule.need, status: status, preview: preview,
+                        displayText: directional))
             }
             if seated {
                 lights.append(metAll)
@@ -266,7 +304,9 @@ public struct RuleReadout: Equatable {
                         note.append(
                             RuleLine(
                                 text: glyph.phrase(in: stage.venue) + " (postcard)", glyph: glyph,
-                                need: false, status: met ? .satisfied : .violated, preview: false))
+                                need: false, status: met ? .satisfied : .violated, preview: false,
+                                displayText: glyph.directionalPhrase(in: stage.graph, venue: stage.venue)
+                                    + " (postcard)"))
                     } else {
                         caption = "Postcard · " + glyph.phrase(in: stage.venue)
                     }
@@ -280,7 +320,8 @@ public struct RuleReadout: Equatable {
                     note.append(
                         RuleLine(
                             text: mark.phrase(in: stage.venue) + " (bonus)", glyph: mark,
-                            need: false, status: fulfilled ? .satisfied : .violated, preview: false))
+                            need: false, status: fulfilled ? .satisfied : .violated, preview: false,
+                            displayText: mark.directionalPhrase(in: stage.graph, venue: stage.venue) + " (bonus)"))
                 }
             }
             cue = caption

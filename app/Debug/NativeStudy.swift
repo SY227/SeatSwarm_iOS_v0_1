@@ -24,3 +24,10 @@
         }
     }
 #endif
+
+#if DEBUG || targetEnvironment(simulator)
+    /// Only the isolated effect audit needs a solved starting position.
+    enum FeedbackFixture {
+        static func path(_ room: State) -> [Move]? { Solver.path(room, depth: 4) }
+    }
+#endif

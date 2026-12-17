@@ -1,4 +1,5 @@
 import UIKit
+import os
 
 /// The margin views redraw only when their presentation changes. They never inspect a mutable session.
 @MainActor enum Stationery {
@@ -126,7 +127,7 @@ private final class WishRow: UIView {
         let changed = check.line?.status != line.status
         check.line = line
         copy.textColor = Stationery.ink
-        copy.text = line.text
+        copy.text = line.displayText
         accessibilityLabel = line.spoken
         isAccessibilityElement = true
         accessibilityTraits = .staticText
@@ -162,7 +163,121 @@ private final class WishRow: UIView {
     }
 }
 
+/// A button is the unit of interaction and speech. The artwork and two labels
+/// never become extra VoiceOver stops or intercept a drag to scroll.
+private final class PeekButton: UIButton {
+    private let face = UIImageView()
+    private let status = UIImageView()
+    private let wish = UIImageView()
+    private let rider = UILabel()
+    private let request = UILabel()
+    private let rule = UIView()
+    private var current: PeekRow?
+    var open: ((Species) -> Void)?
+    var nameSize: CGFloat { rider.font.pointSize }
+    var minimumFont: CGFloat { min(rider.font.pointSize, request.font.pointSize) }
+
+    init() {
+        super.init(frame: .zero)
+        isAccessibilityElement = true
+        accessibilityTraits = .button
+        accessibilityHint = "Shows this rider’s wishes."
+        for icon in [face, status, wish] { icon.contentMode = .scaleAspectFit }
+        for label in [rider, request] {
+            label.numberOfLines = 0
+            label.textColor = Stationery.ink
+        }
+        rule.backgroundColor = Stationery.toast.withAlphaComponent(0.24)
+        for item in [face, status, wish, rider, request, rule] {
+            item.isAccessibilityElement = false
+            item.isUserInteractionEnabled = false
+            addSubview(item)
+        }
+        addAction(
+            UIAction { [weak self] _ in
+                guard let self, let row = self.current else { return }
+                self.open?(row.rider)
+            }, for: .touchUpInside)
+    }
+    required init?(coder: NSCoder) { nil }
+
+    override var isHighlighted: Bool {
+        didSet { backgroundColor = isHighlighted ? Art.gold.withAlphaComponent(0.35) : .clear }
+    }
+
+    func update(_ row: PeekRow) {
+        guard current != row else { return }
+        current = row
+        accessibilityIdentifier = "ride.peek." + row.rider.riderName
+        accessibilityLabel = row.spoken
+        rider.text = row.rider.riderName
+        request.text = row.text
+        let happy = row.status == .happy
+        status.image = UIImage(systemName: happy ? "chair.fill" : "circle")
+        status.tintColor = happy ? Stationery.pine : Stationery.red
+        face.image = RuleArt.portrait(row.rider)
+        wish.image = row.glyph.map { RuleArt.icon($0) } ?? UIImage(systemName: "checkmark")
+        wish.tintColor = Stationery.pine
+        request.textColor = happy ? Stationery.pine : Stationery.ink
+    }
+
+    func measure(width: CGFloat, size: CGFloat) -> CGFloat {
+        let small = width < 100
+        rider.font = Stationery.font(size, .bold)
+        rider.numberOfLines = size <= 13 ? 1 : 0
+        rider.adjustsFontSizeToFitWidth = size <= 13
+        rider.minimumScaleFactor = min(1, 11 / size)
+        request.font = Stationery.font(max(11, size - (small ? 2 : 1)), .medium)
+        let faceSide: CGFloat = small ? 17 : 21
+        let icon: CGFloat = small ? 13 : 16
+        let start = faceSide + 2
+        let end = width - icon - 1
+        let nameW = max(1, end - start - 1)
+        let nameH = ceil(rider.sizeThatFits(CGSize(width: nameW, height: 6000)).height)
+        let top = max(nameH, faceSide)
+        face.frame = CGRect(x: 0, y: (top - faceSide) / 2, width: faceSide, height: faceSide)
+        rider.frame = CGRect(x: start, y: (top - nameH) / 2, width: nameW, height: nameH)
+        status.frame = CGRect(x: end, y: (top - icon) / 2, width: icon, height: icon)
+        let textW = max(1, width - icon - 4)
+        let textH = ceil(request.sizeThatFits(CGSize(width: textW, height: 6000)).height)
+        let lower = max(icon, textH)
+        let left = (faceSide - icon) / 2
+        wish.frame = CGRect(x: left, y: top + (lower - icon) / 2, width: icon, height: icon)
+        request.frame = CGRect(x: icon + 4, y: top + (lower - textH) / 2, width: textW, height: textH)
+        return top + lower
+    }
+
+    func arrange(at y: CGFloat, width: CGFloat, height: CGFloat, content: CGFloat) {
+        frame = CGRect(x: 0, y: y, width: width, height: height)
+        let pad = max(0, floor((height - content) / 2))
+        for item in [face, rider, status, wish, request] { item.frame.origin.y += pad }
+        rule.frame = CGRect(x: 2, y: height - 0.5, width: width - 4, height: 0.5)
+    }
+
+    var readable: Bool {
+        guard minimumFont >= 11, let row = current, accessibilityLabel == row.spoken else { return false }
+        return [rider, request].allSatisfy { label in
+            let limit = CGSize(width: label.bounds.width, height: 6000)
+            return bounds.contains(label.frame) && label.sizeThatFits(limit).height <= label.bounds.height + 0.5
+        }
+    }
+}
+
 final class RideNote: UIView {
+    private var peek = PeekList()
+    private var narrow = false
+    private var listedStage: UInt64?
+    private let peekLog = OSLog(subsystem: "ai.foxforgestudio.seats", category: .pointsOfInterest)
+    private let peekTitle = UILabel()
+    private let peekInstruction = UILabel()
+    private var cells: [Species: PeekButton] = [:]
+    private var visibleCells = [PeekButton]()
+    var onRider: ((Species) -> Void)?
+    let peekScroll = UIScrollView()
+    var peekRows: [PeekRow] { peek.rows }
+    var peekButtons: [UIButton] { visibleCells }
+    var peekFontSize: CGFloat { visibleCells.map { $0.minimumFont }.min() ?? 0 }
+
     var onHint: (() -> Void)?
     var onUndo: (() -> Void)?
     let hintButton = UIButton(type: .system)
@@ -179,7 +294,10 @@ final class RideNote: UIView {
     private var rows: [WishRow] = []
     private lazy var narration = UIAccessibilityElement(accessibilityContainer: self)
     private var auditCategory: UIContentSizeCategory?
-    var verbVisible: Bool { !verb.isHidden && !(verb.text ?? "").isEmpty }
+    var verbVisible: Bool {
+        let label = sheet.isHidden ? peekInstruction : verb
+        return !label.isHidden && !(label.text ?? "").isEmpty
+    }
 
     init() {
         super.init(frame: .zero)
@@ -214,6 +332,26 @@ final class RideNote: UIView {
         sheet.indicatorStyle = .black
         for item in [header, portrait, name, role, verb, cue] { sheet.addSubview(item) }
         addSubview(sheet)
+        peekTitle.text = "Make everyone happy"
+        peekTitle.numberOfLines = 2
+        peekTitle.textAlignment = .center
+        peekTitle.textColor = Stationery.paper
+        peekTitle.backgroundColor = Stationery.teal
+        peekTitle.layer.cornerRadius = 5
+        peekTitle.clipsToBounds = true
+        peekInstruction.textColor = Stationery.teal
+        peekInstruction.numberOfLines = 0
+        peekInstruction.textAlignment = .center
+        peekScroll.contentInsetAdjustmentBehavior = .never
+        peekScroll.showsHorizontalScrollIndicator = false
+        peekScroll.indicatorStyle = .black
+        peekScroll.clipsToBounds = true
+        peekScroll.isAccessibilityElement = false
+        peekScroll.accessibilityContainerType = .list
+        for item in [peekTitle, peekInstruction, peekScroll] {
+            item.isHidden = true
+            addSubview(item)
+        }
         prepare(hintButton, label: "Hint", symbol: "lightbulb.fill", id: "ride.hint")
         prepare(undoButton, label: "Undo", symbol: "arrow.uturn.backward", id: "ride.undo")
         hintButton.accessibilityHint = "Show the next clue."
@@ -259,11 +397,117 @@ final class RideNote: UIView {
 
     func place(in window: PlayWindow) {
         guard lane != window.left else { return }
+        narrow = window.left.minY >= window.frame.maxY
         lane = window.left
         reflow()
     }
 
-    func update(_ next: RuleReadout, reduced: Bool) {
+    private func refreshPeek(_ next: RuleReadout, room: State, dragging: Bool) {
+        let started = CACurrentMediaTime()
+        let newRoom = listedStage != room.stage.fingerprint
+        let changed = peek.refresh(
+            room, reading: next,
+            dragging: dragging || peekScroll.isDragging || peekScroll.isDecelerating || peekScroll.isTracking)
+        guard changed || reading?.selected != nil || reading?.instruction != next.instruction
+            || reading?.cue != next.cue || sheet.isHidden == false
+        else { return }
+        os_signpost(.begin, log: peekLog, name: "Peek list")
+        defer {
+            os_signpost(.end, log: peekLog, name: "Peek list")
+            ClarityTiming.record("list", since: started)
+        }
+        if newRoom { peekScroll.contentOffset = .zero }
+        listedStage = room.stage.fingerprint
+        reading = next
+        sheet.isHidden = true
+        peekScroll.isHidden = false
+        peekTitle.isHidden = false
+        peekInstruction.isHidden = next.instruction == nil
+        narration.accessibilityTraits = [.header, .staticText]
+        narration.accessibilityLabel =
+            "Make everyone happy. " + next.name + ". " + (next.instruction ?? "") + " " + (next.cue ?? "")
+        narration.accessibilityHint = "Scroll through the riders. Choose one to see all their wishes."
+        if changed {
+            for cell in cells.values { cell.isHidden = true }
+            visibleCells = peek.rows.map { row in
+                let cell: PeekButton
+                if let previous = cells[row.rider] {
+                    cell = previous
+                } else {
+                    cell = PeekButton()
+                    cell.open = { [weak self] who in self?.onRider?(who) }
+                    peekScroll.addSubview(cell)
+                    cells[row.rider] = cell
+                }
+                cell.isHidden = false
+                cell.update(row)
+                return cell
+            }
+            peekScroll.accessibilityElements = visibleCells.map { $0 as Any }
+        }
+        reflow()
+    }
+
+    private func arrangePeek(_ reading: RuleReadout, width: CGFloat, size: CGFloat) {
+        let body = width - 10
+        let buttons = [undoButton, hintButton].filter { !$0.isHidden }
+        let lesson = reading.instruction != nil
+        let foot: CGFloat = buttons.isEmpty && !lesson ? 0 : 46
+        let titleSize: CGFloat = body < 100 ? 11 : 12
+        peekTitle.font = Stationery.font(titleSize, .bold)
+        let headerHeight: CGFloat = 32
+        let contents = visibleCells.map { $0.measure(width: body, size: size) }
+        let row = max(44, contents.max() ?? 44)
+        let count: CGFloat = narrow ? 2.5 : 3.5
+        let reserve = 17 + headerHeight + foot
+        let viewport = max(1, min(lane.height - reserve, row * count))
+        let height = min(lane.height, reserve + viewport)
+        frame = CGRect(x: lane.minX, y: lane.maxY - height, width: width, height: height)
+        peekTitle.frame = CGRect(x: 5, y: 9, width: body, height: headerHeight)
+        peekScroll.frame = CGRect(x: 5, y: 9 + headerHeight, width: body, height: viewport)
+        for (index, cell) in visibleCells.enumerated() {
+            cell.arrange(at: CGFloat(index) * row, width: body, height: row, content: contents[index])
+        }
+        let length = CGFloat(visibleCells.count) * row
+        peekScroll.contentSize = CGSize(width: body, height: length)
+        peekScroll.isScrollEnabled = length > viewport
+        if !peekScroll.isDragging && !peekScroll.isDecelerating {
+            peekScroll.contentOffset.y = max(0, min(peekScroll.contentOffset.y, length - viewport))
+        }
+        let y = peekScroll.frame.maxY + 2
+        if lesson {
+            // Keep the lesson in view even when scrolling through the cast.
+            let rail: CGFloat = buttons.isEmpty ? 0 : 45
+            tools(buttons, width: rail, y: y, size: 16)
+            let available = body - rail
+            peekInstruction.frame = CGRect(x: 5 + rail, y: y, width: available, height: 44)
+            peekInstruction.font = Stationery.font(11, .semibold)
+            peekInstruction.text = reading.instruction
+            let limit = CGSize(width: available, height: 6000)
+            if peekInstruction.sizeThatFits(limit).height > 44 {
+                peekInstruction.text = available >= 68 ? "Drag Duckling beside Mum" : "Drag Duckling by Mum"
+            }
+        } else {
+            tools(buttons, width: body, y: y, size: size)
+        }
+        narration.accessibilityFrameInContainerSpace = peekTitle.frame
+        accessibilityElements = [narration as Any, peekScroll as Any] + buttons.map { $0 as Any }
+        setNeedsDisplay()
+    }
+
+    func update(_ next: RuleReadout, reduced: Bool, room: State, dragging: Bool = false) {
+        if next.selected == nil {
+            refreshPeek(next, room: room, dragging: dragging)
+            return
+        }
+        if !peekScroll.isHidden {
+            peekScroll.isHidden = true
+            peekTitle.isHidden = true
+            peekInstruction.isHidden = true
+            sheet.isHidden = false
+            narration.accessibilityTraits = .staticText
+            narration.accessibilityHint = nil
+        }
         if let old = reading, old.selected == next.selected, old.lines == next.lines, old.name == next.name,
             old.cue == next.cue, old.role == next.role, old.instruction == next.instruction
         {
@@ -291,7 +535,7 @@ final class RideNote: UIView {
         let needsLayout =
             changed || reading?.cue != next.cue || reading?.role != next.role
             || reading?.instruction != next.instruction
-            || reading?.lines.map(\.text) != next.lines.map(\.text)
+            || reading?.lines.map(\.displayText) != next.lines.map(\.displayText)
         reading = next
         if needsLayout { reflow() }
     }
@@ -319,6 +563,14 @@ final class RideNote: UIView {
 
         /// Inspect content coordinates even for lines initially below the fold.
         var qaReadablePointSize: CGFloat? {
+            if !peekScroll.isHidden {
+                let page = CGRect(origin: .zero, size: peekScroll.contentSize)
+                guard bounds.contains(peekScroll.frame),
+                    peekScroll.isScrollEnabled || page.height <= peekScroll.bounds.height,
+                    visibleCells.allSatisfy({ $0.readable && page.contains($0.frame) })
+                else { return nil }
+                return visibleCells.first?.nameSize
+            }
             let page = CGRect(origin: .zero, size: sheet.contentSize)
             let words = narration.accessibilityLabel ?? ""
             guard bounds.contains(sheet.frame), page.width <= sheet.bounds.width,
@@ -376,6 +628,10 @@ final class RideNote: UIView {
         let traits =
             auditCategory.map { UITraitCollection(preferredContentSizeCategory: $0) } ?? traitCollection
         let size = max(13, UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traits).pointSize)
+        if reading.selected == nil {
+            arrangePeek(reading, width: w, size: size)
+            return
+        }
         let face: CGFloat = w >= 120 ? 34 : 28
         let today = reading.selected == nil
         name.font = Stationery.font(size + (w >= 120 ? 2 : 0), .heavy)

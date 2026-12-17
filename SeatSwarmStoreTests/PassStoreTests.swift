@@ -12,7 +12,22 @@ final class PassStoreTests: XCTestCase {
         "The App Store is unavailable or could not verify this pass. Your journey is saved. Try again later."
 
     private func storefront() async throws -> SKTestSession {
-        let url = try XCTUnwrap(Bundle(for: PassStoreTests.self).url(forResource: "Journey", withExtension: "storekit"))
+        let source = try XCTUnwrap(Bundle(for: PassStoreTests.self).url(forResource: "Journey", withExtension: "storekit"))
+        // Keep the signed test bundle immutable. Give each case a byte-identical,
+        // writable copy that survives through session reset and is then discarded.
+        let files = FileManager.default
+        let directory = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try files.createDirectory(at: directory, withIntermediateDirectories: false)
+        addTeardownBlock { try FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("Journey.storekit")
+        let catalog = try Data(contentsOf: source)
+        try catalog.write(to: url, options: .atomic)
+        guard files.isWritableFile(atPath: url.path), try Data(contentsOf: url) == catalog else {
+            XCTFail("The writable local catalog did not match the bundled test product.")
+            throw URLError(.cannotCreateFile)
+        }
+        let os = ProcessInfo.processInfo.operatingSystemVersion
+        print("INV-158 writable catalog verified on iOS \(os.majorVersion).\(os.minorVersion)")
         let session = try SKTestSession(contentsOf: url)
         session.resetToDefaultState()
         session.clearTransactions()
@@ -80,12 +95,14 @@ final class PassStoreTests: XCTestCase {
     // Updates can reach more than one listener in a hosted test. Observe the
     // actual storefront before clearing its test history in teardown.
     private func settled() async throws {
+        var emptyReads = 0
         for _ in 0..<100 {
             var remaining = 0
             for await result in Transaction.unfinished {
                 if result.unsafePayloadValue.productID == PassStore.productID { remaining += 1 }
             }
-            if remaining == 0 {
+            emptyReads = remaining == 0 ? emptyReads + 1 : 0
+            if emptyReads == 3 {
                 print("StoreKit settlement checked before teardown. No unfinished journey transactions.")
                 return
             }

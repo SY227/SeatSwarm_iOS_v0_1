@@ -1,10 +1,14 @@
+import Accessibility
 import UIKit
 
 /// The digits and lanterns describe the same committed riders. A hover only appends a forecast.
-final class CompletionTicket: UIView {
+final class CompletionTicket: UIView, AXCustomContentProvider {
     var onStamp: (() -> Void)?
     private let heading = UILabel()
     private let count = UILabel()
+    private let moves = UILabel()
+    private(set) var receipt: MoveReceipt?
+    var accessibilityCustomContent: [AXCustomContent]!
     private var lights: [Bool] = []
     private var current = 0
     private var preview: PreviewState = .none
@@ -29,19 +33,33 @@ final class CompletionTicket: UIView {
         count.textAlignment = .center
         addSubview(heading)
         addSubview(count)
+        moves.text = "Moves"
+        moves.font = Stationery.font(11.5, .bold)
+        moves.textColor = Stationery.teal
+        moves.textAlignment = .center
+        moves.isAccessibilityElement = false
+        addSubview(moves)
     }
     required init?(coder: NSCoder) { nil }
 
     func place(in window: PlayWindow) {
         let lane = window.right
         let w = min(112, lane.width)
-        let h = min(74, lane.height)
+        let h = min(108, lane.height)
         frame = CGRect(x: lane.maxX - w, y: lane.maxY - h, width: w, height: h)
     }
 
-    func update(_ reading: RuleReadout, reduced: Bool) {
-        guard lights != reading.pips || preview != reading.preview || count.attributedText == nil else {
-            return
+    func update(_ reading: RuleReadout, reduced: Bool, room: State) {
+        let standing = MoveReceipt(room)
+        let changedMoves = receipt != standing
+        guard changedMoves || lights != reading.pips || preview != reading.preview || count.attributedText == nil
+        else { return }
+        if changedMoves {
+            receipt = standing
+            let entry = AXCustomContent(label: "Moves", value: standing.spoken)
+            entry.importance = .high
+            accessibilityCustomContent = [entry]
+            accessibilityHint = "Dotted outlines show par. Lanterns reward time to all happy."
         }
         let changed = !lights.isEmpty && current != reading.happy
         let started = !lights.isEmpty && !stamped
@@ -97,8 +115,10 @@ final class CompletionTicket: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        let compact = bounds.height < 70 || bounds.width < 96
+        let compact = bounds.height < 99 || bounds.width < 96
         heading.isHidden = compact
+        moves.isHidden = bounds.height < 85
+        moves.frame = CGRect(x: 11, y: bounds.height - 42, width: bounds.width - 16, height: 15)
         heading.frame = CGRect(x: 11, y: 5, width: bounds.width - (stamped ? 31 : 16), height: 15)
         count.frame = CGRect(x: 11, y: compact ? 3 : 17, width: bounds.width - 15, height: 33)
         if bounds.width != textWidth { typeset() }
@@ -134,8 +154,45 @@ final class CompletionTicket: UIView {
         guard !lights.isEmpty else { return }
         let pitch = min(13, (w - 17) / CGFloat(lights.count))
         let first = (w + 6) / 2 - pitch * CGFloat(lights.count - 1) / 2
+        let center: CGFloat = heading.isHidden ? 41 : 54
         for (i, lit) in lights.enumerated() {
-            lantern(at: CGPoint(x: first + CGFloat(i) * pitch, y: h - 15), lit: lit)
+            lantern(at: CGPoint(x: first + CGFloat(i) * pitch, y: center), lit: lit)
+        }
+        if let receipt {
+            let start = moves.isHidden ? center + 10 : h - 26
+            let strip = CGRect(x: 12, y: start, width: w - 19, height: h - 8 - start)
+            punches(receipt, in: strip, context: g)
+        }
+    }
+
+    /// Dotted par slots and filled holes occupy the paper below the lanterns.
+    /// Extra moves add paper punches in the same ink, without a warning state.
+    private func punches(_ receipt: MoveReceipt, in box: CGRect, context: CGContext) {
+        let total = receipt.slots.count
+        guard total > 0, box.width > 0, box.height > 0 else { return }
+        let ideal = sqrt(box.width * box.height / CGFloat(total))
+        let columns = min(total, max(1, Int(ceil(box.width / min(9, ideal)))))
+        let rows = (total + columns - 1) / columns
+        let pitch = min(9, box.width / CGFloat(columns), box.height / CGFloat(rows))
+        let radius = pitch * 0.39
+        context.saveGState()
+        defer { context.restoreGState() }
+        context.setStrokeColor(Stationery.toast.cgColor)
+        context.setFillColor(Stationery.teal.cgColor)
+        context.setLineWidth(min(1, pitch * 0.14))
+        context.setLineCap(.round)
+        context.setLineDash(phase: 0, lengths: [0.1, radius * 0.9])
+        for slot in receipt.slots {
+            let row = slot / columns
+            let col = slot % columns
+            let x = box.midX + (CGFloat(col) - CGFloat(columns - 1) / 2) * pitch
+            let y = box.midY + (CGFloat(row) - CGFloat(rows - 1) / 2) * pitch
+            let dot = CGRect(x: x - radius, y: y - radius, width: 2 * radius, height: 2 * radius)
+            if receipt.dotted(slot) { context.strokeEllipse(in: dot) }
+            if receipt.punched(slot) {
+                let inset = receipt.dotted(slot) ? pitch * 0.12 : 0
+                context.fillEllipse(in: dot.insetBy(dx: inset, dy: inset))
+            }
         }
     }
 

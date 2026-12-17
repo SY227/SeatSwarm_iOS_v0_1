@@ -29,6 +29,9 @@ final class RideScene: SKScene {
     private var pressed: CGFloat = 0
     private var manualHint: RideHint.Level?
     var canUndo: Bool { session.canUndo && !finished && playback == nil }
+    var isManipulating: Bool {
+        hand != nil || finger != nil || !pending.isEmpty || !bus.swaps.isEmpty || !bus.buffered.isEmpty
+    }
     var onWorse: ((Species) -> Void)?
     var onChain: ((Int) -> Void)?
     var firstHappyTick: Int? { session.firstHappyTick }
@@ -326,6 +329,9 @@ final class RideScene: SKScene {
         for item in lesson.demonstrations(idle: elapsed) {
             guard let from = bus.seating.seat(of: item.rider) else { continue }
             let to = item.example(in: bus) ?? from
+            if item.wish == .company, chosen == nil {
+                cabin.ring.teach(from, time: runningTime, reduced: reduced)
+            }
             cabin.teachDrag(item.rider, from: from, to: to, still: reduced || to == from)
             demoCount += 1
         }
@@ -352,7 +358,7 @@ final class RideScene: SKScene {
         func qaFeedbackVariant() -> String {
             guard isolated, cabin.ready, bus.stage.id > 4 else { return "FAIL no active room" }
             if !bus.happy {
-                guard let path = Solver.path(bus, depth: 4) else { return "FAIL no solution" }
+                guard let path = FeedbackFixture.path(bus) else { return "FAIL no solution" }
                 qaFrame(nil, solution: path)
             }
             guard bus.happy else { return "FAIL setup" }
@@ -611,6 +617,9 @@ final class RideScene: SKScene {
         let within = view.map { cabin.playFrame.contains(touch.location(in: $0)) } ?? false
         let hit = within ? cabin.hit(current) : nil
         let target = hit == seat ? nil : hit
+        if hand == nil || target != hand?.target {
+            cabin.ring.follow(bus, in: cabin, focus: rider, hover: target, time: runningTime, reduced: reduced)
+        }
         let neutral = reduced ? 0 : (cabin.passenger(rider).height * 0.19)
         let y = cabin.feet(seat).y - origin.y + neutral
         hand = Lift(rider: rider, position: current.adding(0, max(-145, min(12, y))), target: target)
@@ -715,6 +724,22 @@ final class RideScene: SKScene {
         cabin.peekRider = nil
         finger = nil; hand = nil; tracking = nil; retouch = nil; multi = false
         if !keepSelection { chosen = nil }
+    }
+
+    func selectFromList(_ rider: Species) {
+        guard !isManipulating, !finished, !entryHeld, !cabin.isEstablishing,
+            playback == nil, bus.stage.cast.contains(rider)
+        else { return }
+        manualHint = nil
+        lastInteraction = bus.tick
+        cabin.clearDemonstration()
+        if bus.seating.seat(of: rider) != nil {
+            if cabin.zoom > 1 { cabin.pan(to: rider, in: bus, reduced: reduced) }
+            if !reduced { cabin.wave([rider]) }
+            cabin.signs.accent(rider, worse: false, delay: 0, duration: 0.45, reduced: reduced)
+        }
+        if chosen != rider { inspectRider(rider) }
+        redraw()
     }
 
     private func inspectRider(_ rider: Species?) {

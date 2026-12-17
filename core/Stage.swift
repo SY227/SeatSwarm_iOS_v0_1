@@ -66,6 +66,7 @@ public struct SeatGraph: Decodable, Equatable {
     public let layout: FloorPlan?
     public let seats: [Cushion], ids: [SeatID]
     let contacts: [[Int]], chatter: [[Int]]
+    let adjacency: Adjacency
     public var count: Int { seats.count }
     public func contains(_ seat: SeatID) -> Bool { seats.indices.contains(seat.raw) }
     public subscript(_ seat: SeatID) -> Cushion { seats[seat.raw] }
@@ -121,9 +122,12 @@ public struct SeatGraph: Decodable, Equatable {
         venueLayout = inventory
         ids = inventory.slots.map(\.id)
         contacts = contactList
-        chatter = seats.indices.map { i in
+        let twoHops = seats.indices.map { i in
             Set(contactList[i] + contactList[i].flatMap { contactList[$0] }).subtracting([i]).sorted()
         }
+        chatter = twoHops
+        adjacency = Adjacency(
+            seats: seats, travel: plan?.travel ?? false, links: contactList, audible: twoHops)
     }
     static let classic: SeatGraph = {
         let width = Ride.columns

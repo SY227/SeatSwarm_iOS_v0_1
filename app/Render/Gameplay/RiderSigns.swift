@@ -22,7 +22,22 @@ final class RiderSigns {
     private let cache = SignCache()
     var recomputations: Int { cache.recomputations }
     private static let log = OSLog(subsystem: "SeatSwarm", category: .pointsOfInterest)
-    var markerUpdate: (([OffscreenMarker], CGRect, Bool) -> Void)?
+    private struct Still: Equatable {
+        let seating: UInt64
+        let satisfied: UInt64
+        let focus: Species?
+        let mode: SignMode
+        let frame: CGRect
+        let center: CGPoint
+        let scale: CGFloat
+        let reduced: Bool
+    }
+
+    private var still: Still?
+    private var settledLines = [(Species, [RuleLine])]()
+    var markerUpdate: (([OffscreenMarker], CGRect, Bool) -> Void)? {
+        didSet { still = nil }
+    }
     private let signs = Species.allCases.map { _ in RiderBubble() }
     private let override: SignMode? = {
         let args = ProcessInfo.processInfo.arguments
@@ -39,6 +54,8 @@ final class RiderSigns {
 
     func reset() {
         reading = nil
+        still = nil
+        settledLines.removeAll(keepingCapacity: true)
         graceUntil = 0
         positions.removeAll(keepingCapacity: true)
         offscreen.removeAll(keepingCapacity: true)
@@ -53,14 +70,21 @@ final class RiderSigns {
     func draw(
         _ bus: State, cabin: Cabin, lift: Lift?, focus: Species?, time: CGFloat, reduced: Bool
     ) {
+        let started = CACurrentMediaTime()
+        os_signpost(.begin, log: Self.log, name: "Sign layout")
+        defer {
+            os_signpost(.end, log: Self.log, name: "Sign layout")
+            ClarityTiming.record("sign", since: started)
+        }
         let root = cabin.root
         let play = cabin.playFrame
         let display = override ?? mode
-        positions.removeAll(keepingCapacity: true)
-        offscreen.removeAll(keepingCapacity: true)
         guard display != .off, let scene = root.scene, let view = scene.view,
             play.width > 54, play.height > 22
         else {
+            still = nil
+            positions.removeAll(keepingCapacity: true)
+            offscreen.removeAll(keepingCapacity: true)
             for sign in signs { sign.node.isHidden = true }
             markerUpdate?([], play, reduced)
             return
@@ -70,6 +94,26 @@ final class RiderSigns {
             ?? RuleReadout(
                 bus, selected: lift?.rider ?? focus, target: lift?.target, inFlight: lift != nil)
         let scale = root.xScale * cabin.zoom
+        // Idle animation only changes the bubble paint. Preserve projection,
+        // indicator positions and hit geometry until a relevant input changes.
+        let grace = bus.tick < graceUntil && lift == nil && bus.swaps.isEmpty
+        if lift == nil && bus.swaps.isEmpty && !cabin.passengers.contains(where: { $0.arrival != nil }) {
+            let key = Still(
+                seating: bus.seating.key, satisfied: current.satisfiedMask, focus: focus, mode: display,
+                frame: play, center: scene.camera?.position ?? .zero, scale: scale, reduced: reduced)
+            if key == still {
+                for (who, lines) in settledLines {
+                    signs[who.rawValue].show(lines, time: time, reduced: reduced, grace: grace)
+                }
+                return
+            }
+            still = key
+        } else {
+            still = nil
+        }
+        positions.removeAll(keepingCapacity: true)
+        offscreen.removeAll(keepingCapacity: true)
+        settledLines.removeAll(keepingCapacity: true)
         let body = Int(ceil(236 * scale))
         let size = SignLayout.height(for: body, tablet: view.traitCollection.userInterfaceIdiom == .pad)
         let viewport = Viewport(width: Int(play.width), height: Int(play.height))
@@ -98,9 +142,7 @@ final class RiderSigns {
             anchors.append(
                 SignAnchor(x: x, foot: Int((foot.y - play.minY).rounded()), height: body, count: lines.count))
         }
-        os_signpost(.begin, log: Self.log, name: "Sign layout")
         let boxes = cache.place(anchors, width: viewport.width, height: viewport.height, size: size)
-        os_signpost(.end, log: Self.log, name: "Sign layout")
         for (i, box) in boxes.enumerated() {
             let (who, lines) = visible[i]
             guard box.area > 0 else {
@@ -120,7 +162,7 @@ final class RiderSigns {
             let bubble = signs[who.rawValue]
             bubble.node.position = root.convert(scene.convertPoint(fromView: center), from: scene)
             bubble.node.setScale(rect.height / (22 * scale))
-            let grace = bus.tick < graceUntil && lift == nil && bus.swaps.isEmpty
+            if still != nil { settledLines.append((who, lines)) }
             bubble.show(lines, time: time, reduced: reduced, grace: grace)
         }
         for who in Species.allCases {
@@ -142,6 +184,8 @@ final class RiderBubble {
     private let cells = [WishCell(), WishCell()]
     private let more = SKSpriteNode(texture: RiderBubble.overflow)
     private let accentLight = SKSpriteNode(texture: Art.light)
+    private var accentWindow: (start: CGFloat, duration: CGFloat, worse: Bool, reduced: Bool)?
+    private var lastDraw: CGFloat = 0
     // A folded corner with a plus indicates more wishes in the paper note.
     // Keep the in-world mark free of floating numerals.
     private static let overflow = Art.make(CGSize(width: 32, height: 48)) { c in
@@ -172,27 +216,31 @@ final class RiderBubble {
     }
     func reset() {
         node.isHidden = true
-        node.removeAction(forKey: "wishAccent")
+        accentWindow = nil
         node.zRotation = 0
         accentLight.alpha = 0
         for cell in cells { cell.reset() }
     }
     func accent(worse: Bool, delay: TimeInterval, duration: TimeInterval, reduced: Bool) {
-        let pulse = SKAction.customAction(withDuration: duration) { [weak self] _, elapsed in
-            guard let self else { return }
-            let t = min(1, elapsed / CGFloat(max(duration, 0.001)))
-            self.accentLight.color = worse ? Art.coral : Art.gold
-            self.accentLight.alpha = reduced ? 0.94 : 0.24 + 0.76 * sin(.pi * t)
-            self.node.zRotation = worse && !reduced ? sin(t * .pi * 2) * 0.15 : 0
-        }
-        let done = SKAction.run { [weak self] in
-            self?.accentLight.alpha = 0
-            self?.node.zRotation = 0
-        }
-        node.run(.sequence([.wait(forDuration: delay), pulse, done]), withKey: "wishAccent")
+        // Store timing values only. No action objects are allocated at landing.
+        accentWindow = (lastDraw + CGFloat(delay), CGFloat(duration), worse, reduced)
     }
 
     func show(_ lines: [RuleLine], time: CGFloat, reduced: Bool, grace: Bool = false) {
+        lastDraw = time
+        if let accent = accentWindow {
+            let t = (time - accent.start) / max(0.001, accent.duration)
+            let still = reduced || accent.reduced
+            if t >= 0 && t < 1 {
+                accentLight.color = accent.worse ? Art.coral : Art.gold
+                accentLight.alpha = still ? 0.94 : 0.24 + 0.76 * sin(.pi * t)
+                node.zRotation = accent.worse && !still ? sin(t * .pi * 2) * 0.15 : 0
+            } else {
+                accentLight.alpha = 0
+                node.zRotation = 0
+                if t >= 1 { accentWindow = nil }
+            }
+        }
         more.isHidden = lines.count <= 2
         for (i, cell) in cells.enumerated() {
             cell.node.isHidden = !lines.indices.contains(i)

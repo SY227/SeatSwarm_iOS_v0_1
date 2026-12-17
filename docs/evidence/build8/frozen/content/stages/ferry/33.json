@@ -1,0 +1,547 @@
+{
+  "id": 33,
+  "venue": "ferry",
+  "title": "All Aboard",
+  "storyBeat": "Pick a window for the crossing.",
+  "duration": 11700,
+  "target": 80,
+  "graph": {
+    "layout": {
+      "width": 1849,
+      "height": 1200,
+      "pitch": 236,
+      "travel": true,
+      "aisle": [
+        {
+          "x": 100,
+          "y": 332,
+          "width": 1600,
+          "height": 159
+        },
+        {
+          "x": 100,
+          "y": 744,
+          "width": 1600,
+          "height": 152
+        }
+      ],
+      "doors": [
+        {
+          "x": 1580,
+          "y": 782,
+          "width": 150,
+          "height": 418
+        }
+      ],
+      "focus": [
+        {
+          "x": 529,
+          "y": 494,
+          "width": 554,
+          "height": 240
+        }
+      ],
+      "tables": [],
+      "windows": [
+        {
+          "x": 189,
+          "y": 71,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 469,
+          "y": 71,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 749,
+          "y": 71,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 1029,
+          "y": 71,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 1309,
+          "y": 71,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 189,
+          "y": 1138,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 469,
+          "y": 1138,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 749,
+          "y": 1138,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 1029,
+          "y": 1138,
+          "width": 218,
+          "height": 24
+        },
+        {
+          "x": 1309,
+          "y": 1138,
+          "width": 218,
+          "height": 24
+        }
+      ],
+      "zones": [
+        {
+          "tag": "draft",
+          "bounds": {
+            "x": 110,
+            "y": 100,
+            "width": 1530,
+            "height": 230
+          }
+        },
+        {
+          "tag": "draft",
+          "bounds": {
+            "x": 110,
+            "y": 920,
+            "width": 1530,
+            "height": 230
+          }
+        },
+        {
+          "tag": "reverse",
+          "bounds": {
+            "x": 150,
+            "y": 82,
+            "width": 300,
+            "height": 1080
+          }
+        }
+      ],
+      "walls": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 1849,
+          "height": 95
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "width": 58,
+          "height": 1200
+        },
+        {
+          "x": 1791,
+          "y": 0,
+          "width": 58,
+          "height": 1200
+        },
+        {
+          "x": 0,
+          "y": 1138,
+          "width": 1580,
+          "height": 62
+        },
+        {
+          "x": 1730,
+          "y": 1138,
+          "width": 119,
+          "height": 62
+        }
+      ]
+    },
+    "seats": [
+      {
+        "x": 298,
+        "y": 205,
+        "row": 6,
+        "column": 0,
+        "group": 0,
+        "neighbors": [
+          1
+        ],
+        "front": 1,
+        "across": null,
+        "side": "left",
+        "tags": [
+          "draft",
+          "reverse",
+          "window"
+        ]
+      },
+      {
+        "x": 578,
+        "y": 205,
+        "row": 5,
+        "column": 0,
+        "group": 0,
+        "neighbors": [
+          0,
+          2
+        ],
+        "front": 2,
+        "across": null,
+        "side": "left",
+        "tags": [
+          "draft",
+          "window"
+        ]
+      },
+      {
+        "x": 858,
+        "y": 205,
+        "row": 3,
+        "column": 0,
+        "group": 0,
+        "neighbors": [
+          1,
+          3
+        ],
+        "front": 3,
+        "across": null,
+        "side": "left",
+        "tags": [
+          "draft",
+          "window"
+        ]
+      },
+      {
+        "x": 1138,
+        "y": 205,
+        "row": 1,
+        "column": 0,
+        "group": 0,
+        "neighbors": [
+          2,
+          4
+        ],
+        "front": 4,
+        "across": null,
+        "side": "left",
+        "tags": [
+          "draft",
+          "window"
+        ]
+      },
+      {
+        "x": 1418,
+        "y": 205,
+        "row": 0,
+        "column": 0,
+        "group": 0,
+        "neighbors": [
+          3
+        ],
+        "front": null,
+        "across": null,
+        "side": "left",
+        "tags": [
+          "draft",
+          "window"
+        ]
+      },
+      {
+        "x": 298,
+        "y": 1030,
+        "row": 6,
+        "column": 2,
+        "group": 5,
+        "neighbors": [
+          6
+        ],
+        "front": 6,
+        "across": null,
+        "side": "right",
+        "tags": [
+          "draft",
+          "reverse",
+          "window"
+        ]
+      },
+      {
+        "x": 578,
+        "y": 1030,
+        "row": 5,
+        "column": 2,
+        "group": 5,
+        "neighbors": [
+          5,
+          7
+        ],
+        "front": 7,
+        "across": null,
+        "side": "right",
+        "tags": [
+          "draft",
+          "window"
+        ]
+      },
+      {
+        "x": 858,
+        "y": 1030,
+        "row": 3,
+        "column": 2,
+        "group": 5,
+        "neighbors": [
+          6,
+          8
+        ],
+        "front": 8,
+        "across": null,
+        "side": "right",
+        "tags": [
+          "draft",
+          "window"
+        ]
+      },
+      {
+        "x": 1138,
+        "y": 1030,
+        "row": 1,
+        "column": 2,
+        "group": 5,
+        "neighbors": [
+          7,
+          9
+        ],
+        "front": 9,
+        "across": null,
+        "side": "right",
+        "tags": [
+          "draft",
+          "window"
+        ]
+      },
+      {
+        "x": 1418,
+        "y": 1030,
+        "row": 0,
+        "column": 2,
+        "group": 5,
+        "neighbors": [
+          8
+        ],
+        "front": null,
+        "across": null,
+        "side": "right",
+        "tags": [
+          "draft",
+          "window"
+        ]
+      },
+      {
+        "x": 666,
+        "y": 620,
+        "row": 4,
+        "column": 1,
+        "group": 10,
+        "neighbors": [
+          11
+        ],
+        "front": 11,
+        "across": null,
+        "side": "none",
+        "tags": []
+      },
+      {
+        "x": 946,
+        "y": 620,
+        "row": 2,
+        "column": 1,
+        "group": 10,
+        "neighbors": [
+          10
+        ],
+        "front": null,
+        "across": null,
+        "side": "none",
+        "tags": []
+      }
+    ]
+  },
+  "initial": [
+    null,
+    7,
+    6,
+    null,
+    0,
+    4,
+    5,
+    3,
+    null,
+    1,
+    2,
+    null
+  ],
+  "events": [
+    {
+      "at": 1790,
+      "change": 2,
+      "cue": "horn"
+    },
+    {
+      "at": 3580,
+      "change": 3,
+      "cue": "horn"
+    },
+    {
+      "at": 5370,
+      "change": 2,
+      "cue": "horn"
+    },
+    {
+      "at": 8950,
+      "change": 3,
+      "cue": "horn"
+    },
+    {
+      "at": 10740,
+      "change": 2,
+      "cue": "horn"
+    }
+  ],
+  "timeline": [
+    {
+      "at": 0,
+      "scenery": "water",
+      "side": "right",
+      "light": 54,
+      "cue": "landmark"
+    },
+    {
+      "at": 1790,
+      "scenery": "landmark",
+      "side": "left",
+      "light": 60,
+      "cue": "landmark"
+    },
+    {
+      "at": 3580,
+      "scenery": "water",
+      "side": "right",
+      "light": 48,
+      "cue": "landmark"
+    },
+    {
+      "at": 5370,
+      "scenery": "water",
+      "side": "left",
+      "light": 39,
+      "cue": "landmark"
+    },
+    {
+      "at": 7160,
+      "scenery": "landmark",
+      "side": "right",
+      "light": 41,
+      "cue": "landmark"
+    },
+    {
+      "at": 8950,
+      "scenery": "water",
+      "side": "left",
+      "light": 43,
+      "cue": "landmark"
+    },
+    {
+      "at": 10740,
+      "scenery": "water",
+      "side": "right",
+      "light": 54,
+      "cue": "landmark"
+    }
+  ],
+  "twists": [],
+  "cast": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "rules": [
+    [
+      "window!"
+    ],
+    [
+      "quiet!"
+    ],
+    [
+      "company!"
+    ],
+    [
+      "company!"
+    ],
+    [
+      "freshAir!"
+    ],
+    [
+      "parent!"
+    ],
+    [
+      "child!"
+    ],
+    [
+      "company!"
+    ]
+  ],
+  "lesson": "teach",
+  "lanterns": {
+    "gold": 80,
+    "silver": 75,
+    "moves": 13,
+    "bar": {
+      "bronze": "complete",
+      "gold": {
+        "ticks": 1259
+      },
+      "silver": {
+        "ticks": 2943
+      }
+    },
+    "source": "human-persona@17c3dc75afb3fca3291a2936dd3567b22ac1440de67ce0b389ae363d74964f40"
+  },
+  "roles": [
+    "Spotter",
+    "Reader",
+    "Singer",
+    "Guest",
+    "Hiker",
+    "Little one",
+    "Parent",
+    "Sailor"
+  ],
+  "today": [
+    [
+      "openView!"
+    ],
+    [],
+    [],
+    [
+      "avoid(parrot)!"
+    ],
+    [],
+    [],
+    [],
+    []
+  ]
+}

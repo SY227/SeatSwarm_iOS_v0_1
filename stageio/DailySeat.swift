@@ -108,7 +108,7 @@ public struct DailySeat {
             let base = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
         #endif
         var sources = [Venue: [String: Any]]()
-        var contacts = [Venue: [[Int]]]()
+        var neighbourIndices = [Venue: [[Int]]]()
         for venue in Venue.allCases {
             let folder = base.appendingPathComponent("content/stages").appendingPathComponent(venue.rawValue)
             let files = try FileManager.default.contentsOfDirectory(
@@ -124,25 +124,36 @@ public struct DailySeat {
                 throw StageError.malformed
             }
             sources[venue] = object
-            contacts[venue] = source.graph.ids.map { source.graph.links($0) }
+            neighbourIndices[venue] = source.graph.ids.map { Adjacency.indices(of: $0, in: source.graph) }
         }
         templates = sources
-        links = contacts
+        links = neighbourIndices
         deck = DailyDeal.cards
+    }
+
+    private func card(date: Int) throws -> DailyDeal {
+        guard (0...1_000_000).contains(date), !deck.isEmpty else { throw StageError.identity }
+        let deal = deck[date % deck.count]
+        return deal
+    }
+
+    /// The date selects exactly one authored geometry, independent of the
+    /// series of wishes assigned to that day's deck entry.
+    public func venue(date: Int) throws -> Venue {
+        try card(date: date).venue
     }
 
     /// Both sightseers must change sides after every scenery
     /// change. A move cannot put both on the opposite side at once. The two
     /// exchanges prove par. Odd pars start with one already on the correct side.
     public func generate(date: Int) throws -> ValidatedStage {
-        guard (0...1_000_000).contains(date), !deck.isEmpty else { throw StageError.identity }
-        let deal = deck[date % deck.count]
+        let deal = try card(date: date)
         let series = date / deck.count
-        guard var file = templates[deal.venue], let contacts = links[deal.venue] else {
+        guard var file = templates[deal.venue], let neighbourIndices = links[deal.venue] else {
             throw StageError.malformed
         }
-        let requests = deal.wishes(contacts: contacts, series: series)
-        var initial = Array<Any>(repeating: NSNull(), count: contacts.count)
+        let requests = deal.wishes(neighbourIndices: neighbourIndices, series: series)
+        var initial = Array<Any>(repeating: NSNull(), count: neighbourIndices.count)
         let par = 6 + date % 7
         let legs = (par + 1) / 2
         let odd = !par.isMultiple(of: 2)
@@ -218,7 +229,7 @@ struct DailyDeal {
     /// Avoid requests must be compatible with both arrangements and both
     /// intermediate positions. Rank the widest choice sets first, tie by cast.
     /// The four mixed-radix digits span at least 64 weeks of deck rotations.
-    func wishes(contacts: [[Int]], series: Int) -> [[String]] {
+    func wishes(neighbourIndices: [[Int]], series: Int) -> [[String]] {
         var options = seats.indices.map { Set(seats.indices).subtracting([$0]) }
         for mask in 0..<4 {
             var placed = seats
@@ -226,7 +237,9 @@ struct DailyDeal {
                 placed.swapAt(pair.0, pair.1)
             }
             for i in seats.indices {
-                for j in seats.indices where contacts[placed[i]].contains(placed[j]) { options[i].remove(j) }
+                for j in seats.indices where neighbourIndices[placed[i]].contains(placed[j]) {
+                    options[i].remove(j)
+                }
             }
         }
         let riders = seats.indices.filter { $0 != swaps[0].0 && $0 != swaps[1].0 }.sorted { a, b in

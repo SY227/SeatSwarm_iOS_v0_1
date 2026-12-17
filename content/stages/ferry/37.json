@@ -519,10 +519,10 @@
     "bar": {
       "bronze": "complete",
       "gold": {
-        "ticks": 2599
+        "ticks": 2811
       },
       "silver": {
-        "ticks": 3245
+        "ticks": 3647
       }
     },
     "source": "human-persona@72263b958dbf26fe6b58b83ac701e34e1a7610aacbc42e7ff0b13436e6e48a73"

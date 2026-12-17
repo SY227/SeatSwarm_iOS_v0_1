@@ -1,4 +1,5 @@
 import AVFoundation
+import QuartzCore
 import os.signpost
 import Foundation
 
@@ -93,6 +94,7 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
         for name in Self.passengers { banks[name] = bank(name) }
         for name in ["hmm"] + (2...8).map({ "chain" + String($0) }) {
             if let effect = load(name, "wav", "Assets/Sound/Six") {
+                if name == "hmm" { effect.volume = 0.12 }
                 effect.delegate = self
                 effect.prepareToPlay()
                 voices[name] = effect
@@ -426,6 +428,8 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
     }
 
     private func fillVoices() {
+        let started = CACurrentMediaTime()
+        defer { ClarityTiming.record("audio", since: started) }
         os_signpost(.begin, log: Self.trace, name: "Rider calls and stamps")
         defer { os_signpost(.end, log: Self.trace, name: "Rider calls and stamps") }
         while let request = mixer.start() {
@@ -479,6 +483,10 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
         guard audible, !player.isPlaying else { return }
         guard let request = mixer.active.first(where: { voices[$0.name] === player }) else { return }
         mixer.finish(request.name)
+        if request.name == "hmm" || request.name.hasPrefix("chain") {
+            player.currentTime = 0
+            player.prepareToPlay()
+        }
         fillVoices()
     }
 }

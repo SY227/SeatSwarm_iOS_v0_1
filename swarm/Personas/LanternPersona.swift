@@ -165,9 +165,14 @@ public struct LanternSurvey {
             }
             let opening = stage.venue == .bus
             let floor = 20 * Ride.hz
-            let deadline = max(percentile(humans, opening ? 50 : 35), percentile(novices, 98))
+            // Compare both sides of a shared first-happy tick before fitting the median.
+            let pivot = percentile(humans, 50)
+            let before = humans.filter { ($0.firstHappy ?? stage.duration) < pivot }.count
+            let through = humans.filter { ($0.firstHappy ?? stage.duration) <= pivot }.count
+            let median = before + through > seeds ? pivot - 1 : pivot
+            let deadline = max(median, percentile(novices, 98))
             let gold = min(stage.duration - 1, max(1, deadline))
-            let silver = min(stage.duration, max(floor, gold + 1, percentile(humans, 90)))
+            let silver = min(stage.duration, max(floor, gold + 1, percentile(humans, 95)))
             let bar = LanternBar(silver: silver, gold: gold)
             var silverCount = 0
             var goldCount = 0

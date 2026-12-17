@@ -1,0 +1,5 @@
+hmm gain 1.000 peak -9.325 RMS -15.727 dBFS
+hmm gain 0.120 peak -27.741 RMS -34.143 dBFS
+chain3 gain 0.800 peak -15.222 RMS -27.233 dBFS
+chain3 gain 0.380 peak -21.688 RMS -33.699 dBFS
+INV-110 PASS · output sample peak and RMS for both mix states

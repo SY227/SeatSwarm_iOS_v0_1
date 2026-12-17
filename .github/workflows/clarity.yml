@@ -2,51 +2,60 @@ name: Build 8 clarity
 "on":
   push:
     branches: [build8-clarity]
+  pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '12 10 * * *'
 permissions:
   contents: read
 jobs:
-  reference:
-    name: B7 reference and disjoint observations
+  props:
+    name: CG-1 · Clarity and held-out routes
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-          path: parent
-          ref: 7437b72764518baef2b192d21018856e32b6679b
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-          path: study
-      - run: cd parent && bash ci/swift-linux.sh
-      - run: |
-          cd parent
-          git rev-parse HEAD
-          sha256sum --quiet -c SHA256SUMS
-          sha256sum --quiet -c ../study/docs/evidence/build8/build7-evidence.sha256
-          make unlock-lint
-          python3 -B ci/evidence.py
-          make verify
-      - run: |
-          cd parent
-          mkdir -p dist
-          cp ../study/tests/properties/INV-157.swift tests/properties/
-          HOLDOUT_OUTPUT="$PWD/dist/holdout.csv" swift test -c release --filter testINV157
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: reference-holdout
-          path: parent/dist/holdout.csv
-  native:
-    name: B7 native unlock reference
-    runs-on: macos-15
     timeout-minutes: 42
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          ref: 7437b72764518baef2b192d21018856e32b6679b
-      - run: make unlock-check
+      - run: bash ci/swift-linux.sh
+      - run: |
+          mkdir -p dist
+          HOLDOUT_OUTPUT="$PWD/dist/holdout.csv" swift test -c release --filter 'INV1(4[6-9]|5[0-7])'
+      - if: always()
+        run: python3 -B ci/clarity_lint.py
+      - if: always()
+        run: python3 -B ci/clarity_audio.py
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: holdout
+          path: dist/holdout.csv
+          if-no-files-found: warn
+  store:
+    name: CG-2 · StoreKit ${{ matrix.ios }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ios: "26.2"
+            runner: macos-15
+            developer: /Applications/Xcode_26.2.app/Contents/Developer
+          - ios: "26.5"
+            runner: macos-latest
+            developer: /Applications/Xcode_26.6.app/Contents/Developer
+    env:
+      DEVELOPER_DIR: ${{ matrix.developer }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: bash ci/unlock-mac.sh matrix ${{ matrix.ios }}
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: store-${{ matrix.ios }}
+          path: .ios-build/unlock-matrix-*/
+          include-hidden-files: true
+          if-no-files-found: warn

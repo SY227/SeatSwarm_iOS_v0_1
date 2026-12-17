@@ -108,10 +108,10 @@ def build_project():
     }
     app_common = {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
-        "CODE_SIGN_STYLE": "Automatic", "CURRENT_PROJECT_VERSION": "7",
+        "CODE_SIGN_STYLE": "Automatic", "CURRENT_PROJECT_VERSION": "8",
         "GENERATE_INFOPLIST_FILE": "NO", "INFOPLIST_FILE": "app/Info.plist",
         "LD_RUNPATH_SEARCH_PATHS": "$(inherited) @executable_path/Frameworks",
-        "MARKETING_VERSION": "0.7.0",
+        "MARKETING_VERSION": "0.8.0",
         "PRODUCT_BUNDLE_IDENTIFIER": "ai.foxforgestudio.SeatSwarmPrototype",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator", "SUPPORTS_MACCATALYST": "NO",

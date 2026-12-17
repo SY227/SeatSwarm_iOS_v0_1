@@ -78,8 +78,33 @@ def current():
     return {name: digest(ROOT / name) for name in sorted(names)}
 
 
+EIGHT = ROOT / 'docs/evidence/build8'
+SEVEN = '7437b72764518baef2b192d21018856e32b6679b'
+
+def build8_changes(live):
+    index=EIGHT / 'build7.sha256'
+    require(digest(index)=='55ab90948b9adda8091290ce465b42643098f3360423bdb57cdead202876c956', 'Build 7 parent')
+    prior={n:v for v,n in [s.split('  ',1) for s in index.read_text().splitlines()]}
+    approved=json.loads((EIGHT / 'approved.json').read_text())
+    delta={n:v for n,v in live.items() if prior.get(n)!=v}
+    require(approved=={'parent':SEVEN,'reviewed_sha256':delta},'unreviewed change since Build 7')
+    for n in delta:
+        require((n.endswith('.swift') and n.startswith(('core/','app/','flow/','stageio/')) and n!='app/PassStore.swift') or
+                n=='SeatSwarm.xcodeproj/project.pbxproj' or n.startswith('content/stages/'), 'excluded change '+n)
+        if n in prior:
+            require(digest(EIGHT/'frozen'/n)==prior[n], 'incorrect prior source '+n)
+        if n.startswith('content/stages/'):
+            old,new=[json.loads(x.read_text()) for x in [EIGHT/'frozen'/n,ROOT/n]]
+            old['lanterns']['bar']=new['lanterns']['bar']
+            require(old==new, 'non-bar change '+n)
+    for n in delta:
+        if n in prior:live[n]=prior[n]
+        else:del live[n]
+    print('D67 Build 8 approved input changes',len(delta), flush=True)
+
 def check(record=False):
     parent, live = original(), current()
+    build8_changes(live)
     for name in REVIEW.intersection(parent):
         require(digest(before(name)) == parent[name], f'parent source differs {name}')
     require(not parent.keys() - live.keys(), f'missing paths {sorted(parent.keys() - live.keys())}')
@@ -105,6 +130,7 @@ def projection():
         old = Path(folder)
         for name, pinned in parent.items():
             source = before(name) if name in changes else ROOT / name
+            if digest(source)!=pinned:source=EIGHT/'frozen'/name
             target = old / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, target)
@@ -118,10 +144,10 @@ def projection():
 
 
 def run(program, args):
-    if program not in ('tools/ost/integrate.py', 'tools/ost/lint.py'):
+    if program not in ('tools/ost/integrate.py', 'tools/ost/lint.py', 'tools/ost/frown.py'):
         raise ValueError('Supported replay targets are integrate.py and lint.py')
     with projection() as old:
-        if program.endswith('/lint.py'):
+        if program.endswith(('/lint.py','/frown.py')):
             # Preserve the caller's PDF argument, including external baseline paths.
             subprocess.run([sys.executable, '-B', str(old / program), *args], cwd=ROOT, check=True)
             return

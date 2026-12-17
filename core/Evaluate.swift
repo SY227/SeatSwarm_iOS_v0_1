@@ -68,9 +68,12 @@ extension State {
     public func satisfied(_ preference: Preference, for who: Species) -> Bool {
         guard let p = seating.seat(of: who) else { return false }
         let seat = graph[p]
-        let neighbors = graph.links(p)
-        func adjacent(_ who: Species) -> Bool { neighbors.contains { seating.occupant(SeatID($0)) == who } }
-        func hasCompany() -> Bool { neighbors.contains { seating.occupant(SeatID($0)) != nil } }
+        func adjacent(_ other: Species) -> Bool {
+            Adjacency.neighbours(of: p, in: graph).contains { seating.occupant($0.seat) == other }
+        }
+        func hasCompany() -> Bool {
+            Adjacency.neighbours(of: p, in: graph).contains { seating.occupant($0.seat) != nil }
+        }
         let front = seat.front.flatMap { seating.occupant(SeatID($0)) }
         switch preference {
         case .near(let other): return adjacent(other)
@@ -89,7 +92,7 @@ extension State {
                 return false
             }
             guard let q = seating.seat(of: .parrot) else { return true }
-            return !graph.audible(p).contains(q.raw)
+            return !Adjacency.earshot(of: p, in: graph).contains(q)
         case .company: return hasCompany()
         case .window:
             guard seat.side != .none else { return false }

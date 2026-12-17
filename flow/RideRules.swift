@@ -48,6 +48,7 @@ public struct RideRules {
     private var needsHelpTicks = 0
     private var priorUndos = 0
     private var searched = false
+    public private(set) var searchNeeded = false
     private var suggestion: (Species, SeatID)?
 
     public init() {}
@@ -79,6 +80,7 @@ public struct RideRules {
             priorUndos = room.metrics.undos
             suggestion = nil
             searched = false
+            searchNeeded = false
         }
         let everyone = Self.allContent(room)
         let content = room.stage.isTutorial ? everyone : room.happy
@@ -103,8 +105,9 @@ public struct RideRules {
     /// Idle time excludes the period before a problem appeared. A manual
     /// request can jump directly to a ghost, but disabling help always wins.
     public mutating func hint(
-        _ room: State, idle: Int, enabled: Bool, requested: Bool = false
+        _ room: State, idle: Int, enabled: Bool, requested: Bool = false, deferSearch: Bool = false
     ) -> RideHint? {
+        searchNeeded = false
         guard enabled, !finished(room), room.swaps.isEmpty, room.buffered.isEmpty else { return nil }
         let ticks = min(idle, needsHelpTicks)
         guard
@@ -118,8 +121,11 @@ public struct RideRules {
         else { return nil }
         if level != .cause {
             if !searched {
-                searched = true
-                suggestion = Self.recommendation(room)
+                if deferSearch {
+                    searchNeeded = true
+                } else {
+                    cacheHint(Self.recommendation(room))
+                }
             }
             if let (rider, target) = suggestion {
                 return RideHint(level: level, rider: rider, target: target)
@@ -128,7 +134,15 @@ public struct RideRules {
         return RideHint(level: .cause, rider: worried, target: nil)
     }
 
-    private static func recommendation(_ room: State) -> (Species, SeatID)? {
+    /// The host may resolve the same immutable search off the rendering thread.
+    /// A nil result is cached too, until a disruption or a changed seat.
+    public mutating func cacheHint(_ result: (Species, SeatID)?) {
+        searchNeeded = false
+        searched = true
+        suggestion = result
+    }
+
+    public static func recommendation(_ room: State) -> (Species, SeatID)? {
         if room.stage.isTutorial, let owl = room.seating.seat(of: .owl),
             let result = room.projected(.duckling, to: owl), allContent(result)
         {

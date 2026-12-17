@@ -30,6 +30,9 @@ final class SeatAccess {
         var words = RuleReadout(room, selected: who).spoken
         guard let id = room.seating.seat(of: who) else { return words }
         let seat = room.graph[id]
+        let isHappy = room.rules(who).allSatisfy { !$0.need || room.satisfied($0.preference, for: who) }
+        let name = who.riderName
+        words = name + (isHappy ? ", happy" : ", unhappy") + String(words.dropFirst(name.count))
         for rule in room.rules(who) where !room.satisfied(rule.preference, for: who) {
             switch rule.preference {
             case .clearSightline, .sightline:
@@ -39,12 +42,33 @@ final class SeatAccess {
                     words += " " + other.riderName + " blocks the view."
                 }
             case .freshAir:
-                if room.graph.links(id).contains(where: { room.seating.occupant(SeatID($0)) == .skunk }) {
+                let neighbours = Adjacency.neighbours(of: id, in: room.graph)
+                if neighbours.contains(where: { room.seating.occupant($0.seat) == .skunk }) {
                     words += " Skunk is next door."
                 }
             case .near, .avoid, .alone, .bakery, .quiet, .company, .window, .openView, .scenery,
                 .likesNoise, .sheltered, .faceTravel, .nearGroup:
                 break
+            }
+        }
+        return words
+    }
+
+    /// Mirrors the seat outlines in the virtual seat itself. No second
+    /// accessibility target is needed for the ring or for vacant seats.
+    static func neighbourhood(_ seat: SeatID, in room: State, quiet: Bool) -> String {
+        let direct = Adjacency.neighbours(of: seat, in: room.graph)
+        let names = direct.map { link in
+            let rider = room.seating.occupant(link.seat)?.riderName ?? "Empty seat"
+            let position = Reach.neighbour(link.kind).spoken
+            return rider + " " + position
+        }
+        var words = "Neighbours: " + (names.isEmpty ? "none" : names.joined(separator: ", ")) + "."
+        if quiet {
+            let outer = Adjacency.earshot(of: seat, in: room.graph).subtracting(direct.map(\.seat))
+            let people = outer.sorted { $0.raw < $1.raw }.compactMap { room.seating.occupant($0)?.riderName }
+            if !people.isEmpty {
+                words += " Also " + Reach.earshot.spoken + ": " + people.joined(separator: ", ") + "."
             }
         }
         return words
@@ -166,7 +190,11 @@ final class SeatAccess {
             let label = seatName(bus.graph[id], in: bus)
             let rider = bus.seating.occupant(id)
             let detail = rider.map { self.detail(bus, $0) } ?? "empty"
-            item.accessibilityLabel = bus.ended ? "Stop complete" : label + ". " + detail
+            let quiet = (selected ?? rider).map { who in
+                bus.rules(who).contains { $0.preference == .quiet }
+            } ?? false
+            let neighbours = Self.neighbourhood(id, in: bus, quiet: quiet)
+            item.accessibilityLabel = bus.ended ? "Stop complete" : label + ". " + detail + " " + neighbours
             item.accessibilityTraits = .button
             let legal = selected.map { $0 != rider } ?? (rider != nil)
             item.offerMove(interactive && legal)

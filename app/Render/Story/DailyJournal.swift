@@ -92,7 +92,7 @@ final class DailyJournal {
         }.joined(separator: "\n")
         let receipt = "Daily Seat · \(selected)\n\(stage.venue.rawValue.capitalized)\n\(pattern)"
         let alert = UIAlertController(
-            title: "Daily Seat", message: selected + "\n\n" + pattern,
+            title: "Daily Seat", message: selected + "\n" + MoveReceipt(room).completion + "\n\n" + pattern,
             preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Done", style: .cancel) { _ in then() })
         alert.addAction(

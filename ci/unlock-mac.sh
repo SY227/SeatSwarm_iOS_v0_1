@@ -87,12 +87,22 @@ app_build() {
 mode="${1:-all}"
 case "$mode" in
     tests|builds|all) ;;
-    *) echo 'Usage: bash ci/unlock-mac.sh [tests|builds|all]' >&2; exit 2 ;;
+    matrix)
+        case "${2:-}" in
+            26.2|26.5) ;;
+            *) echo "Expected matrix 26.2 or matrix 26.5" >&2; exit 2 ;;
+        esac ;;
+    *) echo 'Usage: bash ci/unlock-mac.sh [tests|builds|all|matrix <26.2|26.5>]' >&2; exit 2 ;;
 esac
 seat_select_xcode
 mkdir -p "$BUILD_DIR"
 LOGS="$(mktemp -d "$BUILD_DIR/unlock-$mode-XXXXXX")"
 echo "Unlock evidence in $LOGS"
+if [[ "$mode" == matrix ]]; then
+    # Reject substitution of a different simulator OS, even if the SDK differs.
+    seat_limit 120 xcrun simctl list devices available --json > "$LOGS/available.json"
+    exec python3 -B ci/clarity_store.py "$2" "$LOGS"
+fi
 if [[ "$mode" == tests || "$mode" == all ]]; then store_tests; fi
 if [[ "$mode" == builds || "$mode" == all ]]; then
     app_build Release ''
