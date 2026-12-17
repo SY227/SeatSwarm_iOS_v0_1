@@ -1,0 +1,17 @@
+python3 -B ci/clarity_check.py
+INV-146 FAIL · no implementation
+INV-147 FAIL · no implementation
+INV-148 FAIL · no implementation
+INV-149 FAIL · no implementation
+INV-150 FAIL · no implementation
+INV-151 FAIL · no implementation
+INV-152 FAIL · no implementation
+INV-153 FAIL · no implementation
+INV-154 FAIL · no implementation
+INV-155 FAIL · no implementation
+INV-156 FAIL · no implementation
+INV-157 FAIL · no implementation
+INV-158 FAIL · no implementation
+INV-159 FAIL · no implementation
+make: *** [Makefile:253: clarity-check] Error 1
+Exit 2

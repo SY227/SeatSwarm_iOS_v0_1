@@ -247,3 +247,7 @@ unlock-check:
 
 run-store:
 	bash Run_Seat_Swarm.sh -store
+
+.PHONY: clarity-check
+clarity-check:
+	python3 -B ci/clarity_check.py
