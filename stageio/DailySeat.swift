@@ -3,6 +3,30 @@ import Foundation
     import SeatCore
 #endif
 
+/// A receipt can change access, never the player's progress or preferences.
+public enum EntitlementEvent: CaseIterable, Equatable, Sendable {
+    case verified, revoked, empty, unverified, failed, cancelled, pending
+}
+
+public enum Entitlement: CaseIterable, Equatable, Sendable {
+    case free, fullJourney, preview, arcade
+
+    public var grantsAccess: Bool { self != .free }
+    public var showsStore: Bool { self == .free || self == .fullJourney }
+
+    /// Only a verified revocation can clear ownership. A refresh can return
+    /// an empty sequence even when a previously verified transaction is valid.
+    public func applying(_ event: EntitlementEvent) -> Entitlement {
+        guard showsStore else { return self }
+        switch event {
+        case .verified: return .fullJourney
+        case .revoked: return .free
+        case .empty: return self
+        case .unverified, .failed, .cancelled, .pending: return self
+        }
+    }
+}
+
 /// A single switch controls visibility. Reject unknown keys so that a remote-style offer,
 /// paid timer or notification prompt cannot silently enter the schema.
 public struct EngagementPolicy: Codable, Equatable {
@@ -15,9 +39,10 @@ public struct EngagementPolicy: Codable, Equatable {
     }
     /// A purchase card belongs only at the boundary before a locked campaign room.
     public static func requiresPass(
-        for id: Int, daily: Bool, tour: Bool, storyFlow: Bool, unlocked: Bool, inRoom: Bool
+        for id: Int, daily: Bool, tour: Bool, storyFlow: Bool, entitlement: Entitlement,
+        inRoom: Bool
     ) -> Bool {
-        !inRoom && !daily && !tour && storyFlow && !unlocked && id > 8
+        !inRoom && !daily && !tour && storyFlow && !entitlement.grantsAccess && id > 8
     }
     public func offers(day: Int, today: Int) -> Bool { dailySeat && day >= 0 && day <= today }
 }

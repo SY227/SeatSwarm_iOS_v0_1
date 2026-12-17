@@ -251,11 +251,41 @@ def review(path):
           f"Note sizes {fonts}pt. VoiceOver action and undo verified.")
 
 
+def tickets(path):
+    rows=json.loads(path.read_text())
+    expected={(d,t) for d in ('iPhone','SE','iPad') for t in ('large','AXXXL')}
+    if len(rows)!=6 or {(r['device'],r['category']) for r in rows}!=expected:
+        raise ValueError('Ticket requires six device and text combinations')
+    for row in rows:
+        W,H=row['width'],row['height']
+        x,y,w,h=row['panel']
+        a,b,c,d=row['viewport']
+        actions=row['buttons']
+        ok=(0<=x and 0<=y and x+w<=W+.01 and y+h<=H+.01 and a>=x-.01 and b>=y-.01
+            and a+c<=x+w+.01 and b+d<=y+h+.01 and row['modal'] and row['priceLoaded'])
+        if not ok:raise ValueError('Ticket panel or scroll frame outside container')
+        if row['contentHeight']>d+.01 and not row['scrollEnabled']:raise ValueError('Unreachable actions')
+        if [q['id'] for q in actions]!=['journey.buy','journey.restore','journey.back']:
+            raise ValueError('Ticket action mismatch')
+        end=0
+        for q in actions:
+            u,v,i,j=q['frame']
+            if not (q['label'] and q['traitsButton'] and q['reachable'] and u>=0 and v>=end-.01
+                    and i>=44 and j>=44 and u+i<=c+.01 and v+j<=row['contentHeight']+.01):
+                raise ValueError('Ticket button clipped or unlabeled '+str(q))
+            end=v+j
+        print('Ticket PASS', row['device'],row['category'],W,H,'accessible buttons',len(actions))
+    print('INV-142/143: six ticket frames, 18 reachable button labels.')
+
+
 if __name__ == '__main__':
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument('--self-test', action='store_true')
     args.add_argument('frames', nargs='*', type=Path)
+    args.add_argument('--tickets',type=Path)
     options = args.parse_args()
+    if options.tickets:
+        tickets(options.tickets)
     if options.self_test:
         self_test()
     for path in options.frames:

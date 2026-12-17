@@ -1,0 +1,163 @@
+"""D54 / INV-145. Confirm the exact unlock delta and replay the pinned OST checks.
+
+The two historical checks include a digest of the whole app and Xcode project.
+Check the live tree first, then reconstruct those specific historical files in
+a temporary directory. The unmodified OST programs and every audio file come
+from this checkout. No checksums, scripts or sound assets are patched.
+"""
+import argparse
+from contextlib import contextmanager
+from hashlib import sha256
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+SCOPE = ROOT / 'docs/evidence/day-one-unlock/scope'
+BASE = 'bfba55879ee3b448a53b760b2d5c4544a0072133'
+PARENT_INDEX = '03fe87dbaf7f87c5e4a0b6c71cd4faf2895443089a578e3f9872f45c5ca9b9b0'
+APPROVED = SCOPE / 'approved.json'
+PRODUCTION = ('app', 'content', 'tuning', 'flow', 'core', 'stageio', 'SeatSwarm.xcodeproj')
+FROZEN = ('assets/ost-v2', 'tools/ost', 'tools/audio', 'docs/ost',
+          'docs/evidence/ost-v2', 'docs/evidence/ost-v2-integration', 'config')
+FILES = {'.github/workflows/ost.yml', '.github/workflows/ost-integration.yml',
+         'docs/Verification-OST-v2.md', 'docs/Verification-OST-v2-integration.md',
+         'tests/regressions/test_ost.py'}
+REVIEW = {
+    'app/PassStore.swift', 'app/RideController.swift', 'app/Render/Story/RideCards.swift',
+    'app/Render/Story/StoryControls.swift', 'app/Render/Story/JourneyTicket.swift',
+    'stageio/DailySeat.swift', 'SeatSwarm.xcodeproj/project.pbxproj',
+    'SeatSwarm.xcodeproj/xcshareddata/xcschemes/LocalStore.xcscheme',
+    'SeatSwarm.xcodeproj/xcshareddata/xcschemes/SeatSwarm.xcscheme',
+    'SeatSwarm.xcodeproj/xcshareddata/xcschemes/SeatSwarmStoreTests.xcscheme',
+}
+IGNORE = {'xcuserdata', 'project.xcworkspace', '.DS_Store', '__pycache__'}
+
+
+def require(ok, reason):
+    if not ok:
+        raise ValueError('INV-145 ' + reason)
+
+
+def digest(path):
+    require(path.is_file() and not path.is_symlink(), f'missing or linked {path}')
+    return sha256(path.read_bytes()).hexdigest()
+
+
+def before(name):
+    return SCOPE / (Path(name).name + '.before')
+
+
+def original():
+    index = SCOPE / 'bfba558.sha256'
+    require(digest(index) == PARENT_INDEX, 'parent checksum record changed')
+    prefixes = tuple(path + '/' for path in PRODUCTION + FROZEN)
+    result = {}
+    for line in index.read_text(encoding='utf-8').splitlines():
+        value, name = line.split('  ', 1)
+        if name.startswith(prefixes) or name in FILES:
+            result[name] = value
+    return result
+
+
+def current():
+    names = set(FILES)
+    for directory in PRODUCTION + FROZEN:
+        folder = ROOT / directory
+        require(folder.is_dir() and not folder.is_symlink(), f'missing or linked {directory}')
+        for p in folder.rglob('*'):
+            rel = p.relative_to(ROOT)
+            if IGNORE.intersection(rel.parts) or p.suffix == '.xcuserstate':
+                continue
+            require(not p.is_symlink(), f'link {rel}')
+            if p.is_file():
+                names.add(rel.as_posix())
+    return {name: digest(ROOT / name) for name in sorted(names)}
+
+
+def check(record=False):
+    parent, live = original(), current()
+    for name in REVIEW.intersection(parent):
+        require(digest(before(name)) == parent[name], f'parent source differs {name}')
+    require(not parent.keys() - live.keys(), f'missing paths {sorted(parent.keys() - live.keys())}')
+    changes = {k: v for k, v in live.items() if parent.get(k) != v}
+    unexpected = sorted(changes.keys() - REVIEW)
+    require(not unexpected, f'out-of-scope changes {unexpected}')
+    expected = {'parent': BASE, 'reviewed_sha256': changes}
+    if record:
+        APPROVED.write_text(json.dumps(expected, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+    saved = json.loads(APPROVED.read_text(encoding='utf-8'))
+    require(saved == expected, 'unlock source or project changed after review')
+    audio = [k for k in live if k.startswith('app/Assets/Sound/')]
+    print(f'D54 / INV-145 PASS · {len(live) - len(changes)} pinned parent files, '
+          f'{len(audio)} installed sound files including manifest. '
+          f'{len(changes)} reviewed unlock files.', flush=True)
+    return parent, changes
+
+
+@contextmanager
+def projection():
+    parent, changes = check()
+    with tempfile.TemporaryDirectory(prefix='seat-ost-') as folder:
+        old = Path(folder)
+        for name, pinned in parent.items():
+            source = before(name) if name in changes else ROOT / name
+            target = old / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+            require(digest(target) == pinned, f'invalid replay file {name}')
+        # Story lint uses the current decision log and reading guides.
+        for name in ('docs/decisions.md', 'docs/lanterns.md', 'README.md'):
+            shutil.copyfile(ROOT / name, old / name)
+        (old / 'dist').mkdir()
+        print('OST parent replay · bfba558 app inventory, live pinned soundtrack and tools.', flush=True)
+        yield old
+
+
+def run(program, args):
+    if program not in ('tools/ost/integrate.py', 'tools/ost/lint.py'):
+        raise ValueError('Supported replay targets are integrate.py and lint.py')
+    with projection() as old:
+        if program.endswith('/lint.py'):
+            # Preserve the caller's PDF argument, including external baseline paths.
+            subprocess.run([sys.executable, '-B', str(old / program), *args], cwd=ROOT, check=True)
+            return
+        cli = argparse.ArgumentParser(prog=program)
+        cli.add_argument('mode', nargs='?', default='check',
+                         choices=['check', 'build', 'revert', 'lint', 'mutate'])
+        cli.add_argument('--policy', default='tools/ost/strategy.py', type=Path)
+        cli.add_argument('--out', default='docs/ost/integration/acceptance.csv', type=Path)
+        opt = cli.parse_args(args)
+        output = old / 'dist' / 'candidate.csv'
+        policy = old / opt.policy if opt.policy == Path('tools/ost/strategy.py') else opt.policy.resolve()
+        subprocess.run([sys.executable, '-B', program, opt.mode, '--policy', str(policy),
+                        '--out', str(output)], cwd=old, check=True)
+        if opt.mode in ('check', 'build'):
+            accepted = ROOT / 'docs/ost/integration/acceptance.csv'
+            require(output.read_bytes() == accepted.read_bytes(), 'recalculated acceptance sheet changed')
+            dest = opt.out.resolve()
+            if dest != accepted:
+                require((ROOT / 'dist').resolve() in dest.parents, 'place check exports in dist/')
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(output, dest)
+            if opt.mode == 'build':
+                source = old / 'dist/selected/Drive'
+                dest = ROOT / 'dist/selected/Drive'
+                if dest.exists():
+                    shutil.rmtree(dest)
+                shutil.copytree(source, dest)
+
+
+if __name__ == '__main__':
+    try:
+        if sys.argv[1:] in ([], ['check'], ['--record']):
+            check(sys.argv[1:] == ['--record'])
+        elif len(sys.argv) > 2 and sys.argv[1] == 'run':
+            run(sys.argv[2], sys.argv[3:])
+        else:
+            sys.exit('Use check, --record, or run tools/ost/{lint,integrate}.py [args]')
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+        sys.exit(str(exc))

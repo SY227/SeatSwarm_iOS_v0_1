@@ -124,10 +124,16 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         #endif
         store.change = { [weak self] in
             guard let self else { return }
-            self.controls?.unlocked = self.store.full
-            if self.storeGate && self.store.full { self.presentPage(self.journey.screen) }
+            self.controls?.unlocked = self.store.entitlement.grantsAccess
+            if self.storeGate {
+                self.card?.updateTicketPrice(self.store.price)
+                self.openPaidStopIfReady()
+            }
         }
-        store.message = { [weak self] in self?.notice($0) }
+        store.message = { [weak self] message in
+            guard let self, !self.inRoom, self.storeGate || self.journey.screen == .settings else { return }
+            self.notice(message)
+        }
         #if DEBUG
             installLab()
         #endif
@@ -206,7 +212,10 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
     private func receive(_ event: FlowEvent, replacing: Bool = false) {
         guard !tour || testingNavigation else { return }
         if case .play(let id) = event, !replacing, let saved = RideSession.savedStageID,
-            journey.unlocked(saved), id <= 8 || store.full
+            journey.unlocked(saved),
+            !EngagementPolicy.requiresPass(
+                for: id, daily: daily != nil, tour: tour, storyFlow: storyFlow,
+                entitlement: store.entitlement, inRoom: inRoom)
         {
             let page = RideCard(frame: view.bounds)
             discard.ask()
@@ -299,7 +308,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         let overlay = StoryControls(
             frame: view.bounds, page: page, journey: journey, stages: stages, focus: focus)
         overlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        overlay.unlocked = store.full
+        overlay.unlocked = store.entitlement.grantsAccess
         if journal.enabled && page == .menu {
             overlay.daily = { [weak self] in
                 guard let self else { return }
@@ -310,7 +319,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
                 }
             }
         }
-        if !store.preview && !tour {
+        if store.entitlement.showsStore && !tour && !inRoom {
             overlay.restore = { [weak self] in self?.store.request(restore: true) }
             overlay.unlock = { [weak self] in self?.store.request(restore: false) }
         }
@@ -352,7 +361,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             game.isolated = tour || arguments.contains("-qaReplay") || daily != nil
             if EngagementPolicy.requiresPass(
                 for: route.id, daily: daily != nil, tour: tour, storyFlow: storyFlow,
-                unlocked: store.full, inRoom: inRoom)
+                entitlement: store.entitlement, inRoom: inRoom)
             {
                 showPass()
                 return
@@ -420,20 +429,20 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             UIAccessibility.post(notification: .screenChanged, argument: nil)
         }
     }
+    private func openPaidStopIfReady() {
+        guard storeGate, store.entitlement.grantsAccess, !store.busy, !showingNotice else { return }
+        presentPage(journey.screen)
+    }
     private func showPass() {
         storeGate = true
         setRunning(active)
+        if catalogue.scene === game { catalogue.presentScene(nil) }
         let page = RideCard(frame: view.bounds)
-        page.line("The full journey")
-        page.line(
-            "Unlock the remaining 40 stops with one purchase. Your lanterns stay with you.", size: 15,
-            detail: true)
-        let buy = store.price.map { "Unlock for " + $0 } ?? "Unlock full journey"
-        page.action(buy, "ticket.fill", primary: true) { [weak self] in self?.store.request(restore: false) }
-        page.action("Restore purchases", "arrow.clockwise") { [weak self] in
-            self?.store.request(restore: true)
-        }
-        page.action("Back to map", "map") { [weak self] in self?.backToMap() }
+        page.installTicket(
+            price: store.price,
+            buy: { [weak self] in self?.store.request(restore: false) },
+            restore: { [weak self] in self?.store.request(restore: true) },
+            back: { [weak self] in self?.backToMap() })
         show(page)
     }
     private func notice(_ text: String) {
@@ -444,6 +453,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             UIAlertAction(title: "OK", style: .default) { [weak self] _ in
                 guard let self else { return }
                 self.showingNotice = false
+                self.openPaidStopIfReady()
                 self.setRunning(self.active)
             })
         present(alert, animated: true)
@@ -542,7 +552,12 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             confirm.action("Restart", "arrow.counterclockwise") { [weak self] in
                 guard let self, self.paused, self.discard.confirm() else { return }
                 let id = self.game.bus.stage.id
-                self.game.clearCheckpoint()
+                if !EngagementPolicy.requiresPass(
+                    for: id, daily: self.daily != nil, tour: self.tour, storyFlow: self.storyFlow,
+                    entitlement: self.store.entitlement, inRoom: false)
+                {
+                    self.game.clearCheckpoint()
+                }
                 self.continueRide = false
                 self.presentPage(.stage(id))
             }

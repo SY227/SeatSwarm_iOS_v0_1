@@ -52,6 +52,7 @@ final class RideCard: UIView {
     let panel = UIView()
     private let stack = UIStackView()
     private let banner: Bool
+    private var journeyTicket: JourneyTicket?
     private var timer: Timer?
     private var elapsed: TimeInterval = 0
     private var last: TimeInterval?
@@ -83,8 +84,30 @@ final class RideCard: UIView {
     }
     required init?(coder: NSCoder) { nil }
     deinit { timer?.invalidate() }
+    func installTicket(
+        price: String?, buy: @escaping () -> Void, restore: @escaping () -> Void, back: @escaping () -> Void
+    ) {
+        let ticket = JourneyTicket(price: price, buy: buy, restore: restore, back: back)
+        journeyTicket?.removeFromSuperview()
+        journeyTicket = ticket
+        panel.addSubview(ticket)
+        accessibilityIdentifier = "journey.ticket"
+        setNeedsLayout()
+    }
+    func updateTicketPrice(_ price: String?) {
+        journeyTicket?.setPrice(price)
+        setNeedsLayout()
+    }
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if journeyTicket != nil { setNeedsLayout() }
+    }
     override func layoutSubviews() {
         super.layoutSubviews()
+        if let journeyTicket {
+            journeyTicket.arrange(in: bounds.inset(by: safeAreaInsets), panel: panel)
+            return
+        }
         if banner {
             let w = min(330, bounds.width)
             let h = min(40, bounds.height)

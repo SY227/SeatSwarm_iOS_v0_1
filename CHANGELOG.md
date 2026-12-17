@@ -1,5 +1,11 @@
 # Change history
 
+## 0.7.0 · Build 7 · December 16, 2026
+
+- A single journey ticket appears before stop 9. The first eight stops, Daily Seat, the archive and the album stay free.
+- The ticket shows the local App Store price when available. Restore or return to the map without losing your paused ride.
+- StoreKit now checks existing purchases before loading a price. A verified refund locks new entries to the later stops and preserves progress.
+
 ## 0.6.0 · Build 6 · December 16, 2026
 
 - Seat Swarm keeps your journey, local album and app identity. The Mac launcher opens your selected device in Device Hub on Xcode 27.

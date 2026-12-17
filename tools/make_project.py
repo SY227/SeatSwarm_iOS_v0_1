@@ -20,7 +20,7 @@ def quote(text):
 
 
 def build_project():
-    """Compile core, StageIO, SeatFlow and the app into a single native iOS target."""
+    """Keep the app and its hosted StoreKit XCTest bundle in separate build phases."""
     sections = defaultdict(list)
 
     def obj(kind, label, fields):
@@ -46,6 +46,7 @@ def build_project():
     }
     sources = sorted(p.relative_to(ROOT).as_posix() for d in ("app", "core", "stageio", "flow")
                      for p in (ROOT / d).rglob("*.swift"))
+    tests = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "SeatSwarmStoreTests").rglob("*.swift"))
     basenames = set()
     for name in sources:
         base = Path(name).name.casefold()
@@ -55,13 +56,17 @@ def build_project():
 
     children = defaultdict(list)
     compile_ids, resources = [], []
-    for name in sources + list(extra_files):
+    test_compile, test_resources = [], []
+    for name in sources + list(extra_files) + tests:
         path = Path(name)
         kind = extra_files.get(name, "sourcecode.swift")
         ref = obj("PBXFileReference", "file/" + name,
                   f'lastKnownFileType = {kind}; path = {quote(path.name)}; sourceTree = "<group>";')
         children[path.parent].append(ref)
-        if name not in ("app/Info.plist", "config/Journey.storekit"):
+        if name in tests or name == "config/Journey.storekit":
+            build = obj("PBXBuildFile", "tests/build/" + name, f"fileRef = {ref};")
+            (test_compile if name in tests else test_resources).append(build)
+        elif name != "app/Info.plist":
             build = obj("PBXBuildFile", "build/" + name, f"fileRef = {ref};")
             (resources if name in extra_files else compile_ids).append(build)
         # Ensure all ancestors exist, even if a directory only contains groups.
@@ -78,17 +83,22 @@ def build_project():
     product = obj("PBXFileReference", "product",
                   "explicitFileType = wrapper.application; includeInIndex = 0; "
                   "path = SeatSwarm.app; sourceTree = BUILT_PRODUCTS_DIR;")
+    test_product = obj("PBXFileReference", "test-product",
+                       "explicitFileType = wrapper.cfbundle; includeInIndex = 0; "
+                       "path = SeatSwarmStoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR;")
     products = obj("PBXGroup", "products",
-                   f'children = ({product},); name = Products; sourceTree = "<group>";')
+                   f'children = ({product}, {test_product},); name = Products; sourceTree = "<group>";')
     main = obj("PBXGroup", "main",
                f'children = {refs(children[Path(".")] + [products])}; sourceTree = "<group>";')
 
-    def phase(kind, files):
-        return obj("PBX" + kind + "BuildPhase", "phase/" + kind,
+    def phase(kind, files, owner=""):
+        return obj("PBX" + kind + "BuildPhase", owner + "phase/" + kind,
                    f"buildActionMask = 2147483647; files = {refs(files)}; "
                    "runOnlyForDeploymentPostprocessing = 0;")
 
     phases = [phase("Sources", compile_ids), phase("Frameworks", []), phase("Resources", resources)]
+    test_phases = [phase("Sources", test_compile, "tests/"), phase("Frameworks", [], "tests/"),
+                   phase("Resources", test_resources, "tests/")]
 
     project_common = {
         "ALWAYS_SEARCH_USER_PATHS": "NO", "CLANG_ENABLE_MODULES": "YES",
@@ -98,14 +108,27 @@ def build_project():
     }
     app_common = {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
-        "CODE_SIGN_STYLE": "Automatic", "CURRENT_PROJECT_VERSION": "6",
+        "CODE_SIGN_STYLE": "Automatic", "CURRENT_PROJECT_VERSION": "7",
         "GENERATE_INFOPLIST_FILE": "NO", "INFOPLIST_FILE": "app/Info.plist",
         "LD_RUNPATH_SEARCH_PATHS": "$(inherited) @executable_path/Frameworks",
-        "MARKETING_VERSION": "0.6.0",
+        "MARKETING_VERSION": "0.7.0",
         "PRODUCT_BUNDLE_IDENTIFIER": "ai.foxforgestudio.SeatSwarmPrototype",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator", "SUPPORTS_MACCATALYST": "NO",
         "SWIFT_EMIT_LOC_STRINGS": "NO", "TARGETED_DEVICE_FAMILY": "1,2",
+    }
+    test_common = {
+        "BUNDLE_LOADER": "$(TEST_HOST)", "CODE_SIGN_STYLE": "Automatic",
+        "CURRENT_PROJECT_VERSION": app_common["CURRENT_PROJECT_VERSION"],
+        "ENABLE_TESTING_SEARCH_PATHS": "YES", "GENERATE_INFOPLIST_FILE": "YES",
+        "LD_RUNPATH_SEARCH_PATHS": "$(inherited) @executable_path/Frameworks @loader_path/Frameworks",
+        "MARKETING_VERSION": app_common["MARKETING_VERSION"],
+        "OTHER_LDFLAGS": "$(inherited) -framework StoreKitTest",
+        "PRODUCT_BUNDLE_IDENTIFIER": "ai.foxforgestudio.SeatSwarmStoreTests",
+        "PRODUCT_NAME": "$(TARGET_NAME)", "SKIP_INSTALL": "YES",
+        "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator", "SUPPORTS_MACCATALYST": "NO",
+        "TARGETED_DEVICE_FAMILY": "1,2",
+        "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/SeatSwarm.app/SeatSwarm",
     }
     debug = {"DEBUG_INFORMATION_FORMAT": "dwarf", "ENABLE_TESTABILITY": "YES",
              "GCC_OPTIMIZATION_LEVEL": "0", "ONLY_ACTIVE_ARCH": "YES",
@@ -132,14 +155,26 @@ def build_project():
                  f"buildConfigurationList = {target_cfg}; buildPhases = {refs(phases)}; "
                  "buildRules = (); dependencies = (); name = SeatSwarm; productName = SeatSwarm; "
                  f'productReference = {product}; productType = "com.apple.product-type.application";')
+    proxy = obj("PBXContainerItemProxy", "test-proxy",
+                f'containerPortal = {uid("project")}; proxyType = 1; remoteGlobalIDString = {target}; '
+                'remoteInfo = SeatSwarm;')
+    dependency = obj("PBXTargetDependency", "test-host-dependency",
+                     f"target = {target}; targetProxy = {proxy};")
+    test_cfg = configs("tests", test_common)
+    test_target = obj("PBXNativeTarget", "test-target",
+                      f"buildConfigurationList = {test_cfg}; buildPhases = {refs(test_phases)}; "
+                      f"buildRules = (); dependencies = ({dependency},); name = SeatSwarmStoreTests; "
+                      f'productName = SeatSwarmStoreTests; productReference = {test_product}; '
+                      'productType = "com.apple.product-type.bundle.unit-test";')
     root = obj("PBXProject", "project",
                "attributes = { BuildIndependentTargetsInParallel = YES; LastSwiftUpdateCheck = 1530; "
                "LastUpgradeCheck = 1530; TargetAttributes = { "
-               f"{target} = {{ CreatedOnToolsVersion = 15.3; }}; }}; }}; "
+               f"{target} = {{ CreatedOnToolsVersion = 15.3; }}; "
+               f"{test_target} = {{ CreatedOnToolsVersion = 15.3; TestTargetID = {target}; }}; }}; }}; "
                f'buildConfigurationList = {project_cfg}; compatibilityVersion = "Xcode 14.0"; '
                f"developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base,); "
                f"mainGroup = {main}; productRefGroup = {products}; "
-               f'projectDirPath = ""; projectRoot = ""; targets = ({target},);')
+               f'projectDirPath = ""; projectRoot = ""; targets = ({target}, {test_target},);')
     lines = ["// !$*UTF8*$!", "{", "\tarchiveVersion = 1;", "\tclasses = {};",
              "\tobjectVersion = 56;", "\tobjects = {"]
     for kind, records in sorted(sections.items()):
@@ -148,12 +183,28 @@ def build_project():
     return "\n".join(lines)
 
 
-def build_scheme(store=False):
+def build_scheme(store=False, tests=False):
     app = (f'<BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="{uid("target")}" '
            'BuildableName="SeatSwarm.app" BlueprintName="SeatSwarm" '
            'ReferencedContainer="container:SeatSwarm.xcodeproj"/>')
     local = ""
-    if store:
+    test_entry = ""
+    testables = "<Testables/>"
+    if tests:
+        bundle = (f'<BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="{uid("test-target")}" '
+                  'BuildableName="SeatSwarmStoreTests.xctest" BlueprintName="SeatSwarmStoreTests" '
+                  'ReferencedContainer="container:SeatSwarm.xcodeproj"/>')
+        test_entry = f"""
+      <BuildActionEntry buildForTesting="YES" buildForRunning="NO" buildForProfiling="NO" buildForArchiving="NO" buildForAnalyzing="NO">
+        {bundle}
+      </BuildActionEntry>"""
+        # All SKTestSession instances share a single transaction history on a device.
+        testables = f"""<Testables>
+      <TestableReference skipped="NO" parallelizable="NO">
+        {bundle}
+      </TestableReference>
+    </Testables>"""
+    if store or tests:
         local = """
     <CommandLineArguments>
       <CommandLineArgument argument="-store" isEnabled="YES"/>
@@ -165,11 +216,11 @@ def build_scheme(store=False):
     <BuildActionEntries>
       <BuildActionEntry buildForTesting="YES" buildForRunning="YES" buildForProfiling="YES" buildForArchiving="YES" buildForAnalyzing="YES">
         {app}
-      </BuildActionEntry>
+      </BuildActionEntry>{test_entry}
     </BuildActionEntries>
   </BuildAction>
   <TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv="YES">
-    <Testables/>
+    {testables}
     <MacroExpansion>{app}</MacroExpansion>
   </TestAction>
   <LaunchAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" launchStyle="0" useCustomWorkingDirectory="NO" ignoresPersistentStateOnLaunch="NO" debugDocumentVersioning="YES" debugServiceExtension="internal" allowLocationSimulation="YES">
@@ -192,6 +243,7 @@ def main():
         PROJECT / "project.pbxproj": build_project(),
         PROJECT / "xcshareddata/xcschemes/SeatSwarm.xcscheme": build_scheme(),
         PROJECT / "xcshareddata/xcschemes/LocalStore.xcscheme": build_scheme(store=True),
+        PROJECT / "xcshareddata/xcschemes/SeatSwarmStoreTests.xcscheme": build_scheme(tests=True),
     }
     for path, data in files.items():
         if args.check:

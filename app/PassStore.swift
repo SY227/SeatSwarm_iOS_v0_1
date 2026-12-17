@@ -1,13 +1,12 @@
 import Foundation
 
 #if SEAT_ARCADE
-    /// Arcade editions have no entitlement checks, purchase UI or StoreKit dependency.
     @MainActor
     final class PassStore {
         var change: (() -> Void)?
         var message: ((String) -> Void)?
-        let preview = true
-        let full = true
+        let entitlement = Entitlement.arcade
+        let busy = false
         var price: String? { nil }
         func start() {}
         func request(restore: Bool) {}
@@ -20,88 +19,133 @@ import Foundation
     final class PassStore {
         static let productID = "ai.foxforgestudio.SeatSwarm.fullJourney"
         private var listener: Task<Void, Never>?
-        private(set) var unlocked = false
         private var product: Product?
-        private var busy = false
+        private var activeReceipt: UInt64?
+        private var revoked = Set<UInt64>()
+        private let purchase: (Product) async throws -> Product.PurchaseResult
+        private let synchronize: () async throws -> Void
+        private(set) var entitlement: Entitlement
+        private(set) var busy = false
         var change: (() -> Void)?
         var message: ((String) -> Void)?
         var price: String? { product?.displayPrice }
-        var preview: Bool {
+
+        init(
+            arguments: [String] = ProcessInfo.processInfo.arguments,
+            purchase: @escaping (Product) async throws -> Product.PurchaseResult = { try await $0.purchase() },
+            synchronize: @escaping () async throws -> Void = { try await AppStore.sync() }
+        ) {
+            self.purchase = purchase
+            self.synchronize = synchronize
             #if DEBUG
-                return !ProcessInfo.processInfo.arguments.contains("-store")
+                entitlement = arguments.contains("-store") ? .free : .preview
             #else
-                return false
+                entitlement = .free
             #endif
         }
-        var full: Bool { unlocked || preview }
+
         func start() {
-            guard !preview else { return }
+            guard entitlement.showsStore, listener == nil else { return }
             listener = Task { [weak self] in
                 for await event in Transaction.updates {
                     guard let self else { break }
-                    if case .verified(let transaction) = event, transaction.productID == Self.productID {
-                        await self.refresh()
-                        await transaction.finish()
+                    if case .verified(let receipt) = event, receipt.productID == Self.productID {
+                        self.apply(receipt)
+                        await receipt.finish()
                     }
                 }
             }
             Task {
-                await refresh()
-                _ = try? await loadProduct()
+                _ = await refresh()
+                if !entitlement.grantsAccess { _ = try? await loadProduct() }
             }
         }
         deinit { listener?.cancel() }
 
-        private func refresh() async {
-            var hasPass = false
+        /// A delayed read must not resurrect a refunded receipt or remove a newer purchase.
+        private func apply(_ receipt: Transaction) {
+            guard receipt.productID == Self.productID, receipt.productType == .nonConsumable else { return }
+            let before = entitlement
+            if receipt.revocationDate != nil {
+                revoked.insert(receipt.id)
+                guard activeReceipt == receipt.id else { return }
+                activeReceipt = nil
+                entitlement = entitlement.applying(.revoked)
+            } else {
+                guard !revoked.contains(receipt.id) else { return }
+                activeReceipt = receipt.id
+                entitlement = entitlement.applying(.verified)
+            }
+            if before != entitlement { change?() }
+        }
+
+        /// An empty or unverifiable scan cannot revoke a previously verified purchase.
+        private func refresh() async -> Bool {
+            var observed = false
             for await result in Transaction.currentEntitlements {
-                if case .verified(let transaction) = result, transaction.productID == Self.productID,
-                    transaction.revocationDate == nil
-                {
-                    hasPass = true
+                switch result {
+                case .verified(let transaction):
+                    guard transaction.productID == Self.productID else { continue }
+                    observed = true
+                    apply(transaction)
+                case .unverified(let transaction, _):
+                    guard transaction.productID == Self.productID else { continue }
+                    entitlement = entitlement.applying(.unverified)
+                    return false
                 }
             }
-            let changed = unlocked != hasPass
-            unlocked = hasPass
-            if changed { change?() }
+            if !observed { entitlement = entitlement.applying(.empty) }
+            return true
         }
+
         private func loadProduct() async throws -> Product {
             if let product { return product }
             guard let offered = try await Product.products(for: [Self.productID]).first,
-                offered.type == .nonConsumable
+                offered.id == Self.productID, offered.type == .nonConsumable
             else { throw StoreError.missing }
-            product = offered
+            if product == nil {
+                product = offered
+                change?()
+            }
             return offered
         }
+
         private enum StoreError: Error { case missing, unverified }
         func request(restore: Bool) {
-            guard !busy else { return }
+            guard entitlement.showsStore, !busy else { return }
             busy = true
             Task {
-                defer { busy = false }
+                defer {
+                    busy = false
+                    if entitlement.grantsAccess { change?() }
+                }
                 do {
                     if restore {
-                        try await AppStore.sync()
-                        await refresh()
+                        try await synchronize()
+                        guard await refresh() else { throw StoreError.unverified }
                         message?(
-                            unlocked
+                            entitlement.grantsAccess
                                 ? "Your full journey is restored."
                                 : "No full journey was found for this Apple Account.")
                         return
                     }
+                    guard !entitlement.grantsAccess else { return }
+                    guard await refresh() else { throw StoreError.unverified }
+                    guard !entitlement.grantsAccess else { return }
                     let pass = try await loadProduct()
-                    switch try await pass.purchase() {
+                    guard !entitlement.grantsAccess else { return }
+                    switch try await purchase(pass) {
                     case .success(.verified(let receipt)):
-                        guard receipt.productID == Self.productID, receipt.revocationDate == nil else {
-                            throw StoreError.unverified
-                        }
-                        await refresh()
+                        apply(receipt)
+                        guard entitlement.grantsAccess else { throw StoreError.unverified }
                         await receipt.finish()
                     case .success(.unverified): throw StoreError.unverified
                     case .pending: message?("Waiting for purchase approval.")
                     case .userCancelled: break
                     @unknown default: throw StoreError.unverified
                     }
+                } catch StoreKitError.userCancelled {
+                    return
                 } catch {
                     message?(
                         "The App Store is unavailable or could not verify this pass. Your journey is saved. Try again later."

@@ -18,15 +18,22 @@ project = root / "SeatSwarm.xcodeproj"
 pbx = (project / "project.pbxproj").read_text()
 scheme = xml.parse(project / "xcshareddata/xcschemes/SeatSwarm.xcscheme")
 assert all(r.get("BlueprintIdentifier") in pbx for r in scheme.iter("BuildableReference"))
-assert pbx.count('CURRENT_PROJECT_VERSION = "6";') == 2
-assert pbx.count('MARKETING_VERSION = "0.6.0";') == 2
+assert pbx.count('CURRENT_PROJECT_VERSION = "7";') == 4
+assert pbx.count('MARKETING_VERSION = "0.7.0";') == 4
 
 
-def phase_members(phase):
-    """Trace build files to references. A navigator entry alone never compiles."""
+def target_line(name):
+    return next(line for line in pbx.splitlines()
+                if "isa = PBXNativeTarget;" in line and f"name = {name};" in line)
+
+
+def phase_members(phase, target="SeatSwarm"):
+    """Trace the actual target to its phase, build files and file references."""
     references = dict(re.findall(r'(\w+) = \{isa = PBXFileReference; [^\n]*?path = "([^"]+)"', pbx))
     builds = dict(re.findall(r'(\w+) = \{isa = PBXBuildFile; fileRef = (\w+);', pbx))
-    group = next(line for line in pbx.splitlines() if f"isa = PBX{phase}BuildPhase;" in line)
+    phases = target_line(target).split("buildPhases = (")[1].split(")")[0]
+    group, = [line for line in pbx.splitlines() if f"isa = PBX{phase}BuildPhase;" in line
+              and line.strip().split(" ")[0] in phases]
     ids = re.findall(r'[0-9A-F]{24}', group.split("files = (")[1].split(")")[0])
     return [references[builds[uid]] for uid in ids]
 
@@ -46,6 +53,8 @@ assert len(stages) == 48, f"Expected 48 campaign stages, found {len(stages)}"
 for stage in stages:
     assert isinstance(json.loads(stage.read_text(encoding="utf-8")), dict), stage
 if bundle is not None:
+    assert not list(bundle.rglob("*.storekit")), "A StoreKit test configuration leaked into the app"
+    assert not list(bundle.rglob("*.xctest")), "A test target leaked into the app"
     assert len(list((bundle / "content/stages").rglob("*.json"))) == len(stages), "Unexpected stage count in app"
     for source in (root / "content").rglob("*.json"):
         copied = bundle / source.relative_to(root)
@@ -122,10 +131,33 @@ print(f"Checked {len(sources)} app sources, {len(stages)} stage files, {len(venu
 store = json.loads((root / "config/Journey.storekit").read_text())
 product, = store["products"]
 assert product["displayPrice"] == "5.99" and product["type"] == "NonConsumable"
-assert product["productID"] in (app / "PassStore.swift").read_text()
-assert "Journey.storekit" not in resources
+assert product["familyShareable"] is False, "Family Sharing decision is still open"
+assert product["productID"] == "ai.foxforgestudio.SeatSwarm.fullJourney"
+assert f'productID = "{product["productID"]}"' in (app / "PassStore.swift").read_text()
+assert not any(name.endswith(".storekit") for name in resources)
 test_scheme = xml.parse(project / "xcshareddata/xcschemes/LocalStore.xcscheme")
 assert test_scheme.find(".//StoreKitConfigurationFileReference") is not None
 assert scheme.find(".//StoreKitConfigurationFileReference") is None
 assert test_scheme.find(".//CommandLineArgument").get("argument") == "-store"
-print("Checked the local StoreKit product and its isolation from the default scheme.")
+
+name = "SeatSwarmStoreTests"
+test_sources = sorted(p.name for p in (root / name).rglob("*.swift"))
+assert test_sources and sorted(phase_members("Sources", name)) == test_sources, "Regenerate the hosted tests"
+assert phase_members("Resources", name) == ["Journey.storekit"]
+host_id = target_line("SeatSwarm").split()[0]
+test_id = target_line(name).split()[0]
+assert f"TestTargetID = {host_id};" in pbx
+assert pbx.count('TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SeatSwarm.app/SeatSwarm";') == 2
+assert pbx.count('BUNDLE_LOADER = "$(TEST_HOST)";') == 2
+assert all(r.get("BlueprintIdentifier") == host_id for r in scheme.iter("BuildableReference"))
+hosted = xml.parse(project / "xcshareddata/xcschemes" / f"{name}.xcscheme")
+assert hosted.find("TestAction").get("shouldUseLaunchSchemeArgsEnv") == "YES"
+assert hosted.find("TestAction").get("buildConfiguration") == "Debug"
+assert hosted.find("TestAction/MacroExpansion/BuildableReference").get("BlueprintIdentifier") == host_id
+testable, = hosted.findall("TestAction/Testables/TestableReference")
+assert testable.get("skipped") == testable.get("parallelizable") == "NO"
+assert testable.find("BuildableReference").get("BlueprintIdentifier") == test_id
+assert hosted.find("LaunchAction/StoreKitConfigurationFileReference").get("identifier") == "../../config/Journey.storekit"
+arg, = hosted.findall("LaunchAction/CommandLineArguments/CommandLineArgument")
+assert arg.get("argument") == "-store" and arg.get("isEnabled") == "YES"
+print(f"Checked the product, isolated test fixture and {len(test_sources)} hosted test sources.")

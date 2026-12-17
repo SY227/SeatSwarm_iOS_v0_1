@@ -101,17 +101,20 @@ final class DailySeatTests: XCTestCase {
             case .map:
                 route.send(choice < 2 ? .back : .play(route.current))
             case .stage(let id):
-                let paid = choice == 0
+                let access: Entitlement = choice == 0 ? .fullJourney : .free
                 let gate = EngagementPolicy.requiresPass(
-                    for: id, daily: false, tour: false, storyFlow: true, unlocked: paid, inRoom: false)
-                XCTAssertEqual(gate, id >= 9 && !paid)
+                    for: id, daily: false, tour: false, storyFlow: true,
+                    entitlement: access, inRoom: false)
+                XCTAssertEqual(gate, id >= 9 && choice != 0)
                 observedGate = observedGate || gate
                 XCTAssertFalse(
                     EngagementPolicy.requiresPass(
-                        for: id, daily: false, tour: false, storyFlow: true, unlocked: paid, inRoom: true))
+                        for: id, daily: false, tour: false, storyFlow: true,
+                        entitlement: access, inRoom: true))
                 XCTAssertFalse(
                     EngagementPolicy.requiresPass(
-                        for: id, daily: true, tour: false, storyFlow: true, unlocked: paid, inRoom: false))
+                        for: id, daily: true, tour: false, storyFlow: true,
+                        entitlement: access, inRoom: false))
                 if gate || choice == 1 {
                     route.send(.back)
                 } else {

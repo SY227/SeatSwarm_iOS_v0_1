@@ -162,11 +162,11 @@ trace:
 
 # The reviewed set is Build 6 with one separate, non-installed audition WAV.
 OST_PDF ?= docs/ost/SeatSwarm_Suno_Prompt_Book.pdf
-OST_SOUND = --frown docs/ost/audition/hmm.wav --output docs/ost/acceptance.csv
+OST_SOUND = --frown docs/ost/audition/hmm.wav --output docs/ost/acceptance.csv --check
 OST_PY = python3 -B tools/ost
 .PHONY: ost-check ost-baseline ost-current ost-proof ost-book ost-fresh ost-package
 ost-check:
-	@$(OST_PY)/lint.py --book "$(OST_PDF)"
+	@python3 -B ci/unlock_scope.py run tools/ost/lint.py --book "$(OST_PDF)"
 	@python3 -B tools/audio/drive_check.py --loudness
 	@$(OST_PY)/measure.py $(OST_SOUND)
 	@$(OST_PY)/melody.py --check
@@ -207,24 +207,53 @@ OST_INTEGRATION_OUT ?= docs/ost/integration/acceptance.csv
 OST_POLICY ?= tools/ost/strategy.py
 .PHONY: ost-integrate-check ost-integrate-lint ost-integrate-mutate ost-revert-check ost-integration-package ost-drive ost-listen
 ost-integrate-lint:
-	@$(OST_PY)/integrate.py lint
+	@python3 -B ci/unlock_scope.py run tools/ost/integrate.py lint
 
 ost-integrate-check:
-	@$(OST_PY)/integrate.py check --policy "$(OST_POLICY)" --out "$(OST_INTEGRATION_OUT)"
+	@python3 -B ci/unlock_scope.py run tools/ost/integrate.py check --policy "$(OST_POLICY)" --out "$(OST_INTEGRATION_OUT)"
 	@python3 -B ci/scope.py
 	@python3 -B ci/frames.py docs/evidence/v0.6/iPhone.json docs/evidence/v0.6/SE.json docs/evidence/v0.6/iPad.json
 
 ost-integrate-mutate:
-	@$(OST_PY)/integrate.py mutate
+	@python3 -B ci/unlock_scope.py run tools/ost/integrate.py mutate
 
 ost-revert-check:
-	@$(OST_PY)/integrate.py revert
+	@python3 -B ci/unlock_scope.py run tools/ost/integrate.py revert
 
 ost-drive:
-	@$(OST_PY)/integrate.py build
+	@python3 -B ci/unlock_scope.py run tools/ost/integrate.py build
 
 ost-listen:
 	@$(OST_PY)/audition.py --standalone
 
 ost-integration-package:
 	@$(OST_PY)/package_integration.py
+
+.PHONY: unlock-check unlock-lint unlock-mutate unlock-store unlock-builds run-store
+unlock-lint:
+	python3 -B ci/unlock_lint.py
+
+unlock-store:
+	bash ci/unlock-mac.sh tests
+
+unlock-builds:
+	bash ci/unlock-mac.sh builds
+
+unlock-mutate:
+	python3 -B ci/unlock_mutate.py
+
+unlock-check:
+	$(MAKE) test
+	$(MAKE) unlock-lint
+	python3 -B ci/check-package.py
+	python3 -B ci/evidence.py
+	$(MAKE) unlock-store
+	$(MAKE) unlock-builds
+	python3 -B ci/frames.py --tickets .ios-build/unlock-tickets.json docs/evidence/v0.6/iPhone.json docs/evidence/v0.6/SE.json docs/evidence/v0.6/iPad.json
+	python3 -B ci/scope.py
+	python3 -B ci/unlock_scope.py check
+	$(MAKE) unlock-mutate
+	python3 -B ci/unlock_acceptance.py --record
+
+run-store:
+	bash Run_Seat_Swarm.sh -store

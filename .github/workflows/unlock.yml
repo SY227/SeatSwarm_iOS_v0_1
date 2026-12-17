@@ -1,0 +1,144 @@
+name: Day-one unlock
+"on":
+  push:
+    branches: [day-one-unlock]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+# The existing Ride verification workflow runs make verify on every push and PR.
+# Its simulator tour is independent of these StoreKit tests.
+jobs:
+  store:
+    name: UG-3 · Hosted StoreKit cases and ticket frames
+    runs-on: macos-latest
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: bash ci/unlock-mac.sh tests
+      - name: Preserve the Xcode result, host logs and frame geometry
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: day-one-store-tests
+          path: |
+            .ios-build/unlock-tests-*/
+            .ios-build/unlock-tickets.json
+          include-hidden-files: true
+          if-no-files-found: warn
+
+  binaries:
+    name: UG-5 · Release and Arcade linkage
+    runs-on: macos-latest
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: bash ci/unlock-mac.sh builds
+      - name: Capture current Release pages on request
+        if: contains(github.event.head_commit.message, '[gallery]')
+        run: bash ci/unlock-gallery.sh
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: day-one-symbol-checks
+          path: |
+            .ios-build/unlock-builds-*/
+            .ios-build/gallery-*/
+          include-hidden-files: true
+          if-no-files-found: warn
+
+  scope:
+    name: UG-1 and UG-5 · Unlock lints and checksums
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: make unlock-lint
+      - run: python3 -B ci/check-package.py
+      - run: python3 -B ci/evidence.py
+      - run: python3 -B ci/scope.py
+      - run: sha256sum --quiet --check SHA256SUMS
+
+  package:
+    name: UG-2 and UG-4 · Swift tests and mutations
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: bash ci/swift-linux.sh
+      - name: UG-4 · Require four named failures in an isolated Swift package
+        run: python3 -B ci/unlock_mutate.py
+      - name: UG-2 · Exercise the complete release package even if a mutant survives
+        if: ${{ !cancelled() }}
+        run: make test
+
+  baseline:
+    name: Reference · Original bfba558 package and verify logs
+    # The baseline is immutable. Run at the first branch update or on demand.
+    if: github.event_name == 'workflow_dispatch' || github.event.before == 'bfba55879ee3b448a53b760b2d5c4544a0072133' || github.event.before == '0000000000000000000000000000000000000000' || contains(github.event.head_commit.message, '[unlock-baseline]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: bfba55879ee3b448a53b760b2d5c4544a0072133
+          persist-credentials: false
+      - run: bash ci/swift-linux.sh
+      - name: Record the original release package test
+        shell: bash
+        run: |
+          git rev-parse HEAD
+          make test 2>&1 | tee "$RUNNER_TEMP/unlock-before-test.log"
+      - name: Record the original full verification
+        shell: bash
+        run: make verify 2>&1 | tee "$RUNNER_TEMP/unlock-before-verify.log"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: day-one-unlock-reference
+          path: ${{ runner.temp }}/unlock-before-*.log
+          if-no-files-found: warn
+
+  audio:
+    name: UG-5 · Preserve soundtrack and all audio
+    runs-on: ubuntu-24.04
+    container: debian:trixie-slim
+    timeout-minutes: 25
+    env:
+      LANG: C.UTF-8
+      PYTHONDONTWRITEBYTECODE: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - name: Install the same analysis environment as the soundtrack branch
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates ffmpeg git make poppler-utils python3-venv
+          python3 -m venv /tmp/unlock-audio
+          /tmp/unlock-audio/bin/python3 -m pip install --only-binary=:all: numpy==2.3.5 scipy==1.17.0 PyMuPDF==1.26.6 Pillow==11.3.0
+          echo '/tmp/unlock-audio/bin' >> "$GITHUB_PATH"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Limit Git trust to the mounted checkout
+        run: |
+          echo 'GIT_CONFIG_COUNT=1' >> "$GITHUB_ENV"
+          echo 'GIT_CONFIG_KEY_0=safe.directory' >> "$GITHUB_ENV"
+          echo "GIT_CONFIG_VALUE_0=$(pwd -P)" >> "$GITHUB_ENV"
+          mkdir -p dist
+      - name: Recheck all measured audio and selected recordings
+        run: |
+          make ost-check OST_SOUND='--frown docs/ost/audition/hmm.wav --output dist/acceptance-ci.csv'
+          make ost-integrate-check OST_INTEGRATION_OUT=dist/integration-ci.csv
+          test -s dist/acceptance-ci.csv
+          test -s dist/integration-ci.csv
+          sha256sum --quiet --check SHA256SUMS
