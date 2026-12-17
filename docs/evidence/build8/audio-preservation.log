@@ -1,0 +1,32 @@
+GitHub Actions job 154490826669 · selected output
+D67 Build 8 approved input changes 76
+D54 / INV-145 PASS · 445 pinned parent files, 72 installed sound files including manifest. 7 reviewed unlock files.
+OST parent replay · bfba558 app inventory, live pinned soundtrack and tools.
+PASS  OL-1 INV-100  complete index and page fields 22/22 including bars, seconds, level
+PASS  OL-2 INV-102  30 index destinations, 44 outline entries, return links
+PASS  OL-3 INV-106  22/22 paired prompts and ordered pitch tokens
+PASS  OL-4 INV-113  22/22 terminology checks including p.8 六隻茶杯
+PASS  OL-5 INV-112  p.26 Chinese sentence begins 在 plus tempo, p.8 measure word. Pixel and collision audit runs at the render gate.
+PASS  OL-6 INV-101  22/22 footer files and durations within 0.05 s
+PASS  OL-7 INV-119  public game title
+PASS  OL-8  musical specificity, numeric register and provenance
+PASS  OL-9 INV-105  48-bar chart, D37 target and performed orders. Target mismatches = []
+PASS  OL-10 INV-118  no pressure or promotional sound triggers
+INV-110: frown -28.123 dBFS, chain3 -25.294 dBFS.
+INV-115: 71/71 rows PASS.
+D67 Build 8 approved input changes 76
+D54 / INV-145 PASS · 445 pinned parent files, 72 installed sound files including manifest. 7 reviewed unlock files.
+OST parent replay · bfba558 app inventory, live pinned soundtrack and tools.
+INV-116 PASS | 22 cues | 66 slots | 0 generated | 0 kept | 0 deleted | 0 music replacements
+INV-114 PASS · 71 unique audio paths, 28 grouped routes including Daily Seat, album and overlays.
+OL-5 / INV-112 rendered 35 pages at 150 dpi. 40357 glyphs, 0 collisions, 0 findings.
+OST review set verified. Candidate A is staged only. No listening sign-off.
+D67 Build 8 approved input changes 76
+D54 / INV-145 PASS · 445 pinned parent files, 72 installed sound files including manifest. 7 reviewed unlock files.
+OST parent replay · bfba558 app inventory, live pinned soundtrack and tools.
+OL-11/12/13 INV-120/121 PASS · 22 enum selections, 16 originals, 64 take URLs, 22 master and edit hashes, 6 lead lineages.
+INV-122 PASS · 22/22 fallback store, 49/49 non-music. Drive SHA-256 b469b11b14dc473602df6f9f0ea9c89bd8122e239638a1b6f6d6ca064a829ea3
+INV-130 PASS · unchanged −6 dB, cap 2, 46 ms, frown -15.727, chain3 -25.294 dBFS RMS. Installed INV-110 remains open.
+OL-14/15 INV-132 PASS · Seat Swarm, 165 production files unchanged. SHA-256 a2ec397b9ac73d16d0341536159dc746b6db0b20be85f8381332a0473e820bc0
+INV-125 calibrated minimum D-major share 0.75754 over 16 matched v1 cues.
+INV-127/129/131 PASS · selected and all-v1 Drive trees built and compared. Reverted manifest b469b11b14dc473602df6f9f0ea9c89bd8122e239638a1b6f6d6ca064a829ea3

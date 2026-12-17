@@ -1,0 +1,25 @@
+GitHub Actions job 154490826399 · selected output
+UG-4 both unmodified XCTest controls passed.
+UG-4 rejected Early paywall with testINV133EveryEntryContext. : ("true") is not equal to ("false") -
+UG-4 rejected Paid Daily Seat with testINV133EveryEntryContext. : ("true") is not equal to ("false") -
+UG-4 rejected Gate inside play with testINV133EveryEntryContext. : ("true") is not equal to ("false") -
+UG-4 rejected Empty restore clears ownership with testINV141OnlyRevocationRemovesOwnership. : ("free") is not equal to ("fullJourney") -
+UG-4 passed 4 of 4 isolated mutations.
+INV-146 checked 48 campaign rooms, 556 seats and 420 distinct pairs
+INV-146 309 bench, 79 facing, 32 row pairs. Facing takes priority at shared tables.
+INV-146 checked 72 cards, 6 geometries and 1000001 date mappings
+INV-133/134/135/138 checked 3072 entry contexts, 40 gated.
+Test Case 'EntitlementTests.testINV133EveryEntryContext' passed (0.0 seconds)
+INV-136 checked 1000001 dates for each entitlement.
+Test Case 'EntitlementTests.testINV136EverySupportedArchiveDate' passed (0.003 seconds)
+Test Case 'EntitlementTests.testINV137FreeDailyAlbum' passed (0.013 seconds)
+Test Case 'EntitlementTests.testINV141OnlyRevocationRemovesOwnership' passed (0.0 seconds)
+INV-147 Build 7 parity across 480000 shuffled seatings and all sixteen preference kinds
+INV-68 idle probe tick 960 syncUS 330.372 deferredUS 2.503
+Test Case 'PassProgressTests.testDirectLaunchSettingsDoNotCreateProgress' passed (0.017 seconds)
+Test Case 'PassProgressTests.testINV137RevocationKeepsEarnedAlbumAndStoryStamps' passed (0.12 seconds)
+Test Case 'PassProgressTests.testINV139CancelledFailedAndDeclinedResumePreserveStopNine' passed (0.018 seconds)
+Test Case 'PassProgressTests.testINV140BuildSixFreeAccessAndPreferencesSurvive' passed (0.023 seconds)
+Test Case 'PassProgressTests.testLeavePassPromptWithoutLosingAnyProgress' passed (0.018 seconds)
+	 Executed 177 tests, with 0 failures (0 unexpected) in 113.156 (113.156) seconds
+	 Executed 177 tests, with 0 failures (0 unexpected) in 113.156 (113.156) seconds

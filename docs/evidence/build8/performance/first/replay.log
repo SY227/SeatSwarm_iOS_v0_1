@@ -1,0 +1,19 @@
+GitHub Actions job 154482919418 · selected output
+Xcode 26.6
+Xcode 26.6
+Using iPhone 17 Pro (iOS 26.5)
+Seat Swarm launched. Drag one passenger onto another seat.
+Started the game from a clean archive.
+Xcode 26.6
+Using iPhone 17 Pro (iOS 26.5)
+Release replay passed. Captured 27 screens.
+SEAT_QA_PASS 18600 20ec41eedc13b23c
+INV-75 13 Release captures, build SHA-256 edef0c9790e92626f8df0ba8138d1358ac96228e4899fc230396de10673c60a7
+SEAT_QA_PASS 18600 20ec41eedc13b23c
+Debug replay passed. Captured 27 screens.
+PASS S-F=B S-K=B commits=2 own=1 outside=1 worse=1 chains=1 size=3 dispatchCPUus=1189.75,753.33 stampDispatchMS=4.93,1.95
+INV-81 556 seat sprites across 48 stops
+iPhone: 874×402pt. INV-57 54/54 frames. Minimum gap 8.00pt. INV-59 18/18 entry releases. Note sizes [13, 19, 23, 44]pt. VoiceOver action and undo verified.
+PASS S-F=B S-K=B commits=2 own=1 outside=1 worse=1 chains=1 size=3 dispatchCPUus=920.58,2613.96 stampDispatchMS=10.07,4.52
+INV-81 556 seat sprites across 48 stops
+SE: 667×375pt. INV-57 54/54 frames. Minimum gap 8.00pt. INV-59 18/18 entry releases. Note sizes [13, 19, 23, 44]pt. VoiceOver action and undo verified.

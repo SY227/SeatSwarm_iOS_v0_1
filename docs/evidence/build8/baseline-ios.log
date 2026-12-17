@@ -1,0 +1,16 @@
+GitHub Actions job 154476231694 · selected output
+Xcode 26.6
+Xcode 26.6
+Using iPhone 17 Pro (iOS 26.5)
+Started the game from a clean archive.
+Xcode 26.6
+Using iPhone 17 Pro (iOS 26.5)
+Release replay passed. Captured 27 screens.
+SEAT_QA_PASS 18600 20ec41eedc13b23c
+INV-75 13 Release captures, build SHA-256 88e48ef7df3b73ff2fdc895feeddba2d8f9d734eac3658799c838fc075943899
+Debug replay passed. Captured 27 screens.
+SEAT_QA_PASS 18600 20ec41eedc13b23c
+PASS S-F=B S-K=B commits=2 own=1 outside=1 worse=1 chains=1 size=3 dispatchCPUus=818.21,794.00 stampDispatchMS=3.68,2.00
+iPhone: 874×402pt. INV-57 54/54 frames. Minimum gap 8.00pt. INV-59 18/18 entry releases. Note sizes [13, 19, 23, 44]pt. VoiceOver action and undo verified.
+PASS S-F=B S-K=B commits=2 own=1 outside=1 worse=1 chains=1 size=3 dispatchCPUus=1029.75,409.62 stampDispatchMS=6.02,0.61
+SE: 667×375pt. INV-57 54/54 frames. Minimum gap 8.00pt. INV-59 18/18 entry releases. Note sizes [13, 19, 23, 44]pt. VoiceOver action and undo verified.

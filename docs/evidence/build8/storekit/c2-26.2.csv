@@ -1,0 +1,10 @@
+runtime,iteration,selection,result,exit,passes,writable_checks,settlements,finish_errors,code_3,log,reason
+26.2,1,testRefundRelocks,FAIL,65,0,1,0,1,0,iOS-26.2-1-testRefundRelocks.log,XCTest did not succeed / missing testRefundRelocks / isolation count mismatch / no settlement observation
+26.2,1,testRestoreOwned,PASS,0,1,1,1,0,0,iOS-26.2-1-testRestoreOwned.log,
+26.2,1,full,PASS,0,15,11,11,0,0,iOS-26.2-1-full.log,
+26.2,2,testRefundRelocks,PASS,0,1,1,2,0,0,iOS-26.2-2-testRefundRelocks.log,
+26.2,2,testRestoreOwned,PASS,0,1,1,1,0,0,iOS-26.2-2-testRestoreOwned.log,
+26.2,2,full,PASS,0,15,11,11,0,0,iOS-26.2-2-full.log,
+26.2,3,testRefundRelocks,PASS,0,1,1,2,0,0,iOS-26.2-3-testRefundRelocks.log,
+26.2,3,testRestoreOwned,PASS,0,1,1,1,0,0,iOS-26.2-3-testRestoreOwned.log,
+26.2,3,full,PASS,0,15,11,11,0,0,iOS-26.2-3-full.log,

@@ -113,13 +113,11 @@ def main():
     inventory = json.loads((folder / 'available.json').read_text())
     udid = destination(inventory, version)
     rows = []
-    prebuilt = False
-    if version == '26.5':
-        # Distinguish a cold-start connection race from a persistent runtime defect.
-        # The probe has no real checkout. Publish its result separately and never
-        # substitute it for any of the nine required observations.
-        probe = run_one(folder, version, udid, 0, 'testCancelIsSilent')
-        prebuilt = bool(probe['writable_checks'])
+    # Cold-start cancellation establishes the first storefront connection on
+    # both runtimes without a purchase. Keep its result separate from all nine
+    # observations. Only reuse the binary when XCTest entered the test host.
+    probe = run_one(folder, version, udid, 0, 'testCancelIsSilent')
+    prebuilt = bool(probe['writable_checks'])
     with (folder / f'store-{version}.csv').open('x', encoding='utf8', newline='') as stream:
         writer = csv.DictWriter(stream, fieldnames=FIELDS, lineterminator='\n')
         writer.writeheader()
@@ -132,7 +130,7 @@ def main():
     passed = sum(row['result'] == 'PASS' for row in rows)
     status = 'PASS' if passed == 9 else 'FAIL'
     print(f'INV-158 iOS {version} {status} · {passed}/9 runs (refund, owned restore, full suite x3)')
-    return int(passed != 9)
+    return int(passed != 9 or probe['result'] != 'PASS')
 
 
 if __name__ == '__main__':

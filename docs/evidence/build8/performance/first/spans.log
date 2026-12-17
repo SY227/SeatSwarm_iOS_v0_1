@@ -1,0 +1,5 @@
+list · 15 spans, 37.373 ms maximum, 2 over 33 ms
+ring · 2 spans, 0.004 ms maximum, 0 over 33 ms
+audio · 103 spans, 65.596 ms maximum, 26 over 33 ms
+Main-thread regression · list, audio
+Exit 1

@@ -506,8 +506,8 @@ final class RideScene: SKScene {
                 }
             }
             #if DEBUG || targetEnvironment(simulator)
-                // Dispatch latency includes rider-call setup, rendering cue
-                // setup and the chord request. It excludes hardware output.
+                // Measure render and audio request dispatch. Player execution
+                // and hardware output are separate from main-thread latency.
                 if probe {
                     stampMillis.append((ProcessInfo.processInfo.systemUptime - committedAt) * 1000)
                 }

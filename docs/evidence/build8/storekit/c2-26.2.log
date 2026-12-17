@@ -1,0 +1,85 @@
+GitHub Actions job 154479862038 · selected output
+Xcode 26.2
+Using iPhone 17 Pro (iOS 26.2)
+INV-158 starting iOS-26.2-1-testRefundRelocks test
+INV-158 writable catalog verified on iOS 26.2
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:82: error: -[SeatSwarmStoreTests.PassStoreTests testRefundRelocks] : failed - StoreKit timed out waiting for the request to finish
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:83: error: -[SeatSwarmStoreTests.PassStoreTests testRefundRelocks] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-1001 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' failed (58.132 seconds).
+2026-12-17 16:44:37.111232+0000 SeatSwarm[6152:24461] [Default] [37dfbf07_SK2] Error finishing transaction: Error Domain=storekitd.Request.RequestError Code=1 "(null)"
+INV-158 row {"code_3": 0, "exit": 65, "finish_errors": 1, "iteration": 1, "log": "iOS-26.2-1-testRefundRelocks.log", "passes": 0, "reason": "XCTest did not succeed / missing testRefundRelocks / isolation count mismatch / no settlement observation", "result": "FAIL", "runtime": "26.2", "selection": "testRefundRelocks", "settlements": 0, "writable_checks": 1}
+INV-158 starting iOS-26.2-1-testRestoreOwned test
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' passed (2.629 seconds).
+INV-158 row {"code_3": 0, "exit": 0, "finish_errors": 0, "iteration": 1, "log": "iOS-26.2-1-testRestoreOwned.log", "passes": 1, "reason": "", "result": "PASS", "runtime": "26.2", "selection": "testRestoreOwned", "settlements": 1, "writable_checks": 1}
+INV-158 starting iOS-26.2-1-full test
+Test Case '-[SeatSwarmStoreTests.EntryTests testAlbumAndFreeSettingsLayout]' passed (0.763 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testFreeAlbumAndArchiveHaveNoStoreDependency]' passed (0.002 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testTicketDoesNotStartOrOverwriteThePendingRoom]' passed (0.130 seconds).
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned]' passed (3.585 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' passed (0.526 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew]' passed (1.303 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved]' passed (3.088 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure]' passed (3.570 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine]' passed (6.394 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' passed (8.278 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreEmpty]' passed (1.148 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreFailurePreservesOwnership]' passed (5.136 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' passed (8.813 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testTicketTapStartsThePaidRoom]' passed (4.551 seconds).
+Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' passed (0.589 seconds).
+INV-158 row {"code_3": 0, "exit": 0, "finish_errors": 0, "iteration": 1, "log": "iOS-26.2-1-full.log", "passes": 15, "reason": "", "result": "PASS", "runtime": "26.2", "selection": "full", "settlements": 11, "writable_checks": 11}
+INV-158 starting iOS-26.2-2-testRefundRelocks test
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' passed (4.040 seconds).
+INV-158 row {"code_3": 0, "exit": 0, "finish_errors": 0, "iteration": 2, "log": "iOS-26.2-2-testRefundRelocks.log", "passes": 1, "reason": "", "result": "PASS", "runtime": "26.2", "selection": "testRefundRelocks", "settlements": 2, "writable_checks": 1}
+INV-158 starting iOS-26.2-2-testRestoreOwned test
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' passed (4.492 seconds).
+INV-158 row {"code_3": 0, "exit": 0, "finish_errors": 0, "iteration": 2, "log": "iOS-26.2-2-testRestoreOwned.log", "passes": 1, "reason": "", "result": "PASS", "runtime": "26.2", "selection": "testRestoreOwned", "settlements": 1, "writable_checks": 1}
+INV-158 starting iOS-26.2-2-full test
+Test Case '-[SeatSwarmStoreTests.EntryTests testAlbumAndFreeSettingsLayout]' passed (0.535 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testFreeAlbumAndArchiveHaveNoStoreDependency]' passed (0.001 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testTicketDoesNotStartOrOverwriteThePendingRoom]' passed (0.160 seconds).
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned]' passed (3.171 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' passed (0.520 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew]' passed (1.595 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved]' passed (2.097 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure]' passed (0.593 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine]' passed (1.480 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' passed (3.009 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreEmpty]' passed (0.669 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreFailurePreservesOwnership]' passed (2.728 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' passed (1.685 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testTicketTapStartsThePaidRoom]' passed (1.419 seconds).
+Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' passed (0.204 seconds).
+INV-158 row {"code_3": 0, "exit": 0, "finish_errors": 0, "iteration": 2, "log": "iOS-26.2-2-full.log", "passes": 15, "reason": "", "result": "PASS", "runtime": "26.2", "selection": "full", "settlements": 11, "writable_checks": 11}
+INV-158 starting iOS-26.2-3-testRefundRelocks test
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' passed (4.359 seconds).
+INV-158 row {"code_3": 0, "exit": 0, "finish_errors": 0, "iteration": 3, "log": "iOS-26.2-3-testRefundRelocks.log", "passes": 1, "reason": "", "result": "PASS", "runtime": "26.2", "selection": "testRefundRelocks", "settlements": 2, "writable_checks": 1}
+INV-158 starting iOS-26.2-3-testRestoreOwned test
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' passed (3.318 seconds).
+INV-158 row {"code_3": 0, "exit": 0, "finish_errors": 0, "iteration": 3, "log": "iOS-26.2-3-testRestoreOwned.log", "passes": 1, "reason": "", "result": "PASS", "runtime": "26.2", "selection": "testRestoreOwned", "settlements": 1, "writable_checks": 1}
+INV-158 starting iOS-26.2-3-full test
+Test Case '-[SeatSwarmStoreTests.EntryTests testAlbumAndFreeSettingsLayout]' passed (0.857 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testFreeAlbumAndArchiveHaveNoStoreDependency]' passed (0.001 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testTicketDoesNotStartOrOverwriteThePendingRoom]' passed (0.257 seconds).
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned]' passed (3.564 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' passed (0.518 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew]' passed (1.838 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved]' passed (2.012 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure]' passed (0.596 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine]' passed (1.816 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' passed (3.534 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreEmpty]' passed (0.631 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreFailurePreservesOwnership]' passed (1.450 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' passed (1.965 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testTicketTapStartsThePaidRoom]' passed (2.407 seconds).
+Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' passed (0.297 seconds).
+INV-158 row {"code_3": 0, "exit": 0, "finish_errors": 0, "iteration": 3, "log": "iOS-26.2-3-full.log", "passes": 15, "reason": "", "result": "PASS", "runtime": "26.2", "selection": "full", "settlements": 11, "writable_checks": 11}
+INV-158 iOS 26.2 FAIL · 8/9 runs (refund, owned restore, full suite x3)

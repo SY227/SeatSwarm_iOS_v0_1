@@ -1,0 +1,50 @@
+17,740 intervals. p95 18.256 ms. Max 416.762 ms. >33 ms per minute [26, 12, 10, 6, 11].
+INV-68 frame budget exceeded
+Exit 1
+audio count 103 p95 47.3892 ms peak 65.5962 ms over33 26
+hint count 17793 p95 0.0100 ms peak 0.8685 ms over33 0
+list count 15 p95 37.3732 ms peak 37.3732 ms over33 2
+ring count 2 p95 0.0038 ms peak 0.0038 ms over33 0
+sign count 17820 p95 0.0438 ms peak 3.0787 ms over33 0
+Gap 416.762 ms at 0.204s. Overlapping spans above 10 ms: audio 59.151 ms
+Gap 316.725 ms at 8.070s. Overlapping spans above 10 ms: none
+Gap 266.431 ms at 195.054s. Overlapping spans above 10 ms: none
+Gap 233.326 ms at 84.387s. Overlapping spans above 10 ms: none
+Gap 215.136 ms at 39.455s. Overlapping spans above 10 ms: none
+Gap 182.764 ms at 17.504s. Overlapping spans above 10 ms: none
+Gap 181.890 ms at 39.255s. Overlapping spans above 10 ms: none
+Gap 132.192 ms at 38.938s. Overlapping spans above 10 ms: none
+Gap 100.066 ms at 265.204s. Overlapping spans above 10 ms: audio 65.596 ms
+Gap 66.667 ms at 83.037s. Overlapping spans above 10 ms: list 35.645 ms
+Gap 66.647 ms at 67.570s. Overlapping spans above 10 ms: audio 58.373 ms
+Gap 65.014 ms at 45.589s. Overlapping spans above 10 ms: audio 56.018 ms
+Gap 65.001 ms at 201.639s. Overlapping spans above 10 ms: audio 48.811 ms
+Gap 50.518 ms at 111.554s. Overlapping spans above 10 ms: audio 42.800 ms
+Gap 50.118 ms at 24.570s. Overlapping spans above 10 ms: audio 44.773 ms
+Gap 50.105 ms at 292.154s. Overlapping spans above 10 ms: audio 38.479 ms
+Gap 50.063 ms at 192.670s. Overlapping spans above 10 ms: audio 47.389 ms
+Gap 50.045 ms at 235.654s. Overlapping spans above 10 ms: audio 37.091 ms
+Gap 50.043 ms at 167.554s. Overlapping spans above 10 ms: audio 42.920 ms
+Gap 49.984 ms at 280.137s. Overlapping spans above 10 ms: audio 33.780 ms
+Gap 49.951 ms at 55.537s. Overlapping spans above 10 ms: audio 38.360 ms
+Gap 49.870 ms at 89.571s. Overlapping spans above 10 ms: audio 42.235 ms
+Gap 49.687 ms at 145.571s. Overlapping spans above 10 ms: audio 41.946 ms
+Gap 49.661 ms at 33.554s. Overlapping spans above 10 ms: audio 42.035 ms
+Gap 49.445 ms at 101.604s. Overlapping spans above 10 ms: audio 40.293 ms
+Gap 49.260 ms at 80.639s. Overlapping spans above 10 ms: audio 35.601 ms
+Gap 48.612 ms at 293.172s. Overlapping spans above 10 ms: audio 33.724 ms
+Gap 48.489 ms at 79.605s. Overlapping spans above 10 ms: audio 44.738 ms
+Gap 48.472 ms at 136.655s. Overlapping spans above 10 ms: audio 39.967 ms
+Gap 48.458 ms at 157.605s. Overlapping spans above 10 ms: audio 39.456 ms
+Gap 48.452 ms at 268.072s. Overlapping spans above 10 ms: audio 34.716 ms
+Gap 48.442 ms at 123.589s. Overlapping spans above 10 ms: audio 39.977 ms
+Gap 48.424 ms at 24.639s. Overlapping spans above 10 ms: list 14.389 ms
+Gap 48.403 ms at 139.055s. Overlapping spans above 10 ms: list 14.283 ms
+Gap 48.381 ms at 220.722s. Overlapping spans above 10 ms: audio 37.238 ms
+Gap 48.377 ms at 111.055s. Overlapping spans above 10 ms: list 20.772 ms
+Gap 48.368 ms at 108.655s. Overlapping spans above 10 ms: audio 39.815 ms
+Gap 33.394 ms at 12.554s. Overlapping spans above 10 ms: audio 29.019 ms
+Gap 33.337 ms at 164.654s. Overlapping spans above 10 ms: audio 30.980 ms
+Gap 33.310 ms at 259.104s. Overlapping spans above 10 ms: audio 32.522 ms
+Gap 33.300 ms at 213.687s. Overlapping spans above 10 ms: audio 32.495 ms
+34 of 65 long intervals overlap a captured >10 ms span. Times use system uptime.

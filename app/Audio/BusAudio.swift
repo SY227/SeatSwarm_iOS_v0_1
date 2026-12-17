@@ -3,9 +3,78 @@ import QuartzCore
 import os.signpost
 import Foundation
 
+/// Audio runs on a dedicated thread with a run loop
+/// so player delegates and delayed fade cleanup can run between commands.
+private final class AudioTask: NSObject {
+    private static let thread: Thread = {
+        let thread = Thread {
+            let loop = RunLoop.current
+            let keepAlive = Port()
+            loop.add(keepAlive, forMode: .default)
+            while !Thread.current.isCancelled {
+                autoreleasepool { _ = loop.run(mode: .default, before: .distantFuture) }
+            }
+        }
+        thread.name = "Seat Swarm Audio"
+        thread.qualityOfService = .userInitiated
+        thread.start()
+        return thread
+    }()
+
+    private let action: () -> Void
+
+    init(_ action: @escaping () -> Void) {
+        self.action = action
+        super.init()
+    }
+
+    @objc private func runCommand() { action() }
+
+    func submit() {
+        perform(#selector(runCommand), on: Self.thread, with: nil, waitUntilDone: false)
+    }
+
+    func afterFade() {
+        perform(#selector(runCommand), with: nil, afterDelay: 0.42)
+    }
+}
+
+/// Submit immutable snapshots in game order. The render thread never decodes a
+/// call or waits for Core Audio. The player and allocator have one owner.
+final class BusAudio {
+    private let playback: AudioPlayback
+    var outputIsZero: Bool { AVAudioSession.sharedInstance().outputVolume == 0 }
+
+    init(duckDb: Float = Float(Ride.duckDb), maxCues: Int = Ride.maxCues) {
+        playback = AudioPlayback(duckDb: duckDb, maxCues: maxCues)
+    }
+
+    private func send(_ action: @escaping (AudioPlayback) -> Void) {
+        let start = CACurrentMediaTime()
+        AudioTask { [playback] in
+            ClarityTiming.record("audioWait", since: start)
+            action(playback)
+        }.submit()
+        ClarityTiming.record("audio", since: start)
+    }
+
+    func configure(sound: Bool, music: Bool) { send { $0.configure(sound: sound, music: music) } }
+    func story(_ page: AppScreen, next: Venue?) { send { $0.story(page, next: next) } }
+    func enter(_ next: Venue?) { send { $0.enter(next) } }
+    func start() { send { $0.start() } }
+    func pause() { send { $0.pause() } }
+    func skipCadence() { send { $0.skipCadence() } }
+    func resolve() { send { $0.resolve() } }
+    func setHappy(_ value: Bool) { send { $0.setHappy(value) } }
+    func observe(_ room: State) { send { $0.observe(room) } }
+    func cue(_ name: String) { send { $0.cue(name) } }
+    func chain(_ count: Int) { send { $0.chain(count) } }
+    func signsSatisfied(_ count: Int) { send { $0.signsSatisfied(count) } }
+}
+
 /// All stems start on one hardware clock. Audio only observes the simulation.
 /// In particular a relaxed ride or fast forward does not change musical tempo.
-final class BusAudio: NSObject, AVAudioPlayerDelegate {
+private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
     private static let trace = OSLog(subsystem: "SeatSwarm", category: .pointsOfInterest)
     private static let passengers = [
         "cat", "owl", "parrot", "skunk", "bunny", "duckling", "parentDuck", "dog",
@@ -40,9 +109,6 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
     private var lastWarning: Change?
     private var needsSample = true
 
-    /// Output volume alone does not report the hardware silent switch.
-    var outputIsZero: Bool { session.outputVolume == 0 }
-
     init(duckDb: Float = Float(Ride.duckDb), maxCues: Int = Ride.maxCues) {
         mixer = VoiceAllocator(limit: maxCues, decibels: Int(duckDb))
         super.init()
@@ -59,7 +125,7 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
         NotificationCenter.default.removeObserver(self)
     }
 
-    private func load(_ name: String, _ ext: String = "m4a", _ folder: String = BusAudio.folder)
+    private func load(_ name: String, _ ext: String = "m4a", _ folder: String = AudioPlayback.folder)
         -> AVAudioPlayer?
     {
         guard let url = Bundle.main.url(forResource: name, withExtension: ext, subdirectory: folder) else {
@@ -161,11 +227,11 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
             retiring = stems
             for previous in retiring {
                 previous.setVolume(0, fadeDuration: 0.38)
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.42) { [weak self, weak previous] in
+                AudioTask { [weak self, weak previous] in
                     guard let self, let previous else { return }
                     previous.stop()
                     self.retiring.removeAll { $0 === previous }
-                }
+                }.afterFade()
             }
         }
         base = nil
@@ -270,6 +336,10 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
     }
 
     @objc private func interrupted(_ note: Notification) {
+        AudioTask { [weak self] in self?.handleInterruption(note) }.submit()
+    }
+
+    private func handleInterruption(_ note: Notification) {
         guard
             let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
             let type = AVAudioSession.InterruptionType(rawValue: raw)
@@ -288,6 +358,10 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
     }
 
     @objc private func reset(_ note: Notification) {
+        AudioTask { [weak self] in self?.resetPlayers() }.submit()
+    }
+
+    private func resetPlayers() {
         stopPlayback()
         base = nil
         color = nil
@@ -429,7 +503,7 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
 
     private func fillVoices() {
         let started = CACurrentMediaTime()
-        defer { ClarityTiming.record("audio", since: started) }
+        defer { ClarityTiming.record("playerWork", since: started) }
         os_signpost(.begin, log: Self.trace, name: "Rider calls and stamps")
         defer { os_signpost(.end, log: Self.trace, name: "Rider calls and stamps") }
         while let request = mixer.start() {
@@ -463,20 +537,24 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
             if sound.currentTime != 0 { sound.currentTime = 0 }
             if !sound.play() { mixer.finish(name) }
         }
-        if mixer.active.contains(where: { $0.name.hasPrefix("chain") }) { mix(fade: 0.04) }
         let pressing = mixer.attenuation < 0
         if pressing != ducked {
             ducked = pressing
             mix(fade: pressing ? TimeInterval(VoiceAllocator.attackMilliseconds) / 1000 : 0.34)
+        } else if mixer.active.contains(where: { $0.name.hasPrefix("chain") }) {
+            let speaking = mixer.active.contains { Self.passengers.contains($0.name) }
+            for cue in mixer.active where cue.name.hasPrefix("chain") {
+                voices[cue.name]?.setVolume(speaking ? 0.38 : 0.8, fadeDuration: 0.04)
+            }
         }
     }
 
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
-        retire(player)
+        AudioTask { [weak self] in self?.retire(player) }.submit()
     }
 
     func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
-        retire(player)
+        AudioTask { [weak self] in self?.retire(player) }.submit()
     }
 
     private func retire(_ player: AVAudioPlayer) {
