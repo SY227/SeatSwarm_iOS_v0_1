@@ -1,0 +1,1 @@
+G3 validator rejects dropped rows, duplicates, the old slow stamp, hash drift and absent probes.

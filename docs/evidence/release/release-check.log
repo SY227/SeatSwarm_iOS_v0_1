@@ -1,6 +1,6 @@
 python3 -B ci/release_check.py
-Logs /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/release-2tc7cp6u
-Commit ebeac54e3c85dda09d19d9b7fe26ab94bf7a54b6
+Logs /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/release-1pcpa482
+Commit 4287ece1f405dec6715b8a71eb7517a30e6c9f7b
 Verified repository SHA256SUMS before running tests.
 Running /usr/bin/python3 -B ci/release_lint.py
 RL-1 PASS clock
@@ -30,14 +30,16 @@ Running make lint
 Running /usr/bin/python3 -B ci/release_identity.py
 Seat Swarm 0.9.0 (9) · ai.foxforgestudio.SeatSwarmPrototype · ai.foxforgestudio.SeatSwarm.fullJourney · US $5.99 · non-consumable · family sharing off
 Running /usr/bin/python3 -B tests/regressions/ClaritySpans.py --self-test
+Running /usr/bin/python3 -B ci/test_release_replays.py
+Running /usr/bin/python3 -B ci/test_release_trace.py
 Running /usr/bin/python3 -B ci/test_clarity_store.py c6
 Running /usr/bin/python3 -B tools/lanterns_holdout.py
 Stop 9: gold 75.15%, silver+ 96.35%, event 1200, 1151/2000 first happy on 1201.
 Running make verify
-	 Executed 186 tests, with 0 failures (0 unexpected) in 117.205 (117.205) seconds
-	 Executed 186 tests, with 0 failures (0 unexpected) in 117.205 (117.205) seconds
-Running swiftc -D AUDIO_POLICY_TESTS app/Audio/AudioPolicy.swift tests/regressions/INV-163.swift -o /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/release-2tc7cp6u/audio-policy
-Running /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/release-2tc7cp6u/audio-policy
+	 Executed 186 tests, with 0 failures (0 unexpected) in 91.08 (91.08) seconds
+	 Executed 186 tests, with 0 failures (0 unexpected) in 91.08 (91.08) seconds
+Running swiftc -D AUDIO_POLICY_TESTS app/Audio/AudioPolicy.swift tests/regressions/INV-163.swift -o /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/release-1pcpa482/audio-policy
+Running /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/release-1pcpa482/audio-policy
 Running make clarity-check
 CL-1 PASS adjacency
 CL-2 PASS numerals
@@ -47,7 +49,7 @@ CL-5 PASS copy_limits
 CL-6 compared 376 protected files. 47 stages changed only approved lantern fields.
 CL-6 PASS freeze
 CL-7 PASS ethics
-	 Executed 15 tests, with 0 failures (0 unexpected) in 93.131 (93.131) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 80.717 (80.717) seconds
 Running swift test -c release --filter INV1(6[0-9]|70)
 Running /usr/bin/python3 -B tools/lanterns_holdout.py --compare /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/clarity-check/holdout.csv
 Stop 9: gold 75.15%, silver+ 96.35%, event 1200, 1151/2000 first happy on 1201.

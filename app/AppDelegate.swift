@@ -20,6 +20,21 @@ final class WindowDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
         guard let scene = scene as? UIWindowScene else { return }
         let window = UIWindow(windowScene: scene)
+        #if DEBUG && targetEnvironment(simulator)
+            // Only the XCTest app shell is passive. Real ticket controllers
+            // still use -store. A second listener here would consume updates
+            // before the case owns its local storefront and test history.
+            let process = ProcessInfo.processInfo
+            let hosted =
+                process.environment["XCTestConfigurationFilePath"] != nil
+                || process.environment["XCTestBundlePath"] != nil || NSClassFromString("XCTestCase") != nil
+            if hosted && process.arguments.contains("-store") {
+                self.window = window
+                window.rootViewController = UIViewController()
+                window.makeKeyAndVisible()
+                return
+            }
+        #endif
         let controller = RideController()
         self.window = window
         self.controller = controller

@@ -1,0 +1,42 @@
+[0/1] Planning build
+Building for production...
+[0/5] Write swift-version--16B9040AA478947F.txt
+Build complete! (0.23s)
+Test Suite 'Selected tests' started at 2026-12-17 21:31:40.066
+Test Suite 'EventLanternTests' started at 2026-12-17 21:31:40.068
+Test Case 'EventLanternTests.testINV167StreetOpeningDoesNotRepriceTheLastGoldTick' started at 2026-12-17 21:31:40.068
+Test Case 'EventLanternTests.testINV167StreetOpeningDoesNotRepriceTheLastGoldTick' passed (0.025 seconds)
+Test Suite 'EventLanternTests' passed at 2026-12-17 21:31:40.093
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.025 (0.025) seconds
+Test Suite 'LanternGateTests' started at 2026-12-17 21:31:40.093
+Test Case 'LanternGateTests.testINV168EditedSourceCannotInheritFrozenGate' started at 2026-12-17 21:31:40.093
+Test Case 'LanternGateTests.testINV168EditedSourceCannotInheritFrozenGate' passed (0.002 seconds)
+Test Case 'LanternGateTests.testINV168RejectMissingWrongOrUnrelatedGates' started at 2026-12-17 21:31:40.095
+Test Case 'LanternGateTests.testINV168RejectMissingWrongOrUnrelatedGates' passed (0.049 seconds)
+Test Suite 'LanternGateTests' passed at 2026-12-17 21:31:40.144
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.051 (0.051) seconds
+Test Suite 'LanternScheduleTests' started at 2026-12-17 21:31:40.144
+Test Case 'LanternScheduleTests.testINV168EveryThresholdAcrossCampaignAndDaily' started at 2026-12-17 21:31:40.144
+Test Case 'LanternScheduleTests.testINV168EveryThresholdAcrossCampaignAndDaily' passed (0.238 seconds)
+Test Suite 'LanternScheduleTests' passed at 2026-12-17 21:31:40.382
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.238 (0.238) seconds
+Test Suite 'QuietSpeechTests' started at 2026-12-17 21:31:40.382
+Test Case 'QuietSpeechTests.testINV169QuietAndNonDirectionalSpeech' started at 2026-12-17 21:31:40.382
+Test Case 'QuietSpeechTests.testINV169QuietAndNonDirectionalSpeech' passed (0.022 seconds)
+Test Suite 'QuietSpeechTests' passed at 2026-12-17 21:31:40.404
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.022 (0.022) seconds
+Test Suite 'StageGlyphTests' started at 2026-12-17 21:31:40.404
+Test Case 'StageGlyphTests.testINV162EveryReadoutUsesAnEntryGlyph' started at 2026-12-17 21:31:40.404
+Test Case 'StageGlyphTests.testINV162EveryReadoutUsesAnEntryGlyph' passed (0.331 seconds)
+Test Suite 'StageGlyphTests' passed at 2026-12-17 21:31:40.735
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.331 (0.331) seconds
+Test Suite 'StorefrontSetupTests' started at 2026-12-17 21:31:40.735
+Test Case 'StorefrontSetupTests.testINV166HostVerifiesSetupBeforeTransactions' started at 2026-12-17 21:31:40.735
+Test Case 'StorefrontSetupTests.testINV166HostVerifiesSetupBeforeTransactions' passed (0.001 seconds)
+Test Suite 'StorefrontSetupTests' passed at 2026-12-17 21:31:40.737
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Selected tests' passed at 2026-12-17 21:31:40.737
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.668 (0.668) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.0.3 (18c42c19cac3faf)
+✔ Test run with 0 tests passed after 0.001 seconds.

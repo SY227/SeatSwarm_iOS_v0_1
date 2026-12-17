@@ -4,7 +4,7 @@
 
 [Release branch](https://github.com/SY227/SeatSwarm_iOS_v0_1/tree/release-ready) · [Build 8 baseline](https://github.com/SY227/SeatSwarm_iOS_v0_1/commit/faec1027a76bdae427eb87f06ae76ee13f6efc4f) · [Release gate run](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50149485236) · [Native builds and captures](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50149485136) · [Unlock and audio](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50149485118)
 
-The [clean Linux checkout](evidence/release/release-check.log) records the full SHA of the measured implementation, ebeac54. The delivery adds verification records and test harness fixes. Use the branch head for final same-revision checks. A Linux success alone cannot satisfy native checks. Older measurements are identified by their source commit.
+The [clean Linux checkout](evidence/release/release-check.log) records the full SHA of the measured implementation, 4287ece. The [measurement index](evidence/release/index.md) separates observations by source revision. The delivery adds verification records and test harness fixes. Use the branch head for final same-revision checks. A Linux success alone cannot satisfy native checks. Older measurements are identified by their source commit.
 
 ## QA results
 
@@ -47,8 +47,8 @@ A PASS requires the corresponding observation. BLOCKED indicates missing require
 | INV-162 | BLOCKED | The glyph census passed. Each complete native inventory must include 48 stages and zero art misses or rasterizations during play. |
 | INV-163 | FAIL | [Queue tests](evidence/release/audio-policy.log) passed. Require per-cue wait p99 ≤ 50 ms, max ≤ 150 ms, zero in-play player builds and a landing request within one frame. |
 | INV-164 | PASS | [Every captured selection](evidence/release/A-diagnostics.md) matched a layout or a measured frame gap that justified reuse. |
-| INV-165 | BLOCKED | Each configuration needs 20 fresh launches and two stamp measurements ≤ 100 ms in every launch. |
-| INV-166 | BLOCKED | See StoreKit below. Each blocking pair needs nine runs including three complete 15-case suites. |
+| INV-165 | PASS | [Initial series](evidence/release/A-replays.md) completed 20 fresh launches per configuration. Maximum stamp delay was 1.95 ms in Debug and 0.30 ms in Release. |
+| INV-166 | FAIL | See StoreKit below. Each blocking pair needs nine runs including three complete 15-case suites. |
 | INV-167 | PASS | [Held-out results](evidence/release/lanterns.log) from 96,000 new pairs match the original first-happy observations byte for byte. |
 | INV-168 | PASS | [Decoder tests](evidence/release/swift.log) cover 48 stops, 72 Daily cards and missing, spurious, edited and mistimed declarations. |
 | INV-169 | PASS | Quiet copy and per-rule speech passed the Swift properties and D34 checks. Physical VoiceOver review remains separate. |
@@ -59,6 +59,8 @@ A PASS requires the corresponding observation. BLOCKED indicates missing require
 The Xcode 26.6 runner initially exposed only iOS 26.2, 26.4.1 and 26.5. Its platform installer returned the existing 26.5 runtime. The new required job selects the latest compatible runtime on the Xcode 27 image. The iOS 26.5 sentinel grants no purchase credit. Its only permitted failure is the recognized configuration or override failure with Code 3 before any purchase.
 
 The [StoreKit observations](evidence/release/storekit/) come from re-parsing the raw log files with narrowly scoped handling for interleaved audio daemon output. iOS 26.2 and iOS 27.2 each completed the nine required runs. The separate 27.2 cold cancellation check failed before checkout. The fixture now awaits a test product of the exact ID and type, starts the store and requires a price before issuing one request. A follow-up run must confirm this change. On 26.5 all ten probes saw only the specified Code 3 setup failure.
+
+The follow-up b525ddb reproduced an empty 27.2 catalog on the first cold process and an unfinished transaction in the last full suite. Both remained failures. The later test host uses a blank window in Debug simulator XCTest only, so the automatic journey listener cannot race with the checkout tested by the case. Manual controllers still present the real ticket. Each new process owns one local catalog and the serial cases reset transaction history. A fresh matrix is required.
 
 The separate [hosted iOS 26.2 suite](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50149485118/job/154642973125) passed all 15 cases and recorded 11 settlement checks. Two StoreKit finish diagnostics appeared during the forced restore failure. No unfinished transaction remained. An audio daemon timestamp interrupted the ticket export. Reprocessing that original output with strict payload validation recovered [six ticket frames](evidence/release/hosted-tickets.json) with all 18 actions reachable. New test output uses explicit lengths and delimiters. The original job remains red in Actions.
 

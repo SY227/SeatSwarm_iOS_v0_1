@@ -2,6 +2,7 @@
   "parent": "faec1027a76bdae427eb87f06ae76ee13f6efc4f",
   "reviewed_sha256": {
     "SeatSwarm.xcodeproj/project.pbxproj": "33a946da1db08cb256d379fa5429bba46765600dd146a0a2091e4c67604a503a",
+    "app/AppDelegate.swift": "d7937d1285bb1dbaaeabb6fe4c69c6f1689be5b75cf6593ffe80f79b83487138",
     "app/Audio/AudioPolicy.swift": "44f2882d96568cddaed5db8d7e43298923996a902148b495d38f1d966bf0e79f",
     "app/Audio/BusAudio.swift": "e83f59439c61ab98b91c109ec788b8afe932172dc151a6db5770238b0be06cb2",
     "app/Debug/ClarityTiming.swift": "4b297f2d4375c3e4ab6f78488e06eb41cab297ea5ed684b6892817a2b77840f9",

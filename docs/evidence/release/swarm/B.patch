@@ -2,7 +2,7 @@ diff --git a/app/AppDelegate.swift b/app/AppDelegate.swift
 index 68e37a6..3398604 100644
 --- a/app/AppDelegate.swift
 +++ b/app/AppDelegate.swift
-@@ -17,10 +17,28 @@ final class WindowDelegate: UIResponder, UIWindowSceneDelegate {
+@@ -17,25 +17,43 @@ final class WindowDelegate: UIResponder, UIWindowSceneDelegate {
      var window: UIWindow?
      private var controller: RideController?
 +    private var lastFrame: UIView?
@@ -10,6 +10,21 @@ index 68e37a6..3398604 100644
      func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
          guard let scene = scene as? UIWindowScene else { return }
          let window = UIWindow(windowScene: scene)
+         #if DEBUG && targetEnvironment(simulator)
+             // Only the XCTest app shell is passive. Real ticket controllers
+             // still use -store. A second listener here would consume updates
+             // before the case owns its local storefront and test history.
+             let process = ProcessInfo.processInfo
+             let hosted =
+                 process.environment["XCTestConfigurationFilePath"] != nil
+                 || process.environment["XCTestBundlePath"] != nil || NSClassFromString("XCTestCase") != nil
+             if hosted && process.arguments.contains("-store") {
+                 self.window = window
+                 window.rootViewController = UIViewController()
+                 window.makeKeyAndVisible()
+                 return
+             }
+         #endif
 -        let controller = RideController()
          self.window = window
 +        let cover = UIViewController()
@@ -32,7 +47,7 @@ index 68e37a6..3398604 100644
 +        let controller = RideController()
          self.controller = controller
          #if DEBUG
-@@ -33,9 +51,14 @@ final class WindowDelegate: UIResponder, UIWindowSceneDelegate {
+@@ -48,9 +66,14 @@ final class WindowDelegate: UIResponder, UIWindowSceneDelegate {
              window.rootViewController = controller
          #endif
 -        window.makeKeyAndVisible()

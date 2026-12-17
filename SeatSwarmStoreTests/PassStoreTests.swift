@@ -11,16 +11,23 @@ final class PassStoreTests: XCTestCase {
     private let unavailable =
         "The App Store is unavailable or could not verify this pass. Your journey is saved. Try again later."
 
+    private static var session: SKTestSession?
+    private static let directory = FileManager.default.temporaryDirectory
+        .appendingPathComponent(UUID().uuidString, isDirectory: true)
+
     private func storefront() async throws -> SKTestSession {
+        for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
+            XCTAssertFalse(scene.windows.contains { $0.rootViewController is RideController })
+        }
         let source = try XCTUnwrap(Bundle(for: PassStoreTests.self).url(forResource: "Journey", withExtension: "storekit"))
-        // Keep the signed test bundle immutable. Give each case a byte-identical,
-        // writable copy that survives through session reset and is then discarded.
+        // A process has one local storefront. Keep its configuration URL
+        // alive for all serial cases. A new host gets its own private copy.
         let files = FileManager.default
-        let directory = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        try files.createDirectory(at: directory, withIntermediateDirectories: false)
-        addTeardownBlock { try FileManager.default.removeItem(at: directory) }
-        let url = directory.appendingPathComponent("Journey.storekit")
+        let url = Self.directory.appendingPathComponent("Journey.storekit")
         let catalog = try Data(contentsOf: source)
+        try files.createDirectory(at: Self.directory, withIntermediateDirectories: true)
+        // SKTestSession may persist its overrides to disk. Restore the
+        // pristine input for this case before resetting the shared session.
         try catalog.write(to: url, options: .atomic)
         guard files.isWritableFile(atPath: url.path), try Data(contentsOf: url) == catalog else {
             XCTFail("The writable local catalog did not match the bundled test product.")
@@ -28,7 +35,13 @@ final class PassStoreTests: XCTestCase {
         }
         let os = ProcessInfo.processInfo.operatingSystemVersion
         print("INV-158 writable catalog verified on iOS \(os.majorVersion).\(os.minorVersion)")
-        let session = try SKTestSession(contentsOf: url)
+        let session: SKTestSession
+        if let current = Self.session {
+            session = current
+        } else {
+            session = try SKTestSession(contentsOf: url)
+            Self.session = session
+        }
         session.resetToDefaultState()
         session.disableDialogs = true
         guard session.disableDialogs else {
@@ -37,6 +50,8 @@ final class PassStoreTests: XCTestCase {
         }
         print("INV-166 storefront active")
         session.clearTransactions()
+        session.storefront = "USA"
+        XCTAssertEqual(session.storefront, "USA")
         session.askToBuyEnabled = false
         addTeardownBlock {
             session.clearTransactions()
