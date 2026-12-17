@@ -251,3 +251,7 @@ run-store:
 .PHONY: clarity-check
 clarity-check:
 	python3 -B ci/clarity_check.py
+
+.PHONY: release-check
+release-check:
+	python3 -B ci/release_check.py

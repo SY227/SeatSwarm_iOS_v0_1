@@ -1,0 +1,16 @@
+Red phase on Build 8, faec1027a76bdae427eb87f06ae76ee13f6efc4f, tree bd23e5a0b3ec7afafd81883414f9902df1117578
+Failing stubs per release brief, not new simulator measurements.
+python3 -B ci/release_check.py
+INV-160 FAIL Frame clock: wall time and INV-68 over budget
+INV-161 FAIL Missing attribution for long frames
+INV-162 FAIL No stage warm-up or miss counters
+INV-163 FAIL Unbounded snapshot queue, late cues
+INV-164 FAIL Stress validator compares aggregate counts
+INV-165 FAIL G3 stampDispatchMS over 100 ms
+INV-166 FAIL 26.5 required despite setup failures
+INV-167 FAIL INV-157 stop 9 exceeds gold band
+INV-168 FAIL No typed event guard
+INV-169 FAIL Quiet copy and spoken neighbours
+INV-170 FAIL Build 8 identity
+make: *** [Makefile:257: release-check] Error 1
+exit=2
