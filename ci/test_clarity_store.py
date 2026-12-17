@@ -84,4 +84,20 @@ for os_version in [(26,2),(26,3),(26,4),(26,5,1)]:
 assert not policy.permits('newest',(26,5),(26,6))
 assert not policy.permits('26.2',(26,6),(26,2))
 assert not policy.permits('26.5',(26,6),(26,4))
+# XCTest and unified logging can share a line (observed on c5/c6).
+prefixed=sentinel.replace('iOS 26.5\n', 'iOS 26.52026-12-17 18:39:31.399825+0000 SeatSwarm[1:2]\n')
+prefixed=prefixed.replace("Test Case '", "SeatSwarm[1:2]Test Case '")
+assert store.observe(prefixed,name,'26.5',65)['result']=='FB22237318'
+for mutation in [
+    full.replace('PassStoreTests','OtherTests'),
+    full.replace('No unfinished journey transactions.', '', 1),
+    full.replace("]' started.", "]' renamed.", 1),
+    full+'\nerror: unexpected XCTest failure',
+    full+'\nExecuted 15 tests, with 1 failure (1 unexpected)',
+    full+'\n[SKTestSession] Error clearing overrides: Error Domain=SKInternalErrorDomain Code=5',
+    full+'\nTest Case abc failed.',
+]:
+    assert store.observe(mutation,'full','26.2',0)['result']=='FAIL'
+assert policy.number('27')==(27,0)
+assert policy.number('27.10')>policy.number('27.9')
 print('INV-166 policy regressions passed. No live StoreKit result inferred.')

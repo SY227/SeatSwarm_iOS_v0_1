@@ -112,6 +112,26 @@ seat_frames() {
     cp "$documents/TourFrames.json" "$LOGS/$profile.json"
 }
 
+# Use one clean app launch per observation. Collect all twenty even when
+# one fails. Only a full table with both landing values can pass.
+replay_failed=0
+seat_replay_series() {
+    local attempt deadline golden landing
+    mkdir -p "$LOGS/replays"
+    for attempt in {1..20}; do
+        rm -f "$documents/Study.txt" "$documents/QA.txt"
+        seat_launch -qaTour -qaStudy R > "$LOGS/replays/$config-$attempt-launch.log"
+        deadline=$((SECONDS + 60))
+        until [[ -s "$documents/Study.txt" && -s "$documents/QA.txt" ]] || (( SECONDS >= deadline )); do
+            sleep 0.2
+        done
+        golden="$(cat "$documents/QA.txt" 2>/dev/null || echo MISSING)"
+        landing="$(cat "$documents/Study.txt" 2>/dev/null || echo MISSING)"
+        printf '%s\t%s\t%s\t%s\n' "$config" "$attempt" "$golden" "$landing" | tee -a "$LOGS/replays.tsv"
+        if [[ "$golden" != SEAT_QA_PASS* || "$landing" != PASS* ]]; then replay_failed=1; fi
+    done
+}
+
 screens=(opening menu map settings bus cafe theater wedding ferry concert busZ1 busZ2 cafeZ1 cafeZ2 theaterZ1 theaterZ2 weddingZ1 weddingZ2 ferryZ1 ferryZ2 concertZ1 concertZ2 pause result transition lanternNight quietRideHome)
 for config in Release Debug; do
     if [[ "$config" == Release && "${SEAT_FRAMES_ONLY:-}" == 1 ]]; then continue; fi
@@ -138,6 +158,10 @@ for config in Release Debug; do
             seat_frames SE -qaSE
         fi
         continue
+    fi
+    if [[ "${SEAT_REPLAY_SERIES:-}" == 1 ]]; then
+        seat_replay_series
+        if [[ "${SEAT_REPLAY_ONLY:-}" == 1 ]]; then continue; fi
     fi
     rm -f "$documents/TourLayout.json" "$documents"/Palette-*.png
     seat_launch -qaReplay -qaTour | tee "$LOGS/$config-launch.log"
@@ -173,6 +197,11 @@ for config in Release Debug; do
         fi
     fi
 done
+if [[ "${SEAT_REPLAY_SERIES:-}" == 1 ]]; then
+    python3 -B "$ROOT/ci/replays.py" "$LOGS/replays.tsv"
+    if [[ "$replay_failed" != 0 ]]; then exit 1; fi
+    if [[ "${SEAT_REPLAY_ONLY:-}" == 1 ]]; then exit 0; fi
+fi
 if [[ "${SIMULATOR_DEVICE:-}" == iPad* ]]; then
     seat_limit 30 python3 "$ROOT/ci/frames.py" "$LOGS/iPad.json"
 else

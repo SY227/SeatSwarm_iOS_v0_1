@@ -39,7 +39,7 @@ enum RuleArt {
             (0.57, 0.36, 0.75), (0.50, 0.35, 0.72), (0.46, 0.34, 0.70), (0.41, 0.36, 0.69),
             (0.55, 0.41, 0.74), (0.47, 0.43, 0.68), (0.46, 0.35, 0.65), (0.43, 0.37, 0.76),
         ]
-        let (x, y, span) = crops[rider.rawValue]
+        let (x, y, cropSize) = crops[rider.rawValue]
         let portrait = image { c in
             let ring = CGRect(x: 1.5, y: 1.5, width: 61, height: 61)
             c.saveGState()
@@ -47,7 +47,7 @@ enum RuleArt {
             c.clip()
             c.setFillColor(Art.cream.cgColor)
             c.fill(ring)
-            let side = 64 / span
+            let side = 64 / cropSize
             original.draw(in: CGRect(x: 32 - side * x, y: 32 - side * y, width: side, height: side))
             c.restoreGState()
             c.strokeEllipse(in: ring)

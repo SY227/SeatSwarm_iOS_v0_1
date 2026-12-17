@@ -1,0 +1,3 @@
+Isolated rendering trials. Initial state is the Build 9 implementation of A.
+B overlay applied, reverse-applied and removed. git diff --exit-code=0. No generated study assets left.
+C overlay applied, reverse-applied and removed. git diff --exit-code=0. No generated study assets left.

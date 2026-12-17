@@ -65,12 +65,13 @@ final class Cabin {
             .fadeOut(withDuration: 2.0 / 60),
         ])
     }
-    private let sparkMotion = (0..<12).map { i in
-        SKAction.sequence([
-            .wait(forDuration: Double(i) / 11 * 0.31), .fadeIn(withDuration: 0.05),
-            .group([.moveBy(x: 0, y: 54, duration: 0.25), .fadeOut(withDuration: 0.25)]),
-        ])
+    private struct Spark {
+        let point: CGPoint
+        let index: Int
+        var start: CGFloat?
     }
+    private var sparks = [Spark?]()
+    private var sweeping = false
     private var depressed = [Species: CGFloat]()
     private var rising = [Species: CGFloat]()
     private var liftTime: CGFloat?
@@ -116,6 +117,7 @@ final class Cabin {
             let fleck = root.sprite(Art.star, Art.gold, 30, 30, 51)
             fleck.alpha = 0
             flecks.append(fleck)
+            sparks.append(nil)
         }
         for _ in 0..<12 { ribbon.append(root.sprite(Art.star, Art.cream, 22, 22, 40)) }
         layout(scene.size)
@@ -186,7 +188,7 @@ final class Cabin {
         feel.reset()
         signs.reset()
         ring.reset()
-        for node in flecks { node.removeAllActions(); node.alpha = 0 }
+        clearFlecks()
         for puppet in passengers { puppet.reset() }
     }
     func passenger(_ who: Species) -> Puppet { passengers[who.rawValue] }
@@ -264,32 +266,65 @@ final class Cabin {
     func skipCelebration() {
         resolveStart = nil
         rising.removeAll()
-        for node in flecks { node.removeAllActions(); node.alpha = 0 }
+        clearFlecks()
     }
+    private func clearFlecks() {
+        sweeping = false
+        for i in flecks.indices {
+            sparks[i] = nil
+            flecks[i].removeAllActions()
+            flecks[i].alpha = 0
+        }
+    }
+
     func sweep(_ riders: [Species], _ room: State) {
         let points = riders.lazy.compactMap { room.seating.seat(of: $0) }
         guard let a = points.first, let b = points.last else { return }
         let first = head(a), last = head(b)
-        for i in sparkMotion.indices {
-            let fleck = flecks[nextFleck]
+        sweeping = true
+        for i in 0..<SweepMotion.count {
+            let f = CGFloat(i) / CGFloat(SweepMotion.count - 1)
+            let point = first.mixed(last, f).adding(0, sin(f * .pi) * 104)
+            sparks[nextFleck] = Spark(point: point, index: i)
             nextFleck = (nextFleck + 1) % flecks.count
-            fleck.removeAllActions()
-            let f = CGFloat(i) / 11
-            fleck.position = first.mixed(last, f).adding(0, sin(f * .pi) * 104)
-            fleck.texture = Art.star
-            fleck.size = CGSize(width: 36, height: 36)
-            fleck.color = i.isMultiple(of: 2) ? Art.coral : Art.gold
-            fleck.setScale(1)
-            fleck.alpha = 0
-            fleck.run(sparkMotion[i])
         }
     }
+
+    // Reuse the celebration pool. No action graph is copied at landing,
+    // and a second simultaneous chain can use different slots.
+    private func drawSweep(_ time: CGFloat) {
+        guard sweeping else { return }
+        sweeping = false
+        for i in sparks.indices {
+            guard let spark = sparks[i] else { continue }
+            let fleck = flecks[i]
+            if spark.start == nil {
+                sparks[i]?.start = time
+                fleck.removeAllActions()
+                fleck.texture = Art.star
+                fleck.size = CGSize(width: 36, height: 36)
+                fleck.color = spark.index.isMultiple(of: 2) ? Art.coral : Art.gold
+                fleck.setScale(1)
+            }
+            let elapsed = Int((time - (spark.start ?? time)) * 1_000_000)
+            if let frame = SweepMotion.sample(spark.index, elapsedUS: elapsed) {
+                sweeping = true
+                fleck.position = spark.point.adding(0, CGFloat(frame.riseMilli) / 1000)
+                fleck.alpha = CGFloat(frame.opacityMilli) / 1000
+            } else {
+                sparks[i] = nil
+                fleck.alpha = 0
+            }
+        }
+    }
+
     func burst(at point: CGPoint, celebrate: Bool) {
         for n in 0..<(celebrate ? 14 : 7) {
             let angle = CGFloat(n) * 2.4
             let dist: CGFloat = celebrate ? 249 : 118
             let love = celebrate && n.isMultiple(of: 3)
             let color = love ? Art.coral : (n.isMultiple(of: 2) ? Art.cream : Art.gold)
+            sparks[nextFleck] = nil
             let fleck = flecks[nextFleck]
             nextFleck = (nextFleck + 1) % flecks.count
             fleck.removeAllActions()
@@ -313,6 +348,7 @@ final class Cabin {
     func draw(_ bus: State, lift: Lift?, focus: Species?, time: CGFloat, idle: Int, reduced: Bool) {
         assert(plan == bus.stage.fingerprint)
         now = time
+        drawSweep(time)
         if let hand = lift {
             if liftTime == nil { liftTime = time }
             let delta = hand.position.x - (priorX ?? hand.position.x)

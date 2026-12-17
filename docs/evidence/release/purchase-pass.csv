@@ -1,0 +1,10 @@
+step,action,expected,tester,device,ios_version,build,date,pass_fail,notes
+1,Fresh sandbox installation. Finish stops 1–8. Continue to stop 9.,Stops 1–8 are free. Ticket appears before stop 9 and outside gameplay.,,,,,,,
+2,"Back to map. Open Daily Seat, a past day, then the album.","Daily Seat, its archive and the album open. The ride and earned items remain.",,,,,,,
+3,Cancel from the purchase sheet.,Stop 9 remains locked. No error or progress loss.,,,,,,,
+4,Buy once using the sandbox Apple Account.,Stop 9 opens. Main menu Settings shows Full journey purchased.,,,,,,,
+5,"Force quit, then reopen and enter a later stop.",The same account keeps access without buying again.,,,,,,,
+6,Enable airplane mode. Relaunch with the known purchase.,Owned stops open offline without an explicit restore.,,,,,,,
+7,"Reconnect. Use the test installation only. Delete, reinstall and tap Restore purchases.",The same account regains access. Check the restored message.,,,,,,,
+8,Use a fresh sandbox account with no purchases on a clean installation. Tap Restore purchases.,No full journey was found for this Apple Account. Later journey stops remain locked.,,,,,,,
+9,On the ticket enable VoiceOver and the largest accessibility text.,All three actions and the localized price are readable. Restore and Back to map activate correctly.,,,,,,,

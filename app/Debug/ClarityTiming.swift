@@ -27,6 +27,7 @@ enum ClarityTiming {
     ]
     private static var tick = 0
     private static var playing = false
+    private static var enteredPlay = false
     private static let log = OSLog(subsystem: "SeatSwarm", category: .pointsOfInterest)
 
     static var isPlaying: Bool {
@@ -40,6 +41,7 @@ enum ClarityTiming {
             guard enabled else { return }
             lock.lock()
             playing = newValue
+            if newValue { enteredPlay = true }
             lock.unlock()
         }
     }
@@ -65,7 +67,7 @@ enum ClarityTiming {
 
         func end() {
             os_signpost(.end, log: ClarityTiming.log, name: name, signpostID: id)
-            if enabled { record(name.description, since: start) }
+            if ClarityTiming.enabled { ClarityTiming.record(name.description, since: start) }
         }
     }
 
@@ -83,7 +85,7 @@ enum ClarityTiming {
         defer { lock.unlock() }
         // Preserve entry work in the trace. A reset during measured play
         // still counts for the frame budget, including its own preparation.
-        let key = !playing && name == "list" ? "Entry list" : name
+        let key = !enteredPlay && name == "list" ? "Entry list" : name
         observations[key, default: []].append(ms)
         if ms > 2 {
             slow.append([

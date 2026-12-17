@@ -113,7 +113,9 @@ final class ReadingPreviewTests: XCTestCase {
         let slow = try Tuning(
             bufferTicks: 9, confirmTicks: 18, cancelTicks: 21, seatGraceTicks: 7, animTicks: 30)
         for tuning in [fast, slow] {
-            let start = Ride.perCharTicks
+            // Preserve every preview distance without placing the synthetic
+            // drift one tick from the tutorial silver threshold.
+            let start = Ride.perCharTicks + Ride.hz
             let horizon = tuning.confirmTicks + tuning.animTicks
             for distance in [1, tuning.animTicks, horizon, horizon + 1] {
                 drift["at"] = start + distance

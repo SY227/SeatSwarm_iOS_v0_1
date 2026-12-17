@@ -1,0 +1,9 @@
+step,action,expected,tester,device,ios_version,build,date,result,trace,notes
+1,Fresh install. Start stop 1 with no selection.,Recognize every rider’s needs within 30 seconds.,,,,,,,,
+2,Drag beside a bus rider and check the rows ahead and behind. Repeat at a wedding.,Only the bench mate counts on the bus. A linked row behind counts at the wedding.,,,,,,,,
+3,"Make moves, undo one and finish.",Punches and completion line agree.,,,,,,,,
+4,Complete stop 9. Read “Gold for all happy when the street opens”.,The timing and explanation feel fair.,,,,,,,,
+5,Run the concert for five minutes with Animation Hitches and os_signpost.,Record hitch ratio in notes. Attach the trace and review INV-85.,,,,,,,,
+6,"Use headphones. Compare frown, chain and land. Listen in each venue.",Frown is softer. Land matches the landing. Music fits each room.,,,,,,,,
+7,Use VoiceOver on one rider row and one seat. Select the largest accessibility size.,Speech matches the rule. Note and ticket are readable.,,,,,,,,
+8,Use narrow iPad Split View.,Two and a half rows visible. No overlap with play.,,,,,,,,

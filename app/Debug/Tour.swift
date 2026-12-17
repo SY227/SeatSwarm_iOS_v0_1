@@ -81,7 +81,7 @@ extension RideController {
                 }
                 let entry = ClarityTiming.begin("Stage entry")
                 presentPage(.stage(concert.id))
-                game.sound.afterPreparation { [weak self] in
+                afterProfileEntry { [weak self] in
                     entry.end()
                     self?.game.profileClock = []
                     self?.collectConcert(concert, documents)
@@ -107,6 +107,20 @@ extension RideController {
             showTourStop(documents)
         } catch {
             failTour(error.localizedDescription, documents)
+        }
+    }
+
+    // Wait for the actual upload and the audio barrier. Keep this cost in
+    // the entry span, then measure two warm-up seconds plus five full minutes.
+    func afterProfileEntry(_ action: @escaping () -> Void) {
+        game.sound.afterPreparation { [weak self] in
+            Task { @MainActor in
+                guard let self else { return }
+                while !self.game.prewarm.ready || !self.game.audioReady {
+                    try await Task.sleep(nanoseconds: 10_000_000)
+                }
+                action()
+            }
         }
     }
 

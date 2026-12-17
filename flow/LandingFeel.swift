@@ -116,3 +116,17 @@ public struct GlyphLesson {
         return ready
     }
 }
+
+/// Sample the chain sweep on the scene clock. Each fleck waits its turn,
+/// fades in over 50 ms, then rises 54 points during a 250 ms fade.
+public enum SweepMotion {
+    public static let count = 12
+
+    public static func sample(_ index: Int, elapsedUS: Int) -> (riseMilli: Int, opacityMilli: Int)? {
+        let age = elapsedUS - index * 310_000 / (count - 1)
+        if age < 50_000 { return (0, max(0, age) / 50) }
+        guard age < 300_000 else { return nil }
+        let progress = age - 50_000
+        return (54 * progress / 250, 1000 - progress / 250)
+    }
+}

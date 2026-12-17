@@ -1,7 +1,7 @@
 name: Day-one unlock
 "on":
   push:
-    branches: [day-one-unlock, build8-clarity]
+    branches: [day-one-unlock, build8-clarity, release-ready]
   pull_request:
   workflow_dispatch:
 permissions:

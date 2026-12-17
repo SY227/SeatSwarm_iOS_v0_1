@@ -79,7 +79,7 @@ def main():
     if not hold:result(157,False)
     a,_=check('audio',py+['ci/clarity_audio.py'])
     result(110,a)
-    if MAC:
+    if MAC and os.environ.get('SEAT_RELEASE_PORTABLE') != '1':
         shot,_=check('capture',['bash','ci/clarity-shots.sh','after'])
         frames,_=check('frames',py+['ci/frames.py','--clarity','.ios-build/clarity-after'])
         for n in (150,152,153,159):

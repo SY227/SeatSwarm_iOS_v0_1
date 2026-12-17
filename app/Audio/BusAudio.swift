@@ -117,8 +117,9 @@ final class BusAudio {
         }
         lastWarning = room.warning
         signaled = upcoming
-        guard room.tick == 1 || room.tick.isMultiple(of: 12) || room.tick.isMultiple(of: 30)
-            || room.disruption || !room.lastCommits.isEmpty
+        guard
+            room.tick == 1 || room.tick.isMultiple(of: 12) || room.tick.isMultiple(of: 30)
+                || room.disruption || !room.lastCommits.isEmpty
         else { return }
         guard let token = latest.offer(room) else { return }
         AudioTask { [latest, playback] in

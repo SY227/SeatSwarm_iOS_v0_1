@@ -21,7 +21,8 @@ final class StageGlyphTests: XCTestCase {
                 for rider in stage.cast {
                     let reading = RuleReadout(room, selected: rider)
                     XCTAssertTrue(glyphs.isSuperset(of: reading.lines.map(\.glyph)))
-                    XCTAssertTrue(glyphs.isSuperset(of: reading.signs(for: rider, mode: .always).map(\.glyph)))
+                    let signs = reading.signs(for: rider, mode: .always)
+                    XCTAssertTrue(glyphs.isSuperset(of: signs.map(\.glyph)))
                 }
             }
         }

@@ -22,7 +22,8 @@ def permits(target, xcode, ios):
 
 
 def number(value):
-    return tuple(int(n) for n in value.split('.'))
+    release = tuple(int(n) for n in value.split('.'))
+    return release if len(release) > 1 else release + (0,)
 
 
 def read(path, *args):
@@ -51,8 +52,11 @@ def inventory(target, log):
             for runtime in ios:
                 release = number(runtime['version'])
                 if runtime.get('isAvailable') and permits(target, xcode, release):
-                    # Prefer Xcode 26.6 for the 26.5 control when installed.
-                    exact = target == '26.5' and xcode[:2] == (26, 6)
+                    # Fix the OS first. Prefer its matching Xcode over a newer
+                    # toolchain without its own runtime (e.g. a release candidate).
+                    # The 26.5 sentinel reproduces the 26.6/26.5 pairing.
+                    expected = (26, 6) if target == '26.5' else release[:2]
+                    exact = xcode[:2] == expected
                     candidates.append((release,exact,xcode,path,runtime['identifier']))
         except (ValueError, KeyError, OSError, AttributeError, subprocess.SubprocessError) as error:
             installed.append(dict(developer=str(path),error=str(error)))
@@ -76,9 +80,14 @@ def main():
         eligible=[(number(r['version'].split()[1]),r['developer']) for r in installed
                   if 'version' in r and number(r['version'].split()[1])[:2]>=(26,6)]
         if eligible:
-            _,path=max(eligible)
+            xcode,path=max(eligible)
+            command = ['xcrun','xcodebuild','-downloadPlatform','iOS']
+            # Xcode 26.6 defaults to the 26.5 download. Ask for 26.6 explicitly
+            # and check the installed runtime again even if the installer exits 0.
+            if xcode[:2] == (26, 6):
+                command.extend(['-buildVersion','26.6'])
             try:
-                subprocess.run(['xcrun','xcodebuild','-downloadPlatform','iOS'],
+                subprocess.run(command,
                                env=dict(os.environ,DEVELOPER_DIR=path),check=True,timeout=900)
             except (OSError,subprocess.SubprocessError) as error:
                 print('Platform install unavailable:',error)

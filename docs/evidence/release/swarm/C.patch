@@ -1,0 +1,248 @@
+diff --git a/app/Render/Gameplay/Art.swift b/app/Render/Gameplay/Art.swift
+index e609ec6..b9226bb 100644
+--- a/app/Render/Gameplay/Art.swift
++++ b/app/Render/Gameplay/Art.swift
+@@ -42,4 +42,5 @@ enum Art {
+     }()
+     static func painting(_ name: String, _ folder: String, _ suffix: String = "png") -> UIImage {
++        if let area = StudyAtlas.cast(name, folder, suffix) { return StudyAtlas.crop(area) }
+         let span = ClarityTiming.begin("Image decode")
+         defer { span.end() }
+@@ -55,4 +56,9 @@ enum Art {
+         let span = ClarityTiming.begin("Texture load")
+         defer { span.end() }
++        if let area = StudyAtlas.cast(name, folder, suffix) {
++            let texture = StudyAtlas.sprite(area)
++            cache.setObject(texture, forKey: key)
++            return texture
++        }
+         let image = painting(name, folder, suffix)
+         let texture = SKTexture(image: image)
+@@ -142,2 +148,45 @@ extension SKNode {
+     }
+ }
++
++/// One page. UIKit uses top-down pixel coordinates and SpriteKit
++/// subtextures use normalized coordinates measured from the bottom left.
++enum StudyAtlas {
++    private static let image = Art.painting("Study", "Assets")
++    private static let page = SKTexture(image: image)
++
++    static func cast(_ name: String, _ folder: String, _ suffix: String) -> CGRect? {
++        guard folder == "Assets/Cast", suffix == "png",
++            let i = Art.names.firstIndex(of: String(name.dropLast())),
++            let pose = name.last?.wholeNumberValue, pose < 2
++        else { return nil }
++        let slot = 2 * i + pose
++        return CGRect(x: 2 + 448 * (slot % 4), y: 2 + 448 * (slot / 4), width: 443, height: 443)
++    }
++
++    static func mark(_ status: RuleStatus, _ preview: Bool) -> CGRect {
++        let index: Int
++        switch status {
++        case .pending: index = 0
++        case .satisfied: index = 1
++        case .violated: index = 2
++        }
++        return CGRect(x: 2 + 68 * (2 * index + (preview ? 1 : 0)), y: 1794, width: 64, height: 64)
++    }
++
++    static func crop(_ area: CGRect) -> UIImage {
++        guard let clipped = image.cgImage?.cropping(to: area) else {
++            preconditionFailure("Study atlas is incomplete")
++        }
++        return UIImage(cgImage: clipped)
++    }
++
++    static func sprite(_ area: CGRect) -> SKTexture {
++        let width = image.size.width, height = image.size.height
++        let rect = CGRect(
++            x: area.minX / width, y: 1 - area.maxY / height,
++            width: area.width / width, height: area.height / height)
++        let texture = SKTexture(rect: rect, in: page)
++        texture.filteringMode = .linear
++        return texture
++    }
++}
+diff --git a/app/Render/Gameplay/RiderSigns.swift b/app/Render/Gameplay/RiderSigns.swift
+index 825b0b0..38d0147 100644
+--- a/app/Render/Gameplay/RiderSigns.swift
++++ b/app/Render/Gameplay/RiderSigns.swift
+@@ -319,5 +319,5 @@ private final class WishCell {
+                 if rims[style] == nil {
+                     rims[style] = outline(style)
+-                    badges[style] = SKTexture(image: RuleArt.badge(status, preview: preview))
++                    badges[style] = StudyAtlas.sprite(StudyAtlas.mark(status, preview))
+                 }
+             }
+diff --git a/app/Render/Gameplay/RuleArt.swift b/app/Render/Gameplay/RuleArt.swift
+index 58c97e8..215cf12 100644
+--- a/app/Render/Gameplay/RuleArt.swift
++++ b/app/Render/Gameplay/RuleArt.swift
+@@ -271,34 +271,5 @@ enum RuleArt {
+         let span = ClarityTiming.begin("Badge render")
+         defer { span.end() }
+-        let result = image { c in
+-            let color = tint(status)
+-            c.setLineWidth(6)
+-            c.setStrokeColor((preview ? color : Art.ivory).cgColor)
+-            c.setFillColor((preview ? Art.ivory : color).cgColor)
+-            if status == .pending { c.setLineDash(phase: 0, lengths: [3, 7]) }
+-            c.addEllipse(in: CGRect(x: 3, y: 3, width: 58, height: 58))
+-            c.drawPath(using: .fillStroke)
+-            c.setLineDash(phase: 0, lengths: [])
+-            let mark: UIColor = preview ? color : .white
+-            c.setStrokeColor(mark.cgColor)
+-            c.setLineWidth(9)
+-            switch status {
+-            case .satisfied:
+-                c.move(to: CGPoint(x: 15, y: 32))
+-                c.addLine(to: CGPoint(x: 27, y: 43))
+-                c.addLine(to: CGPoint(x: 48, y: 20))
+-            case .violated:
+-                c.move(to: CGPoint(x: 20, y: 20))
+-                c.addLine(to: CGPoint(x: 44, y: 44))
+-                c.move(to: CGPoint(x: 44, y: 20))
+-                c.addLine(to: CGPoint(x: 20, y: 44))
+-            case .pending:
+-                c.setFillColor(mark.cgColor)
+-                for x: CGFloat in [14, 27, 40] {
+-                    c.fillEllipse(in: CGRect(x: x, y: 27, width: 10, height: 10))
+-                }
+-            }
+-            c.strokePath()
+-        }
++        let result = StudyAtlas.crop(StudyAtlas.mark(status, preview))
+         badges[status, default: [:]][preview] = result
+         return result
+diff --git a/tools/bake.py b/tools/bake.py
+index bf5f627..7ecfc05 100644
+--- a/tools/bake.py
++++ b/tools/bake.py
+@@ -34,2 +34,7 @@ if '--check' in sys.argv:
+     assert source==out.read_text(), 'Run python3 tools/bake.py after JSON edits'
+ else: out.write_text(source)
++
++
++# Experiment C. Offline packing, no third-party dependencies.
++import trial_atlas
++trial_atlas.build(root/'app/Assets', '--check' in sys.argv)
+diff --git a/tools/trial_atlas.py b/tools/trial_atlas.py
+new file mode 100644
+index 0000000..45bf897
+--- /dev/null
++++ b/tools/trial_atlas.py
+@@ -0,0 +1,113 @@
++"""Offline trial atlas, 16 unscaled cast masters plus 6 badge states."""
++from hashlib import sha256
++from math import atan2, hypot, pi
++from struct import pack, unpack
++from zlib import compress, crc32, decompress
++
++names = 'cat owl parrot skunk bunny duckling parentDuck dog'.split()
++width, height = 1792, 1860
++
++
++def read_sprite(path):
++    """Only 8-bit RGBA, non-interlaced source masters are accepted."""
++    data = path.read_bytes()
++    assert data[:8] == b'\x89PNG\r\n\x1a\n'
++    assert unpack('>II5B', data[16:29]) == (443, 443, 8, 6, 0, 0, 0)
++    streams = []
++    offset = 8
++    while offset < len(data):
++        size, kind = unpack('>I4s', data[offset:offset + 8])
++        chunk = data[offset + 8:offset + 8 + size]
++        assert crc32(kind + chunk) == unpack('>I', data[offset+8+size:offset+12+size])[0]
++        if kind == b'IDAT':
++            streams.append(chunk)
++        offset += size + 12
++    raster = decompress(b''.join(streams))
++    assert len(raster) == 443 * 1773
++    prev = bytes(1772)
++    for i in range(0, len(raster), 1773):
++        prediction = raster[i]
++        line = bytearray(raster[i + 1:i + 1773])
++        assert 0 <= prediction <= 4
++        if prediction:
++            for j, component in enumerate(line):
++                left = line[j - 4] if j >= 4 else 0
++                top = prev[j]
++                corner = prev[j - 4] if j >= 4 else 0
++                if prediction == 1:
++                    value = left
++                elif prediction == 2:
++                    value = top
++                elif prediction == 3:
++                    value = (left + top) // 2
++                else:
++                    a, b, c = abs(top-corner), abs(left-corner), abs(left+top-2*corner)
++                    value = left if a <= b and a <= c else (top if b <= c else corner)
++                line[j] = (component + value) & 255
++        yield line
++        prev = line
++
++
++def badge(status, preview):
++    """Mirror RuleArt's 64 point paths with four samples on each axis."""
++    color = [(92, 92, 92), (4, 92, 59), (242, 79, 64)][status]
++    cream = (255, 246, 214)
++    ink = color if preview else (255, 255, 255)
++    segments = [[], [(15, 32, 27, 43), (27, 43, 48, 20)], [(20, 20, 44, 44), (44, 20, 20, 44)]][status]
++
++    def sample(x, y):
++        r = hypot(x-32, y-32)
++        if r > 32:
++            return None
++        if 26 <= r and (status or (29 * (atan2(y-32, x-32) % (2*pi))) % 10 < 3):
++            return color if preview else cream
++        if r > 29:
++            return None
++        if status == 0 and any(hypot(x-cx, y-32) <= 5 for cx in (19, 32, 45)):
++            return ink
++        for x1, y1, x2, y2 in segments:
++            dx, dy = x2 - x1, y2 - y1
++            t = max(0, min(1, ((x-x1)*dx+(y-y1)*dy)/(dx*dx+dy*dy)))
++            if hypot(x-x1-t*dx, y-y1-t*dy) <= 4.5:
++                return ink
++        return cream if preview else color
++
++    for y in range(64):
++        line = bytearray()
++        for x in range(64):
++            colors = [sample(x + (u+.5)/4, y + (v+.5)/4) for u in range(4) for v in range(4)]
++            hits = [c for c in colors if c is not None]
++            if hits:
++                line.extend(round(sum(ch)/len(hits)) for ch in zip(*hits))
++                line.append(round(255*len(hits)/16))
++            else:
++                line.extend((0, 0, 0, 0))
++        yield line
++
++
++def build(assets, check):
++    rows = [bytearray(width*4) for _ in range(height)]
++    def place(x, y, lines):
++        for index, line in enumerate(lines):
++            rows[y + index][4*x:4*x+len(line)] = line
++    for index, rider in enumerate(names):
++        for pose in (0, 1):
++            slot = 2*index + pose
++            path = assets/'Cast'/f'{rider}{pose}.png'
++            place(2+448*(slot % 4), 2+448*(slot // 4), read_sprite(path))
++    for status in range(3):
++        for preview in (False, True):
++            slot = 2*status + int(preview)
++            place(2+68*slot, 1794, badge(status, preview))
++
++    def chunk(tag, body):
++        return pack('>I', len(body)) + tag + body + pack('>I', crc32(tag + body))
++    image = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', pack('>II5B', width, height, 8, 6, 0, 0, 0))
++    image += chunk(b'IDAT', compress(b''.join(b'\x00'+row for row in rows), 6)) + chunk(b'IEND', b'')
++    atlas = assets/'Study.png'
++    if check:
++        if not atlas.is_file() or atlas.read_bytes() != image:
++            raise SystemExit('Regenerate the experiment atlas with python3 tools/bake.py')
++    else:
++        atlas.write_bytes(image)
++    print('Atlas', 'checked' if check else 'built', len(image), 'bytes', sha256(image).hexdigest())

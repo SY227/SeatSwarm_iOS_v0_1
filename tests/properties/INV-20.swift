@@ -107,9 +107,11 @@ extension GraphTests {
         let cast = try XCTUnwrap(raw["cast"] as? [Int])
         raw["graph"] = ["seats": seats]
         raw["events"] = [[String: Any]]()
+        // Keep this synthetic scenery change clear of the tutorial silver tick.
+        let change = Ride.perCharTicks + Ride.hz
         raw["timeline"] = [
             ["at": 0, "scenery": "nature", "side": "both", "light": 80],
-            ["at": Ride.perCharTicks, "scenery": "water", "side": "left", "light": 70],
+            ["at": change, "scenery": "water", "side": "left", "light": 70],
         ]
         var initial: [Any] = cast
         while initial.count < count { initial.append(NSNull()) }

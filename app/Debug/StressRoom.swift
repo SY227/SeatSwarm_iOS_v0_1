@@ -23,7 +23,7 @@
             crowd.read = game.onReading
             crowd.call = { [weak self] in self?.game.sound.cue($0) }
             crowd.finished = { [weak self] in self?.game.sound.pause() }
-            game.sound.afterPreparation { [weak canvas] in
+            afterProfileEntry { [weak canvas] in
                 canvas?.presentScene(crowd)
                 entry.end()
                 ClarityTiming.isPlaying = true

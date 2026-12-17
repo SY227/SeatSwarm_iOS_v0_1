@@ -37,14 +37,23 @@ def attribution(times, spans):
         raise ValueError(f'INV-161 unattributed (start, ms) {unnamed}')
 
 
-def inventory(report):
+def inventory(report, audit=False):
     counters = report['counters']
-    for key in ('missesDuringPlay', 'rendersDuringPlay', 'playersDuringPlay'):
+    if audit and report['stages'] != list(range(1, 49)):
+        raise ValueError('INV-162 missing stage in entry audit')
+    for key in ('missesDuringPlay', 'rendersDuringPlay'):
         if counters[key] != 0:
             raise ValueError(f'{key} = {counters[key]}')
 
 
+def player_pool(report):
+    builds = report['counters']['playersDuringPlay']
+    if builds != 0:
+        raise ValueError(f'INV-163 built {builds} players during play')
+
+
 def audio(report, concert):
+    player_pool(report)
     samples = report['audioWait']
     stats = report['tasks']
     if not samples or len(samples) != stats['audioWait']['count'] or any(
@@ -53,7 +62,7 @@ def audio(report, concert):
     p99 = sorted(samples)[math.ceil(.99 * len(samples))-1]
     print(f"INV-163 {len(samples)} cues, wait p99 {p99:.3f} ms, max {max(samples):.3f} ms, "
           f"dropped {report['counters']['staleCues']}")
-    if p99 > 50 or max(samples) > 150:
+    if p99 > 50 or max(samples) > 150 or report['counters']['staleCues']:
         raise ValueError('INV-163 audio wait exceeded')
     if concert:
         landing = stats['landRequest']
@@ -62,20 +71,7 @@ def audio(report, concert):
         print(f"INV-163 {landing['count']} land requests, maximum {landing['max']:.3f} ms")
 
 
-def check(path):
-    data = json.loads(path.read_bytes())
-    if data['clock'] != 'SKScene.update':
-        raise ValueError('INV-160 wrong profile clock')
-    if path.name == 'Prewarm.json':
-        inventory(data)
-        if data['stages'] != list(range(1, 49)):
-            raise ValueError('INV-162 missing stage in entry audit')
-        print('INV-162 48 interactive entries, no play-time misses or rendering.')
-        return
-    concert = path.with_name('Performance.json').exists()
-    profile = path.with_name('Performance.json' if concert else 'StressProfile.json')
-    row = json.loads(profile.read_bytes())
-    times = frame_times(row if concert else row['stamps'])
+def main_work(data, concert):
     stats = data['tasks']
     bad = []
     for name in (('list', 'ring', 'audio') if concert else ('audio',)):
@@ -86,7 +82,26 @@ def check(path):
         print(f"{name} · {x['count']} spans, {x['max']:.3f} ms maximum, {x['over33']} over 33 ms")
         if x['max'] > 33 or x['over33']:
             bad.append(name)
-    for fn, args in [(attribution, (times, data['over2ms'])), (inventory, (data,)), (audio, (data, concert))]:
+    if bad:
+        raise ValueError('Main thread regression · '+', '.join(bad))
+
+
+def check(path):
+    data = json.loads(path.read_bytes())
+    if data['clock'] != 'SKScene.update':
+        raise ValueError('INV-160 wrong profile clock')
+    if path.name == 'Prewarm.json':
+        inventory(data, audit=True)
+        player_pool(data)
+        print('INV-162 48 interactive entries, no play-time misses or rendering.')
+        return
+    concert = path.with_name('Performance.json').exists()
+    profile = path.with_name('Performance.json' if concert else 'StressProfile.json')
+    row = json.loads(profile.read_bytes())
+    times = frame_times(row if concert else row['stamps'])
+    bad = []
+    for fn, args in [(main_work, (data, concert)), (attribution, (times, data['over2ms'])),
+                     (inventory, (data,)), (audio, (data, concert))]:
         try:
             fn(*args)
         except (ValueError, KeyError) as exc:

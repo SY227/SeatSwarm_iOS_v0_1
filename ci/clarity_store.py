@@ -40,6 +40,55 @@ GUARD = 'failed - StoreKit Test could not activate the local storefront. No purc
 THROWN = 'failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""'
 
 
+# Complete observations expected from the host's real settled() calls. A
+# settlement printed by a different case cannot attest to this case.
+SETTLEMENTS = {
+    'testAlreadyOwned': 3, 'testOfflineKnownAndNew': 1, 'testPendingThenApproved': 1,
+    'testPurchaseOpensStopNine': 1, 'testRefundRelocks': 2,
+    'testRestoreFailurePreservesOwnership': 1, 'testRestoreOwned': 1,
+    'testTicketTapStartsThePaidRoom': 1,
+}
+
+
+def suite_for(case):
+    if case in STORE_CASES:
+        return 'PassStoreTests'
+    return 'TicketLayoutTests' if case == 'testTicketFrames' else 'EntryTests'
+
+
+def complete_success(log, required):
+    current = None
+    seen = set()
+    for line in log.splitlines():
+        event = CASE.match(line)
+        if event:
+            suite, case, status = event.groups()
+            if case not in required or case in seen or suite != suite_for(case):
+                return False
+            if status == 'started':
+                if current:
+                    return False
+                current, stamps, settled = case, 0, 0
+            elif (current == case and status == 'passed' and stamps == int(case in STORE_CASES)
+                  and settled == SETTLEMENTS.get(case, 0)):
+                seen.add(case)
+                current = None
+            else:
+                return False
+        elif ('Test Case ' in line or 'SKInternalErrorDomain' in line or
+              re.search(r'(?:^|: )error:|Executed \d+ tests?, with [1-9]\d* failures?',line)):
+            return False
+        elif 'INV-158 writable catalog verified' in line:
+            if current is None:
+                return False
+            stamps += 1
+        elif 'No unfinished journey transactions.' in line:
+            if current is None:
+                return False
+            settled += 1
+    return current is None and seen == required
+
+
 def known_setup(log, required, rc):
     """Pair individual failed tests with the precise guard, before the store is used."""
     if rc != 65 or not re.search(r'(?m)^\*\* TEST (?:EXECUTE )?FAILED \*\*\s*$', log):
@@ -53,7 +102,7 @@ def known_setup(log, required, rc):
         match = CASE.match(line)
         if match:
             suite, case, event = match.groups()
-            if case not in required or case in seen or (case in STORE_CASES) != (suite == 'PassStoreTests'):
+            if case not in required or case in seen or suite != suite_for(case):
                 return False
             if event == 'started':
                 if current:
@@ -111,7 +160,7 @@ def destination(inventory, version):
     selected = {'devices': {key: rows}}
     if 'runtimes' in inventory:
         matches = [r for r in inventory['runtimes'] if r['identifier'] == key and
-                   r.get('isAvailable') and '.'.join(r['version'].split('.')[:2]) == version]
+                   r.get('isAvailable') and '.'.join((r['version'].split('.') + ['0'])[:2]) == version]
         if len(matches) != 1:
             raise ValueError(f'Unavailable exact runtime for iOS {version}')
         selected['runtimes'] = matches
@@ -121,6 +170,10 @@ def destination(inventory, version):
 
 
 def observe(log, selection, version, rc):
+    # Xcode merges unified logging and XCTest stdout. A timestamp may be
+    # appended directly to a version, or a case event to an Apple log line.
+    log = re.sub(r"(?<=\d)(?=20\d\d-\d\d-\d\d \d\d:\d\d:\d\d)", "\n", log)
+    log = re.sub(r"(?<=[^\n])(?=Test Case '-\[SeatSwarmStoreTests\.)", "\n", log)
     passes = re.findall(r"Test Case '[^'\n]*\b(test\w+)\]' passed", log)
     passed = set(passes)
     required = {selection} if selection != 'full' else set(CASES)
@@ -137,7 +190,7 @@ def observe(log, selection, version, rc):
         reasons.append('missing ' + ' '.join(sorted(required - passed)))
     if selection != 'full' and (passed - required or not re.search(r'Executed 1 tests?, with 0 failures', log)):
         reasons.append('isolation count mismatch')
-    if (len(passes) != len(required) or passed != required or
+    if (not complete_success(log, required) or len(passes) != len(required) or passed != required or
             not re.search(rf'Executed {len(required)} tests?, with 0 failures',log) or
             re.search(r"Test Case '[^'\n]+' (failed|skipped)|TEST (?:EXECUTE )?FAILED", log)):
         reasons.append('exact case count or execution status mismatch')

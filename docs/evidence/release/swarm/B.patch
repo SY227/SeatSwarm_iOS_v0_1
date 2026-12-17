@@ -1,0 +1,159 @@
+diff --git a/app/AppDelegate.swift b/app/AppDelegate.swift
+index 68e37a6..3398604 100644
+--- a/app/AppDelegate.swift
++++ b/app/AppDelegate.swift
+@@ -17,10 +17,28 @@ final class WindowDelegate: UIResponder, UIWindowSceneDelegate {
+     var window: UIWindow?
+     private var controller: RideController?
++    private var lastFrame: UIView?
+
+     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+         guard let scene = scene as? UIWindowScene else { return }
+         let window = UIWindow(windowScene: scene)
+-        let controller = RideController()
+         self.window = window
++        let cover = UIViewController()
++        cover.view.backgroundColor = Art.shadow
++        if let lastFrame {
++            lastFrame.frame = window.bounds
++            lastFrame.isUserInteractionEnabled = false
++            cover.view.addSubview(lastFrame)
++            self.lastFrame = nil
++        }
++        window.rootViewController = cover
++        window.makeKeyAndVisible()
++        DecodedDeck.start { [weak self, weak window] in
++            guard let self, let window, self.window === window, window.windowScene != nil else { return }
++            self.presentRide(in: window)
++        }
++    }
++
++    private func presentRide(in window: UIWindow) {
++        let controller = RideController()
+         self.controller = controller
+         #if DEBUG
+@@ -33,9 +51,14 @@ final class WindowDelegate: UIResponder, UIWindowSceneDelegate {
+             window.rootViewController = controller
+         #endif
+-        window.makeKeyAndVisible()
++        controller.setRunning(window.windowScene?.activationState == .foregroundActive)
+     }
+     func sceneDidBecomeActive(_ scene: UIScene) { controller?.setRunning(true) }
+     func sceneWillResignActive(_ scene: UIScene) { controller?.checkpoint(); controller?.setRunning(false) }
+-    func sceneDidDisconnect(_ scene: UIScene) { controller?.checkpoint() }
++    func sceneDidDisconnect(_ scene: UIScene) {
++        controller?.checkpoint()
++        lastFrame = window?.snapshotView(afterScreenUpdates: false)
++        window = nil
++        controller = nil
++    }
+     func sceneDidEnterBackground(_ scene: UIScene) { controller?.checkpoint() }
+ }
+diff --git a/app/Render/Gameplay/Art.swift b/app/Render/Gameplay/Art.swift
+index e609ec6..6620d6d 100644
+--- a/app/Render/Gameplay/Art.swift
++++ b/app/Render/Gameplay/Art.swift
+@@ -42,4 +42,5 @@ enum Art {
+     }()
+     static func painting(_ name: String, _ folder: String, _ suffix: String = "png") -> UIImage {
++        if let cached = DecodedDeck.image(name, folder, suffix) { return cached }
+         let span = ClarityTiming.begin("Image decode")
+         defer { span.end() }
+@@ -142,2 +143,68 @@ extension SKNode {
+     }
+ }
++
++/// One utility job publishes a complete, immutable deck. Nothing from
++/// SpriteKit is constructed or changed on the worker.
++enum DecodedDeck {
++    struct Badge: Hashable {
++        let status: RuleStatus
++        let preview: Bool
++    }
++    private struct Page {
++        var images = [String: UIImage]()
++        var marks = [Badge: UIImage]()
++    }
++    private static var page: Page?
++    private static var waiting = [() -> Void]()
++
++    static func image(_ name: String, _ folder: String, _ suffix: String) -> UIImage? {
++        dispatchPrecondition(condition: .onQueue(.main))
++        return page?.images[folder + "/" + name + "." + suffix]
++    }
++
++    static func mark(_ status: RuleStatus, _ preview: Bool) -> UIImage? {
++        dispatchPrecondition(condition: .onQueue(.main))
++        return page?.marks[Badge(status: status, preview: preview)]
++    }
++
++    @MainActor static func start(_ done: @escaping () -> Void) {
++        if page != nil { done(); return }
++        waiting.append(done)
++        guard waiting.count == 1 else { return }
++        let phase = ClarityTiming.begin("Deck preparation")
++        DispatchQueue.global(qos: .utility).async {
++            let result = autoreleasepool { build() }
++            DispatchQueue.main.async {
++                page = result
++                let ready = waiting
++                waiting.removeAll()
++                phase.end()
++                for callback in ready { callback() }
++            }
++        }
++    }
++
++    private static func build() -> Page {
++        let phase = ClarityTiming.begin("Worker decode")
++        defer { phase.end() }
++        var result = Page()
++        let names = Art.names.flatMap { ["Cast/" + $0 + "0.png", "Cast/" + $0 + "1.png"] }
++        for file in names + ["Props/Lantern.png", "Props/Ticket.png", "Story/Dawn.jpg"] {
++            autoreleasepool {
++                let key = "Assets/" + file
++                guard let path = Bundle.main.resourceURL?.appendingPathComponent(key),
++                    let data = try? Data(contentsOf: path), let source = UIImage(data: data),
++                    let prepared = source.preparingForDisplay()
++                else { preconditionFailure("Unable to decode " + key) }
++                result.images[key] = prepared
++            }
++        }
++        for status in [RuleStatus.pending, .satisfied, .violated] {
++            for preview in [false, true] {
++                result.marks[Badge(status: status, preview: preview)] =
++                    RuleArt.drawWorkerBadge(status, preview: preview)
++            }
++        }
++        return result
++    }
++}
+diff --git a/app/Render/Gameplay/RuleArt.swift b/app/Render/Gameplay/RuleArt.swift
+index 58c97e8..72011c7 100644
+--- a/app/Render/Gameplay/RuleArt.swift
++++ b/app/Render/Gameplay/RuleArt.swift
+@@ -267,9 +267,16 @@ enum RuleArt {
+
+     static func badge(_ status: RuleStatus, preview: Bool) -> UIImage {
++        if let cached = DecodedDeck.mark(status, preview) { return cached }
+         if let saved = badges[status]?[preview] { return saved }
+         Art.missed()
+         let span = ClarityTiming.begin("Badge render")
+         defer { span.end() }
+-        let result = image { c in
++        let result = drawWorkerBadge(status, preview: preview)
++        badges[status, default: [:]][preview] = result
++        return result
++    }
++
++    static func drawWorkerBadge(_ status: RuleStatus, preview: Bool) -> UIImage {
++        image { c in
+             let color = tint(status)
+             c.setLineWidth(6)
+@@ -301,6 +308,4 @@ enum RuleArt {
+             c.strokePath()
+         }
+-        badges[status, default: [:]][preview] = result
+-        return result
+     }
+

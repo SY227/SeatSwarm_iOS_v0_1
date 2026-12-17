@@ -1,0 +1,15 @@
+Trial B, Build 9 rendering sources. Original Build 8 tree bd23e5a0b3ec7afafd81883414f9902df1117578
+Rendering inputs before overlay
+c106a6f8d823a989f492969fa144fb636a5478579f7792b1167915639d89f128  app/AppDelegate.swift
+79e1e78b01593b9b853a6a695628d9db00120031bf9fb01cc20cfbbff37cfc07  app/Render/Gameplay/Art.swift
+5db9229674f8f433548c9798e4a4b244f7fc5dfdc85078de5e85f03cfdc3c405  app/Render/Gameplay/RiderSigns.swift
+4fc892b0701306928868e26dd6847e0b135e663abe42783f0f5058975351369a  app/Render/Gameplay/RuleArt.swift
+b2bc0eda13c9dabd3d40561292d80716cc55b89b5d5b2e17eccd0cf11391c440  app/Render/Gameplay/Prewarm.swift
+0f1c7dbee5d2969983511650c50545c2f639978d6dc1e4a6f1ffcbfc40ae07cd  tools/bake.py
+d17d68fb25e9b2eec3e4a850ab9335bc6ebb0c2464a1629fa6a555a337ae57a6  docs/evidence/release/swarm/B.patch
+SeatSwarm.xcodeproj is in sync.
+Checked 80 app sources, 48 stage files, 6 venues, 22 PNGs, 15 JPEGs, 26 PCM files and 37 AAC tracks.
+Checked the product, isolated test fixture and 3 hosted test sources.
+Trial B source preflight PASS. Asset bytes 41466570.
+B overlay applied, reverse-applied and removed. git diff --exit-code=0. No generated study assets left.
+SKIPPED INV-160 through INV-165 in this preflight. No Apple SDK or simulator on Linux.

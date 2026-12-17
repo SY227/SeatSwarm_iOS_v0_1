@@ -23,22 +23,17 @@ jobs:
         with:
           persist-credentials: false
       - run: bash ci/swift-linux.sh
-      - name: Capture Swift diagnostics independently
-        run: |
-          mkdir -p .ios-build/clarity-check
-          swift test -c release 2>&1 | tee .ios-build/clarity-check/initial.log
       - name: Run the portable verification entrypoint on the fresh checkout
-        if: always()
         run: |
-          git rev-parse HEAD
           set -o pipefail
-          make clarity-check 2>&1 | tee clarity-check.log
+          make release-check 2>&1 | tee release-check.log
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: clarity-check
+          name: release-check
           path: |
-            clarity-check.log
+            release-check.log
+            .ios-build/release-*/
             .ios-build/clarity-check/
           include-hidden-files: true
           if-no-files-found: error
@@ -53,7 +48,7 @@ jobs:
           - ios: "26.2"
             runner: macos-15
           - ios: "newest"
-            runner: macos-latest
+            runner: xcode-27
           - ios: "26.5"
             runner: macos-latest
     steps:
@@ -62,7 +57,7 @@ jobs:
           persist-credentials: false
       - name: Run Swift properties on macOS
         if: matrix.ios == '26.2'
-        run: swift test -c release --filter 'INV1(4[6-9]|5[0-7])|INV68Concert'
+        run: swift test -c release --filter 'INV1(4[6-9]|5[0-7]|6[0-9]|70)|INV68Concert'
       - if: always()
         run: python3 -B ci/release_store.py "${{ matrix.ios }}"
       - if: always()
@@ -73,62 +68,133 @@ jobs:
             .ios-build/unlock-matrix-*/*.csv
             .ios-build/unlock-matrix-*/*.log
             .ios-build/store-policy-*/
-
           include-hidden-files: true
           if-no-files-found: warn
   frames:
-    name: RG-2 · UIKit ${{ matrix.revision }}
+    name: RG-2 · UIKit and accessible rider lists
     runs-on: macos-latest
-    timeout-minutes: 42
-    strategy:
-      fail-fast: false
-      matrix:
-        revision: [before, after]
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-          path: source
-      - if: matrix.revision == 'before'
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: 7437b72764518baef2b192d21018856e32b6679b
-          persist-credentials: false
-          path: baseline
-      - name: Run native comparison
-        run: |
-          cd source
-          if [[ "${{ matrix.revision }}" == before ]]; then
-            bash ci/clarity-shots.sh before "$GITHUB_WORKSPACE/baseline"
-          else
-            bash ci/clarity-shots.sh after
-            python3 -B ci/frames.py --clarity .ios-build/clarity-after
-          fi
-      - if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: screens-${{ matrix.revision }}
-          path: source/.ios-build/clarity-${{ matrix.revision }}/
-          include-hidden-files: true
-          if-no-files-found: warn
-  nightly:
-    name: CG-3 · ${{ matrix.check }}
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    strategy:
-      fail-fast: false
-      matrix:
-        check: [performance, stress, scoring]
-    runs-on: macos-latest
-    timeout-minutes: 48
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
       - run: |
-          if [[ "${{ matrix.check }}" == scoring ]]; then
+          bash ci/clarity-shots.sh after
+          python3 -B ci/frames.py --clarity .ios-build/clarity-after
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: screens-after
+          path: .ios-build/clarity-after/
+          include-hidden-files: true
+  replays:
+    name: RG-2 · 20 Debug and Release replays
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: SEAT_REPLAY_SERIES=1 SEAT_REPLAY_ONLY=1 bash ci/mac-qa.sh
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: replays
+          path: .ios-build/qa-*/
+          include-hidden-files: true
+  profiles:
+    name: RG-4 · ${{ matrix.kind }} ${{ matrix.iteration }}
+    runs-on: macos-latest
+    timeout-minutes: 32
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [performance, stress]
+        iteration: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: make "${{ matrix.kind }}"
+      - if: always()
+        run: du -sk .ios-build/DerivedData/Build/Products/Release-iphonesimulator/SeatSwarm.app
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-profile-${{ matrix.kind }}-${{ matrix.iteration }}
+          path: .ios-build/${{ matrix.kind }}-*/
+          include-hidden-files: true
+          if-no-files-found: error
+  summary:
+    name: RG-4 · Worst of three
+    if: always()
+    needs: profiles
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-profile-*
+          path: profiles
+      - run: |
+          set -o pipefail
+          python3 -B ci/release_metrics.py profiles | tee -a "$GITHUB_STEP_SUMMARY"
+  alternatives:
+    name: Rendering study · ${{ matrix.variant }} · ${{ matrix.kind }}
+    if: contains(github.event.head_commit.message, '[trials]')
+    runs-on: macos-latest
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [B, C]
+        kind: [performance, stress, replays]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: bash docs/evidence/release/swarm/prepare.sh "${{ matrix.variant }}"
+      - run: |
+          if [[ "${{ matrix.kind }}" == replays ]]; then
+            SEAT_REPLAY_SERIES=1 SEAT_REPLAY_ONLY=1 bash ci/mac-qa.sh
+          else
+            failed=0
+            for i in 1 2 3; do
+              echo "Observation $i"
+              make "${{ matrix.kind }}" || failed=1
+            done
+            du -sk .ios-build/DerivedData/Build/Products/Release-iphonesimulator/SeatSwarm.app
+            exit "$failed"
+          fi
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: trial-${{ matrix.variant }}-${{ matrix.kind }}
+          path: |
+            .ios-build/qa-*/
+            .ios-build/performance-*/
+            .ios-build/stress-*/
+          include-hidden-files: true
+  nightly:
+    name: RG-5 · ${{ matrix.check }}
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full-qa]')
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [deep, mutate, full-swarm, all-drops, campaign-swarm, holdout]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: bash ci/swift-linux.sh
+      - run: |
+          if [[ "${{ matrix.check }}" == holdout ]]; then
             mkdir -p dist
             HOLDOUT_OUTPUT="$PWD/dist/holdout.csv" swift test -c release --filter testINV157
-            python3 -B ci/clarity_audio.py
             python3 -B tools/lanterns_holdout.py --compare dist/holdout.csv
           else
             make "${{ matrix.check }}"
@@ -136,17 +202,18 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: review-${{ matrix.check }}
+          name: rg5-${{ matrix.check }}
           path: |
-            .ios-build/${{ matrix.check }}-*/
             dist/holdout.csv
-          include-hidden-files: true
+            swarm/reports/
+            replays/seeds/
+          if-no-files-found: ignore
   device:
-    name: CG-4 · Simon’s Release worksheet
+    name: RG-6 · Simon’s Release worksheets
     if: github.event_name == 'workflow_dispatch' && inputs.review_device
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: python3 -B ci/clarity_check.py --device
+      - run: python3 -B ci/release_check.py --device

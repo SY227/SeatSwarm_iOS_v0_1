@@ -36,7 +36,7 @@ def pair_layouts(row, times):
     print(f"INV-164 matched {len(expected)} selections, {reused} explained reuses.")
 
 
-def evaluate(row, seconds):
+def check_frames(row, seconds):
     frames, layout = row['frameMS'], row['layoutUS']
     if row['riders'] != 200 or row['signs'] != 48 or row['warmup'] != 2:
         raise ValueError("Expected 200 riders and 48 signs after a two-second warmup.")
@@ -69,12 +69,16 @@ def evaluate(row, seconds):
             not math.isclose((b-a)*1000, d, rel_tol=1e-10)
             for a, b, d in zip(measured, measured[1:], frames)):
         raise ValueError("INV-160 stress samples differ from the SpriteKit clock")
-    pair_layouts(row, times)
     if seconds < 300:
         print("Smoke check only. Run the full five minutes for a stress budget result.")
         return
     if p95 > 16.7 or max(frames) > 50 or any(b - a < 60000 for a, b in zip(slow, slow[1:])):
         raise ValueError("Stress room exceeded its frame budget.")
+
+
+def evaluate(row, seconds):
+    pair_layouts(row, frame_times(row['stamps']))
+    check_frames(row, seconds)
 
 
 if __name__ == '__main__':
