@@ -1,0 +1,15 @@
+GitHub Actions job 154116439784 · selected output
+Interim verification at 0b627420. This is the pre-report inventory and digest. Use the delivered ZIP hash for download verification.
+D21 verified the 48 stops, six venues, preference set and exhaustive forecast switches.
+Checked 70 app sources, 48 stage files, 6 venues, 22 PNGs, 15 JPEGs, 26 PCM files and 37 AAC tracks.
+Checked the product, isolated test fixture and 3 hosted test sources.
+INV-74/75 engagement and CHANGELOG checks passed for 0.7.0 build 7.
+Build 6 L1–L7, flags, restart and result checks passed.
+INV-74/75 engagement and CHANGELOG checks passed for 0.7.0 build 7.
+INV-75 13 Release captures, build SHA-256 88e48ef7df3b73ff2fdc895feeddba2d8f9d734eac3658799c838fc075943899
+G8 verified 18 native branches with removal SHAs.
+SeatSwarm.xcodeproj is in sync.
+G2 passed 59 boundary controls.
+G2 inspected 156 files.
+Checked 950 payloads and SHA256SUMS in dist/SeatSwarm_day_one_unlock.zip
+d6d1f260880082cb2be0a0bd6874625ae033fd06f15b3a5ea9efc72362f018a5  SeatSwarm_day_one_unlock.zip

@@ -1,0 +1,12 @@
+GitHub Actions job 154116441229 · selected output
+Checked 70 app sources, 48 stage files, 6 venues, 22 PNGs, 15 JPEGs, 26 PCM files and 37 AAC tracks.
+Checked the product, isolated test fixture and 3 hosted test sources.
+UL-1/3 PASS · purchase API isolation, INV-74 input boundary and no notification requests
+UL-2/4 PASS · localized price, buy/restore/back, neutral fallback, no countdown or pressure
+UL-5/6/7 PASS · Seat Swarm, Arcade source, unchanged non-consumable and Family Sharing
+D54 / INV-145 PASS · 445 pinned parent files, 72 installed sound files including manifest. 7 reviewed unlock files.
+Checked 70 app sources, 48 stage files, 6 venues, 22 PNGs, 15 JPEGs, 26 PCM files and 37 AAC tracks.
+Checked the product, isolated test fixture and 3 hosted test sources.
+INV-74/75 engagement and CHANGELOG checks passed for 0.7.0 build 7.
+INV-75 13 Release captures, build SHA-256 88e48ef7df3b73ff2fdc895feeddba2d8f9d734eac3658799c838fc075943899
+D21 verified the 48 stops, six venues, preference set and exhaustive forecast switches.

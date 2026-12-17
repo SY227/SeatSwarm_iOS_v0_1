@@ -1,13 +1,12 @@
-GitHub Actions job 154107935626 · selected output
+GitHub Actions job 154116441316 · selected output
 Xcode 26.2
 Using iPhone 17 Pro (iOS 26.2)
 INV-137 (667.0, 375.0) archive, five album sections and both Settings actions.
 INV-137 (874.0, 402.0) archive, five album sections and both Settings actions.
 INV-137 (1376.0, 1032.0) archive, five album sections and both Settings actions.
-Test Case '-[SeatSwarmStoreTests.EntryTests testAlbumAndFreeSettingsLayout]' passed (0.917 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testAlbumAndFreeSettingsLayout]' passed (0.944 seconds).
 Test Case '-[SeatSwarmStoreTests.EntryTests testFreeAlbumAndArchiveHaveNoStoreDependency]' passed (0.002 seconds).
-Test Case '-[SeatSwarmStoreTests.EntryTests testTicketDoesNotStartOrOverwriteThePendingRoom]' passed (0.192 seconds).
-Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' passed (27.479 seconds).
-	 Executed 14 tests, with 0 failures (0 unexpected) in 71.973 (72.041) seconds
-	 Executed 14 tests, with 0 failures (0 unexpected) in 71.973 (72.043) seconds
-Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' passed (27.479 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testTicketDoesNotStartOrOverwriteThePendingRoom]' passed (0.199 seconds).
+Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' passed (3.037 seconds).
+Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' passed (3.037 seconds).
+Xcode 26.2

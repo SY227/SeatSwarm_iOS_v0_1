@@ -1,0 +1,14 @@
+invariant,build,check,automated,evidence,location,device
+INV-133,7,"Entitlement model and 3,072 contexts",PASS,testINV133EveryEntryContext,portable.log,
+INV-134,7,Eight free stops,PASS,testINV133EveryEntryContext,portable.log,PENDING
+INV-135,7,Paid boundary and exceptions,PASS,testINV133EveryEntryContext,portable.log + entry.log,PENDING
+INV-136,7,Daily Seat archive,PASS,testINV136EverySupportedArchiveDate,portable.log,PENDING
+INV-137,7,Free album and earned items,PASS,testINV137FreeDailyAlbum,portable.log + entry.log,PENDING
+INV-138,7,"Pre-entry gate, never in room",PASS,testINV133EveryEntryContext,portable.log + entry.log + package-after.log,
+INV-139,7,"Progress after cancellation, failure and decline",PASS,testINV139CancelledFailedAndDeclinedResumePreserveStopNine,portable.log + storekit.log,PENDING
+INV-140,7,Build 6 migration,PASS,testINV140BuildSixFreeAccessAndPreferencesSurvive,portable.log,
+INV-141,7,Ownership survives empty or failed restore,PASS,testINV141OnlyRevocationRemovesOwnership,portable.log + storekit.log,PENDING
+INV-142,7,No pressure or notification prompts,PASS,UL-2/4 PASS,package-after.log + frames.log,PENDING
+INV-143,7,Input and ticket layout,PASS,six ticket frames,frames.log + entry.log + package-after.log,PENDING
+INV-144,7,Arcade has no storefront symbols,PASS,INV-144 PASS,binaries.log,
+INV-145,7,"Name, content and audio freeze",PASS,D54 / INV-145 PASS,package-after.log + preservation-ci.log,

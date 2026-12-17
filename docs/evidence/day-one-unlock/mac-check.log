@@ -1,0 +1,52 @@
+GitHub Actions job 154116441316 · selected output
+swift test -c release
+	 Executed 161 tests, with 0 failures (0 unexpected) in 25.717 (25.767) seconds
+	 Executed 161 tests, with 0 failures (0 unexpected) in 25.717 (25.768) seconds
+INV-133/134/135/138 checked 3072 entry contexts, 40 gated.
+INV-136 checked 1000001 dates for each entitlement.
+UL-1/3 PASS · purchase API isolation, INV-74 input boundary and no notification requests
+UL-2/4 PASS · localized price, buy/restore/back, neutral fallback, no countdown or pressure
+UL-5/6/7 PASS · Seat Swarm, Arcade source, unchanged non-consumable and Family Sharing
+D54 / INV-145 PASS · 445 pinned parent files, 72 installed sound files including manifest. 7 reviewed unlock files.
+INV-75 13 Release captures, build SHA-256 88e48ef7df3b73ff2fdc895feeddba2d8f9d734eac3658799c838fc075943899
+Xcode 26.2
+Build version 17C52
+Using iPhone 17 Pro (iOS 26.2)
+INV-137 (667.0, 375.0) archive, five album sections and both Settings actions.
+INV-137 (874.0, 402.0) archive, five album sections and both Settings actions.
+INV-137 (1376.0, 1032.0) archive, five album sections and both Settings actions.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 54.548 (54.561) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 58.730 (61.505) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 58.730 (61.507) seconds
+** TEST SUCCEEDED **
+StoreKit test command exited 0
+** TEST SUCCEEDED **
+UG-3 verified 11 named StoreKit cases.
+Ticket PASS iPhone large 874 402 accessible buttons 3
+Ticket PASS iPhone AXXXL 874 402 accessible buttons 3
+Ticket PASS SE large 667 375 accessible buttons 3
+Ticket PASS SE AXXXL 667 375 accessible buttons 3
+Ticket PASS iPad large 1376 1032 accessible buttons 3
+Ticket PASS iPad AXXXL 1376 1032 accessible buttons 3
+INV-142/143: six ticket frames, 18 reachable button labels.
+Xcode 26.2
+Build version 17C52
+Building Release
+Release includes the storefront. The local product fixture is absent.
+Building Arcade
+INV-144 PASS. No StoreKit frameworks or imported symbols in the Arcade executable.
+Ticket PASS iPhone large 874 402 accessible buttons 3
+Ticket PASS iPhone AXXXL 874 402 accessible buttons 3
+Ticket PASS SE large 667 375 accessible buttons 3
+Ticket PASS SE AXXXL 667 375 accessible buttons 3
+Ticket PASS iPad large 1376 1032 accessible buttons 3
+Ticket PASS iPad AXXXL 1376 1032 accessible buttons 3
+INV-142/143: six ticket frames, 18 reachable button labels.
+D54 / INV-145 PASS · 445 pinned parent files, 72 installed sound files including manifest. 7 reviewed unlock files.
+UG-4 both unmodified XCTest controls passed.
+UG-4 rejected Early paywall with testINV133EveryEntryContext. : ("true") is not equal to ("false")
+UG-4 rejected Paid Daily Seat with testINV133EveryEntryContext. : ("true") is not equal to ("false")
+UG-4 rejected Gate inside play with testINV133EveryEntryContext. : ("true") is not equal to ("false")
+UG-4 rejected Empty restore clears ownership with testINV141OnlyRevocationRemovesOwnership. : ("free") is not equal to ("fullJourney")
+UG-4 passed 4 of 4 isolated mutations.
+Build 7 automated register refreshed. Device results remain separate.
