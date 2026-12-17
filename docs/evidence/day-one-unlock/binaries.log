@@ -1,0 +1,14 @@
+GitHub Actions job 154107935921 · selected output
+Xcode 26.6
+Build version 17F113
+Building Release
+Checked 70 app sources, 48 stage files, 6 venues, 22 PNGs, 15 JPEGs, 26 PCM files and 37 AAC tracks.
+Checked the product, isolated test fixture and 3 hosted test sources.
+	/System/Library/Frameworks/StoreKit.framework/StoreKit (compatibility version 1.0.0, current version 1.0.0)
+Release includes the storefront. The local product fixture is absent.
+656fd02a11fa0aad9fa1822b20ba9c3f9f868f01a52bfb0cbc2069f1cf120cdd  /Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/UnlockDerived-Release/Build/Products/Release-iphonesimulator/SeatSwarm.app/SeatSwarm
+Building Arcade
+Checked 70 app sources, 48 stage files, 6 venues, 22 PNGs, 15 JPEGs, 26 PCM files and 37 AAC tracks.
+Checked the product, isolated test fixture and 3 hosted test sources.
+INV-144 PASS. No StoreKit frameworks or imported symbols in the Arcade executable.
+8de108e3c16dfa8b55695a2411195145fdc5e7d6ae5c13bc2a3796140ed36412  /Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/UnlockDerived-Arcade/Build/Products/Release-iphonesimulator/SeatSwarm.app/SeatSwarm

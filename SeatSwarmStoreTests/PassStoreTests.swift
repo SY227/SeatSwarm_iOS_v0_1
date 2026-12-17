@@ -11,7 +11,7 @@ final class PassStoreTests: XCTestCase {
     private let unavailable =
         "The App Store is unavailable or could not verify this pass. Your journey is saved. Try again later."
 
-    private func storefront() throws -> SKTestSession {
+    private func storefront() async throws -> SKTestSession {
         let url = try XCTUnwrap(Bundle(for: PassStoreTests.self).url(forResource: "Journey", withExtension: "storekit"))
         let session = try SKTestSession(contentsOf: url)
         session.resetToDefaultState()
@@ -26,7 +26,32 @@ final class PassStoreTests: XCTestCase {
             session.clearTransactions()
             session.resetToDefaultState()
         }
+        // A cleared SKTestSession and the host's cached receipt can briefly disagree.
+        // Require both views to be empty before exercising the real purchase path.
+        try await waitForCatalog(owned: false, session: session)
         return session
+    }
+
+    private func waitForCatalog(owned: Bool, session: SKTestSession? = nil) async throws {
+        var stableReads = 0
+        for _ in 0..<100 {
+            var current = false
+            for await result in Transaction.currentEntitlements {
+                if case .verified(let tx) = result, tx.productID == PassStore.productID, tx.revocationDate == nil {
+                    current = true
+                }
+            }
+            let inCatalog = session?.allTransactions().contains { $0.productIdentifier == PassStore.productID }
+            if current == owned && (inCatalog == nil || inCatalog == owned) {
+                stableReads += 1
+                if stableReads == 3 { return }
+            } else {
+                stableReads = 0
+            }
+            try await Task.sleep(nanoseconds: 150_000_000)
+        }
+        XCTFail("Local StoreKit history did not converge before the next assertion")
+        throw URLError(.timedOut)
     }
 
     private func gated(_ store: PassStore, _ stop: Int = 9) -> Bool {
@@ -73,6 +98,7 @@ final class PassStoreTests: XCTestCase {
         let replies = try await request(store)
         XCTAssertEqual(replies, [])
         XCTAssertEqual(store.entitlement, .fullJourney)
+        try await waitForCatalog(owned: true)
         try await settled()
     }
 
@@ -83,7 +109,7 @@ final class PassStoreTests: XCTestCase {
     }
 
     func testPurchaseOpensStopNine() async throws {
-        let session = try storefront()
+        let session = try await storefront()
         let store = PassStore(arguments: ["-store"])
         #if DEBUG
             let preview = PassStore(arguments: [])
@@ -107,7 +133,7 @@ final class PassStoreTests: XCTestCase {
     }
 
     func testTicketTapStartsThePaidRoom() async throws {
-        let session = try storefront()
+        let session = try await storefront()
         let controller = RideController()
         let stages = try StageCatalog.load()
         controller.journey = Journey(validatedStages: stages)
@@ -136,8 +162,9 @@ final class PassStoreTests: XCTestCase {
     }
 
     func testRestoreOwned() async throws {
-        _ = try storefront()
+        let session = try await storefront()
         try await purchase(PassStore(arguments: ["-store"]))
+        try await waitForCatalog(owned: true, session: session)
         let second = PassStore(arguments: ["-store"])
         let replies = try await request(second, restore: true)
         XCTAssertEqual(replies, ["Your full journey is restored."])
@@ -145,7 +172,7 @@ final class PassStoreTests: XCTestCase {
     }
 
     func testRestoreEmpty() async throws {
-        _ = try storefront()
+        _ = try await storefront()
         let store = PassStore(arguments: ["-store"])
         let replies = try await request(store, restore: true)
         XCTAssertTrue(gated(store))
@@ -154,7 +181,7 @@ final class PassStoreTests: XCTestCase {
 
     // Test the exact StoreKit result at the checkout boundary without driving Apple UI.
     func testCancelIsSilent() async throws {
-        let session = try storefront()
+        let session = try await storefront()
         let before = progress()
         var calls = 0
         let store = PassStore(arguments: ["-store"], purchase: { _ in
@@ -170,7 +197,7 @@ final class PassStoreTests: XCTestCase {
     }
 
     func testPendingThenApproved() async throws {
-        let session = try storefront()
+        let session = try await storefront()
         session.askToBuyEnabled = true
         let store = PassStore(arguments: ["-store"])
         store.start()
@@ -180,11 +207,12 @@ final class PassStoreTests: XCTestCase {
         let pending = try XCTUnwrap(session.allTransactions().first { $0.productIdentifier == PassStore.productID })
         try session.approveAskToBuyTransaction(identifier: pending.identifier)
         try await waitFor("approval through Transaction.updates") { !self.gated(store) }
+        try await waitForCatalog(owned: true, session: session)
         try await settled()
     }
 
     func testPurchaseFailure() async throws {
-        _ = try storefront()
+        _ = try await storefront()
         let before = progress()
         var attempted = false
         let store = PassStore(arguments: ["-store"], purchase: { _ in
@@ -201,7 +229,7 @@ final class PassStoreTests: XCTestCase {
     // The simulator's local receipt is real. Only the network error is injected.
     // Airplane-mode launch on a physical iPhone is a distinct device check.
     func testOfflineKnownAndNew() async throws {
-        _ = try storefront()
+        _ = try await storefront()
         var attempts = 0
         func offlineStore() -> PassStore {
             PassStore(
@@ -226,7 +254,7 @@ final class PassStoreTests: XCTestCase {
     }
 
     func testAlreadyOwned() async throws {
-        let session = try storefront()
+        let session = try await storefront()
         try await purchase(PassStore(arguments: ["-store"]))
         let ids = session.allTransactions().map(\.identifier)
         let returning = PassStore(arguments: ["-store"], purchase: { _ in
@@ -240,21 +268,23 @@ final class PassStoreTests: XCTestCase {
     }
 
     func testRefundRelocks() async throws {
-        let session = try storefront()
+        let session = try await storefront()
         let store = PassStore(arguments: ["-store"])
         store.start()
         try await purchase(store)
+        try await waitForCatalog(owned: true, session: session)
         let before = progress()
         let sale = try XCTUnwrap(session.allTransactions().first { $0.productIdentifier == PassStore.productID })
         try session.refundTransaction(identifier: sale.identifier)
         try await waitFor("verified revocation") { self.gated(store) }
+        try await waitForCatalog(owned: false)
         try await settled()
         for stop in 1...48 { XCTAssertEqual(gated(store, stop), stop > 8) }
         XCTAssertEqual(progress(), before)
     }
 
     func testRestoreFailurePreservesOwnership() async throws {
-        _ = try storefront()
+        _ = try await storefront()
         let store = PassStore(arguments: ["-store"], synchronize: {
             throw StoreKitError.networkError(URLError(.notConnectedToInternet))
         })

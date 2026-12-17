@@ -1,0 +1,48 @@
+GitHub Actions job 154112144705 · selected output
+Xcode 26.2
+Using iPhone 17 Pro (iOS 26.2)
+Test Case '-[SeatSwarmStoreTests.EntryTests testAlbumAndFreeSettingsLayout]' passed (0.821 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testFreeAlbumAndArchiveHaveNoStoreDependency]' passed (0.001 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testTicketDoesNotStartOrOverwriteThePendingRoom]' passed (0.119 seconds).
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned]' passed (19.053 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' passed (0.181 seconds).
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew]' passed (1.542 seconds).
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved]' passed (1.281 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure]' passed (0.120 seconds).
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine]' passed (1.590 seconds).
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:248: error: -[SeatSwarmStoreTests.PassStoreTests testRefundRelocks] : XCTUnwrap failed: expected non-nil value of type "SKTestTransaction"
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' failed (0.651 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreEmpty]' passed (0.066 seconds).
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreFailurePreservesOwnership]' passed (2.565 seconds).
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:143: error: -[SeatSwarmStoreTests.PassStoreTests testRestoreOwned] : XCTAssertEqual failed: ("["No full journey was found for this Apple Account."]") is not equal to ("["Your full journey is restored."]")
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:144: error: -[SeatSwarmStoreTests.PassStoreTests testRestoreOwned] : XCTAssertFalse failed
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' failed (0.255 seconds).
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testTicketTapStartsThePaidRoom]' passed (1.044 seconds).
+Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' passed (0.701 seconds).
+** TEST FAILED **
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned]' passed (19.053 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' passed (0.181 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew]' passed (1.542 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved]' passed (1.281 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure]' passed (0.120 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine]' passed (1.590 seconds).
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:248: error: -[SeatSwarmStoreTests.PassStoreTests testRefundRelocks] : XCTUnwrap failed: expected non-nil value of type "SKTestTransaction"
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' failed (0.651 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreEmpty]' passed (0.066 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreFailurePreservesOwnership]' passed (2.565 seconds).
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:143: error: -[SeatSwarmStoreTests.PassStoreTests testRestoreOwned] : XCTAssertEqual failed: ("["No full journey was found for this Apple Account."]") is not equal to ("["Your full journey is restored."]")
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:144: error: -[SeatSwarmStoreTests.PassStoreTests testRestoreOwned] : XCTAssertFalse failed
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' failed (0.255 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testTicketTapStartsThePaidRoom]' passed (1.044 seconds).
+Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' passed (0.701 seconds).
+** TEST FAILED **

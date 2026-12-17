@@ -33,11 +33,3 @@ for name in opening menu map settings bus cafe theater wedding ferry concert bus
     sips "${args[@]}" "$LOGS/frame.png" --out "$LOGS/Release-$name.jpg" >/dev/null
 done
 python3 -B ci/evidence.py --record --commit "$GITHUB_SHA" --gallery "$LOGS"
-python3 - "$LOGS" <<'PY'
-from pathlib import Path
-import base64,sys
-folder=Path(sys.argv[1])
-for f in sorted(folder.glob("Release-*.jpg"))+[folder/'manifest.json']:
-    data=base64.b64encode(f.read_bytes()).decode('ascii')
-    for i in range(0,len(data),6000):print("ReleaseGallery",f.name,i,len(data),data[i:i+6000])
-PY
