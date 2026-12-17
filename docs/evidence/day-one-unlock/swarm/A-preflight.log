@@ -1,0 +1,3 @@
+python3 -B ci/unlock_lint.py
+Unlock lint failed: INV-133/141 wrong policy
+make: *** [Makefile:234: unlock-lint] Error 1

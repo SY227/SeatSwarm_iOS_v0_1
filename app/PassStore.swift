@@ -32,7 +32,9 @@ import Foundation
 
         init(
             arguments: [String] = ProcessInfo.processInfo.arguments,
-            purchase: @escaping (Product) async throws -> Product.PurchaseResult = { try await $0.purchase() },
+            purchase: @escaping (Product) async throws -> Product.PurchaseResult = {
+                try await $0.purchase()
+            },
             synchronize: @escaping () async throws -> Void = { try await AppStore.sync() }
         ) {
             self.purchase = purchase

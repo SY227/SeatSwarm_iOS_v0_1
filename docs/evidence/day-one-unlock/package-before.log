@@ -1,0 +1,4 @@
+Checked 69 app sources, 48 stage files, 6 venues, 22 PNGs, 15 JPEGs, 26 PCM files and 37 AAC tracks.
+Checked the local StoreKit product and its isolation from the default scheme.
+INV-74/75 engagement and CHANGELOG checks passed for 0.6.0 build 6.
+INV-75 13 Release captures, build SHA-256 37598f6472c805eeacb73a9e0664557c0e9b4572f3c27506452f0f0203d2ecc8

@@ -3,7 +3,7 @@
   "reviewed_sha256": {
     "SeatSwarm.xcodeproj/project.pbxproj": "e0baf8f495225ff6ed8b9de0878e6016e4c6e94db661a8da5bdd9c08c35478df",
     "SeatSwarm.xcodeproj/xcshareddata/xcschemes/SeatSwarmStoreTests.xcscheme": "463f4a9dc729aaea09dbfbe0d7af8c63daf70f5ded55c441bf4c47a4abb57804",
-    "app/PassStore.swift": "73af812cafebe3ff692639ce9f99c248a67a6952ae3e539b404e40652ac8cad7",
+    "app/PassStore.swift": "1eb0ad27cd0457eef66ccd759a77bd07d4233de074e7fb7e37088294c467ae58",
     "app/Render/Story/JourneyTicket.swift": "1dd29298f1fb640df400f16bfc2e8c73cd40062d752d8dda2d74f6a05149a71e",
     "app/Render/Story/RideCards.swift": "bbea752dd8184a2760817b633142e4369530ec598925b6a5c8dd4b3acc920835",
     "app/RideController.swift": "00acd2e5944966f1624a62c3d9cdd6055664a3bb5897823818c7d7d75578ed38",

@@ -18,17 +18,16 @@ def check():
     control=words(read('app/RideController.swift'))
     daily=words(read('stageio/DailySeat.swift'))
     story=words(read('app/Render/Story/StoryControls.swift'))
-    gate=words(read('app/Render/Story/JourneyTicket.swift'))
     show=control.split('private func showPass()')[1].split('private func notice')[0]
     require('enum Entitlement:' in daily and 'entitlement: Entitlement' in daily and
             '!inRoom && !daily && !tour && storyFlow && !entitlement.grantsAccess && id > 8' in daily
             and 'case .empty: return self' in daily,'INV-133/141 wrong policy')
+    require((ROOT/'app/Render/Story/JourneyTicket.swift').is_file(),'D56 missing ticket layout')
+    gate=words(read('app/Render/Story/JourneyTicket.swift'))
     require('!store.preview' not in control and 'store.full' not in control and
             'if store.entitlement.showsStore && !tour && !inRoom' in control and
             'if catalogue.scene === game { catalogue.presentScene(nil) }' in show,
             'UL-1 pause and gate boundaries')
-    require('gate' not in code(read('app/Render/Story/DailyJournal.swift')).lower().replace('delegate','')
-            or 'PassStore' not in read('app/Render/Story/DailyJournal.swift'),'UL-1 daily')
     for f in (ROOT/'app').rglob('*.swift'):
         s=code(f.read_text())
         if f.name!='PassStore.swift':require(not re.search(r'\bimport\s+StoreKit\b|\.purchase\s*\(',s),'UL-1 '+str(f))

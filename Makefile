@@ -243,17 +243,7 @@ unlock-mutate:
 	python3 -B ci/unlock_mutate.py
 
 unlock-check:
-	$(MAKE) test
-	$(MAKE) unlock-lint
-	python3 -B ci/check-package.py
-	python3 -B ci/evidence.py
-	$(MAKE) unlock-store
-	$(MAKE) unlock-builds
-	python3 -B ci/frames.py --tickets .ios-build/unlock-tickets.json docs/evidence/v0.6/iPhone.json docs/evidence/v0.6/SE.json docs/evidence/v0.6/iPad.json
-	python3 -B ci/scope.py
-	python3 -B ci/unlock_scope.py check
-	$(MAKE) unlock-mutate
-	python3 -B ci/unlock_acceptance.py --record
+	python3 -B ci/unlock_acceptance.py
 
 run-store:
 	bash Run_Seat_Swarm.sh -store

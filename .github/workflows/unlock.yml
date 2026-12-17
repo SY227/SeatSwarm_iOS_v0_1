@@ -142,3 +142,47 @@ jobs:
           test -s dist/acceptance-ci.csv
           test -s dist/integration-ci.csv
           sha256sum --quiet --check SHA256SUMS
+
+  variants:
+    name: Access control trial ${{ matrix.variant }}
+    if: contains(github.event.head_commit.message, '[trials]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [A, B]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/evidence/day-one-unlock/swarm
+          path: policy
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: bfba55879ee3b448a53b760b2d5c4544a0072133
+          path: sample
+      - run: cd sample && bash ci/swift-linux.sh
+      - name: Test the rejected design using the same stop-on-failure order
+        shell: bash
+        run: |
+          cd sample
+          kind=${{ matrix.variant }}
+          dir=../policy/docs/evidence/day-one-unlock/swarm
+          git rev-parse HEAD
+          cat "$dir/$kind.sha"
+          git apply "$dir/$kind.patch"
+          if make unlock-check >"$RUNNER_TEMP/result" 2>&1; then
+            echo "Unexpectedly passed all gates."
+            exit 1
+          fi
+          tail -25 "$RUNNER_TEMP/result"
+          grep -E 'Executed [0-9]+ tests, with 0 failures' "$RUNNER_TEMP/result" | tail -1
+          grep -q 'Executed .* tests, with 0 failures' "$RUNNER_TEMP/result"
+          if [[ "$kind" == A ]]; then
+            grep -q 'INV-133/141 wrong policy' "$RUNNER_TEMP/result"
+          else
+            grep -q 'D56 missing ticket layout' "$RUNNER_TEMP/result"
+          fi
+          echo "Confirmed expected rejection for $kind."

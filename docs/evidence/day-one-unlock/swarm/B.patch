@@ -1,0 +1,1767 @@
+From 036ae998c0518f4bf0cd245baea10a3155d74a8a Mon Sep 17 00:00:00 2001
+From: Codex <codex@localhost>
+Date: Wed, 16 Dec 2026 22:42:21 -0800
+Subject: [PATCH] Day one study B
+
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 70dd1c0..a39c585 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,11 @@
+ # Change history
+ 
++## 0.7.0 · Build 7 · December 16, 2026
++
++- A single journey ticket appears before stop 9. The first eight stops, Daily Seat, the archive and the album stay free.
++- The ticket shows the local App Store price when available. Restore or return to the map without losing your paused ride.
++- StoreKit now checks existing purchases before loading a price. A verified refund locks new entries to the later stops and preserves progress.
++
+ ## 0.6.0 · Build 6 · December 16, 2026
+ 
+ - Seat Swarm keeps your journey, local album and app identity. The Mac launcher opens your selected device in Device Hub on Xcode 27.
+diff --git a/Makefile b/Makefile
+index 87ac263..47303a8 100644
+--- a/Makefile
++++ b/Makefile
+@@ -162,11 +162,11 @@ trace:
+ 
+ # The reviewed set is Build 6 with one separate, non-installed audition WAV.
+ OST_PDF ?= docs/ost/SeatSwarm_Suno_Prompt_Book.pdf
+-OST_SOUND = --frown docs/ost/audition/hmm.wav --output docs/ost/acceptance.csv
++OST_SOUND = --frown docs/ost/audition/hmm.wav --output docs/ost/acceptance.csv --check
+ OST_PY = python3 -B tools/ost
+ .PHONY: ost-check ost-baseline ost-current ost-proof ost-book ost-fresh ost-package
+ ost-check:
+-	@$(OST_PY)/lint.py --book "$(OST_PDF)"
++	@python3 -B ci/unlock_scope.py run tools/ost/lint.py --book "$(OST_PDF)"
+ 	@python3 -B tools/audio/drive_check.py --loudness
+ 	@$(OST_PY)/measure.py $(OST_SOUND)
+ 	@$(OST_PY)/melody.py --check
+@@ -207,24 +207,53 @@ OST_INTEGRATION_OUT ?= docs/ost/integration/acceptance.csv
+ OST_POLICY ?= tools/ost/strategy.py
+ .PHONY: ost-integrate-check ost-integrate-lint ost-integrate-mutate ost-revert-check ost-integration-package ost-drive ost-listen
+ ost-integrate-lint:
+-	@$(OST_PY)/integrate.py lint
++	@python3 -B ci/unlock_scope.py run tools/ost/integrate.py lint
+ 
+ ost-integrate-check:
+-	@$(OST_PY)/integrate.py check --policy "$(OST_POLICY)" --out "$(OST_INTEGRATION_OUT)"
++	@python3 -B ci/unlock_scope.py run tools/ost/integrate.py check --policy "$(OST_POLICY)" --out "$(OST_INTEGRATION_OUT)"
+ 	@python3 -B ci/scope.py
+ 	@python3 -B ci/frames.py docs/evidence/v0.6/iPhone.json docs/evidence/v0.6/SE.json docs/evidence/v0.6/iPad.json
+ 
+ ost-integrate-mutate:
+-	@$(OST_PY)/integrate.py mutate
++	@python3 -B ci/unlock_scope.py run tools/ost/integrate.py mutate
+ 
+ ost-revert-check:
+-	@$(OST_PY)/integrate.py revert
++	@python3 -B ci/unlock_scope.py run tools/ost/integrate.py revert
+ 
+ ost-drive:
+-	@$(OST_PY)/integrate.py build
++	@python3 -B ci/unlock_scope.py run tools/ost/integrate.py build
+ 
+ ost-listen:
+ 	@$(OST_PY)/audition.py --standalone
+ 
+ ost-integration-package:
+ 	@$(OST_PY)/package_integration.py
++
++.PHONY: unlock-check unlock-lint unlock-mutate unlock-store unlock-builds run-store
++unlock-lint:
++	python3 -B ci/unlock_lint.py
++
++unlock-store:
++	bash ci/unlock-mac.sh tests
++
++unlock-builds:
++	bash ci/unlock-mac.sh builds
++
++unlock-mutate:
++	python3 -B ci/unlock_mutate.py
++
++unlock-check:
++	$(MAKE) test
++	$(MAKE) unlock-lint
++	python3 -B ci/check-package.py
++	python3 -B ci/evidence.py
++	$(MAKE) unlock-store
++	$(MAKE) unlock-builds
++	python3 -B ci/frames.py --tickets .ios-build/unlock-tickets.json docs/evidence/v0.6/iPhone.json docs/evidence/v0.6/SE.json docs/evidence/v0.6/iPad.json
++	python3 -B ci/scope.py
++	python3 -B ci/unlock_scope.py check
++	$(MAKE) unlock-mutate
++	python3 -B ci/unlock_acceptance.py --record
++
++run-store:
++	bash Run_Seat_Swarm.sh -store
+diff --git a/SeatSwarm.xcodeproj/project.pbxproj b/SeatSwarm.xcodeproj/project.pbxproj
+index 8432b1e..11e11b8 100644
+--- a/SeatSwarm.xcodeproj/project.pbxproj
++++ b/SeatSwarm.xcodeproj/project.pbxproj
+@@ -78,13 +78,19 @@
+ 		CD7C7FD6D0ECFD78FCB868A0 = {isa = PBXBuildFile; fileRef = 21BCE135AB00EB28D363AE29; };
+ 		5C25263903BA2AD5A28A12C5 = {isa = PBXBuildFile; fileRef = 1DC0AE46EF716B28F1480F46; };
+ 		20B418349037F02D61C05BB4 = {isa = PBXBuildFile; fileRef = C10EAD526D37DCA82BF87880; };
++		801DF5C0B9D6C1B67139AB7E = {isa = PBXBuildFile; fileRef = 83B9B2B2B0F00B1F4B8B7282; };
+ 		256C324E0BF7FC80E7F1F557 = {isa = PBXBuildFile; fileRef = 16BF3C6BB443783924D96803; };
+ 		1A1B11A054BFA0578509B6D3 = {isa = PBXBuildFile; fileRef = C31B1C4E51E586E36F8901C4; };
+ 		7FA8E9A0D8D4CF0EFA3148A3 = {isa = PBXBuildFile; fileRef = 99B2E6CE75021DCB33D830E8; };
+ 		8955166FB7162788EA6B3CFB = {isa = PBXBuildFile; fileRef = A98F0CB2BE4259BC8B622234; };
+ 		2DE99D9E9FB47A6BC60B286E = {isa = PBXBuildFile; fileRef = 78D4BAC3E22323100359758A; };
++		609ED2222EBF565E09F686B9 = {isa = PBXBuildFile; fileRef = B834F74757236E263C10F4D9; };
+ /* End PBXBuildFile section */
+ 
++/* Begin PBXContainerItemProxy section */
++		DAB01D73CBBCF1FEDE84E2D6 = {isa = PBXContainerItemProxy; containerPortal = 244210E48437B6556980A702; proxyType = 1; remoteGlobalIDString = 34A04005BCAF206EEC990BD9; remoteInfo = SeatSwarm; };
++/* End PBXContainerItemProxy section */
++
+ /* Begin PBXFileReference section */
+ 		831BCD02219753A5E0AAC323 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDelegate.swift"; sourceTree = "<group>"; };
+ 		51C98691AA7968BBA78207B9 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BusAudio.swift"; sourceTree = "<group>"; };
+@@ -165,11 +171,14 @@
+ 		99B2E6CE75021DCB33D830E8 = {isa = PBXFileReference; lastKnownFileType = text.json; path = "default.json"; sourceTree = "<group>"; };
+ 		A98F0CB2BE4259BC8B622234 = {isa = PBXFileReference; lastKnownFileType = text.json; path = "ride.json"; sourceTree = "<group>"; };
+ 		78D4BAC3E22323100359758A = {isa = PBXFileReference; lastKnownFileType = text; path = "ride.hashes"; sourceTree = "<group>"; };
++		B834F74757236E263C10F4D9 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PassStoreTests.swift"; sourceTree = "<group>"; };
+ 		A8792157CB4F27FB949C035F = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SeatSwarm.app; sourceTree = BUILT_PRODUCTS_DIR; };
++		F739566ED5280322FF98A798 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SeatSwarmStoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+ /* End PBXFileReference section */
+ 
+ /* Begin PBXFrameworksBuildPhase section */
+ 		55F39A99D7A5D0DBCEFE28FC = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
++		92EFBE91359A61D9867AF287 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+ /* End PBXFrameworksBuildPhase section */
+ 
+ /* Begin PBXGroup section */
+@@ -181,6 +190,7 @@
+ 		C05611983B825D5554FAE809 = {isa = PBXGroup; children = (51DE853821874EB5B6EEA1AF, 45DCA365C57BEA9FCE4F8AF0, ); path = "Render"; sourceTree = "<group>"; };
+ 		9A553608BF46B7044BB480E3 = {isa = PBXGroup; children = (C31B1C4E51E586E36F8901C4, ); path = "Venues"; sourceTree = "<group>"; };
+ 		B394043B97076F4D0882317D = {isa = PBXGroup; children = (A98F0CB2BE4259BC8B622234, 78D4BAC3E22323100359758A, ); path = "golden"; sourceTree = "<group>"; };
++		6887F8D1D83B0BFC3FCD4B40 = {isa = PBXGroup; children = (B834F74757236E263C10F4D9, ); path = "SeatSwarmStoreTests"; sourceTree = "<group>"; };
+ 		4658E38DFFDE4378535F39B4 = {isa = PBXGroup; children = (831BCD02219753A5E0AAC323, FB92A0FFAE0E0ADBABFE7C7A, 57D1B0C7859D7CEA1B59EF90, 83DCB1CEB63E6F4410B1EF76, 33D338EFE154B2B61F3DA023, C5A6E2B30FBD17A6B218964C, 21BCE135AB00EB28D363AE29, C10EAD526D37DCA82BF87880, 808710093D495256B00097CC, 16BF3C6BB443783924D96803, 3E862045B04E426F2A0E37EC, 223F6F528C00F3048AD8B5E8, 942BED25288D795659381437, C05611983B825D5554FAE809, ); path = "app"; sourceTree = "<group>"; };
+ 		ED60528B5E545C1CE67B653E = {isa = PBXGroup; children = (83B9B2B2B0F00B1F4B8B7282, ); path = "config"; sourceTree = "<group>"; };
+ 		6816255D7B4147933BD72E6C = {isa = PBXGroup; children = (EAC030C0E520F3187FC0628E, E3901C300DBFCAF3733A208C, A578DD20E393B7F2716716CE, 5B96C96661C0A3ABC8639B1E, 10AD793A3122AF50854A490D, 2C275D720A8EEE6D3BA484E2, 57DB0B68974F76B8D3B0BC25, B1B882B01D5AE73BE4B478A8, 12565F676B09B8EE8626BBD4, AFFFE687140FA066BC60A115, 24CFA58EF22E78FC22BCF056, A5FA2DC844D319CB0E6A506E, 21E2D31F3FC40D5B2D212487, 9A553608BF46B7044BB480E3, ); path = "core"; sourceTree = "<group>"; };
+@@ -188,35 +198,42 @@
+ 		4D368492F783CA598C0B1EA5 = {isa = PBXGroup; children = (B394043B97076F4D0882317D, ); path = "replays"; sourceTree = "<group>"; };
+ 		315D59226D35BA826C23BA39 = {isa = PBXGroup; children = (78F7059116A8648FCD8F59E2, ECD89E8772AAA9FD24D44086, D558D1232B38EF492CB92211, BC6749B989E99C66537AF0CE, 19BB78A3FFF25AEB2C222A1A, ); path = "stageio"; sourceTree = "<group>"; };
+ 		149F2168DB2E5594F6552998 = {isa = PBXGroup; children = (99B2E6CE75021DCB33D830E8, ); path = "tuning"; sourceTree = "<group>"; };
+-		0A3E27B8CA818264D75C8D81 = {isa = PBXGroup; children = (A8792157CB4F27FB949C035F,); name = Products; sourceTree = "<group>"; };
+-		0D6E4079E36703EBD37C0072 = {isa = PBXGroup; children = (1DC0AE46EF716B28F1480F46, 4658E38DFFDE4378535F39B4, ED60528B5E545C1CE67B653E, 6816255D7B4147933BD72E6C, F9F8F715E21D2E43363A9CEF, 4D368492F783CA598C0B1EA5, 315D59226D35BA826C23BA39, 149F2168DB2E5594F6552998, 0A3E27B8CA818264D75C8D81, ); sourceTree = "<group>"; };
++		0A3E27B8CA818264D75C8D81 = {isa = PBXGroup; children = (A8792157CB4F27FB949C035F, F739566ED5280322FF98A798,); name = Products; sourceTree = "<group>"; };
++		0D6E4079E36703EBD37C0072 = {isa = PBXGroup; children = (1DC0AE46EF716B28F1480F46, 6887F8D1D83B0BFC3FCD4B40, 4658E38DFFDE4378535F39B4, ED60528B5E545C1CE67B653E, 6816255D7B4147933BD72E6C, F9F8F715E21D2E43363A9CEF, 4D368492F783CA598C0B1EA5, 315D59226D35BA826C23BA39, 149F2168DB2E5594F6552998, 0A3E27B8CA818264D75C8D81, ); sourceTree = "<group>"; };
+ /* End PBXGroup section */
+ 
+ /* Begin PBXNativeTarget section */
+ 		34A04005BCAF206EEC990BD9 = {isa = PBXNativeTarget; buildConfigurationList = 6ED3F51C06D82728505F4355; buildPhases = (A873906F9BD0E76527CB0827, 55F39A99D7A5D0DBCEFE28FC, 66DC4BA3B80095C5C71946C2, ); buildRules = (); dependencies = (); name = SeatSwarm; productName = SeatSwarm; productReference = A8792157CB4F27FB949C035F; productType = "com.apple.product-type.application"; };
++		9805CBD60EB4F66728D5D195 = {isa = PBXNativeTarget; buildConfigurationList = 4BCE5AB972C80893A957CA71; buildPhases = (DFDEF6FA7FEFB9D769E4C6D1, 92EFBE91359A61D9867AF287, 6C86F13EB8EA010A2A85F80F, ); buildRules = (); dependencies = (349D5D5357687EEC77DB91D7,); name = SeatSwarmStoreTests; productName = SeatSwarmStoreTests; productReference = F739566ED5280322FF98A798; productType = "com.apple.product-type.bundle.unit-test"; };
+ /* End PBXNativeTarget section */
+ 
+ /* Begin PBXProject section */
+-		244210E48437B6556980A702 = {isa = PBXProject; attributes = { BuildIndependentTargetsInParallel = YES; LastSwiftUpdateCheck = 1530; LastUpgradeCheck = 1530; TargetAttributes = { 34A04005BCAF206EEC990BD9 = { CreatedOnToolsVersion = 15.3; }; }; }; buildConfigurationList = 4F9780D05AFB226691EE6E8A; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base,); mainGroup = 0D6E4079E36703EBD37C0072; productRefGroup = 0A3E27B8CA818264D75C8D81; projectDirPath = ""; projectRoot = ""; targets = (34A04005BCAF206EEC990BD9,); };
++		244210E48437B6556980A702 = {isa = PBXProject; attributes = { BuildIndependentTargetsInParallel = YES; LastSwiftUpdateCheck = 1530; LastUpgradeCheck = 1530; TargetAttributes = { 34A04005BCAF206EEC990BD9 = { CreatedOnToolsVersion = 15.3; }; 9805CBD60EB4F66728D5D195 = { CreatedOnToolsVersion = 15.3; TestTargetID = 34A04005BCAF206EEC990BD9; }; }; }; buildConfigurationList = 4F9780D05AFB226691EE6E8A; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base,); mainGroup = 0D6E4079E36703EBD37C0072; productRefGroup = 0A3E27B8CA818264D75C8D81; projectDirPath = ""; projectRoot = ""; targets = (34A04005BCAF206EEC990BD9, 9805CBD60EB4F66728D5D195,); };
+ /* End PBXProject section */
+ 
+ /* Begin PBXResourcesBuildPhase section */
+ 		66DC4BA3B80095C5C71946C2 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (CD7C7FD6D0ECFD78FCB868A0, 5C25263903BA2AD5A28A12C5, 20B418349037F02D61C05BB4, 256C324E0BF7FC80E7F1F557, 1A1B11A054BFA0578509B6D3, 7FA8E9A0D8D4CF0EFA3148A3, 8955166FB7162788EA6B3CFB, 2DE99D9E9FB47A6BC60B286E, ); runOnlyForDeploymentPostprocessing = 0; };
++		6C86F13EB8EA010A2A85F80F = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (801DF5C0B9D6C1B67139AB7E, ); runOnlyForDeploymentPostprocessing = 0; };
+ /* End PBXResourcesBuildPhase section */
+ 
+ /* Begin PBXSourcesBuildPhase section */
+ 		A873906F9BD0E76527CB0827 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (D17172C5642FAF3318BEDF78, F2812A664E363524A001987D, 6903D9F38BBAF9F11138B5C8, CF825450259D6B0B63DB5B89, D3EF42C7CB2DF4ED2097E040, 1548810B96B3567854521057, 83E91729A0D5FAE9419EDF1A, 3426DF62CBBCD358861E115A, 09BCE7035214237D5C697FAF, 42F6C99AD426A385F3E5EA14, 069F97D8F5C9C7C928846D6F, FDBC9329947D81769C7400E6, 9246D10FA897994EC692D7AF, 7B260558C6C35482E1F129E9, B3577B9CD275CEDC66A2828E, 17B07CEC8051EEBFB2B69B70, C6847ED42A366CB23C664AF6, 759BE854CAB75EF7852F26AC, 707E3C3E27AB35DBEAD0795B, 0795E727C9784AF0AB42D00E, FA5180A0E5E0323C13DAF057, 431B270AC84C4674A299E964, 21D5D051C76DE9CBFF10665F, 647C982EBCB9D9A694159EFC, 093566A2DC7022D1630AC79D, 5008FE9C0C176C7224E78A8F, 293C50BA49A0B8108970FB4C, 4A4B159F3FA45A5EFD5997A6, B33BA83AB3C91DEBBE6A5C07, 13AD58877B204B58EEF3B398, 6C0D41A56F41B6FF82F34157, EBB656954BD719332DD5F086, D4A3E3A314A55FBEE317D64B, EA77A03D257E79CCD394928B, 4E03094C623105BDDD249BBD, B30259ABAE666073A9DA0DEF, 1CC076AA0039E65C98CCED9E, 65E78896D9BF4518156322D5, A4702260FE36F0E8A8CC3255, 84B96DD2436D64C0662F89AC, 4FBD4FB5E1C4A8537A295B09, 61C4A23DB9F13FC7ACF1A1C7, 7A5029B423C253C060FB3831, 903927A62D154BCB9E6113D0, BFBF4CC19C9553C87E6B18CC, 6C4532FF519ABB16235D685E, BDA4D7CDDA39636BB12BDC2B, 9D684F56598937331ACCF1C5, 7A3F4D265812D676B1CFD239, AC85FFDC71506346A14E4681, 9A0CD7D417C4C3E14061EA07, B59F52D6B023A030C93D0A8E, CCE411874E04B9B0BFED89FD, A051E5A770CE0C6790DD46EB, 98D453BDBF9AFD5587013FA2, 9D5F988341F5B1ABD77BB785, 3610D1F6A9CA0826263A5524, AD23F470571DB4EE8E2BABFF, 3290CFDE79E3A9F689C73DF1, 9FA2FC51C8EE14C67FA8A9BE, C89C5FCF93CEBB0D297369F0, A2909663372C0ED73678B29C, 232AD8EFBABB7EF8F1C796C0, C11B0504A0B5F60A32C75752, AD7CCD873EC27AD57B5D0D79, 058C4BFB55A4CB2EFE24B632, AC575A98124388ABFDE6E5E4, E4A9651E694DB867F48D81EF, 69C75A81D17E0661EE652B69, ); runOnlyForDeploymentPostprocessing = 0; };
++		DFDEF6FA7FEFB9D769E4C6D1 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (609ED2222EBF565E09F686B9, ); runOnlyForDeploymentPostprocessing = 0; };
+ /* End PBXSourcesBuildPhase section */
+ 
++/* Begin PBXTargetDependency section */
++		349D5D5357687EEC77DB91D7 = {isa = PBXTargetDependency; target = 34A04005BCAF206EEC990BD9; targetProxy = DAB01D73CBBCF1FEDE84E2D6; };
++/* End PBXTargetDependency section */
++
+ /* Begin XCBuildConfiguration section */
+ 		702A057C813F700DC90695F1 = {isa = XCBuildConfiguration; buildSettings = {
+ 			ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+ 			CODE_SIGN_STYLE = "Automatic";
+-			CURRENT_PROJECT_VERSION = "6";
++			CURRENT_PROJECT_VERSION = "7";
+ 			GENERATE_INFOPLIST_FILE = "NO";
+ 			INFOPLIST_FILE = "app/Info.plist";
+ 			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+-			MARKETING_VERSION = "0.6.0";
++			MARKETING_VERSION = "0.7.0";
+ 			PRODUCT_BUNDLE_IDENTIFIER = "ai.foxforgestudio.SeatSwarmPrototype";
+ 			PRODUCT_NAME = "$(TARGET_NAME)";
+ 			SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+@@ -227,11 +244,11 @@
+ 		466D20FBCECD50304EB1AEB7 = {isa = XCBuildConfiguration; buildSettings = {
+ 			ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+ 			CODE_SIGN_STYLE = "Automatic";
+-			CURRENT_PROJECT_VERSION = "6";
++			CURRENT_PROJECT_VERSION = "7";
+ 			GENERATE_INFOPLIST_FILE = "NO";
+ 			INFOPLIST_FILE = "app/Info.plist";
+ 			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+-			MARKETING_VERSION = "0.6.0";
++			MARKETING_VERSION = "0.7.0";
+ 			PRODUCT_BUNDLE_IDENTIFIER = "ai.foxforgestudio.SeatSwarmPrototype";
+ 			PRODUCT_NAME = "$(TARGET_NAME)";
+ 			SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+@@ -267,11 +284,46 @@
+ 			SWIFT_VERSION = "5.0";
+ 			VALIDATE_PRODUCT = "YES";
+ 		}; name = Release; };
++		3A2D7EF78FAC0AB917310819 = {isa = XCBuildConfiguration; buildSettings = {
++			BUNDLE_LOADER = "$(TEST_HOST)";
++			CODE_SIGN_STYLE = "Automatic";
++			CURRENT_PROJECT_VERSION = "7";
++			ENABLE_TESTING_SEARCH_PATHS = "YES";
++			GENERATE_INFOPLIST_FILE = "YES";
++			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++			MARKETING_VERSION = "0.7.0";
++			OTHER_LDFLAGS = "$(inherited) -framework StoreKitTest";
++			PRODUCT_BUNDLE_IDENTIFIER = "ai.foxforgestudio.SeatSwarmStoreTests";
++			PRODUCT_NAME = "$(TARGET_NAME)";
++			SKIP_INSTALL = "YES";
++			SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
++			SUPPORTS_MACCATALYST = "NO";
++			TARGETED_DEVICE_FAMILY = "1,2";
++			TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SeatSwarm.app/SeatSwarm";
++		}; name = Debug; };
++		756A5B942F0175901329817A = {isa = XCBuildConfiguration; buildSettings = {
++			BUNDLE_LOADER = "$(TEST_HOST)";
++			CODE_SIGN_STYLE = "Automatic";
++			CURRENT_PROJECT_VERSION = "7";
++			ENABLE_TESTING_SEARCH_PATHS = "YES";
++			GENERATE_INFOPLIST_FILE = "YES";
++			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++			MARKETING_VERSION = "0.7.0";
++			OTHER_LDFLAGS = "$(inherited) -framework StoreKitTest";
++			PRODUCT_BUNDLE_IDENTIFIER = "ai.foxforgestudio.SeatSwarmStoreTests";
++			PRODUCT_NAME = "$(TARGET_NAME)";
++			SKIP_INSTALL = "YES";
++			SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
++			SUPPORTS_MACCATALYST = "NO";
++			TARGETED_DEVICE_FAMILY = "1,2";
++			TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SeatSwarm.app/SeatSwarm";
++		}; name = Release; };
+ /* End XCBuildConfiguration section */
+ 
+ /* Begin XCConfigurationList section */
+ 		6ED3F51C06D82728505F4355 = {isa = XCConfigurationList; buildConfigurations = (702A057C813F700DC90695F1, 466D20FBCECD50304EB1AEB7, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+ 		4F9780D05AFB226691EE6E8A = {isa = XCConfigurationList; buildConfigurations = (09AA38CEF3EA53936A20C858, 2C51B24F1BD0E37CCD3A85CD, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
++		4BCE5AB972C80893A957CA71 = {isa = XCConfigurationList; buildConfigurations = (3A2D7EF78FAC0AB917310819, 756A5B942F0175901329817A, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+ /* End XCConfigurationList section */
+ 	};
+ 	rootObject = 244210E48437B6556980A702;
+diff --git a/SeatSwarm.xcodeproj/xcshareddata/xcschemes/SeatSwarmStoreTests.xcscheme b/SeatSwarm.xcodeproj/xcshareddata/xcschemes/SeatSwarmStoreTests.xcscheme
+new file mode 100644
+index 0000000..d8086c2
+--- /dev/null
++++ b/SeatSwarm.xcodeproj/xcshareddata/xcschemes/SeatSwarmStoreTests.xcscheme
+@@ -0,0 +1,33 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<Scheme LastUpgradeVersion="1530" version="1.7">
++  <BuildAction parallelizeBuildables="YES" buildImplicitDependencies="YES">
++    <BuildActionEntries>
++      <BuildActionEntry buildForTesting="YES" buildForRunning="YES" buildForProfiling="YES" buildForArchiving="YES" buildForAnalyzing="YES">
++        <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="34A04005BCAF206EEC990BD9" BuildableName="SeatSwarm.app" BlueprintName="SeatSwarm" ReferencedContainer="container:SeatSwarm.xcodeproj"/>
++      </BuildActionEntry>
++      <BuildActionEntry buildForTesting="YES" buildForRunning="NO" buildForProfiling="NO" buildForArchiving="NO" buildForAnalyzing="NO">
++        <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="9805CBD60EB4F66728D5D195" BuildableName="SeatSwarmStoreTests.xctest" BlueprintName="SeatSwarmStoreTests" ReferencedContainer="container:SeatSwarm.xcodeproj"/>
++      </BuildActionEntry>
++    </BuildActionEntries>
++  </BuildAction>
++  <TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv="YES">
++    <Testables>
++      <TestableReference skipped="NO" parallelizable="NO">
++        <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="9805CBD60EB4F66728D5D195" BuildableName="SeatSwarmStoreTests.xctest" BlueprintName="SeatSwarmStoreTests" ReferencedContainer="container:SeatSwarm.xcodeproj"/>
++      </TestableReference>
++    </Testables>
++    <MacroExpansion><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="34A04005BCAF206EEC990BD9" BuildableName="SeatSwarm.app" BlueprintName="SeatSwarm" ReferencedContainer="container:SeatSwarm.xcodeproj"/></MacroExpansion>
++  </TestAction>
++  <LaunchAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" launchStyle="0" useCustomWorkingDirectory="NO" ignoresPersistentStateOnLaunch="NO" debugDocumentVersioning="YES" debugServiceExtension="internal" allowLocationSimulation="YES">
++    <BuildableProductRunnable runnableDebuggingMode="0"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="34A04005BCAF206EEC990BD9" BuildableName="SeatSwarm.app" BlueprintName="SeatSwarm" ReferencedContainer="container:SeatSwarm.xcodeproj"/></BuildableProductRunnable>
++    <CommandLineArguments>
++      <CommandLineArgument argument="-store" isEnabled="YES"/>
++    </CommandLineArguments>
++    <StoreKitConfigurationFileReference identifier="../../config/Journey.storekit"/>
++  </LaunchAction>
++  <ProfileAction buildConfiguration="Release" shouldUseLaunchSchemeArgsEnv="YES" useCustomWorkingDirectory="NO" debugDocumentVersioning="YES">
++    <BuildableProductRunnable runnableDebuggingMode="0"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="34A04005BCAF206EEC990BD9" BuildableName="SeatSwarm.app" BlueprintName="SeatSwarm" ReferencedContainer="container:SeatSwarm.xcodeproj"/></BuildableProductRunnable>
++  </ProfileAction>
++  <AnalyzeAction buildConfiguration="Debug"/>
++  <ArchiveAction buildConfiguration="Release" revealArchiveInOrganizer="YES"/>
++</Scheme>
+diff --git a/SeatSwarmStoreTests/PassStoreTests.swift b/SeatSwarmStoreTests/PassStoreTests.swift
+new file mode 100644
+index 0000000..ccd530e
+--- /dev/null
++++ b/SeatSwarmStoreTests/PassStoreTests.swift
+@@ -0,0 +1,212 @@
++import Foundation
++import StoreKit
++import StoreKitTest
++import XCTest
++@testable import SeatSwarm
++
++/// A single Xcode test storefront is shared by the host and all cases. Run serially.
++@MainActor
++final class PassStoreTests: XCTestCase {
++    private let unavailable =
++        "The App Store is unavailable or could not verify this pass. Your journey is saved. Try again later."
++
++    private func storefront() throws -> SKTestSession {
++        let url = try XCTUnwrap(Bundle(for: PassStoreTests.self).url(forResource: "Journey", withExtension: "storekit"))
++        let session = try SKTestSession(contentsOf: url)
++        session.resetToDefaultState()
++        session.clearTransactions()
++        session.disableDialogs = true
++        session.askToBuyEnabled = false
++        addTeardownBlock {
++            session.clearTransactions()
++            session.resetToDefaultState()
++        }
++        return session
++    }
++
++    private func gated(_ store: PassStore, _ stop: Int = 9) -> Bool {
++        EngagementPolicy.requiresPass(
++            for: stop, daily: false, tour: false, storyFlow: true, entitlement: store.entitlement, inRoom: false)
++    }
++
++    private func waitFor(_ reason: String, until ready: () -> Bool) async throws {
++        for _ in 0..<300 {
++            if ready() { return }
++            try await Task.sleep(nanoseconds: 50_000_000)
++        }
++        XCTFail("StoreKit timed out waiting for \(reason)")
++        throw URLError(.timedOut)
++    }
++
++    private func request(_ store: PassStore, restore: Bool = false) async throws -> [String] {
++        var messages: [String] = []
++        store.message = { messages.append($0) }
++        defer { store.message = nil }
++        store.request(restore: restore)
++        try await waitFor("the request to finish") { !store.busy }
++        return messages
++    }
++
++    private func purchase(_ store: PassStore) async throws {
++        let replies = try await request(store)
++        XCTAssertEqual(replies, [])
++        XCTAssertEqual(store.entitlement, .fullJourney)
++    }
++
++    // Observe the host's files without writing synthetic data over a player's save.
++    private func progress() -> [Data?] {
++        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
++        return ["Journey.json", "PausedRide.json"].map { try? Data(contentsOf: docs.appendingPathComponent($0)) }
++    }
++
++    func testPurchaseOpensStopNine() async throws {
++        let session = try storefront()
++        let store = PassStore(arguments: ["-store"])
++        #if DEBUG
++            let preview = PassStore(arguments: [])
++            XCTAssertEqual(preview.entitlement, .preview)
++            XCTAssertFalse(gated(preview))
++        #endif
++        XCTAssertTrue(gated(store))
++        XCTAssertFalse(gated(store, 8))
++        var opened = false
++        store.change = { [weak store] in
++            if let store, !store.busy, store.entitlement == .fullJourney { opened = true }
++        }
++        store.start()
++        try await waitFor("localized price") { store.price != nil }
++        let products = try await Product.products(for: [PassStore.productID])
++        XCTAssertEqual(store.price, try XCTUnwrap(products.first).displayPrice)
++        try await purchase(store)
++        XCTAssertTrue(opened)
++        XCTAssertFalse(gated(store))
++        XCTAssertEqual(session.allTransactions().filter { $0.productIdentifier == PassStore.productID }.count, 1)
++    }
++
++    func testRestoreOwned() async throws {
++        _ = try storefront()
++        try await purchase(PassStore(arguments: ["-store"]))
++        let second = PassStore(arguments: ["-store"])
++        let replies = try await request(second, restore: true)
++        XCTAssertEqual(replies, ["Your full journey is restored."])
++        XCTAssertFalse(gated(second))
++    }
++
++    func testRestoreEmpty() async throws {
++        _ = try storefront()
++        let store = PassStore(arguments: ["-store"])
++        let replies = try await request(store, restore: true)
++        XCTAssertTrue(gated(store))
++        XCTAssertEqual(replies, ["No full journey was found for this Apple Account."])
++    }
++
++    // Test the exact StoreKit result at the checkout boundary without driving Apple UI.
++    func testCancelIsSilent() async throws {
++        let session = try storefront()
++        let before = progress()
++        var calls = 0
++        let store = PassStore(arguments: ["-store"], purchase: { _ in
++            calls += 1
++            return .userCancelled
++        })
++        let replies = try await request(store)
++        XCTAssertEqual(calls, 1)
++        XCTAssertTrue(gated(store))
++        XCTAssertEqual(replies, [])
++        XCTAssertTrue(session.allTransactions().isEmpty)
++        XCTAssertEqual(progress(), before)
++    }
++
++    func testPendingThenApproved() async throws {
++        let session = try storefront()
++        session.askToBuyEnabled = true
++        let store = PassStore(arguments: ["-store"])
++        store.start()
++        let replies = try await request(store)
++        XCTAssertTrue(gated(store))
++        XCTAssertEqual(replies, ["Waiting for purchase approval."])
++        let pending = try XCTUnwrap(session.allTransactions().first { $0.productIdentifier == PassStore.productID })
++        try session.approveAskToBuyTransaction(identifier: pending.identifier)
++        try await waitFor("approval through Transaction.updates") { !self.gated(store) }
++    }
++
++    func testPurchaseFailure() async throws {
++        _ = try storefront()
++        let before = progress()
++        var attempted = false
++        let store = PassStore(arguments: ["-store"], purchase: { _ in
++            attempted = true
++            throw Product.PurchaseError.purchaseNotAllowed
++        })
++        let replies = try await request(store)
++        XCTAssertTrue(attempted)
++        XCTAssertTrue(gated(store))
++        XCTAssertEqual(replies, [unavailable])
++        XCTAssertEqual(progress(), before)
++    }
++
++    // The simulator's local receipt is real. Only the network error is injected.
++    // Airplane-mode launch on a physical iPhone is a distinct device check.
++    func testOfflineKnownAndNew() async throws {
++        _ = try storefront()
++        var attempts = 0
++        func offlineStore() -> PassStore {
++            PassStore(
++                arguments: ["-store"],
++                purchase: { _ in
++                    attempts += 1
++                    throw StoreKitError.networkError(URLError(.notConnectedToInternet))
++                },
++                synchronize: { XCTFail("No sync without Restore") })
++        }
++        let fresh = offlineStore()
++        let replies = try await request(fresh)
++        XCTAssertEqual(replies, [unavailable])
++        XCTAssertTrue(gated(fresh))
++        try await purchase(PassStore(arguments: ["-store"]))
++        let returning = offlineStore()
++        returning.message = { _ in XCTFail("No unsolicited launch message") }
++        returning.start()
++        try await waitFor("the cached entitlement") { !self.gated(returning) }
++        XCTAssertEqual(attempts, 1)
++        XCTAssertNil(returning.price)
++    }
++
++    func testAlreadyOwned() async throws {
++        let session = try storefront()
++        try await purchase(PassStore(arguments: ["-store"]))
++        let ids = session.allTransactions().map(\.identifier)
++        let returning = PassStore(arguments: ["-store"], purchase: { _ in
++            XCTFail("A known owner must never enter checkout a second time")
++            return .userCancelled
++        })
++        try await purchase(returning)
++        try await purchase(returning)
++        XCTAssertEqual(session.allTransactions().map(\.identifier), ids)
++        XCTAssertFalse(gated(returning, 48))
++    }
++
++    func testRefundRelocks() async throws {
++        let session = try storefront()
++        let store = PassStore(arguments: ["-store"])
++        store.start()
++        try await purchase(store)
++        let before = progress()
++        let sale = try XCTUnwrap(session.allTransactions().first { $0.productIdentifier == PassStore.productID })
++        try session.refundTransaction(identifier: sale.identifier)
++        try await waitFor("verified revocation") { self.gated(store) }
++        for stop in 1...48 { XCTAssertEqual(gated(store, stop), stop > 8) }
++        XCTAssertEqual(progress(), before)
++    }
++
++    func testRestoreFailurePreservesOwnership() async throws {
++        _ = try storefront()
++        let store = PassStore(arguments: ["-store"], synchronize: {
++            throw StoreKitError.networkError(URLError(.notConnectedToInternet))
++        })
++        try await purchase(store)
++        let replies = try await request(store, restore: true)
++        XCTAssertEqual(replies, [unavailable])
++        XCTAssertFalse(gated(store))
++    }
++}
+diff --git a/app/PassStore.swift b/app/PassStore.swift
+index 3a2985e..1cf9952 100644
+--- a/app/PassStore.swift
++++ b/app/PassStore.swift
+@@ -1,13 +1,12 @@
+ import Foundation
+ 
+ #if SEAT_ARCADE
+-    /// Arcade editions have no entitlement checks, purchase UI or StoreKit dependency.
+     @MainActor
+     final class PassStore {
+         var change: (() -> Void)?
+         var message: ((String) -> Void)?
+-        let preview = true
+-        let full = true
++        let entitlement = Entitlement.arcade
++        let busy = false
+         var price: String? { nil }
+         func start() {}
+         func request(restore: Bool) {}
+@@ -20,88 +19,135 @@ import Foundation
+     final class PassStore {
+         static let productID = "ai.foxforgestudio.SeatSwarm.fullJourney"
+         private var listener: Task<Void, Never>?
+-        private(set) var unlocked = false
+         private var product: Product?
+-        private var busy = false
++        private var activeReceipt: UInt64?
++        private var revoked = Set<UInt64>()
++        private let purchase: (Product) async throws -> Product.PurchaseResult
++        private let synchronize: () async throws -> Void
++        private(set) var entitlement: Entitlement
++        private(set) var busy = false
+         var change: (() -> Void)?
+         var message: ((String) -> Void)?
+         var price: String? { product?.displayPrice }
+-        var preview: Bool {
++
++        init(
++            arguments: [String] = ProcessInfo.processInfo.arguments,
++            purchase: @escaping (Product) async throws -> Product.PurchaseResult = {
++                try await $0.purchase()
++            },
++            synchronize: @escaping () async throws -> Void = { try await AppStore.sync() }
++        ) {
++            self.purchase = purchase
++            self.synchronize = synchronize
+             #if DEBUG
+-                return !ProcessInfo.processInfo.arguments.contains("-store")
++                entitlement = arguments.contains("-store") ? .free : .preview
+             #else
+-                return false
++                entitlement = .free
+             #endif
+         }
+-        var full: Bool { unlocked || preview }
++
+         func start() {
+-            guard !preview else { return }
++            guard entitlement.showsStore, listener == nil else { return }
+             listener = Task { [weak self] in
+                 for await event in Transaction.updates {
+                     guard let self else { break }
+-                    if case .verified(let transaction) = event, transaction.productID == Self.productID {
+-                        await self.refresh()
+-                        await transaction.finish()
++                    if case .verified(let receipt) = event, receipt.productID == Self.productID {
++                        self.apply(receipt)
++                        await receipt.finish()
+                     }
+                 }
+             }
+             Task {
+-                await refresh()
+-                _ = try? await loadProduct()
++                _ = await refresh()
++                if !entitlement.grantsAccess { _ = try? await loadProduct() }
+             }
+         }
+         deinit { listener?.cancel() }
+ 
+-        private func refresh() async {
+-            var hasPass = false
++        /// A delayed read must not resurrect a refunded receipt or remove a newer purchase.
++        private func apply(_ receipt: Transaction) {
++            guard receipt.productID == Self.productID, receipt.productType == .nonConsumable else { return }
++            let before = entitlement
++            if receipt.revocationDate != nil {
++                revoked.insert(receipt.id)
++                guard activeReceipt == receipt.id else { return }
++                activeReceipt = nil
++                entitlement = entitlement.applying(.revoked)
++            } else {
++                guard !revoked.contains(receipt.id) else { return }
++                activeReceipt = receipt.id
++                entitlement = entitlement.applying(.verified)
++            }
++            if before != entitlement { change?() }
++        }
++
++        /// An empty or unverifiable scan cannot revoke a previously verified purchase.
++        private func refresh() async -> Bool {
++            var observed = false
+             for await result in Transaction.currentEntitlements {
+-                if case .verified(let transaction) = result, transaction.productID == Self.productID,
+-                    transaction.revocationDate == nil
+-                {
+-                    hasPass = true
++                switch result {
++                case .verified(let transaction):
++                    guard transaction.productID == Self.productID else { continue }
++                    observed = true
++                    apply(transaction)
++                case .unverified(let transaction, _):
++                    guard transaction.productID == Self.productID else { continue }
++                    entitlement = entitlement.applying(.unverified)
++                    return false
+                 }
+             }
+-            let changed = unlocked != hasPass
+-            unlocked = hasPass
+-            if changed { change?() }
++            if !observed { entitlement = entitlement.applying(.empty) }
++            return true
+         }
++
+         private func loadProduct() async throws -> Product {
+             if let product { return product }
+             guard let offered = try await Product.products(for: [Self.productID]).first,
+-                offered.type == .nonConsumable
++                offered.id == Self.productID, offered.type == .nonConsumable
+             else { throw StoreError.missing }
+-            product = offered
++            if product == nil {
++                product = offered
++                change?()
++            }
+             return offered
+         }
++
+         private enum StoreError: Error { case missing, unverified }
+         func request(restore: Bool) {
+-            guard !busy else { return }
++            guard entitlement.showsStore, !busy else { return }
+             busy = true
+             Task {
+-                defer { busy = false }
++                defer {
++                    busy = false
++                    if entitlement.grantsAccess { change?() }
++                }
+                 do {
+                     if restore {
+-                        try await AppStore.sync()
+-                        await refresh()
++                        try await synchronize()
++                        guard await refresh() else { throw StoreError.unverified }
+                         message?(
+-                            unlocked
++                            entitlement.grantsAccess
+                                 ? "Your full journey is restored."
+                                 : "No full journey was found for this Apple Account.")
+                         return
+                     }
++                    guard !entitlement.grantsAccess else { return }
++                    guard await refresh() else { throw StoreError.unverified }
++                    guard !entitlement.grantsAccess else { return }
+                     let pass = try await loadProduct()
+-                    switch try await pass.purchase() {
++                    guard !entitlement.grantsAccess else { return }
++                    switch try await purchase(pass) {
+                     case .success(.verified(let receipt)):
+-                        guard receipt.productID == Self.productID, receipt.revocationDate == nil else {
+-                            throw StoreError.unverified
+-                        }
+-                        await refresh()
++                        apply(receipt)
++                        guard entitlement.grantsAccess else { throw StoreError.unverified }
+                         await receipt.finish()
+                     case .success(.unverified): throw StoreError.unverified
+                     case .pending: message?("Waiting for purchase approval.")
+                     case .userCancelled: break
+                     @unknown default: throw StoreError.unverified
+                     }
++                } catch StoreKitError.userCancelled {
++                    return
+                 } catch {
+                     message?(
+                         "The App Store is unavailable or could not verify this pass. Your journey is saved. Try again later."
+diff --git a/app/RideController.swift b/app/RideController.swift
+index 4c886c5..c82d75a 100644
+--- a/app/RideController.swift
++++ b/app/RideController.swift
+@@ -124,10 +124,15 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
+         #endif
+         store.change = { [weak self] in
+             guard let self else { return }
+-            self.controls?.unlocked = self.store.full
+-            if self.storeGate && self.store.full { self.presentPage(self.journey.screen) }
++            self.controls?.unlocked = self.store.entitlement.grantsAccess
++            if self.storeGate {
++                self.openPaidStopIfReady()
++            }
++        }
++        store.message = { [weak self] message in
++            guard let self, !self.inRoom, self.storeGate || self.journey.screen == .settings else { return }
++            self.notice(message)
+         }
+-        store.message = { [weak self] in self?.notice($0) }
+         #if DEBUG
+             installLab()
+         #endif
+@@ -206,7 +211,10 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
+     private func receive(_ event: FlowEvent, replacing: Bool = false) {
+         guard !tour || testingNavigation else { return }
+         if case .play(let id) = event, !replacing, let saved = RideSession.savedStageID,
+-            journey.unlocked(saved), id <= 8 || store.full
++            journey.unlocked(saved),
++            !EngagementPolicy.requiresPass(
++                for: id, daily: daily != nil, tour: tour, storyFlow: storyFlow,
++                entitlement: store.entitlement, inRoom: inRoom)
+         {
+             let page = RideCard(frame: view.bounds)
+             discard.ask()
+@@ -299,7 +307,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
+         let overlay = StoryControls(
+             frame: view.bounds, page: page, journey: journey, stages: stages, focus: focus)
+         overlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+-        overlay.unlocked = store.full
++        overlay.unlocked = store.entitlement.grantsAccess
+         if journal.enabled && page == .menu {
+             overlay.daily = { [weak self] in
+                 guard let self else { return }
+@@ -310,7 +318,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
+                 }
+             }
+         }
+-        if !store.preview && !tour {
++        if store.entitlement.showsStore && !tour && !inRoom {
+             overlay.restore = { [weak self] in self?.store.request(restore: true) }
+             overlay.unlock = { [weak self] in self?.store.request(restore: false) }
+         }
+@@ -352,7 +360,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
+             game.isolated = tour || arguments.contains("-qaReplay") || daily != nil
+             if EngagementPolicy.requiresPass(
+                 for: route.id, daily: daily != nil, tour: tour, storyFlow: storyFlow,
+-                unlocked: store.full, inRoom: inRoom)
++                entitlement: store.entitlement, inRoom: inRoom)
+             {
+                 showPass()
+                 return
+@@ -420,6 +428,10 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
+             UIAccessibility.post(notification: .screenChanged, argument: nil)
+         }
+     }
++    private func openPaidStopIfReady() {
++        guard storeGate, store.entitlement.grantsAccess, !store.busy, !showingNotice else { return }
++        presentPage(journey.screen)
++    }
+     private func showPass() {
+         storeGate = true
+         setRunning(active)
+@@ -444,6 +456,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
+             UIAlertAction(title: "OK", style: .default) { [weak self] _ in
+                 guard let self else { return }
+                 self.showingNotice = false
++                self.openPaidStopIfReady()
+                 self.setRunning(self.active)
+             })
+         present(alert, animated: true)
+@@ -542,7 +555,12 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
+             confirm.action("Restart", "arrow.counterclockwise") { [weak self] in
+                 guard let self, self.paused, self.discard.confirm() else { return }
+                 let id = self.game.bus.stage.id
+-                self.game.clearCheckpoint()
++                if !EngagementPolicy.requiresPass(
++                    for: id, daily: self.daily != nil, tour: self.tour, storyFlow: self.storyFlow,
++                    entitlement: self.store.entitlement, inRoom: false)
++                {
++                    self.game.clearCheckpoint()
++                }
+                 self.continueRide = false
+                 self.presentPage(.stage(id))
+             }
+diff --git a/ci/check-package.py b/ci/check-package.py
+index e02c0b8..cb5a2b8 100644
+--- a/ci/check-package.py
++++ b/ci/check-package.py
+@@ -18,15 +18,22 @@ project = root / "SeatSwarm.xcodeproj"
+ pbx = (project / "project.pbxproj").read_text()
+ scheme = xml.parse(project / "xcshareddata/xcschemes/SeatSwarm.xcscheme")
+ assert all(r.get("BlueprintIdentifier") in pbx for r in scheme.iter("BuildableReference"))
+-assert pbx.count('CURRENT_PROJECT_VERSION = "6";') == 2
+-assert pbx.count('MARKETING_VERSION = "0.6.0";') == 2
++assert pbx.count('CURRENT_PROJECT_VERSION = "7";') == 4
++assert pbx.count('MARKETING_VERSION = "0.7.0";') == 4
+ 
+ 
+-def phase_members(phase):
+-    """Trace build files to references. A navigator entry alone never compiles."""
++def target_line(name):
++    return next(line for line in pbx.splitlines()
++                if "isa = PBXNativeTarget;" in line and f"name = {name};" in line)
++
++
++def phase_members(phase, target="SeatSwarm"):
++    """Trace the actual target to its phase, build files and file references."""
+     references = dict(re.findall(r'(\w+) = \{isa = PBXFileReference; [^\n]*?path = "([^"]+)"', pbx))
+     builds = dict(re.findall(r'(\w+) = \{isa = PBXBuildFile; fileRef = (\w+);', pbx))
+-    group = next(line for line in pbx.splitlines() if f"isa = PBX{phase}BuildPhase;" in line)
++    phases = target_line(target).split("buildPhases = (")[1].split(")")[0]
++    group, = [line for line in pbx.splitlines() if f"isa = PBX{phase}BuildPhase;" in line
++              and line.strip().split(" ")[0] in phases]
+     ids = re.findall(r'[0-9A-F]{24}', group.split("files = (")[1].split(")")[0])
+     return [references[builds[uid]] for uid in ids]
+ 
+@@ -46,6 +53,8 @@ assert len(stages) == 48, f"Expected 48 campaign stages, found {len(stages)}"
+ for stage in stages:
+     assert isinstance(json.loads(stage.read_text(encoding="utf-8")), dict), stage
+ if bundle is not None:
++    assert not list(bundle.rglob("*.storekit")), "A StoreKit test configuration leaked into the app"
++    assert not list(bundle.rglob("*.xctest")), "A test target leaked into the app"
+     assert len(list((bundle / "content/stages").rglob("*.json"))) == len(stages), "Unexpected stage count in app"
+     for source in (root / "content").rglob("*.json"):
+         copied = bundle / source.relative_to(root)
+@@ -122,10 +131,33 @@ print(f"Checked {len(sources)} app sources, {len(stages)} stage files, {len(venu
+ store = json.loads((root / "config/Journey.storekit").read_text())
+ product, = store["products"]
+ assert product["displayPrice"] == "5.99" and product["type"] == "NonConsumable"
+-assert product["productID"] in (app / "PassStore.swift").read_text()
+-assert "Journey.storekit" not in resources
++assert product["familyShareable"] is False, "Family Sharing decision is still open"
++assert product["productID"] == "ai.foxforgestudio.SeatSwarm.fullJourney"
++assert f'productID = "{product["productID"]}"' in (app / "PassStore.swift").read_text()
++assert not any(name.endswith(".storekit") for name in resources)
+ test_scheme = xml.parse(project / "xcshareddata/xcschemes/LocalStore.xcscheme")
+ assert test_scheme.find(".//StoreKitConfigurationFileReference") is not None
+ assert scheme.find(".//StoreKitConfigurationFileReference") is None
+ assert test_scheme.find(".//CommandLineArgument").get("argument") == "-store"
+-print("Checked the local StoreKit product and its isolation from the default scheme.")
++
++name = "SeatSwarmStoreTests"
++test_sources = sorted(p.name for p in (root / name).rglob("*.swift"))
++assert test_sources and sorted(phase_members("Sources", name)) == test_sources, "Regenerate the hosted tests"
++assert phase_members("Resources", name) == ["Journey.storekit"]
++host_id = target_line("SeatSwarm").split()[0]
++test_id = target_line(name).split()[0]
++assert f"TestTargetID = {host_id};" in pbx
++assert pbx.count('TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SeatSwarm.app/SeatSwarm";') == 2
++assert pbx.count('BUNDLE_LOADER = "$(TEST_HOST)";') == 2
++assert all(r.get("BlueprintIdentifier") == host_id for r in scheme.iter("BuildableReference"))
++hosted = xml.parse(project / "xcshareddata/xcschemes" / f"{name}.xcscheme")
++assert hosted.find("TestAction").get("shouldUseLaunchSchemeArgsEnv") == "YES"
++assert hosted.find("TestAction").get("buildConfiguration") == "Debug"
++assert hosted.find("TestAction/MacroExpansion/BuildableReference").get("BlueprintIdentifier") == host_id
++testable, = hosted.findall("TestAction/Testables/TestableReference")
++assert testable.get("skipped") == testable.get("parallelizable") == "NO"
++assert testable.find("BuildableReference").get("BlueprintIdentifier") == test_id
++assert hosted.find("LaunchAction/StoreKitConfigurationFileReference").get("identifier") == "../../config/Journey.storekit"
++arg, = hosted.findall("LaunchAction/CommandLineArguments/CommandLineArgument")
++assert arg.get("argument") == "-store" and arg.get("isEnabled") == "YES"
++print(f"Checked the product, isolated test fixture and {len(test_sources)} hosted test sources.")
+diff --git a/ci/unlock-mac.sh b/ci/unlock-mac.sh
+new file mode 100644
+index 0000000..23e842f
+--- /dev/null
++++ b/ci/unlock-mac.sh
+@@ -0,0 +1,100 @@
++#!/bin/bash
++# Use the same explicitly selected Xcode as the app runner. Never touch a device account.
++set -euo pipefail
++ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
++cd "$ROOT"
++source "$ROOT/ci/xcode-common.sh"
++exec 3>&2
++SEAT_QA_LIMITS=1
++
++store_tests() {
++    local frames="${UNLOCK_TICKET_FRAMES:-$BUILD_DIR/unlock-tickets.json}"
++    # The chosen simulator can boot while Xcode builds the test host.
++    seat_limit 120 xcrun simctl list devices available --json > "$LOGS/available.json"
++    local sdk udid rc
++    sdk="$(seat_limit 30 xcrun --sdk iphonesimulator --show-sdk-version)"
++    udid="$(seat_limit 60 python3 ci/simulator.py "$LOGS/available.json" "$sdk")"
++    echo "Testing the local StoreKit configuration with iOS Simulator $udid"
++    # Keep the unfiltered XCTest output, including all ticket geometry, JPEGs and failures.
++    # Parse the frames only after the entire suite has run.
++    rc=0
++    seat_limit 1200 xcrun xcodebuild test -project SeatSwarm.xcodeproj \
++        -scheme SeatSwarmStoreTests -configuration Debug -sdk iphonesimulator \
++        -destination "platform=iOS Simulator,id=$udid" -destination-timeout 180 \
++        -parallel-testing-enabled NO -derivedDataPath "$BUILD_DIR/UnlockTestDerived" \
++        -resultBundlePath "$LOGS/store.xcresult" 2>&1 | tee "$LOGS/tests.log" || rc=$?
++    echo "StoreKit test command exited $rc"
++    # Print a short result index after the longer Xcode build log.
++    grep -E 'Test Case .*([Pp]assStoreTests|TicketLayoutTests).* (passed|failed|skipped)|[[:space:]]error:|TEST (SUCCEEDED|FAILED)' "$LOGS/tests.log" | tail -n 35 || true
++    if [[ "$rc" != 0 ]]; then return "$rc"; fi
++    python3 -B - "$LOGS/tests.log" "$frames" <<'PY'
++import base64
++import json
++from pathlib import Path
++import re
++import sys
++
++log = Path(sys.argv[1]).read_text(encoding='utf-8', errors='replace')
++expected = (
++    "testPurchaseOpensStopNine", "testRestoreOwned", "testRestoreEmpty", "testCancelIsSilent",
++    "testPendingThenApproved", "testPurchaseFailure", "testOfflineKnownAndNew",
++    "testAlreadyOwned", "testRefundRelocks", "testRestoreFailurePreservesOwnership",
++)
++passed = [line for line in log.splitlines() if 'PassStoreTests' in line and 'passed' in line.lower()]
++for test in expected:
++    if not any(re.search(r'\b' + test + r'\b', line) for line in passed):
++        sys.exit(f'No passing hosted XCTest result for {test}. Check the xcresult and tests.log.')
++print(f'UG-3 verified {len(expected)} named StoreKit cases.')
++frames = [json.loads(base64.b64decode(v, validate=True)) for v in re.findall(r'TicketFrame ([A-Za-z0-9+/=]+)', log)]
++if len(frames) != 6:
++    sys.exit(f'Expected 6 ticket frames, received {len(frames)}.')
++target = Path(sys.argv[2])
++target.parent.mkdir(parents=True, exist_ok=True)
++target.write_text(json.dumps(frames, indent=2, sort_keys=True) + '\n')
++PY
++    python3 -B ci/frames.py --tickets "$frames"
++}
++
++app_build() {
++    local edition="$1" condition="$2"
++    local dir="$BUILD_DIR/UnlockDerived-$edition"
++    local app="$dir/Build/Products/Release-iphonesimulator/SeatSwarm.app"
++    echo "Building $edition"
++    seat_limit 720 xcrun xcodebuild -quiet -project SeatSwarm.xcodeproj -scheme SeatSwarm \
++        -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
++        -derivedDataPath "$dir" ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO \
++        "SWIFT_ACTIVE_COMPILATION_CONDITIONS=\$(inherited) $condition" build 2>&1 | tee "$LOGS/$edition.log"
++    test -x "$app/SeatSwarm"
++    python3 -B ci/check-package.py --bundle "$app"
++    xcrun otool -L "$app/SeatSwarm" > "$LOGS/$edition.links"
++    xcrun nm -u "$app/SeatSwarm" > "$LOGS/$edition.symbols"
++    if [[ "$edition" == Arcade ]]; then
++        if grep -i 'StoreKit' "$LOGS/$edition.links" "$LOGS/$edition.symbols"; then
++            echo 'INV-144 failed. The Arcade app links or imports StoreKit.' >&2
++            return 1
++        fi
++        echo 'INV-144 PASS. No StoreKit frameworks or imported symbols in the Arcade executable.'
++    else
++        grep -i 'StoreKit.framework' "$LOGS/$edition.links" || {
++            echo 'Release should link the storefront. Check the build flags.' >&2
++            return 1
++        }
++        echo 'Release includes the storefront. The local product fixture is absent.'
++    fi
++    shasum -a 256 "$app/SeatSwarm"
++}
++
++mode="${1:-all}"
++case "$mode" in
++    tests|builds|all) ;;
++    *) echo 'Usage: bash ci/unlock-mac.sh [tests|builds|all]' >&2; exit 2 ;;
++esac
++seat_select_xcode
++mkdir -p "$BUILD_DIR"
++LOGS="$(mktemp -d "$BUILD_DIR/unlock-$mode-XXXXXX")"
++echo "Unlock evidence in $LOGS"
++if [[ "$mode" == tests || "$mode" == all ]]; then store_tests; fi
++if [[ "$mode" == builds || "$mode" == all ]]; then
++    app_build Release ''
++    app_build Arcade SEAT_ARCADE
++fi
+diff --git a/ci/unlock_lint.py b/ci/unlock_lint.py
+new file mode 100644
+index 0000000..0ba7ca9
+--- /dev/null
++++ b/ci/unlock_lint.py
+@@ -0,0 +1,57 @@
++"""UG-1, D53-D59. Check the typed policy, the three purchase actions and their boundaries."""
++from pathlib import Path
++import json
++import re
++import subprocess
++import sys
++import evidence, unlock_scope
++
++ROOT=Path(__file__).resolve().parents[1]
++def require(value,label):
++    if not value:raise ValueError(label)
++def read(path):return (ROOT/path).read_text()
++def code(s):return re.sub(r'//[^\n]*|/\*.*?\*/','',s,flags=re.S)
++def words(s):return ' '.join(code(s).split())
++def check():
++    evidence.lint(ROOT)
++    store=code(read('app/PassStore.swift'))
++    control=words(read('app/RideController.swift'))
++    daily=words(read('stageio/DailySeat.swift'))
++    story=words(read('app/Render/Story/StoryControls.swift'))
++    show=control.split('private func showPass()')[1].split('private func notice')[0]
++    require('enum Entitlement:' in daily and 'entitlement: Entitlement' in daily and
++            '!inRoom && !daily && !tour && storyFlow && !entitlement.grantsAccess && id > 8' in daily
++            and 'case .empty: return self' in daily,'INV-133/141 wrong policy')
++    require((ROOT/'app/Render/Story/JourneyTicket.swift').is_file(),'D56 missing ticket layout')
++    gate=words(read('app/Render/Story/JourneyTicket.swift'))
++    require('!store.preview' not in control and 'store.full' not in control and
++            'if store.entitlement.showsStore && !tour && !inRoom' in control and
++            'if catalogue.scene === game { catalogue.presentScene(nil) }' in show,
++            'UL-1 pause and gate boundaries')
++    for f in (ROOT/'app').rglob('*.swift'):
++        s=code(f.read_text())
++        if f.name!='PassStore.swift':require(not re.search(r'\bimport\s+StoreKit\b|\.purchase\s*\(',s),'UL-1 '+str(f))
++        require(not re.search(r'UNUserNotificationCenter|requestAuthorization|registerForRemoteNotifications',s),'UL-3 notifications')
++    print('UL-1/3 PASS · purchase API isolation, INV-74 input boundary and no notification requests')
++    settings=story.split('private func settings()')[1].split('private func signChoices')[0]
++    require(not re.search(r'\b(timer|countdown|limited|hurry|expires?|discount|last chance|offer ends|today only|remind me)\b|asyncAfter|scheduledTimer|requestReview',gate+' '+show+' '+settings,re.I),'UL-2 pressure copy or scheduling')
++    require(gate.count('.install(')==3 and re.findall(r'\.install\("journey\.([a-z]+)"',gate)==['buy','restore','back']
++        and 'Restore purchases' in gate and 'Back to map' in gate and 'Unlock full journey' in gate
++        and 'price: store.price' in show and 'displayPrice' in store and '$5.99' not in gate+show+settings
++        and show.count('store.request(restore:')==2 and show.count('backToMap()')==1,'UL-4 ticket actions')
++    print('UL-2/4 PASS · localized price, buy/restore/back, neutral fallback, no countdown or pressure')
++    for f in [ROOT/'README.md',ROOT/'CHANGELOG.md',*list((ROOT/'docs').glob('*day-one-unlock.md'))]:
++        require(not re.search(r'Preference\s*Seat\s*Swarm', f.read_text(),re.I),'UL-5 '+str(f))
++    require('The first eight journey stops are free.' in read('docs/AppStore.md'),'UL-5 free listing')
++    arcade=store.split('#if SEAT_ARCADE',1)[1].split('#else',1)[0]
++    require(not re.search(r'StoreKit|Transaction|AppStore\.|Product\.',arcade) and 'Entitlement.arcade' in arcade,'UL-6 Arcade source')
++    item,=json.loads(read('config/Journey.storekit'))['products']
++    require(item['familyShareable'] is False and item['displayPrice']=='5.99' and item['type']=='NonConsumable'
++            and item['productID']=='ai.foxforgestudio.SeatSwarm.fullJourney' and
++            'static let productID = "'+item['productID']+'"' in store,'UL-7 product')
++    print('UL-5/6/7 PASS · Seat Swarm, Arcade source, unchanged non-consumable and Family Sharing')
++    subprocess.run([sys.executable,'-B',str(ROOT/'ci/check-package.py')],check=True)
++    unlock_scope.check()
++if __name__=='__main__':
++    try:check()
++    except (ValueError,IndexError,KeyError) as exc:sys.exit(f'Unlock lint failed: {exc}')
+diff --git a/ci/unlock_mutate.py b/ci/unlock_mutate.py
+new file mode 100644
+index 0000000..c22adc5
+--- /dev/null
++++ b/ci/unlock_mutate.py
+@@ -0,0 +1,90 @@
++#!/usr/bin/env python3
++"""UG-4. Prove that the real package XCTest entry and ownership checks reject four regressions."""
++from pathlib import Path
++import argparse
++import re
++import shutil
++import subprocess
++import sys
++import tempfile
++
++ROOT = Path(__file__).resolve().parents[1]
++FILE = Path('stageio/DailySeat.swift')
++TEST = Path('tests/properties/INV-133.swift')
++ACCESS = 'testINV133EveryEntryContext'
++RESTORE = 'testINV141OnlyRevocationRemovesOwnership'
++EDIT = (
++    ('Early paywall', r'\bid\s*>\s*8\b', 'id > 6', ACCESS),
++    ('Paid Daily Seat', r'!daily\s*&&\s*', '', ACCESS),
++    ('Gate inside play', r'!inRoom\s*&&\s*', '', ACCESS),
++    ('Empty restore clears ownership', r'case\s+\.empty\s*:\s*return\s+self\b', 'case .empty: return .free', RESTORE),
++)
++
++# Compile the same source modules and XCTest file as the release package.
++# No need to copy the app, asset banks, CLI tools or unrelated regression suites.
++PACKAGE = """// swift-tools-version: 5.9
++import PackageDescription
++let package = Package(name: "UnlockMutations", targets: [
++    .target(name: "SeatCore", path: "core", exclude: ["Venues"]),
++    .target(name: "SeatFlow", dependencies: ["SeatCore"], path: "flow"),
++    .target(name: "StageIO", dependencies: ["SeatCore"], path: "stageio"),
++    .testTarget(name: "SeatCoreTests", dependencies: ["SeatCore","SeatFlow","StageIO"], path: "tests")
++])
++"""
++
++
++def mutate(source, old, new):
++    changed, count = re.subn(old, new, source)
++    if count != 1 or changed == source:
++        raise ValueError(f"Expected a single edit for {old!r}, found {count}")
++    return changed
++
++
++def test(base, names):
++    return subprocess.run(['swift', 'test', '-c', 'release', '--filter', '|'.join(names)],
++                          cwd=base, timeout=600, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
++
++
++def result(log, method, status):
++    return re.search(r'Test Case .*EntitlementTests.*' + re.escape(method) + r'.* ' + status, log)
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--preflight', action='store_true', help='Validate edit sites without claiming test outcomes')
++    args = parser.parse_args()
++    original = (ROOT / FILE).read_text()
++    mutations = [(title, mutate(original, pattern, new), case) for title, pattern, new, case in EDIT]
++    for case in [ACCESS, RESTORE]:
++        if 'func ' + case + '(' not in (ROOT / TEST).read_text():
++            sys.exit(f'Missing XCTest {case}')
++    if args.preflight:
++        print('UG-4 found four unique edit sites. No mutations executed.')
++        return
++    with tempfile.TemporaryDirectory(prefix='seat-unlock-') as temporary:
++        work = Path(temporary)
++        (work / 'Package.swift').write_text(PACKAGE)
++        for folder in ['stageio', 'core', 'flow']:
++            shutil.copytree(ROOT / folder, work / folder)
++        (work / TEST).parent.mkdir(parents=True)
++        shutil.copyfile(ROOT / TEST, work / TEST)
++        initial = test(work, [ACCESS, RESTORE])
++        if initial.returncode or not all(result(initial.stdout, m, 'passed') for m in [ACCESS, RESTORE]):
++            sys.exit('UG-4 clean test baseline failed or skipped a case.\n' + initial.stdout[-5000:])
++        print('UG-4 both unmodified XCTest controls passed.', flush=True)
++        for label, text, method in mutations:
++            (work / FILE).write_text(text)
++            trial = test(work, [method])
++            out = trial.stdout
++            # A compile failure, timeout, crash or an unrelated failed test has no credit.
++            if (trial.returncode != 1 or 'Build complete!' not in out or 'unexpected signal' in out
++                    or not result(out, method, 'failed') or 'XCTAssertEqual failed' not in out):
++                sys.exit(f'UG-4 {label} survived or failed outside {method}.\n' + out[-5000:])
++            failure = next(s for s in out.splitlines() if 'XCTAssertEqual failed' in s)
++            print(f'UG-4 rejected {label} with {method}. {failure.split("XCTAssertEqual failed", 1)[1][:100]}',
++                  flush=True)
++        print('UG-4 passed 4 of 4 isolated mutations.')
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/ci/unlock_scope.py b/ci/unlock_scope.py
+new file mode 100644
+index 0000000..e200029
+--- /dev/null
++++ b/ci/unlock_scope.py
+@@ -0,0 +1,163 @@
++"""D54 / INV-145. Confirm the exact unlock delta and replay the pinned OST checks.
++
++The two historical checks include a digest of the whole app and Xcode project.
++Check the live tree first, then reconstruct those specific historical files in
++a temporary directory. The unmodified OST programs and every audio file come
++from this checkout. No checksums, scripts or sound assets are patched.
++"""
++import argparse
++from contextlib import contextmanager
++from hashlib import sha256
++import json
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++import tempfile
++
++ROOT = Path(__file__).resolve().parents[1]
++SCOPE = ROOT / 'docs/evidence/day-one-unlock/scope'
++BASE = 'bfba55879ee3b448a53b760b2d5c4544a0072133'
++PARENT_INDEX = '03fe87dbaf7f87c5e4a0b6c71cd4faf2895443089a578e3f9872f45c5ca9b9b0'
++APPROVED = SCOPE / 'approved.json'
++PRODUCTION = ('app', 'content', 'tuning', 'flow', 'core', 'stageio', 'SeatSwarm.xcodeproj')
++FROZEN = ('assets/ost-v2', 'tools/ost', 'tools/audio', 'docs/ost',
++          'docs/evidence/ost-v2', 'docs/evidence/ost-v2-integration', 'config')
++FILES = {'.github/workflows/ost.yml', '.github/workflows/ost-integration.yml',
++         'docs/Verification-OST-v2.md', 'docs/Verification-OST-v2-integration.md',
++         'tests/regressions/test_ost.py'}
++REVIEW = {
++    'app/PassStore.swift', 'app/RideController.swift', 'app/Render/Story/RideCards.swift',
++    'app/Render/Story/StoryControls.swift', 'app/Render/Story/JourneyTicket.swift',
++    'stageio/DailySeat.swift', 'SeatSwarm.xcodeproj/project.pbxproj',
++    'SeatSwarm.xcodeproj/xcshareddata/xcschemes/LocalStore.xcscheme',
++    'SeatSwarm.xcodeproj/xcshareddata/xcschemes/SeatSwarm.xcscheme',
++    'SeatSwarm.xcodeproj/xcshareddata/xcschemes/SeatSwarmStoreTests.xcscheme',
++}
++IGNORE = {'xcuserdata', 'project.xcworkspace', '.DS_Store', '__pycache__'}
++
++
++def require(ok, reason):
++    if not ok:
++        raise ValueError('INV-145 ' + reason)
++
++
++def digest(path):
++    require(path.is_file() and not path.is_symlink(), f'missing or linked {path}')
++    return sha256(path.read_bytes()).hexdigest()
++
++
++def before(name):
++    return SCOPE / (Path(name).name + '.before')
++
++
++def original():
++    index = SCOPE / 'bfba558.sha256'
++    require(digest(index) == PARENT_INDEX, 'parent checksum record changed')
++    prefixes = tuple(path + '/' for path in PRODUCTION + FROZEN)
++    result = {}
++    for line in index.read_text(encoding='utf-8').splitlines():
++        value, name = line.split('  ', 1)
++        if name.startswith(prefixes) or name in FILES:
++            result[name] = value
++    return result
++
++
++def current():
++    names = set(FILES)
++    for directory in PRODUCTION + FROZEN:
++        folder = ROOT / directory
++        require(folder.is_dir() and not folder.is_symlink(), f'missing or linked {directory}')
++        for p in folder.rglob('*'):
++            rel = p.relative_to(ROOT)
++            if IGNORE.intersection(rel.parts) or p.suffix == '.xcuserstate':
++                continue
++            require(not p.is_symlink(), f'link {rel}')
++            if p.is_file():
++                names.add(rel.as_posix())
++    return {name: digest(ROOT / name) for name in sorted(names)}
++
++
++def check(record=False):
++    parent, live = original(), current()
++    for name in REVIEW.intersection(parent):
++        require(digest(before(name)) == parent[name], f'parent source differs {name}')
++    require(not parent.keys() - live.keys(), f'missing paths {sorted(parent.keys() - live.keys())}')
++    changes = {k: v for k, v in live.items() if parent.get(k) != v}
++    unexpected = sorted(changes.keys() - REVIEW)
++    require(not unexpected, f'out-of-scope changes {unexpected}')
++    expected = {'parent': BASE, 'reviewed_sha256': changes}
++    if record:
++        APPROVED.write_text(json.dumps(expected, sort_keys=True, indent=2) + '\n', encoding='utf-8')
++    saved = json.loads(APPROVED.read_text(encoding='utf-8'))
++    require(saved == expected, 'unlock source or project changed after review')
++    audio = [k for k in live if k.startswith('app/Assets/Sound/')]
++    print(f'D54 / INV-145 PASS · {len(live) - len(changes)} pinned parent files, '
++          f'{len(audio)} installed sound files including manifest. '
++          f'{len(changes)} reviewed unlock files.', flush=True)
++    return parent, changes
++
++
++@contextmanager
++def projection():
++    parent, changes = check()
++    with tempfile.TemporaryDirectory(prefix='seat-ost-') as folder:
++        old = Path(folder)
++        for name, pinned in parent.items():
++            source = before(name) if name in changes else ROOT / name
++            target = old / name
++            target.parent.mkdir(parents=True, exist_ok=True)
++            shutil.copyfile(source, target)
++            require(digest(target) == pinned, f'invalid replay file {name}')
++        # Story lint uses the current decision log and reading guides.
++        for name in ('docs/decisions.md', 'docs/lanterns.md', 'README.md'):
++            shutil.copyfile(ROOT / name, old / name)
++        (old / 'dist').mkdir()
++        print('OST parent replay · bfba558 app inventory, live pinned soundtrack and tools.', flush=True)
++        yield old
++
++
++def run(program, args):
++    if program not in ('tools/ost/integrate.py', 'tools/ost/lint.py'):
++        raise ValueError('Supported replay targets are integrate.py and lint.py')
++    with projection() as old:
++        if program.endswith('/lint.py'):
++            # Preserve the caller's PDF argument, including external baseline paths.
++            subprocess.run([sys.executable, '-B', str(old / program), *args], cwd=ROOT, check=True)
++            return
++        cli = argparse.ArgumentParser(prog=program)
++        cli.add_argument('mode', nargs='?', default='check',
++                         choices=['check', 'build', 'revert', 'lint', 'mutate'])
++        cli.add_argument('--policy', default='tools/ost/strategy.py', type=Path)
++        cli.add_argument('--out', default='docs/ost/integration/acceptance.csv', type=Path)
++        opt = cli.parse_args(args)
++        output = old / 'dist' / 'candidate.csv'
++        policy = old / opt.policy if opt.policy == Path('tools/ost/strategy.py') else opt.policy.resolve()
++        subprocess.run([sys.executable, '-B', program, opt.mode, '--policy', str(policy),
++                        '--out', str(output)], cwd=old, check=True)
++        if opt.mode in ('check', 'build'):
++            accepted = ROOT / 'docs/ost/integration/acceptance.csv'
++            require(output.read_bytes() == accepted.read_bytes(), 'recalculated acceptance sheet changed')
++            dest = opt.out.resolve()
++            if dest != accepted:
++                require((ROOT / 'dist').resolve() in dest.parents, 'place check exports in dist/')
++                dest.parent.mkdir(parents=True, exist_ok=True)
++                shutil.copyfile(output, dest)
++            if opt.mode == 'build':
++                source = old / 'dist/selected/Drive'
++                dest = ROOT / 'dist/selected/Drive'
++                if dest.exists():
++                    shutil.rmtree(dest)
++                shutil.copytree(source, dest)
++
++
++if __name__ == '__main__':
++    try:
++        if sys.argv[1:] in ([], ['check'], ['--record']):
++            check(sys.argv[1:] == ['--record'])
++        elif len(sys.argv) > 2 and sys.argv[1] == 'run':
++            run(sys.argv[2], sys.argv[3:])
++        else:
++            sys.exit('Use check, --record, or run tools/ost/{lint,integrate}.py [args]')
++    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
++        sys.exit(str(exc))
+diff --git a/stageio/DailySeat.swift b/stageio/DailySeat.swift
+index 0e2ec4a..d931de4 100644
+--- a/stageio/DailySeat.swift
++++ b/stageio/DailySeat.swift
+@@ -3,6 +3,30 @@ import Foundation
+     import SeatCore
+ #endif
+ 
++/// A receipt can change access, never the player's progress or preferences.
++public enum EntitlementEvent: CaseIterable, Equatable, Sendable {
++    case verified, revoked, empty, unverified, failed, cancelled, pending
++}
++
++public enum Entitlement: CaseIterable, Equatable, Sendable {
++    case free, fullJourney, preview, arcade
++
++    public var grantsAccess: Bool { self != .free }
++    public var showsStore: Bool { self == .free || self == .fullJourney }
++
++    /// Only a verified revocation can clear ownership. A refresh can return
++    /// an empty sequence even when a previously verified transaction is valid.
++    public func applying(_ event: EntitlementEvent) -> Entitlement {
++        guard showsStore else { return self }
++        switch event {
++        case .verified: return .fullJourney
++        case .revoked: return .free
++        case .empty: return self
++        case .unverified, .failed, .cancelled, .pending: return self
++        }
++    }
++}
++
+ /// A single switch controls visibility. Reject unknown keys so that a remote-style offer,
+ /// paid timer or notification prompt cannot silently enter the schema.
+ public struct EngagementPolicy: Codable, Equatable {
+@@ -15,9 +39,10 @@ public struct EngagementPolicy: Codable, Equatable {
+     }
+     /// A purchase card belongs only at the boundary before a locked campaign room.
+     public static func requiresPass(
+-        for id: Int, daily: Bool, tour: Bool, storyFlow: Bool, unlocked: Bool, inRoom: Bool
++        for id: Int, daily: Bool, tour: Bool, storyFlow: Bool, entitlement: Entitlement,
++        inRoom: Bool
+     ) -> Bool {
+-        !inRoom && !daily && !tour && storyFlow && !unlocked && id > 8
++        !inRoom && !daily && !tour && storyFlow && !entitlement.grantsAccess && id > 8
+     }
+     public func offers(day: Int, today: Int) -> Bool { dailySeat && day >= 0 && day <= today }
+ }
+diff --git a/tests/properties/INV-133.swift b/tests/properties/INV-133.swift
+new file mode 100644
+index 0000000..9ef2696
+--- /dev/null
++++ b/tests/properties/INV-133.swift
+@@ -0,0 +1,86 @@
++import Foundation
++import SeatCore
++import SeatFlow
++import StageIO
++import XCTest
++
++final class EntitlementTests: XCTestCase {
++    /// INV-133, INV-134, INV-135 and INV-138. Enumerate the truth table, including
++    /// combinations a normal player cannot request. The only gate is free story entry.
++    func testINV133EveryEntryContext() {
++        XCTAssertEqual(Entitlement.allCases, [.free, .fullJourney, .preview, .arcade])
++        var checks = 0
++        var gated = [Int]()
++        for right in Entitlement.allCases {
++            XCTAssertEqual(right.grantsAccess, right != .free)
++            XCTAssertEqual(right.showsStore, right == .free || right == .fullJourney)
++            for stop in 1...48 {
++                for bits in 0..<16 {
++                    let gate = EngagementPolicy.requiresPass(
++                        for: stop, daily: bits & 1 != 0, tour: bits & 2 != 0, storyFlow: bits & 4 != 0,
++                        entitlement: right, inRoom: bits & 8 != 0)
++                    XCTAssertEqual(gate, right == .free && stop >= 9 && bits == 4)
++                    if gate { gated.append(stop) }
++                    checks += 1
++                }
++            }
++        }
++        XCTAssertEqual(gated, Array(9...48))
++        XCTAssertEqual(checks, 3072)
++        print("INV-133/134/135/138 checked \(checks) entry contexts, \(gated.count) gated.")
++    }
++
++    func testINV136EverySupportedArchiveDate() {
++        let calendar = EngagementPolicy()
++        let lastDay = 1_000_000
++        for day in 0...lastDay {
++            guard calendar.offers(day: day, today: lastDay) else { return XCTFail("Missing day \(day)") }
++            for right in Entitlement.allCases {
++                let gated = EngagementPolicy.requiresPass(
++                    for: 1000 + day % 3000, daily: true, tour: false, storyFlow: true,
++                    entitlement: right, inRoom: false)
++                if gated { return XCTFail("Daily Seat gated on day \(day) with \(right)") }
++            }
++        }
++        print("INV-136 checked \(lastDay + 1) dates for each entitlement.")
++    }
++
++    /// An account without a pass can still earn a Daily sticker in every family.
++    func testINV137FreeDailyAlbum() throws {
++        let flags = ExperienceFlags(arguments: [])
++        XCTAssertTrue(flags.dailySeat && flags.album)
++        let daily = try DailySeat()
++        var album = StickerAlbum()
++        for day in DailyFamily.allCases.indices {
++            let puzzle = try daily.generate(date: day)
++            XCTAssertFalse(
++                EngagementPolicy.requiresPass(
++                    for: puzzle.stage.id, daily: true, tour: false, storyFlow: true,
++                    entitlement: .free, inRoom: false))
++            var room = State(stage: puzzle.stage)
++            for move in puzzle.solution {
++                while room.tick + 1 < move.tick { room.advance() }
++                room.advance([move.event])
++                for _ in 0..<room.tuning.animTicks { room.advance() }
++            }
++            XCTAssertTrue(album.acceptFamily(puzzle.family, in: room))
++        }
++        let saved = try PropertyListEncoder().encode(album)
++        let restored = try PropertyListDecoder().decode(StickerAlbum.self, from: saved)
++        XCTAssertEqual(restored.awards, album.awards)
++        XCTAssertEqual(Set(restored.awards.map(\.title)), Set(DailyFamily.allCases.map(\.name)))
++    }
++
++    func testINV141OnlyRevocationRemovesOwnership() {
++        for event in EntitlementEvent.allCases {
++            let owned = Entitlement.fullJourney.applying(event)
++            XCTAssertEqual(owned, event == .revoked ? .free : .fullJourney)
++            let free = Entitlement.free.applying(event)
++            XCTAssertEqual(free, event == .verified ? .fullJourney : .free)
++            XCTAssertEqual(Entitlement.arcade.applying(event), .arcade)
++            XCTAssertEqual(Entitlement.preview.applying(event), .preview)
++        }
++        XCTAssertEqual(Entitlement.fullJourney.applying(.empty), .fullJourney)
++        XCTAssertEqual(Entitlement.fullJourney.applying(.revoked).applying(.verified), .fullJourney)
++    }
++}
+diff --git a/tests/regressions/PassProgressTests.swift b/tests/regressions/PassProgressTests.swift
+index 8b1f6fa..1a134f7 100644
+--- a/tests/regressions/PassProgressTests.swift
++++ b/tests/regressions/PassProgressTests.swift
+@@ -1,3 +1,4 @@
++import Foundation
+ import SeatCore
+ import SeatFlow
+ import StageIO
+@@ -68,4 +69,99 @@ final class PassProgressTests: XCTestCase {
+         XCTAssertEqual(restored.preferences, options)
+         XCTAssertEqual(restored.totalLanterns, 0)
+     }
++
++    /// INV-140. Freeze the Build 6 sorted-key payload and its FNV checksum independently
++    /// of the current encoder. Eight bus stops are complete and no purchase data is saved.
++    private var buildSix: Data {
++        Data(
++            #"""
++            {"checksum":"f2ee25019126a9db","progress":{"awards":{"1":3,"2":3,"3":3,"4":3,"5":3,"6":3,"7":3,"8":3},"preferences":{"haptics":true,"hintChoice":false,"music":false,"reduced":true,"relaxChoice":true,"signChoice":"tap","sound":true},"scores":[],"started":true},"version":1}
++            """#.utf8)
++    }
++
++    private func requiresPass(_ id: Int, _ entitlement: Entitlement) -> Bool {
++        EngagementPolicy.requiresPass(
++            for: id, daily: false, tour: false, storyFlow: true, entitlement: entitlement, inRoom: false)
++    }
++
++    func testINV140BuildSixFreeAccessAndPreferencesSurvive() throws {
++        let stages = try StageCatalog.load()
++        var route = Journey.load(buildSix, validatedStages: stages)
++        XCTAssertEqual(route.current, 9)
++        XCTAssertEqual(route.totalLanterns, 24)
++        XCTAssertEqual(route.preferences.signs, .tap)
++        XCTAssertTrue(route.preferences.reduced && route.preferences.relax)
++        XCTAssertFalse(route.preferences.hints || route.preferences.music)
++        XCTAssertTrue(route.send(.skip))
++        XCTAssertTrue(route.send(.settings))
++        XCTAssertTrue(route.send(.back))
++        XCTAssertTrue(route.send(.journey))
++        for stop in 1...8 {
++            XCTAssertTrue(route.send(.play(stop)))
++            XCTAssertFalse(requiresPass(stop, .free))
++            XCTAssertTrue(route.send(.showMap))
++        }
++        XCTAssertEqual(try route.encoded(), buildSix)
++        let flags = ExperienceFlags(arguments: ["-store"])
++        XCTAssertTrue(flags.dailySeat && flags.album)
++        let archive = EngagementPolicy(dailySeat: flags.dailySeat)
++        XCTAssertTrue(archive.offers(day: 0, today: 349))
++        let puzzle = try DailySeat().generate(date: 0)
++        XCTAssertFalse(
++            EngagementPolicy.requiresPass(
++                for: puzzle.stage.id, daily: true, tour: false, storyFlow: true,
++                entitlement: .free, inRoom: false))
++    }
++
++    func testINV139CancelledFailedAndDeclinedResumePreserveStopNine() throws {
++        let stages = try StageCatalog.load()
++        let stage = try XCTUnwrap(stages.first { $0.id == 9 })
++        var room = State(stage: stage)
++        room.advance([.outside])
++        let replay = Replay(
++            stage: stage, seed: room.seed, tuning: room.tuning, commitGuard: room.commitGuard,
++            inputs: [Command(tick: 1, event: .outside)], ticks: room.tick)
++        let pause = try RideSnapshot.capture(room, trace: replay)
++        let saved = try XCTUnwrap(RideSnapshot.decode(pause).stageID)
++        XCTAssertEqual(saved, 9)
++        var route = Journey.load(buildSix, validatedStages: stages)
++        XCTAssertTrue(route.send(.skip))
++        let lost = Entitlement.fullJourney.applying(.revoked)
++        for event in [EntitlementEvent.cancelled, .pending, .failed, .unverified, .empty] {
++            XCTAssertTrue(route.send(.play(saved)))
++            XCTAssertEqual(route.screen, .stage(saved))
++            XCTAssertTrue(requiresPass(saved, lost.applying(event)))
++            XCTAssertTrue(route.send(.showMap))
++            XCTAssertEqual(route.screen, .map)
++            XCTAssertEqual(try route.encoded(), buildSix)
++        }
++        XCTAssertTrue(route.send(.play(saved)))
++        XCTAssertFalse(requiresPass(saved, lost.applying(.verified)))
++        XCTAssertEqual(try RideSnapshot.decode(pause).restore(stage: stage).room.hash, room.hash)
++        XCTAssertEqual(try route.encoded(), buildSix)
++    }
++
++    /// A full album stays readable after revocation, including awards from later venues.
++    func testINV137RevocationKeepsEarnedAlbumAndStoryStamps() throws {
++        let stages = try StageCatalog.load()
++        var album = StickerAlbum()
++        for stage in stages {
++            XCTAssertTrue(album.acceptGold(stage))
++            _ = album.collect(State(stage: stage)) { _, _ in ("Saved wish", Data([1, 2])) }
++        }
++        let data = try PropertyListEncoder().encode(album)
++        let stamps = StoryBook.all.map { ["venue": $0.venue.rawValue, "arc": $0.arc.rawValue] }
++        let ledger = try PropertyListSerialization.data(
++            fromPropertyList: ["stamps": stamps], format: .binary, options: 0)
++        let right = Entitlement.fullJourney.applying(.revoked)
++        XCTAssertTrue(requiresPass(9, right))
++        let restored = try PropertyListDecoder().decode(StickerAlbum.self, from: data)
++        let book = try PropertyListDecoder().decode(StoryBook.self, from: ledger)
++        XCTAssertEqual(Set(restored.postcardVenues), Set(Venue.allCases))
++        XCTAssertEqual(restored.happyRiders, album.happyRiders)
++        XCTAssertEqual(restored.wishes, album.wishes)
++        XCTAssertEqual(restored.awards, album.awards)
++        XCTAssertEqual(restored.awards.count, 48)
++        XCTAssertEqual(book.stamps, Set(StoryBook.all))
++    }
+ }
+diff --git a/tests/regressions/StageUniquenessTests.swift b/tests/regressions/StageUniquenessTests.swift
+index 981ea5c..fedf93f 100644
+--- a/tests/regressions/StageUniquenessTests.swift
++++ b/tests/regressions/StageUniquenessTests.swift
+@@ -101,17 +101,20 @@ final class DailySeatTests: XCTestCase {
+             case .map:
+                 route.send(choice < 2 ? .back : .play(route.current))
+             case .stage(let id):
+-                let paid = choice == 0
++                let access: Entitlement = choice == 0 ? .fullJourney : .free
+                 let gate = EngagementPolicy.requiresPass(
+-                    for: id, daily: false, tour: false, storyFlow: true, unlocked: paid, inRoom: false)
+-                XCTAssertEqual(gate, id >= 9 && !paid)
++                    for: id, daily: false, tour: false, storyFlow: true,
++                    entitlement: access, inRoom: false)
++                XCTAssertEqual(gate, id >= 9 && choice != 0)
+                 observedGate = observedGate || gate
+                 XCTAssertFalse(
+                     EngagementPolicy.requiresPass(
+-                        for: id, daily: false, tour: false, storyFlow: true, unlocked: paid, inRoom: true))
++                        for: id, daily: false, tour: false, storyFlow: true,
++                        entitlement: access, inRoom: true))
+                 XCTAssertFalse(
+                     EngagementPolicy.requiresPass(
+-                        for: id, daily: true, tour: false, storyFlow: true, unlocked: paid, inRoom: false))
++                        for: id, daily: true, tour: false, storyFlow: true,
++                        entitlement: access, inRoom: false))
+                 if gate || choice == 1 {
+                     route.send(.back)
+                 } else {
+diff --git a/tools/make_project.py b/tools/make_project.py
+index e4e0e5c..15555c3 100755
+--- a/tools/make_project.py
++++ b/tools/make_project.py
+@@ -20,7 +20,7 @@ def quote(text):
+ 
+ 
+ def build_project():
+-    """Compile core, StageIO, SeatFlow and the app into a single native iOS target."""
++    """Keep the app and its hosted StoreKit XCTest bundle in separate build phases."""
+     sections = defaultdict(list)
+ 
+     def obj(kind, label, fields):
+@@ -46,6 +46,7 @@ def build_project():
+     }
+     sources = sorted(p.relative_to(ROOT).as_posix() for d in ("app", "core", "stageio", "flow")
+                      for p in (ROOT / d).rglob("*.swift"))
++    tests = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "SeatSwarmStoreTests").rglob("*.swift"))
+     basenames = set()
+     for name in sources:
+         base = Path(name).name.casefold()
+@@ -55,13 +56,17 @@ def build_project():
+ 
+     children = defaultdict(list)
+     compile_ids, resources = [], []
+-    for name in sources + list(extra_files):
++    test_compile, test_resources = [], []
++    for name in sources + list(extra_files) + tests:
+         path = Path(name)
+         kind = extra_files.get(name, "sourcecode.swift")
+         ref = obj("PBXFileReference", "file/" + name,
+                   f'lastKnownFileType = {kind}; path = {quote(path.name)}; sourceTree = "<group>";')
+         children[path.parent].append(ref)
+-        if name not in ("app/Info.plist", "config/Journey.storekit"):
++        if name in tests or name == "config/Journey.storekit":
++            build = obj("PBXBuildFile", "tests/build/" + name, f"fileRef = {ref};")
++            (test_compile if name in tests else test_resources).append(build)
++        elif name != "app/Info.plist":
+             build = obj("PBXBuildFile", "build/" + name, f"fileRef = {ref};")
+             (resources if name in extra_files else compile_ids).append(build)
+         # Ensure all ancestors exist, even if a directory only contains groups.
+@@ -78,17 +83,22 @@ def build_project():
+     product = obj("PBXFileReference", "product",
+                   "explicitFileType = wrapper.application; includeInIndex = 0; "
+                   "path = SeatSwarm.app; sourceTree = BUILT_PRODUCTS_DIR;")
++    test_product = obj("PBXFileReference", "test-product",
++                       "explicitFileType = wrapper.cfbundle; includeInIndex = 0; "
++                       "path = SeatSwarmStoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR;")
+     products = obj("PBXGroup", "products",
+-                   f'children = ({product},); name = Products; sourceTree = "<group>";')
++                   f'children = ({product}, {test_product},); name = Products; sourceTree = "<group>";')
+     main = obj("PBXGroup", "main",
+                f'children = {refs(children[Path(".")] + [products])}; sourceTree = "<group>";')
+ 
+-    def phase(kind, files):
+-        return obj("PBX" + kind + "BuildPhase", "phase/" + kind,
++    def phase(kind, files, owner=""):
++        return obj("PBX" + kind + "BuildPhase", owner + "phase/" + kind,
+                    f"buildActionMask = 2147483647; files = {refs(files)}; "
+                    "runOnlyForDeploymentPostprocessing = 0;")
+ 
+     phases = [phase("Sources", compile_ids), phase("Frameworks", []), phase("Resources", resources)]
++    test_phases = [phase("Sources", test_compile, "tests/"), phase("Frameworks", [], "tests/"),
++                   phase("Resources", test_resources, "tests/")]
+ 
+     project_common = {
+         "ALWAYS_SEARCH_USER_PATHS": "NO", "CLANG_ENABLE_MODULES": "YES",
+@@ -98,15 +108,28 @@ def build_project():
+     }
+     app_common = {
+         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
+-        "CODE_SIGN_STYLE": "Automatic", "CURRENT_PROJECT_VERSION": "6",
++        "CODE_SIGN_STYLE": "Automatic", "CURRENT_PROJECT_VERSION": "7",
+         "GENERATE_INFOPLIST_FILE": "NO", "INFOPLIST_FILE": "app/Info.plist",
+         "LD_RUNPATH_SEARCH_PATHS": "$(inherited) @executable_path/Frameworks",
+-        "MARKETING_VERSION": "0.6.0",
++        "MARKETING_VERSION": "0.7.0",
+         "PRODUCT_BUNDLE_IDENTIFIER": "ai.foxforgestudio.SeatSwarmPrototype",
+         "PRODUCT_NAME": "$(TARGET_NAME)",
+         "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator", "SUPPORTS_MACCATALYST": "NO",
+         "SWIFT_EMIT_LOC_STRINGS": "NO", "TARGETED_DEVICE_FAMILY": "1,2",
+     }
++    test_common = {
++        "BUNDLE_LOADER": "$(TEST_HOST)", "CODE_SIGN_STYLE": "Automatic",
++        "CURRENT_PROJECT_VERSION": app_common["CURRENT_PROJECT_VERSION"],
++        "ENABLE_TESTING_SEARCH_PATHS": "YES", "GENERATE_INFOPLIST_FILE": "YES",
++        "LD_RUNPATH_SEARCH_PATHS": "$(inherited) @executable_path/Frameworks @loader_path/Frameworks",
++        "MARKETING_VERSION": app_common["MARKETING_VERSION"],
++        "OTHER_LDFLAGS": "$(inherited) -framework StoreKitTest",
++        "PRODUCT_BUNDLE_IDENTIFIER": "ai.foxforgestudio.SeatSwarmStoreTests",
++        "PRODUCT_NAME": "$(TARGET_NAME)", "SKIP_INSTALL": "YES",
++        "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator", "SUPPORTS_MACCATALYST": "NO",
++        "TARGETED_DEVICE_FAMILY": "1,2",
++        "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/SeatSwarm.app/SeatSwarm",
++    }
+     debug = {"DEBUG_INFORMATION_FORMAT": "dwarf", "ENABLE_TESTABILITY": "YES",
+              "GCC_OPTIMIZATION_LEVEL": "0", "ONLY_ACTIVE_ARCH": "YES",
+              "SWIFT_ACTIVE_COMPILATION_CONDITIONS": "DEBUG $(inherited)",
+@@ -132,14 +155,26 @@ def build_project():
+                  f"buildConfigurationList = {target_cfg}; buildPhases = {refs(phases)}; "
+                  "buildRules = (); dependencies = (); name = SeatSwarm; productName = SeatSwarm; "
+                  f'productReference = {product}; productType = "com.apple.product-type.application";')
++    proxy = obj("PBXContainerItemProxy", "test-proxy",
++                f'containerPortal = {uid("project")}; proxyType = 1; remoteGlobalIDString = {target}; '
++                'remoteInfo = SeatSwarm;')
++    dependency = obj("PBXTargetDependency", "test-host-dependency",
++                     f"target = {target}; targetProxy = {proxy};")
++    test_cfg = configs("tests", test_common)
++    test_target = obj("PBXNativeTarget", "test-target",
++                      f"buildConfigurationList = {test_cfg}; buildPhases = {refs(test_phases)}; "
++                      f"buildRules = (); dependencies = ({dependency},); name = SeatSwarmStoreTests; "
++                      f'productName = SeatSwarmStoreTests; productReference = {test_product}; '
++                      'productType = "com.apple.product-type.bundle.unit-test";')
+     root = obj("PBXProject", "project",
+                "attributes = { BuildIndependentTargetsInParallel = YES; LastSwiftUpdateCheck = 1530; "
+                "LastUpgradeCheck = 1530; TargetAttributes = { "
+-               f"{target} = {{ CreatedOnToolsVersion = 15.3; }}; }}; }}; "
++               f"{target} = {{ CreatedOnToolsVersion = 15.3; }}; "
++               f"{test_target} = {{ CreatedOnToolsVersion = 15.3; TestTargetID = {target}; }}; }}; }}; "
+                f'buildConfigurationList = {project_cfg}; compatibilityVersion = "Xcode 14.0"; '
+                f"developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base,); "
+                f"mainGroup = {main}; productRefGroup = {products}; "
+-               f'projectDirPath = ""; projectRoot = ""; targets = ({target},);')
++               f'projectDirPath = ""; projectRoot = ""; targets = ({target}, {test_target},);')
+     lines = ["// !$*UTF8*$!", "{", "\tarchiveVersion = 1;", "\tclasses = {};",
+              "\tobjectVersion = 56;", "\tobjects = {"]
+     for kind, records in sorted(sections.items()):
+@@ -148,12 +183,28 @@ def build_project():
+     return "\n".join(lines)
+ 
+ 
+-def build_scheme(store=False):
++def build_scheme(store=False, tests=False):
+     app = (f'<BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="{uid("target")}" '
+            'BuildableName="SeatSwarm.app" BlueprintName="SeatSwarm" '
+            'ReferencedContainer="container:SeatSwarm.xcodeproj"/>')
+     local = ""
+-    if store:
++    test_entry = ""
++    testables = "<Testables/>"
++    if tests:
++        bundle = (f'<BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="{uid("test-target")}" '
++                  'BuildableName="SeatSwarmStoreTests.xctest" BlueprintName="SeatSwarmStoreTests" '
++                  'ReferencedContainer="container:SeatSwarm.xcodeproj"/>')
++        test_entry = f"""
++      <BuildActionEntry buildForTesting="YES" buildForRunning="NO" buildForProfiling="NO" buildForArchiving="NO" buildForAnalyzing="NO">
++        {bundle}
++      </BuildActionEntry>"""
++        # All SKTestSession instances share a single transaction history on a device.
++        testables = f"""<Testables>
++      <TestableReference skipped="NO" parallelizable="NO">
++        {bundle}
++      </TestableReference>
++    </Testables>"""
++    if store or tests:
+         local = """
+     <CommandLineArguments>
+       <CommandLineArgument argument="-store" isEnabled="YES"/>
+@@ -165,11 +216,11 @@ def build_scheme(store=False):
+     <BuildActionEntries>
+       <BuildActionEntry buildForTesting="YES" buildForRunning="YES" buildForProfiling="YES" buildForArchiving="YES" buildForAnalyzing="YES">
+         {app}
+-      </BuildActionEntry>
++      </BuildActionEntry>{test_entry}
+     </BuildActionEntries>
+   </BuildAction>
+   <TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv="YES">
+-    <Testables/>
++    {testables}
+     <MacroExpansion>{app}</MacroExpansion>
+   </TestAction>
+   <LaunchAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" launchStyle="0" useCustomWorkingDirectory="NO" ignoresPersistentStateOnLaunch="NO" debugDocumentVersioning="YES" debugServiceExtension="internal" allowLocationSimulation="YES">
+@@ -192,6 +243,7 @@ def main():
+         PROJECT / "project.pbxproj": build_project(),
+         PROJECT / "xcshareddata/xcschemes/SeatSwarm.xcscheme": build_scheme(),
+         PROJECT / "xcshareddata/xcschemes/LocalStore.xcscheme": build_scheme(store=True),
++        PROJECT / "xcshareddata/xcschemes/SeatSwarmStoreTests.xcscheme": build_scheme(tests=True),
+     }
+     for path, data in files.items():
+         if args.check:

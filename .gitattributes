@@ -6,3 +6,4 @@
 *.png binary
 *.jpg binary
 assets/ost-v2/input/** -text -diff
+docs/evidence/day-one-unlock/swarm/*.patch -text -diff

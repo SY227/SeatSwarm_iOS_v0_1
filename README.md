@@ -1,6 +1,6 @@
 # Seat Swarm
 
-**Every Seat Counts** · iOS 0.6.0 · Build 6
+**Full Journey** · iOS 0.7.0 · Build 7
 
 ![The countryside bus in the iPhone simulator](docs/Captures/Release-bus.jpg)
 
@@ -8,19 +8,21 @@ Help eight animal friends find seats on their way to the Lantern Festival. Every
 
 There are six venues and 48 stops. Each room ends when the last change has passed and the riders settle, or at its time limit. Everyone gets to the festival. Your best lanterns at each stop count toward the ending.
 
+The first eight journey stops are free. Full Journey is one non-consumable purchase for the remaining 40 stops. The U.S. target price is $5.99. The app displays the StoreKit price for the current storefront. The album, Daily Seat and archive are free. The [device pass](docs/evidence/day-one-unlock/device-pass.csv) and [submission checklist](docs/AppStoreConnect-day-one-unlock.md) are for Simon.
+
 ## Start on a Mac
 
-Install full Xcode and open it once to finish setup, including an iOS Simulator runtime. This project supports iOS 16 and later. Download `SeatSwarm_iOS_v0.6.zip` to Downloads. Paste this block into Terminal at a normal shell prompt. Press Control-C first if zsh is waiting at `dquote>`.
+Install full Xcode and open it once to finish setup, including an iOS Simulator runtime. This project supports iOS 16 and later. Download `SeatSwarm_day_one_unlock.zip` to Downloads. Paste this block into Terminal at a normal shell prompt. Press Control-C first if zsh is waiting at `dquote>`.
 
 ```bash
-dest="$(mktemp -d "$HOME/Desktop/SeatSwarm-Build6.XXXXXX")" &&
-ditto -x -k "$HOME/Downloads/SeatSwarm_iOS_v0.6.zip" "$dest" &&
-cd "$dest/SeatSwarm_iOS_v0.6" &&
+dest="$(mktemp -d "$HOME/Desktop/SeatSwarm-Build7.XXXXXX")" &&
+ditto -x -k "$HOME/Downloads/SeatSwarm_day_one_unlock.zip" "$dest" &&
+cd "$dest/SeatSwarm_day_one_unlock" &&
 shasum -a 256 --quiet -c SHA256SUMS &&
 make run-sim
 ```
 
-Inside an extracted folder or a checkout of the `v0.6` branch, use `make run-sim`. The launcher looks for full Xcode even when the selected developer directory points at Command Line Tools. It picks a compatible iPhone, preferring a booted one, and builds, installs and opens the game. It does not change your system-wide developer directory. On Xcode 27 the launcher opens Device Hub for the selected phone after boot completes. On earlier Xcode versions it uses Simulator. To choose another installed simulator, use its name or UDID.
+Inside an extracted folder or a checkout of the `day-one-unlock` branch, use `make run-sim`. The launcher looks for full Xcode even when the selected developer directory points at Command Line Tools. It picks a compatible iPhone, preferring a booted one, and builds, installs and opens the game. It does not change your system-wide developer directory. On Xcode 27 the launcher opens Device Hub for the selected phone after boot completes. On earlier Xcode versions it uses Simulator. To choose another installed simulator, use its name or UDID.
 
 ```bash
 xcrun simctl list devices available
@@ -59,6 +61,8 @@ Open the map and go back to the title screen. Choose **Daily Seat** to play toda
 For an IAP-free build, add `SEAT_ARCADE` to Active Compilation Conditions in the app target.
 
 ## Test purchases
+
+Use `make run-store` to see the gate at stop 9 in Debug. This launches with `-store`. A command-line launch cannot attach the Xcode StoreKit test configuration. For simulated purchases, run the **LocalStore** scheme in Xcode. For automated transactions, use `make unlock-store`.
 
 The default Debug scheme lets you play all six venues in order without paying. To try the purchase sheet, select the **LocalStore** scheme in Xcode. It uses an isolated $5.99 non-consumable product. Try cancelling, restoring and buying, including while offline. Release lets players finish stops 1–8 free. Stop 9 and the later venues require the verified full journey purchase. Restore is also in Settings. The App Store Connect product must match `ai.foxforgestudio.SeatSwarm.fullJourney`. Storefront prices come from StoreKit.
 
@@ -114,10 +118,12 @@ From the project directory use Make, Python 3.9 or later and Swift 6.0.3 for the
 | `make evidence` | Verify the source fingerprint and the files in the Release gallery. |
 | `make mutate` | Introduce at least 100 targeted defects in isolated source copies and check detection. |
 | `make nightly` | Run deep checks, mutation tests, the 10,000-session classic swarm and the stage swarm. |
+| `make unlock-check` | Run the purchase, build, frame, content, sound and mutation checks on a Mac with Xcode. |
+| `make run-store` | Show the Debug purchase boundary. Use LocalStore for the test storefront. |
 | `make run-sim` | Build and start the game in the iOS Simulator. |
 | `make ios-qa` | Build Debug and Release, check the live scene and replay, capture 27 screens per build, and sample concert frame intervals and measure clearances on iPhone and an SE-sized viewport. For the tablet matrix run `SEAT_FRAMES_ONLY=1 SIMULATOR_DEVICE="iPad Pro 13-inch" make ios-qa`. See `.ios-build/qa-*/`. |
 | `make store-captures` | Record an isolated tutorial exchange and a venue tour at native resolution. Select a device with `SIMULATOR_DEVICE`. Captures go in `.ios-build/showcase-*/`. |
-| `make zip` | Write and recheck `dist/SeatSwarm_iOS_v0.6.zip` and `.zip.sha256`. Git checkouts include tracked paths. Extracted copies use the embedded file list. |
+| `make zip` | Write and recheck `dist/SeatSwarm_day_one_unlock.zip` and `.zip.sha256`. Git checkouts include tracked paths. Extracted copies use the embedded file list. |
 
 Direct portable equivalents follow. Adding `--strict` makes the swarm return a failure status for an unmet acceptance threshold.
 
@@ -155,6 +161,6 @@ xcrun simctl launch --terminate-running-process "$UDID" ai.foxforgestudio.SeatSw
 | `production/` | Blender scene and scripts, GLB and FBX props, optional Unity and Unreal import helpers. |
 | `tools/`, `tests/`, `ci/` | Generation, test harnesses, content checks and packaging. |
 | `replays/`, `swarm/reports/` | Golden recordings, diagnostic seeds and measured bot results. |
-| `docs/` | [Verification](docs/Verification-v0.6.md), [Build 6 gallery](docs/Captures/), [design decisions](docs/decisions.md), [invariants](docs/invariants.md) and [phone playtest](docs/Playtest.md). |
+| `docs/` | [Verification](docs/Verification-day-one-unlock.md), [Build 7 gallery](docs/Captures/), [design decisions](docs/decisions.md), [invariants](docs/invariants.md) and [phone playtest](docs/Playtest.md). |
 
 Regenerate the project after adding Swift sources with `python3 tools/make_project.py`. After intentional stage edits, inspect the solver results before using `swift run -c release SeatReplay --record-stages all` and `swift run -c release SeatCampaign --record`. For classic tuning, edit `tuning/default.json` and run `python3 tools/bake.py`. See the [changelog](CHANGELOG.md) for compatibility and [production notes](production/README.md) for editable assets.
