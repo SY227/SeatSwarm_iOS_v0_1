@@ -60,8 +60,14 @@ extension RideController {
         let ack = documents.appendingPathComponent("ClarityAck.txt")
         Task { @MainActor in
             do {
-                func next(_ name: String) async throws {
+                @MainActor func next(_ name: String) async throws {
                     try await Task.sleep(nanoseconds: 400_000_000)
+                    // A headless iPad may keep a portrait window. Record the outer
+                    // host independently from the landscape or narrow child.
+                    guard let outer = self.view.window?.bounds else { throw NSError(domain: "No window", code: 2) }
+                    let orientation = outer.width > outer.height ? "landscape" : "portrait"
+                    try orientation.write(to: documents.appendingPathComponent("ClarityWindow.txt"),
+                                          atomically: true, encoding: .utf8)
                     try name.write(to: ready, atomically: true, encoding: .utf8)
                     for _ in 0..<1800 {
                         if (try? String(contentsOf: ack, encoding: .utf8)) == name { return }

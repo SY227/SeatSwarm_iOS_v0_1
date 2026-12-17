@@ -1,4 +1,4 @@
-GitHub Actions job 154490827586 · selected output
+GitHub Actions job 154506474025 · selected output
 Swift version 6.0.3 (swift-6.0.3-RELEASE)
 make format-check
 INV-74/75 engagement and CHANGELOG checks passed for 0.8.0 build 8.
@@ -12,11 +12,11 @@ INV-81 288 compact prop centers excluded from extra touch padding.
 INV-50 556 seat and rider boxes, clear paths. Smallest target 56.19 pt.
 INV-57 6 profiles, 1152 camera transforms. Minimum gutter 8 pt.
 INV-67 aperture widths {'SE': 66.12, '12': 61.07, '15': 61.04, 'Max': 61.06, 'iPad': 66.02, 'iPad 11': 66.08}
-Build complete! (17.58s)
+Build complete! (21.05s)
 INV-40 passed room and rider cooldowns and all four rotations.
 make test
-Build complete! (38.92s)
-Test Suite 'All tests' started at 2026-12-17 16:53:42.547
+Build complete! (43.30s)
+Test Suite 'All tests' started at 2026-12-17 17:14:33.809
 INV-146 checked 48 campaign rooms, 556 seats and 420 distinct pairs
 INV-146 309 bench, 79 facing, 32 row pairs. Facing takes priority at shared tables.
 INV-146 checked 72 cards, 6 geometries and 1000001 date mappings
@@ -28,7 +28,7 @@ INV-30 inspected 15 gameplay sources and 6 venue capture bindings
 INV-133/134/135/138 checked 3072 entry contexts, 40 gated.
 INV-136 checked 1000001 dates for each entitlement.
 INV-147 Build 7 parity across 480000 shuffled seatings and all sixteen preference kinds
-INV-68 idle probe tick 960 syncUS 339.121 deferredUS 2.353
+INV-68 idle probe tick 960 syncUS 258.821 deferredUS 2.224
 INV-84 stop 1 silver 2, gold 1, novice gold 2 / 2. Ticks 330 1200
 INV-84 stop 2 silver 2, gold 1, novice gold 2 / 2. Ticks 742 1200
 INV-84 stop 3 silver 2, gold 1, novice gold 2 / 2. Ticks 742 1200
@@ -93,15 +93,15 @@ INV-65 86400 camera positions. 236327 unhappy riders outside, one pip each.
 INV-151 checked 1152 settled casts and held-finger snapshots.
 INV-63 29607 exact previews (14793 guarded), 740 uncertain, 0 mismatches.
 INV-63 recreated 145 incorrect projections. 123 endings, 22 exterior.
-INV-69 SignLayout.place 2000 draws, up to twelve riders, p99 12329 ns
+INV-69 SignLayout.place 2000 draws, up to twelve riders, p99 14962 ns
 INV-97 novice=true: 53/54 stamps over 3 trips. Missing: []
 INV-97 novice=false: 53/54 stamps over 3 trips. Missing: []
 INV-155 checked 1680 award decisions with varied move counts.
-	 Executed 177 tests, with 0 failures (0 unexpected) in 111.017 (111.017) seconds
-Test Suite 'All tests' passed at 2026-12-17 16:55:33.574
-	 Executed 177 tests, with 0 failures (0 unexpected) in 111.017 (111.017) seconds
+	 Executed 177 tests, with 0 failures (0 unexpected) in 90.046 (90.046) seconds
+Test Suite 'All tests' passed at 2026-12-17 17:16:03.866
+	 Executed 177 tests, with 0 failures (0 unexpected) in 90.046 (90.046) seconds
 Stage replay count 48
-Build complete! (33.46s)
+Build complete! (39.98s)
 make static-room
 Stage count 1 × 500 complete sessions = 500 simulations. Each stage uses 2 guard configurations × 5 personas × 50 seeds (227–276).
 S2 result · All sampled stages met the checks.
