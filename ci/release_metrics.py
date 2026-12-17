@@ -11,6 +11,7 @@ from pathlib import Path
 import sys
 
 import performance
+import profile_source
 import stress
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tests/regressions'))
@@ -73,6 +74,8 @@ def table_row(*values):
 
 class Report:
     def __init__(self, root):
+        self.source = profile_source.current()
+        self.revision = None
         self.root = root
         self.failed = {key: [] for key in LABELS}
         self.missing = {key: [] for key in LABELS}
@@ -106,6 +109,17 @@ class Report:
 
     def inspect(self, path, concert):
         run = str(path.parent.relative_to(self.root))
+        try:
+            commit = profile_source.validate(path.parent, self.source)
+            if self.revision is None:
+                self.revision = commit
+            elif commit != self.revision:
+                raise ValueError('Mixed profile revisions')
+        except ERRORS as error:
+            # Old captures can be inspected, but a new release needs proof of origin.
+            for key in LABELS:
+                if key != 164 or not concert:
+                    self.missing[key].append(f'{run} source metadata missing or mismatched')
         raw = self.load(path, [160, 161] if concert else [160, 161, 164])
         timing = self.load(path.with_name('ClarityTiming.json'), [160, 161, 162, 163, 'UI', 'Data'])
         values = [None] * 11

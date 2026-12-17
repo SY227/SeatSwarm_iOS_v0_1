@@ -15,6 +15,24 @@ PY = [sys.executable, '-B']
 os.chdir(ROOT)
 
 
+def device_trace(base, row):
+    # The worksheet requires both the measured hitch ratio and the recording.
+    # Accept an Instruments package, a single trace or its compressed export.
+    import zipfile
+    trace = (base/row['trace']).resolve()
+    if base.resolve() not in trace.parents or not re.search(r'\d', row.get('notes') or ''):
+        return False
+    if trace.suffix == '.trace':
+        if trace.is_dir():
+            return any(f.is_file() and trace in f.resolve().parents and f.stat().st_size
+                       for f in trace.rglob('*'))
+        return trace.is_file() and trace.stat().st_size > 0
+    if trace.is_file() and trace.suffix == '.zip' and zipfile.is_zipfile(trace):
+        with zipfile.ZipFile(trace) as z:
+            return any(info.file_size and re.search(r'\.trace(/|$)',info.filename) for info in z.infolist())
+    return False
+
+
 def device():
     from clarity_device import check
     with (EV/'device-pass.csv').open() as stream:
@@ -25,9 +43,8 @@ def device():
         if (row['result'].lower()!='pass' or row['build']!='9' or
                 not all(row[k].strip() for k in ('tester','device','ios_version','date'))):
             sys.exit('RG-6 pending play worksheet step '+row['step'])
-    trace = (EV/rows[4]['trace']).resolve()
-    if not trace.is_file() or EV.resolve() not in trace.parents or not trace.stat().st_size:
-        sys.exit('RG-6 missing Instruments trace')
+    if not device_trace(EV, rows[4]):
+        sys.exit('RG-6 missing Instruments trace or measured hitch ratio')
     check(EV/'purchase-pass.csv', build='9')
     print('Both Build 9 worksheets completed. Simon reviews the trace for INV-85.')
 
@@ -86,6 +103,7 @@ def main():
     status[170]=result(identity or inventory)
     run('negative-profile-tests',PY+['tests/regressions/ClaritySpans.py','--self-test'])
     run('replay-controls',PY+['ci/test_release_replays.py'])
+    run('trace-controls',PY+['ci/test_release_trace.py'])
     run('store-fixtures',PY+['ci/test_clarity_store.py','c6'])
     run('reviewed-holdout',PY+['tools/lanterns_holdout.py'])
     import shutil

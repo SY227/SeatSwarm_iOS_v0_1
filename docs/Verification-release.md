@@ -10,6 +10,8 @@ The [clean Linux checkout](evidence/release/release-check.log) records the full 
 
 A first concert trace showed a 1,933.328 ms frame at 3.117 s, with 1,918.81 ms in detail layout. The follow-up now measures each rider’s native detail sheet at entry and restores the list. It brackets actual SpriteKit action and simulation work in both scenes. Idle time between updates still receives no credit. The [profile table](evidence/release/A-timings.md) and [individual cue delays](evidence/release/audio/) describe the original measurements. New profiles are required to establish the effect of the fix.
 
+The first stress series showed repeated bursts in which the first request arrived promptly and later requests waited behind activation of a recycled voice. The follow-up prepares idle players on completion, pauses preempted players and records start and recycle work separately. The original per-cue deadline and measurement remain intact. The [long frame analysis](evidence/release/A-diagnostics.md) keeps unaccounted time visible.
+
 The [red preflight](evidence/release/preflight.log) records the initial failing assertions. The first integration identified two synthetic stage schedules on the tutorial silver cutoff and a Swift name collision. The corrected tests move only their synthetic time origins and preserve the same preview distances. The production schedule and thresholds are unchanged.
 
 | Run | Result and evidence |
@@ -43,8 +45,8 @@ A PASS requires the corresponding observation. BLOCKED indicates missing require
 | INV-160 | FAIL | Three five-minute concert and three stress runs required. The p95, peak and per-minute limits remain 16.7 ms, 50 ms and one frame over 33 ms. |
 | INV-161 | FAIL | The attribution test requires a single named main-thread span to cover at least half of each long frame. |
 | INV-162 | BLOCKED | The glyph census passed. Each complete native inventory must include 48 stages and zero art misses or rasterizations during play. |
-| INV-163 | BLOCKED | [Queue tests](evidence/release/audio-policy.log) passed. Require per-cue wait p99 ≤ 50 ms, max ≤ 150 ms, zero in-play player builds and a landing request within one frame. |
-| INV-164 | BLOCKED | The validator rejects missing and repeated selection pairs. Three live stress traces are required. |
+| INV-163 | FAIL | [Queue tests](evidence/release/audio-policy.log) passed. Require per-cue wait p99 ≤ 50 ms, max ≤ 150 ms, zero in-play player builds and a landing request within one frame. |
+| INV-164 | PASS | [Every captured selection](evidence/release/A-diagnostics.md) matched a layout or a measured frame gap that justified reuse. |
 | INV-165 | BLOCKED | Each configuration needs 20 fresh launches and two stamp measurements ≤ 100 ms in every launch. |
 | INV-166 | BLOCKED | See StoreKit below. Each blocking pair needs nine runs including three complete 15-case suites. |
 | INV-167 | PASS | [Held-out results](evidence/release/lanterns.log) from 96,000 new pairs match the original first-happy observations byte for byte. |

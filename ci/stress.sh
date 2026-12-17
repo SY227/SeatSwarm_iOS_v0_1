@@ -11,6 +11,7 @@ if [[ ! "$duration" =~ ^[1-9][0-9]{0,2}$ ]] || (( duration < 5 || duration > 300
     exit 2
 fi
 seat_setup stress
+python3 -B "$ROOT/ci/profile_source.py" "$LOGS"
 seat_install Release
 data="$(seat_limit 60 xcrun simctl get_app_container "$SIM_ID" "$BUNDLE_ID" data)"
 documents="$data/Documents"

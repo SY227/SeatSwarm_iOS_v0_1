@@ -2,19 +2,19 @@
 from pathlib import Path
 import csv
 import re
+import math
 import sys
 
 
 def check(rows):
     measured = {}
     errors = []
-    reference = None
+    ticks = (Path(__file__).resolve().parents[1]/'replays/golden/ride.hashes').read_text().splitlines()
+    reference = f'SEAT_QA_PASS {len(ticks)} {ticks[-1]}'
     for config, index, golden, probe in rows:
         key = config, int(index)
         if key in measured:
             raise ValueError('Duplicate replay '+str(key))
-        if not reference:
-            reference = golden
         match = re.fullmatch(r'PASS .*commits=2 own=1 outside=1 worse=1 chains=1 .*'
                              r'dispatchCPUus=([\d.]+),([\d.]+) stampDispatchMS=([\d.]+),([\d.]+)', probe)
         if not match or not re.fullmatch(r'SEAT_QA_PASS [1-9]\d* [a-f0-9]+', golden) or golden != reference:
@@ -22,7 +22,7 @@ def check(rows):
             measured[key] = 'FAIL'
             continue
         a,b,x,y = map(float, match.groups())
-        if not (0 <= x <= 100 and 0 <= y <= 100):
+        if not all(math.isfinite(t) and t >= 0 for t in (a,b,x,y)) or max(x,y) > 100:
             errors.append((key, x, y))
         measured[key] = f'{x:.2f} / {y:.2f} | {max(a,b):.2f}'
     expected = {(c,i) for c in ('Release','Debug') for i in range(1,21)}

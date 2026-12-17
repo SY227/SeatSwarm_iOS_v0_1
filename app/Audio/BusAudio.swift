@@ -435,7 +435,7 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
     }
 
     private func clearCues() {
-        for cue in mixer.active { voices[cue.name]?.stop() }
+        for cue in mixer.active { voices[cue.name]?.pause() }
         mixer.silence()
         ducked = false
     }
@@ -581,7 +581,9 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
                 request = name.hasPrefix("cue-") ? .world(name) : .foley(name)
             }
         }
-        if let old = mixer.enqueue(request) { voices[old]?.stop() }
+        // A preempted take keeps its prepared buffers. fillVoices rewinds
+        // it on reuse. Stopping it here forces a new decoder start in play.
+        if let old = mixer.enqueue(request) { voices[old]?.pause() }
         fillVoices()
     }
 
@@ -611,8 +613,10 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
                 sound.volume = 0.82 * pow(Float(10), Float(mixer.attenuation) / 20)
             }
             // A freshly prepared player is already at the first sample.
+            let span = ClarityTiming.begin("Cue start")
             if sound.currentTime != 0 { sound.currentTime = 0 }
             if !sound.play() { mixer.finish(name) }
+            span.end()
         }
         let pressing = mixer.attenuation < 0
         if pressing != ducked {
@@ -638,10 +642,13 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
         guard audible, !player.isPlaying else { return }
         guard let request = mixer.active.first(where: { voices[$0.name] === player }) else { return }
         mixer.finish(request.name)
-        if request.name == "hmm" || request.name.hasPrefix("chain") {
-            player.currentTime = 0
-            player.prepareToPlay()
-        }
+        // On completion AVAudioPlayer can release its playback resources.
+        // Refill any already waiting voice before servicing the idle take.
         fillVoices()
+        guard !player.isPlaying else { return }
+        let span = ClarityTiming.begin("Cue recycle")
+        player.currentTime = 0
+        player.prepareToPlay()
+        span.end()
     }
 }

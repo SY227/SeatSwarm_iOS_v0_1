@@ -5,6 +5,7 @@ source "$ROOT/ci/xcode-common.sh"
 SEAT_QA_LIMITS=1
 exec 3>&2
 seat_setup performance
+python3 -B "$ROOT/ci/profile_source.py" "$LOGS"
 seat_install Release
 data="$(seat_limit 60 xcrun simctl get_app_container "$SIM_ID" "$BUNDLE_ID" data)"
 documents="$data/Documents"

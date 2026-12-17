@@ -70,6 +70,9 @@ def audio(src=cl.CODE['app/Audio/BusAudio.swift']):
            not re.search(r'\bsend\s*[(\{]',body),'Per-frame audio dispatch')
     expect('prepareCues()' in src and 'CueDeadline.stale' in src and 'sound.land(since:' in scene,
            'Pool or landing deadline missing')
+    retire = function(src,'retire')
+    expect('player.prepareToPlay()' in retire and 'guard !player.isPlaying' in retire and
+           'voices[old]?.stop()' not in src, 'Cold take after normal completion or preemption')
 
 
 def matrix(source=None):
