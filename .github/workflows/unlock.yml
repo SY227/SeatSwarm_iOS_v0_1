@@ -12,7 +12,11 @@ permissions:
 jobs:
   store:
     name: UG-3 · Hosted StoreKit cases and ticket frames
-    runs-on: macos-latest
+    # iOS 26.5 CLI sessions returned SKInternalErrorDomain 3 saving the local catalog.
+    # Pin only transaction tests. Both production builds use the default runner.
+    runs-on: macos-15
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
     timeout-minutes: 28
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683

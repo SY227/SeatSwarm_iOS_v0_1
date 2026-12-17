@@ -181,3 +181,17 @@ The static second lesson's pacing measurement uses the solver's elapsed time thr
 - **D50.** Recalibrating D-major energy on the 16 matched originals yielded a floor of 0.75754. Only cue 20 cleared the share and key tests. Keep the others open for Simon’s hash-bound LT-7 judgment. No pitch change.
 - **D51.** Start from MP3, extend only with material from the same take, use only the final bar for padding, and apply the 9 ms edge ramp. No tempo change. [Per-cue edits](ost/integration/recipes.json).
 - **D52.** Cut each four-second sting from its conformed lossless lead at the game’s entry offset. Keep the 2.80–4.00 s settlement tail. A lead and its sting change source together.
+
+## Build 7 · Day-one unlock
+
+- **D53.** Simon’s December 16, 2026 decision confirms D19. Launch with stops 1–8 free and a single non-consumable Full Journey purchase for stops 9–48. The US target is $5.99. Keep the existing product identifier in [Journey.storekit](../config/Journey.storekit).
+- **D54.** Develop on `day-one-unlock` from `ost-v2-integration` at `bfba558`. Preserve the game audio, OST files and manifests. Simon controls merges and submission.
+- **D55.** The bus route, Daily Seat and its entire archive, the album, Settings and accessibility options stay free across upgrades. Earned stickers and stamps stay visible after revocation. New awards still require their original gameplay goals under INV-96.
+- **D56.** Present the ticket before entering a paid stop. Use the existing harbor and ticket artwork. Show “Unlock full journey” until StoreKit supplies a localized display price. Keep Restore purchases and Back to map available. Do not prompt again on return to the map.
+- **D57.** Use one [entitlement](../stageio/DailySeat.swift) for entry. Release starts free and reads verified ownership. Debug defaults to preview unless launched with `-store`. Arcade bypasses the store. An empty restore or failed lookup preserves verified ownership. A verified revocation locks future paid entries and leaves progress intact.
+- **D58.** Family Sharing remains off in the local configuration. Simon’s storefront decision stays open on the [App Store Connect checklist](AppStoreConnect-day-one-unlock.md).
+- **D59.** Simon performs the [nine-step sandbox pass](evidence/day-one-unlock/device-pass.csv) on his own iPhone using Release. Record the tested build, iOS version, date and result. This pass replaces outside testing for this iteration. Submission remains on hold until the automated gates and device pass are complete.
+
+### Variant selection
+
+A minimized runtime changes by retaining Boolean access flags. Its [preflight](evidence/day-one-unlock/swarm/A-preflight.log) rejected the old ownership policy under INV-133/141. B introduced the typed policy but retained the original card. Its [preflight](evidence/day-one-unlock/swarm/B-preflight.log) rejected the missing D56 ticket layout. Both variants were excluded at the first failed requirement. C adds a dedicated ticket with explicit actions and room for large text. Select C for validation, subject to the StoreKit, layout and device checks. The [trial records](evidence/day-one-unlock/swarm/) preserve the alternatives.

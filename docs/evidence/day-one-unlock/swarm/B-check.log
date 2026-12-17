@@ -1,0 +1,11 @@
+GitHub Actions job 154105612609 · selected output
+360f800f9d97d507895a90f53313060822e0afbb
+bfba55879ee3b448a53b760b2d5c4544a0072133
+bfba55879ee3b448a53b760b2d5c4544a0072133
+036ae998c0518f4bf0cd245baea10a3155d74a8a
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.302 (0.302) seconds
+	 Executed 161 tests, with 0 failures (0 unexpected) in 40.102 (40.102) seconds
+	 Executed 161 tests, with 0 failures (0 unexpected) in 40.102 (40.102) seconds
+Unlock lint failed: D56 missing ticket layout
+	 Executed 161 tests, with 0 failures (0 unexpected) in 40.102 (40.102) seconds
+Confirmed expected rejection for B.

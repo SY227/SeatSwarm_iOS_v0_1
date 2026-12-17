@@ -16,6 +16,10 @@ final class PassStoreTests: XCTestCase {
         session.resetToDefaultState()
         session.clearTransactions()
         session.disableDialogs = true
+        guard session.disableDialogs else {
+            XCTFail("StoreKit Test could not activate the local storefront. No purchase attempted.")
+            throw URLError(.cannotLoadFromNetwork)
+        }
         session.askToBuyEnabled = false
         addTeardownBlock {
             session.clearTransactions()

@@ -111,3 +111,23 @@ The [score verification register](Verification-OST-v2.md#invariants) defines INV
 ## Soundtrack integration
 
 [INV-120 through INV-132](Verification-OST-v2-integration.md#2-invariants) cover provenance, approval, format, loudness, key, clock, joins, quotes, mix and rollback. Run `make ost-integrate-check` for both the installed and candidate panels. The book’s separate trial frown stays outside this integration.
+
+## Build 7 · Day-one unlock
+
+Run `make unlock-check` with Xcode and an iOS simulator. The table maps requirements to checks. Use [the verification report](Verification-day-one-unlock.md) for observed outcomes and the [device sheet](evidence/day-one-unlock/device-pass.csv) for Simon’s sandbox results.
+
+| ID | Required behavior | Evidence to inspect |
+| --- | --- | --- |
+| INV-133 | A single entitlement and the entry context determine the gate independently of saved scores. | [EntitlementTests.testINV133EveryEntryContext](../tests/properties/INV-133.swift) checks all 3,072 combinations. |
+| INV-134 | No entitlement requires payment for stops 1–8. | [Entry table](../tests/properties/INV-133.swift) and the [early-gate mutation](../ci/unlock_mutate.py). |
+| INV-135 | Gate free-account story entry at stops 9–48. Exempt Daily Seat, tours, non-story flow, existing rooms, owners, preview and Arcade. | [Entry table](../tests/properties/INV-133.swift) and [stop 9 transaction tests](../SeatSwarmStoreTests/PassStoreTests.swift). |
+| INV-136 | Today and every earlier Daily Seat remain free. | [Archive date enumeration](../tests/properties/INV-133.swift), [calendar and route checks](../tests/regressions/StageUniquenessTests.swift) and the paid-Daily mutation. |
+| INV-137 | Free accounts can open the complete album, earn Daily stickers and see all previously earned items. | [Album and Settings layout](../SeatSwarmStoreTests/EntryTests.swift), [free Daily families](../tests/properties/INV-133.swift) and [retained awards and stamps](../tests/regressions/PassProgressTests.swift). |
+| INV-138 | Stop input before showing the ticket. No gate may interrupt an active room. | [INV-74](../ci/evidence.py), [entry regression](../SeatSwarmStoreTests/EntryTests.swift) and [in-room mutation](../ci/unlock_mutate.py). |
+| INV-139 | Back, cancellation and failed or pending requests leave progress and the paused ride intact. | [Stop 9 checkpoint and map regression](../tests/regressions/PassProgressTests.swift) and [checkout boundary tests](../SeatSwarmStoreTests/PassStoreTests.swift). |
+| INV-140 | A Build 6 save retains bus access, preferences, Daily Seat and the album. | [Frozen Build 6-format fixture](../tests/regressions/PassProgressTests.swift) and [legacy album regression](../tests/regressions/StageUniquenessTests.swift). |
+| INV-141 | Only verified revocation removes ownership. Restore and transient failures cannot erase it. | [Ownership transitions](../tests/properties/INV-133.swift), [restore mutation](../ci/unlock_mutate.py), [refund and restore cases](../SeatSwarmStoreTests/PassStoreTests.swift) and device steps 5–8. |
+| INV-142 | No timers, urgency text, repeated prompts or notification requests. | [UL-2/3/4](../ci/unlock_lint.py), [ticket layout](../SeatSwarmStoreTests/TicketLayoutTests.swift) and manual return-to-map check. |
+| INV-143 | Purchase actions and price stay outside gameplay. All three ticket actions remain reachable. | [INV-74](../ci/evidence.py), [frame checks](../ci/frames.py), [ticket geometry](../SeatSwarmStoreTests/TicketLayoutTests.swift) and device step 9 for VoiceOver and large text. |
+| INV-144 | Arcade opens all eligible stops without StoreKit symbols. | [Access matrix](../tests/properties/INV-133.swift), [UL-6](../ci/unlock_lint.py) and [Arcade binary inspection](../ci/unlock-mac.sh). |
+| INV-145 | Keep Seat Swarm’s name, content, audio and OST files unchanged. | [Content scope](../ci/scope.py), [UL-5](../ci/unlock_lint.py) and [pinned parent and reviewed delta](../ci/unlock_scope.py). |

@@ -1,0 +1,445 @@
+GitHub Actions job 154102564701 · selected output
+bfba55879ee3b448a53b760b2d5c4544a0072133
+make test 2>&1 | tee "$RUNNER_TEMP/unlock-before-test.log"
+bfba55879ee3b448a53b760b2d5c4544a0072133
+swift test -c release
+Build complete! (41.53s)
+Test Suite 'AccessibleRideTests' passed at 2026-12-17 06:38:56.683
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.122 (0.122) seconds
+INV-96 human: 59 attempts, 48 gold, 14 sweeps, 18 stamps
+INV-96 human: 4/4 Daily families, missing wishes []
+Test Suite 'AlbumRouteTests' passed at 2026-12-17 06:38:57.258
+Test Suite 'BufferTests' passed at 2026-12-17 06:38:57.258
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'Build5Undo' passed at 2026-12-17 06:38:57.277
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.018 (0.018) seconds
+Test Suite 'BuildSixTests' passed at 2026-12-17 06:38:57.277
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'CancellationTests' passed at 2026-12-17 06:38:57.277
+Test Suite 'ConflictTests' passed at 2026-12-17 06:38:57.278
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'CorruptSaveTests' passed at 2026-12-17 06:38:57.321
+Test Suite 'CoyoteTests' passed at 2026-12-17 06:38:57.322
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'CutoutTests' passed at 2026-12-17 06:38:57.339
+INV-73/86/91 checked 100 UTC dates twice. 4 families, pars [6, 7, 8, 9, 10, 11, 12].
+Test Suite 'DailySeatTests' passed at 2026-12-17 06:38:58.148
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.809 (0.809) seconds
+INV-30 inspected 14 gameplay sources and 6 venue capture bindings
+Test Suite 'DiegeticVenueTests' passed at 2026-12-17 06:38:58.272
+Test Suite 'DioramaJourneyTests' passed at 2026-12-17 06:38:58.674
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.402 (0.402) seconds
+Test Suite 'EndingTests' passed at 2026-12-17 06:38:58.692
+Test Suite 'EvaluationTests' passed at 2026-12-17 06:38:59.142
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.449 (0.449) seconds
+SW-1 stop 1 slots 12 trials 23232 refusals 0 silent 0
+SW-1 stop 2 slots 12 trials 10560 refusals 0 silent 0
+SW-1 stop 7 slots 12 trials 20548 refusals 0 silent 0
+SW-1 stop 8 slots 12 trials 25674 refusals 0 silent 0
+SW-1 stop 15 slots 11 trials 21200 refusals 0 silent 0
+SW-1 stop 23 slots 11 trials 25900 refusals 0 silent 0
+SW-1 stop 24 slots 10 trials 25416 refusals 0 silent 0
+SW-1 stop 48 slots 12 trials 42240 refusals 0 silent 0
+SW-1 8 stops, 194770 rider-slot checks, 69166 adverse, 0 refusals, 0 locks, 0 silent
+Test Suite 'EverySeatTests' passed at 2026-12-17 06:39:01.535
+	 Executed 4 tests, with 0 failures (0 unexpected) in 2.393 (2.393) seconds
+Test Suite 'ExteriorTests' passed at 2026-12-17 06:39:02.455
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.92 (0.92) seconds
+Test Suite 'FinalSeatTests' passed at 2026-12-17 06:39:02.456
+Test Suite 'FloorPlanTests' passed at 2026-12-17 06:39:02.636
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.18 (0.18) seconds
+Test Suite 'FloorProjectionTests' passed at 2026-12-17 06:39:02.655
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.018 (0.018) seconds
+Test Suite 'GameplayBoundaryTests' passed at 2026-12-17 06:39:02.667
+Test Suite 'GeneratedTests' passed at 2026-12-17 06:39:02.895
+Test Suite 'GraphTests' passed at 2026-12-17 06:39:02.918
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.023 (0.023) seconds
+Test Suite 'GuardTests' passed at 2026-12-17 06:39:02.921
+Test Suite 'InvalidInputTests' passed at 2026-12-17 06:39:02.921
+Test Suite 'LandingFeelTests' passed at 2026-12-17 06:39:02.985
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.063 (0.063) seconds
+Test Suite 'Lantern6Tests' passed at 2026-12-17 06:39:03.066
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.082 (0.082) seconds
+INV-84 stop 1 silver 2, gold 1, novice gold 2 / 2. Ticks 330 1200
+INV-84 stop 2 silver 2, gold 1, novice gold 2 / 2. Ticks 742 1200
+INV-84 stop 3 silver 2, gold 1, novice gold 2 / 2. Ticks 742 1200
+INV-84 stop 4 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 5 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 6 silver 2, gold 1, novice gold 2 / 2. Ticks 1908 2422
+INV-84 stop 7 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 8 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 9 silver 2, gold 2, novice gold 2 / 2. Ticks 1201 1202
+INV-84 stop 10 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 11 silver 2, gold 1, novice gold 2 / 2. Ticks 2057 3187
+INV-84 stop 12 silver 2, gold 1, novice gold 2 / 2. Ticks 1933 2057
+INV-84 stop 13 silver 2, gold 1, novice gold 2 / 2. Ticks 742 1200
+INV-84 stop 14 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 15 silver 2, gold 1, novice gold 2 / 2. Ticks 1908 2071
+INV-84 stop 16 silver 2, gold 1, novice gold 2 / 2. Ticks 1594 1615
+INV-84 stop 17 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 18 silver 2, gold 1, novice gold 2 / 2. Ticks 742 1200
+INV-84 stop 19 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 20 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 21 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 22 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 23 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 24 silver 2, gold 1, novice gold 2 / 2. Ticks 742 1200
+INV-84 stop 25 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 26 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 27 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 28 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 29 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 30 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 31 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 32 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 33 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 34 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 35 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 36 silver 2, gold 1, novice gold 2 / 2. Ticks 1933 2057
+INV-84 stop 37 silver 2, gold 1, novice gold 2 / 2. Ticks 2422 2812
+INV-84 stop 38 silver 2, gold 1, novice gold 2 / 2. Ticks 1933 2057
+INV-84 stop 39 silver 2, gold 1, novice gold 2 / 2. Ticks 1933 2057
+INV-84 stop 40 silver 2, gold 1, novice gold 2 / 2. Ticks 2422 3584
+INV-84 stop 41 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 1908
+INV-84 stop 42 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 1908
+INV-84 stop 43 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 1908
+INV-84 stop 44 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 1908
+INV-84 stop 45 silver 2, gold 1, novice gold 2 / 2. Ticks 2057 3653
+INV-84 stop 46 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 4867
+INV-84 stop 47 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 1933
+INV-84 stop 48 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 3187
+INV-84 Lantern Night 2/2. Human errors 31/359, undos 24.
+Test Suite 'LanternPersonaTests' passed at 2026-12-17 06:39:03.236
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.17 (0.17) seconds
+Test Suite 'LegacyCompatibilityTests' passed at 2026-12-17 06:39:03.268
+Test Suite 'LiveReadoutTests' passed at 2026-12-17 06:39:03.270
+Test Suite 'LocalityTests' passed at 2026-12-17 06:39:03.279
+Test Suite 'NavigationTests' passed at 2026-12-17 06:39:03.319
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.04 (0.04) seconds
+INV-61 stop 1 reached all happy 200/200. Median first correct 169 ticks. Median win 169 ticks.
+INV-61 stop 2 reached all happy 200/200. Median first correct 165 ticks. Median win 341 ticks.
+INV-61 stop 3 reached all happy 199/200. Median first correct 166 ticks. Median win 341 ticks.
+INV-61 stop 4 reached all happy 200/200. Median first correct 166 ticks. Median win 516 ticks.
+INV-61 stop 5 reached all happy 200/200. Median first correct 166 ticks. Median win 523 ticks.
+INV-61 stop 6 reached all happy 200/200. Median first correct 167 ticks. Median win 884 ticks.
+INV-61 stop 7 reached all happy 200/200. Median first correct 166 ticks. Median win 569 ticks.
+INV-61 stop 8 reached all happy 200/200. Median first correct 164 ticks. Median win 528 ticks.
+INV-61 all eight 199/200, wrong seats 907/5594
+Test Suite 'NoviceTests' passed at 2026-12-17 06:39:05.929
+INV-87 22456 arrangements at 401 gutter widths.
+INV-65 86400 camera positions. 236327 unhappy riders outside, one pip each.
+Test Suite 'OffscreenTests' passed at 2026-12-17 06:39:06.161
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.232 (0.232) seconds
+Test Suite 'PassProgressTests' passed at 2026-12-17 06:39:06.198
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.036 (0.036) seconds
+Test Suite 'PausedV5Tests' passed at 2026-12-17 06:39:06.625
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.427 (0.427) seconds
+Test Suite 'PlateauSeeds' passed at 2026-12-17 06:39:06.781
+Test Suite 'PriorityTests' passed at 2026-12-17 06:39:06.781
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'ProgressionTests' passed at 2026-12-17 06:39:06.817
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.036 (0.036) seconds
+Test Suite 'RampTests' passed at 2026-12-17 06:39:07.022
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.205 (0.205) seconds
+Test Suite 'RapidDragTests' passed at 2026-12-17 06:39:07.023
+INV-63 29607 exact previews (14793 guarded), 740 uncertain, 0 mismatches.
+INV-63 recreated 145 incorrect projections. 123 endings, 22 exterior.
+Test Suite 'ReadingPreviewTests' passed at 2026-12-17 06:39:08.077
+	 Executed 7 tests, with 0 failures (0 unexpected) in 1.053 (1.053) seconds
+Test Suite 'ReboardingRaces' passed at 2026-12-17 06:39:08.198
+Test Suite 'RecoveryTests' passed at 2026-12-17 06:39:08.213
+Test Suite 'ReplayFileTests' passed at 2026-12-17 06:39:08.215
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'ReplayTests' passed at 2026-12-17 06:39:08.477
+Test Suite 'RideRulesTests' passed at 2026-12-17 06:39:08.608
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.13 (0.13) seconds
+Test Suite 'RideSnapshotTests' passed at 2026-12-17 06:39:08.647
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.039 (0.039) seconds
+Test Suite 'RiderSignLayoutTests' passed at 2026-12-17 06:39:08.734
+Test Suite 'RuleReadoutTests' passed at 2026-12-17 06:39:08.974
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.239 (0.239) seconds
+Test Suite 'SaveTests' passed at 2026-12-17 06:39:09.031
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.057 (0.057) seconds
+Checked 267 scenery cues for 144 ticks each
+Test Suite 'SceneryTelegraphTests' passed at 2026-12-17 06:39:09.056
+Test Suite 'ScriptEdgeTests' passed at 2026-12-17 06:39:09.057
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+INV-69 SignLayout.place 2000 draws, up to twelve riders, p99 10636 ns
+Test Suite 'SignBudgetTests' passed at 2026-12-17 06:39:09.063
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+Test Suite 'SignContextTests' passed at 2026-12-17 06:39:09.118
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.054 (0.054) seconds
+Test Suite 'SignPreferencesTests' passed at 2026-12-17 06:39:09.136
+Test Suite 'StageIsolationTests' passed at 2026-12-17 06:39:09.161
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.025 (0.025) seconds
+Test Suite 'StageProgressTests' passed at 2026-12-17 06:39:09.289
+Test Suite 'StageSolutionTests' passed at 2026-12-17 06:39:23.536
+Test Suite 'StageStreamTests' passed at 2026-12-17 06:39:25.471
+Test Suite 'StageUniquenessTests' passed at 2026-12-17 06:39:25.494
+Test Suite 'StageValidationTests' passed at 2026-12-17 06:39:28.381
+	 Executed 2 tests, with 0 failures (0 unexpected) in 2.886 (2.886) seconds
+Test Suite 'StickerAlbumTests' passed at 2026-12-17 06:39:28.406
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.025 (0.025) seconds
+Test Suite 'StopViewRegression' passed at 2026-12-17 06:39:28.410
+INV-97 novice=true: 53/54 stamps over 3 trips. Missing: []
+INV-97 novice=false: 53/54 stamps over 3 trips. Missing: []
+Test Suite 'StoryTests' passed at 2026-12-17 06:39:28.950
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.541 (0.541) seconds
+Test Suite 'SwarmSeedBoundaryTests' passed at 2026-12-17 06:39:29.158
+Test Suite 'SystemicViewTests' passed at 2026-12-17 06:39:29.533
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.375 (0.375) seconds
+Test Suite 'TableWindowRegression' passed at 2026-12-17 06:39:29.551
+Test Suite 'TelegraphTests' passed at 2026-12-17 06:39:29.558
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+Checked 512 generated transaction scenarios per guard setting
+Test Suite 'TransactionTests' passed at 2026-12-17 06:39:29.751
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.193 (0.193) seconds
+Test Suite 'UndoTests' passed at 2026-12-17 06:39:29.752
+Test Suite 'VignetteTests' passed at 2026-12-17 06:39:29.752
+Test Suite 'VoiceAllocatorTests' passed at 2026-12-17 06:39:29.753
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'release.xctest' passed at 2026-12-17 06:39:29.753
+	 Executed 154 tests, with 0 failures (0 unexpected) in 33.187 (33.187) seconds
+Test Suite 'All tests' passed at 2026-12-17 06:39:29.754
+	 Executed 154 tests, with 0 failures (0 unexpected) in 33.187 (33.187) seconds
+make verify 2>&1 | tee "$RUNNER_TEMP/unlock-before-verify.log"
+make format-check
+G0 checked 159 Swift files. Updated 0.
+make build
+Checked 69 app sources, 48 stage files, 6 venues, 22 PNGs, 15 JPEGs, 26 PCM files and 37 AAC tracks.
+Checked the local StoreKit product and its isolation from the default scheme.
+INV-74/75 engagement and CHANGELOG checks passed for 0.6.0 build 6.
+L7 checked 48 native lantern bands. Lantern Night in 134/200 first attempts.
+INV-76 negative controls rejected detached hull and glass pixels.
+INV-51 quiet saturation ratio 0.123 Sobel density ratio 0.000
+INV-51 counterexample saturation ratio 1.244 Sobel density ratio 0.000
+INV-51 counterexample saturation ratio 0.000 Sobel density ratio 1.000
+INV-74/75 rejected purchase, notification, engagement, version, source and capture mutations.
+INV-87 6,720 compact tablet arrangements with independent top and bottom controls.
+INV-81 288 compact prop centers excluded from extra touch padding.
+INV-50 556 seat and rider boxes, clear paths. Smallest target 56.19 pt.
+INV-57 6 profiles, 1152 camera transforms. Minimum gutter 8 pt.
+INV-67 aperture widths {'SE': 66.12, '12': 61.07, '15': 61.04, 'Max': 61.06, 'iPad': 66.02, 'iPad 11': 66.08}
+Build complete! (17.72s)
+INV-40 passed room and rider cooldowns and all four rotations.
+make lint evals
+G2 passed 59 boundary controls.
+G2 inspected 154 files.
+make test
+swift test -c release
+Build complete! (34.63s)
+Test Suite 'AccessibleRideTests' passed at 2026-12-17 06:40:38.426
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.021 (0.021) seconds
+INV-96 human: 59 attempts, 48 gold, 14 sweeps, 18 stamps
+INV-96 human: 4/4 Daily families, missing wishes []
+Test Suite 'AlbumRouteTests' passed at 2026-12-17 06:40:39.096
+Test Suite 'BufferTests' passed at 2026-12-17 06:40:39.097
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Build5Undo' passed at 2026-12-17 06:40:39.115
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.018 (0.018) seconds
+Test Suite 'BuildSixTests' passed at 2026-12-17 06:40:39.115
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'CancellationTests' passed at 2026-12-17 06:40:39.115
+Test Suite 'ConflictTests' passed at 2026-12-17 06:40:39.116
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'CorruptSaveTests' passed at 2026-12-17 06:40:39.157
+Test Suite 'CoyoteTests' passed at 2026-12-17 06:40:39.158
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'CutoutTests' passed at 2026-12-17 06:40:39.176
+INV-73/86/91 checked 100 UTC dates twice. 4 families, pars [6, 7, 8, 9, 10, 11, 12].
+Test Suite 'DailySeatTests' passed at 2026-12-17 06:40:39.877
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.702 (0.702) seconds
+INV-30 inspected 14 gameplay sources and 6 venue capture bindings
+Test Suite 'DiegeticVenueTests' passed at 2026-12-17 06:40:39.900
+Test Suite 'DioramaJourneyTests' passed at 2026-12-17 06:40:40.000
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.099 (0.099) seconds
+Test Suite 'EndingTests' passed at 2026-12-17 06:40:40.118
+Test Suite 'EvaluationTests' passed at 2026-12-17 06:40:40.566
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.448 (0.448) seconds
+SW-1 stop 1 slots 12 trials 23232 refusals 0 silent 0
+SW-1 stop 2 slots 12 trials 10560 refusals 0 silent 0
+SW-1 stop 7 slots 12 trials 20548 refusals 0 silent 0
+SW-1 stop 8 slots 12 trials 25674 refusals 0 silent 0
+SW-1 stop 15 slots 11 trials 21200 refusals 0 silent 0
+SW-1 stop 23 slots 11 trials 25900 refusals 0 silent 0
+SW-1 stop 24 slots 10 trials 25416 refusals 0 silent 0
+SW-1 stop 48 slots 12 trials 42240 refusals 0 silent 0
+SW-1 8 stops, 194770 rider-slot checks, 69166 adverse, 0 refusals, 0 locks, 0 silent
+Test Suite 'EverySeatTests' passed at 2026-12-17 06:40:42.908
+	 Executed 4 tests, with 0 failures (0 unexpected) in 2.342 (2.342) seconds
+Test Suite 'ExteriorTests' passed at 2026-12-17 06:40:43.933
+	 Executed 2 tests, with 0 failures (0 unexpected) in 1.025 (1.025) seconds
+Test Suite 'FinalSeatTests' passed at 2026-12-17 06:40:43.934
+Test Suite 'FloorPlanTests' passed at 2026-12-17 06:40:44.117
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.183 (0.183) seconds
+Test Suite 'FloorProjectionTests' passed at 2026-12-17 06:40:44.135
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.018 (0.018) seconds
+Test Suite 'GameplayBoundaryTests' passed at 2026-12-17 06:40:44.147
+Test Suite 'GeneratedTests' passed at 2026-12-17 06:40:44.368
+Test Suite 'GraphTests' passed at 2026-12-17 06:40:44.391
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.023 (0.023) seconds
+Test Suite 'GuardTests' passed at 2026-12-17 06:40:44.394
+Test Suite 'InvalidInputTests' passed at 2026-12-17 06:40:44.394
+Test Suite 'LandingFeelTests' passed at 2026-12-17 06:40:44.457
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.063 (0.063) seconds
+Test Suite 'Lantern6Tests' passed at 2026-12-17 06:40:44.540
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.083 (0.083) seconds
+INV-84 stop 1 silver 2, gold 1, novice gold 2 / 2. Ticks 330 1200
+INV-84 stop 2 silver 2, gold 1, novice gold 2 / 2. Ticks 742 1200
+INV-84 stop 3 silver 2, gold 1, novice gold 2 / 2. Ticks 742 1200
+INV-84 stop 4 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 5 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 6 silver 2, gold 1, novice gold 2 / 2. Ticks 1908 2422
+INV-84 stop 7 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 8 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 9 silver 2, gold 2, novice gold 2 / 2. Ticks 1201 1202
+INV-84 stop 10 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 11 silver 2, gold 1, novice gold 2 / 2. Ticks 2057 3187
+INV-84 stop 12 silver 2, gold 1, novice gold 2 / 2. Ticks 1933 2057
+INV-84 stop 13 silver 2, gold 1, novice gold 2 / 2. Ticks 742 1200
+INV-84 stop 14 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 15 silver 2, gold 1, novice gold 2 / 2. Ticks 1908 2071
+INV-84 stop 16 silver 2, gold 1, novice gold 2 / 2. Ticks 1594 1615
+INV-84 stop 17 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 18 silver 2, gold 1, novice gold 2 / 2. Ticks 742 1200
+INV-84 stop 19 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 20 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 21 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 22 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 23 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 24 silver 2, gold 1, novice gold 2 / 2. Ticks 742 1200
+INV-84 stop 25 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 26 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 27 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 28 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 29 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 30 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 31 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 32 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 33 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 34 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 35 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 36 silver 2, gold 1, novice gold 2 / 2. Ticks 1933 2057
+INV-84 stop 37 silver 2, gold 1, novice gold 2 / 2. Ticks 2422 2812
+INV-84 stop 38 silver 2, gold 1, novice gold 2 / 2. Ticks 1933 2057
+INV-84 stop 39 silver 2, gold 1, novice gold 2 / 2. Ticks 1933 2057
+INV-84 stop 40 silver 2, gold 1, novice gold 2 / 2. Ticks 2422 3584
+INV-84 stop 41 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 1908
+INV-84 stop 42 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 1908
+INV-84 stop 43 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 1908
+INV-84 stop 44 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 1908
+INV-84 stop 45 silver 2, gold 1, novice gold 2 / 2. Ticks 2057 3653
+INV-84 stop 46 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 4867
+INV-84 stop 47 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 1933
+INV-84 stop 48 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 3187
+INV-84 Lantern Night 2/2. Human errors 31/359, undos 24.
+Test Suite 'LanternPersonaTests' passed at 2026-12-17 06:40:44.810
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.27 (0.27) seconds
+Test Suite 'LegacyCompatibilityTests' passed at 2026-12-17 06:40:44.842
+Test Suite 'LiveReadoutTests' passed at 2026-12-17 06:40:44.844
+Test Suite 'LocalityTests' passed at 2026-12-17 06:40:44.853
+Test Suite 'NavigationTests' passed at 2026-12-17 06:40:44.892
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.039 (0.039) seconds
+INV-61 stop 1 reached all happy 200/200. Median first correct 169 ticks. Median win 169 ticks.
+INV-61 stop 2 reached all happy 200/200. Median first correct 165 ticks. Median win 341 ticks.
+INV-61 stop 3 reached all happy 199/200. Median first correct 166 ticks. Median win 341 ticks.
+INV-61 stop 4 reached all happy 200/200. Median first correct 166 ticks. Median win 516 ticks.
+INV-61 stop 5 reached all happy 200/200. Median first correct 166 ticks. Median win 523 ticks.
+INV-61 stop 6 reached all happy 200/200. Median first correct 167 ticks. Median win 884 ticks.
+INV-61 stop 7 reached all happy 200/200. Median first correct 166 ticks. Median win 569 ticks.
+INV-61 stop 8 reached all happy 200/200. Median first correct 164 ticks. Median win 528 ticks.
+INV-61 all eight 199/200, wrong seats 907/5594
+Test Suite 'NoviceTests' passed at 2026-12-17 06:40:47.500
+INV-87 22456 arrangements at 401 gutter widths.
+INV-65 86400 camera positions. 236327 unhappy riders outside, one pip each.
+Test Suite 'OffscreenTests' passed at 2026-12-17 06:40:47.834
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.334 (0.334) seconds
+Test Suite 'PassProgressTests' passed at 2026-12-17 06:40:47.873
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.039 (0.039) seconds
+Test Suite 'PausedV5Tests' passed at 2026-12-17 06:40:48.301
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.428 (0.428) seconds
+Test Suite 'PlateauSeeds' passed at 2026-12-17 06:40:48.452
+Test Suite 'PriorityTests' passed at 2026-12-17 06:40:48.452
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'ProgressionTests' passed at 2026-12-17 06:40:48.489
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.036 (0.036) seconds
+Test Suite 'RampTests' passed at 2026-12-17 06:40:48.591
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.102 (0.102) seconds
+Test Suite 'RapidDragTests' passed at 2026-12-17 06:40:48.591
+INV-63 29607 exact previews (14793 guarded), 740 uncertain, 0 mismatches.
+INV-63 recreated 145 incorrect projections. 123 endings, 22 exterior.
+Test Suite 'ReadingPreviewTests' passed at 2026-12-17 06:40:49.635
+	 Executed 7 tests, with 0 failures (0 unexpected) in 1.044 (1.044) seconds
+Test Suite 'ReboardingRaces' passed at 2026-12-17 06:40:49.656
+Test Suite 'RecoveryTests' passed at 2026-12-17 06:40:49.671
+Test Suite 'ReplayFileTests' passed at 2026-12-17 06:40:49.674
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'ReplayTests' passed at 2026-12-17 06:40:49.837
+Test Suite 'RideRulesTests' passed at 2026-12-17 06:40:49.967
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.13 (0.13) seconds
+Test Suite 'RideSnapshotTests' passed at 2026-12-17 06:40:50.007
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.04 (0.04) seconds
+Test Suite 'RiderSignLayoutTests' passed at 2026-12-17 06:40:50.094
+Test Suite 'RuleReadoutTests' passed at 2026-12-17 06:40:50.445
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.351 (0.351) seconds
+Test Suite 'SaveTests' passed at 2026-12-17 06:40:50.502
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.057 (0.057) seconds
+Checked 267 scenery cues for 144 ticks each
+Test Suite 'SceneryTelegraphTests' passed at 2026-12-17 06:40:50.528
+Test Suite 'ScriptEdgeTests' passed at 2026-12-17 06:40:50.629
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.101 (0.101) seconds
+INV-69 SignLayout.place 2000 draws, up to twelve riders, p99 10525 ns
+Test Suite 'SignBudgetTests' passed at 2026-12-17 06:40:50.635
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+Test Suite 'SignContextTests' passed at 2026-12-17 06:40:50.690
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.054 (0.054) seconds
+Test Suite 'SignPreferencesTests' passed at 2026-12-17 06:40:50.708
+Test Suite 'StageIsolationTests' passed at 2026-12-17 06:40:50.733
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.025 (0.025) seconds
+Test Suite 'StageProgressTests' passed at 2026-12-17 06:40:50.861
+Test Suite 'StageSolutionTests' passed at 2026-12-17 06:41:05.086
+Test Suite 'StageStreamTests' passed at 2026-12-17 06:41:07.012
+Test Suite 'StageUniquenessTests' passed at 2026-12-17 06:41:07.036
+Test Suite 'StageValidationTests' passed at 2026-12-17 06:41:10.026
+	 Executed 2 tests, with 0 failures (0 unexpected) in 2.99 (2.99) seconds
+Test Suite 'StickerAlbumTests' passed at 2026-12-17 06:41:10.051
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.025 (0.025) seconds
+Test Suite 'StopViewRegression' passed at 2026-12-17 06:41:10.055
+INV-97 novice=true: 53/54 stamps over 3 trips. Missing: []
+INV-97 novice=false: 53/54 stamps over 3 trips. Missing: []
+Test Suite 'StoryTests' passed at 2026-12-17 06:41:10.596
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.54 (0.54) seconds
+Test Suite 'SwarmSeedBoundaryTests' passed at 2026-12-17 06:41:10.803
+Test Suite 'SystemicViewTests' passed at 2026-12-17 06:41:11.077
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.273 (0.273) seconds
+Test Suite 'TableWindowRegression' passed at 2026-12-17 06:41:11.094
+Test Suite 'TelegraphTests' passed at 2026-12-17 06:41:11.101
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+Checked 512 generated transaction scenarios per guard setting
+Test Suite 'TransactionTests' passed at 2026-12-17 06:41:11.293
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.192 (0.192) seconds
+Test Suite 'UndoTests' passed at 2026-12-17 06:41:11.295
+Test Suite 'VignetteTests' passed at 2026-12-17 06:41:11.295
+Test Suite 'VoiceAllocatorTests' passed at 2026-12-17 06:41:11.296
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'release.xctest' passed at 2026-12-17 06:41:11.296
+	 Executed 154 tests, with 0 failures (0 unexpected) in 32.886 (32.886) seconds
+Test Suite 'All tests' passed at 2026-12-17 06:41:11.296
+	 Executed 154 tests, with 0 failures (0 unexpected) in 32.886 (32.886) seconds
+make golden
+make stages
+swift test -c release --filter 'StageSolutionTests|StageProgressTests|StageValidationTests|GraphTests'
+Build complete! (27.43s)
+Test Suite 'GraphTests' passed at 2026-12-17 06:41:54.980
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.026 (0.026) seconds
+Test Suite 'StageProgressTests' passed at 2026-12-17 06:41:55.104
+Test Suite 'StageSolutionTests' passed at 2026-12-17 06:42:09.277
+Test Suite 'StageValidationTests' passed at 2026-12-17 06:42:12.214
+	 Executed 2 tests, with 0 failures (0 unexpected) in 2.937 (2.937) seconds
+Test Suite 'Selected tests' passed at 2026-12-17 06:42:12.214
+	 Executed 6 tests, with 0 failures (0 unexpected) in 17.259 (17.259) seconds
+make static-room
+make campaign
+Campaign golden matched both routes.
+make smoke
+make swarm STAGES= SESSIONS=100 TICKS=7200 GUARD=on REPORT=swarm/reports/smoke.md

@@ -1,0 +1,39 @@
+GitHub Actions job 154102564680 · selected output
+Xcode 26.6
+Using iPhone 17 Pro (iOS 26.5)
+Test Case '-[SeatSwarmStoreTests.EntryTests testFreeAlbumAndArchiveHaveNoStoreDependency]' passed (0.007 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testTicketDoesNotStartOrOverwriteThePendingRoom]' passed (0.252 seconds).
+2026-12-17 06:41:51.331809+0000 SeatSwarm[3296:16246] [SKTestSession] Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned]' failed (6.251 seconds).
+2026-12-17 06:41:56.811258+0000 SeatSwarm[3296:16246] [SKTestSession] Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' failed (0.278 seconds).
+2026-12-17 06:41:57.074653+0000 SeatSwarm[3296:16246] [SKTestSession] Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew]' failed (18.578 seconds).
+2026-12-17 06:42:15.681440+0000 SeatSwarm[3296:16246] [SKTestSession] Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved]' failed (0.331 seconds).
+2026-12-17 06:42:15.985862+0000 SeatSwarm[3296:16246] [SKTestSession] Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure]' failed (0.397 seconds).
+2026-12-17 06:42:16.379613+0000 SeatSwarm[3296:16246] [SKTestSession] Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine]' failed (17.137 seconds).
+2026-12-17 06:42:33.519983+0000 SeatSwarm[3296:16246] [SKTestSession] Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' failed (0.105 seconds).
+2026-12-17 06:42:33.618496+0000 SeatSwarm[3296:16246] [SKTestSession] Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreEmpty]' failed (16.294 seconds).
+2026-12-17 06:42:49.918802+0000 SeatSwarm[3296:16246] [SKTestSession] Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreFailurePreservesOwnership]' failed (15.811 seconds).
+2026-12-17 06:43:08.704080+0000 SeatSwarm[3296:16246] [SKTestSession] Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' failed (18.834 seconds).
+Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' passed (2.261 seconds).
+** TEST FAILED **
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned]' failed (6.251 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' failed (0.278 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew]' failed (18.578 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved]' failed (0.331 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure]' failed (0.397 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine]' failed (17.137 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' failed (0.105 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreEmpty]' failed (16.294 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreFailurePreservesOwnership]' failed (15.811 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' failed (18.834 seconds).
+Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' passed (2.261 seconds).
+** TEST FAILED **
