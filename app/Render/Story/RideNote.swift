@@ -307,6 +307,7 @@ final class RideNote: UIView {
     private var cells: [Species: PeekButton] = [:]
     private var peekFonts: (name: UIFont, wish: UIFont, narrow: Bool)?
     private var toolStyle: [ObjectIdentifier: Int] = [:]
+    private var toolCache: [ObjectIdentifier: [Int: UIButton.Configuration]] = [:]
     private var visibleCells = [PeekButton]()
     var onRider: ((Species) -> Void)?
     let peekScroll = UIScrollView()
@@ -338,6 +339,21 @@ final class RideNote: UIView {
         let original = RuleReadout(room)
         let offset = sheet.contentOffset
         UIView.performWithoutAnimation {
+            // The first completed swap reveals Undo. Prepare both control
+            // arrangements before then without changing button visibility.
+            let initial = [undoButton, hintButton].filter { !$0.isHidden }
+            let tablet = traitCollection.userInterfaceIdiom == .pad && lane.width >= 150
+            let w = min(lane.width, tablet ? 204 : 150) - 10
+            let paired = [undoButton, hintButton]
+            let size = UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traitCollection)
+            let pointSize = max(tablet ? 16 : 13, size.pointSize)
+            for button in paired {
+                tools([button], width: w, y: 0, size: pointSize)
+                button.layoutIfNeeded()
+            }
+            tools(paired, width: w, y: 0, size: pointSize)
+            for button in paired { button.layoutIfNeeded() }
+            tools(initial, width: w, y: 0, size: pointSize)
             for rider in room.stage.cast {
                 update(RuleReadout(room, selected: rider), reduced: true, room: room)
                 sheet.layoutIfNeeded()
@@ -701,6 +717,12 @@ final class RideNote: UIView {
             let mode = size > 15 ? 0 : buttons.count
             guard toolStyle[id] != mode else { continue }
             toolStyle[id] = mode
+            let timing = ClarityTiming.begin("Note controls")
+            defer { timing.end() }
+            if let prepared = toolCache[id]?[mode] {
+                button.configuration = prepared
+                continue
+            }
             let ticket = button === undoButton
             var style = UIButton.Configuration.filled()
             style.baseForegroundColor = ticket ? Stationery.ink : .white
@@ -717,6 +739,7 @@ final class RideNote: UIView {
                 style.imagePadding = buttons.count == 1 ? 5 : 1
             }
             style.contentInsets = NSDirectionalEdgeInsets(top: 1, leading: 1, bottom: 1, trailing: 1)
+            toolCache[id, default: [:]][mode] = style
             button.configuration = style
         }
     }

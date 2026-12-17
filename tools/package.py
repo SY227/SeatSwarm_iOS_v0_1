@@ -53,6 +53,11 @@ def main():
     checks = {n: digest((ROOT / n).read_bytes()) for n in names}
     record = "".join(f"{value}  {n}\n" for n, value in checks.items()).encode("utf-8")
     if args.index:
+        if (ROOT / ".git").exists():
+            dirty = subprocess.run(
+                ["git", "diff", "--quiet", "--", ".", ":(exclude)SHA256SUMS"], cwd=ROOT)
+            if dirty.returncode:
+                raise SystemExit("The worktree differs from the index. Stage the reviewed files before hashing.")
         INDEX.write_bytes(record)
         print("Refreshed SHA256SUMS for", len(names), "source files")
         return

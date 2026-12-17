@@ -58,6 +58,8 @@ def artwork(a=scene):
     expect('note.prepareDetails(game.bus)' in controller and
            'RuleReadout(room, selected: rider)' in function(note, 'prepareDetails'),
            'Cold rider details on the first selection')
+    expect('tools(paired,' in function(note, 'prepareDetails') and
+           'toolCache[id]?[mode]' in function(note, 'tools'), 'Cold controls on the first undo')
     for source in (a, stress):
         expect('phases.afterUpdate()' in function(source, 'update') and
                'phases.afterActions()' in function(source, 'didEvaluateActions') and

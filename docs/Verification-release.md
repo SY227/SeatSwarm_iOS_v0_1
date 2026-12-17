@@ -12,6 +12,8 @@ A first concert trace showed a 1,933.328 ms frame at 3.117 s, with 1,918.81 ms i
 
 The first stress series showed repeated bursts in which the first request arrived promptly and later requests waited behind activation of a recycled voice. The follow-up prepares idle players on completion, pauses preempted players and records start and recycle work separately. The original per-cue deadline and measurement remain intact. The [long frame analysis](evidence/release/A-diagnostics.md) keeps unaccounted time visible.
 
+The next measurements isolated another first-use cost around the first completed move. One follow-up trace spent 4,530 ms in note layout at tick 219, when Undo becomes available. The controller now prepares solo and paired button configurations at entry and measures control configuration separately. Subsequent runs must establish how much of this delay was associated with the controls.
+
 The [red preflight](evidence/release/preflight.log) records the initial failing assertions. The first integration identified two synthetic stage schedules on the tutorial silver cutoff and a Swift name collision. The corrected tests move only their synthetic time origins and preserve the same preview distances. The production schedule and thresholds are unchanged.
 
 | Run | Result and evidence |
@@ -44,7 +46,7 @@ A PASS requires the corresponding observation. BLOCKED indicates missing require
 | --- | --- | --- |
 | INV-160 | FAIL | Three five-minute concert and three stress runs required. The p95, peak and per-minute limits remain 16.7 ms, 50 ms and one frame over 33 ms. |
 | INV-161 | FAIL | The attribution test requires a single named main-thread span to cover at least half of each long frame. |
-| INV-162 | BLOCKED | The glyph census passed. Each complete native inventory must include 48 stages and zero art misses or rasterizations during play. |
+| INV-162 | PASS | The initial series recorded all 48 stages, with no play-time art misses or rasterizations. |
 | INV-163 | FAIL | [Queue tests](evidence/release/audio-policy.log) passed. Require per-cue wait p99 ≤ 50 ms, max ≤ 150 ms, zero in-play player builds and a landing request within one frame. |
 | INV-164 | PASS | [Every captured selection](evidence/release/A-diagnostics.md) matched a layout or a measured frame gap that justified reuse. |
 | INV-165 | PASS | [Initial series](evidence/release/A-replays.md) completed 20 fresh launches per configuration. Maximum stamp delay was 1.95 ms in Debug and 0.30 ms in Release. |
