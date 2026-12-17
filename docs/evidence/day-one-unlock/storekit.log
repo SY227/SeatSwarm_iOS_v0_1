@@ -1,0 +1,52 @@
+GitHub Actions job 154107935626 · selected output
+Xcode 26.2
+Build version 17C52
+Using iPhone 17 Pro (iOS 26.2)
+INV-137 (667.0, 375.0) archive, five album sections and both Settings actions.
+INV-137 (874.0, 402.0) archive, five album sections and both Settings actions.
+INV-137 (1376.0, 1032.0) archive, five album sections and both Settings actions.
+Test Case '-[SeatSwarmStoreTests.EntryTests testAlbumAndFreeSettingsLayout]' passed (0.917 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testFreeAlbumAndArchiveHaveNoStoreDependency]' passed (0.002 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testTicketDoesNotStartOrOverwriteThePendingRoom]' passed (0.192 seconds).
+	 Executed 3 tests, with 0 failures (0 unexpected) in 1.112 (1.167) seconds
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned]' passed (6.947 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' passed (0.176 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew]' passed (1.240 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved]' passed (0.975 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure]' passed (0.118 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurcha2026-12-17 06:54:16.164675+0000 SeatSwarm[7459:28272] [Default] [9e1efd5b_SK2] Error finishing transaction: Error Domain=storekitd.Request.RequestError Code=1 "(null)"
+2026-12-17 06:54:16.182303+0000 SeatSwarm[7459:28270] [Default] [879930ff_SK2] Error finishing transaction: Error Domain=storekitd.Request.RequestError Code=1 "(null)"
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine]' passed (24.235 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' passed (4.385 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreEmpty]' passed (0.069 seconds).
+2026-12-17 06:54:43.920265+0000 SeatSwarm[7459:28270] [Default] [c214611d_SK2] Error finishing transaction: Error Domain=storekitd.Request.RequestError Code=1 "(null)"
+2026-12-17 06:54:43.930815+0000 SeatSwarm[7459:28272] [Default] [f7cf1619_SK2] Error finishing transaction: Error Domain=storekitd.Request.RequestError Code=1 "(null)"
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreFailurePreservesOwnership]' passed (2.144 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' passed (3.093 seconds).
+	 Executed 10 tests, with 0 failures (0 unexpected) in 43.382 (43.388) seconds
+Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' passed (27.479 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.479 (27.481) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 71.973 (72.041) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 71.973 (72.043) seconds
+** TEST SUCCEEDED **
+StoreKit test command exited 0
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned]' passed (6.947 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' passed (0.176 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew]' passed (1.240 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved]' passed (0.975 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure]' passed (0.118 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine]' passed (24.235 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' passed (4.385 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreEmpty]' passed (0.069 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreFailurePreservesOwnership]' passed (2.144 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' passed (3.093 seconds).
+Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' passed (27.479 seconds).
+** TEST SUCCEEDED **
+UG-3 verified 10 named StoreKit cases.
+Ticket PASS iPhone large 874 402 accessible buttons 3
+Ticket PASS iPhone AXXXL 874 402 accessible buttons 3
+Ticket PASS SE large 667 375 accessible buttons 3
+Ticket PASS SE AXXXL 667 375 accessible buttons 3
+Ticket PASS iPad large 1376 1032 accessible buttons 3
+Ticket PASS iPad AXXXL 1376 1032 accessible buttons 3
+INV-142/143: six ticket frames, 18 reachable button labels.

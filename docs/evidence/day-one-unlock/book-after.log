@@ -47,8 +47,8 @@ sting-ferry                  4.00s  -23.0 LUFS  -17.0 dBTP PASS
 base-ferry                  96.00s  -23.1 LUFS  -10.7 dBTP PASS
 color-ferry                 96.00s  -23.1 LUFS  -17.8 dBTP PASS
 sting-concert                4.00s  -23.1 LUFS   -9.6 dBTP PASS
-base-concert                96.00s  -23.1 LUFS  -12.3 dBTP PASS
 firstBus                    30.01s  -23.2 LUFS  -14.0 dBTP PASS
+base-concert                96.00s  -23.1 LUFS  -12.3 dBTP PASS
 landmark                     2.01s  -28.1 LUFS  -19.8 dBTP PASS
 color-concert               96.00s  -23.0 LUFS  -11.0 dBTP PASS
 tunnel                       2.01s  -28.0 LUFS  -19.3 dBTP PASS
@@ -57,16 +57,16 @@ band                         2.01s  -28.0 LUFS  -21.2 dBTP PASS
 horn                         2.01s  -28.0 LUFS  -21.1 dBTP PASS
 construction                 2.01s  -28.1 LUFS  -19.1 dBTP PASS
 bakery                       2.01s  -28.0 LUFS  -19.6 dBTP PASS
-fishmarket                   2.01s  -28.1 LUFS  -20.7 dBTP PASS
 flowers                      2.01s  -28.0 LUFS  -22.6 dBTP PASS
+fishmarket                   2.01s  -28.1 LUFS  -20.7 dBTP PASS
 door                         1.52s  -24.9 LUFS  -12.1 dBTP PASS
 lift                         0.35s  -70.0 LUFS  -15.3 dBTP PASS
 breeze                       1.96s  -30.3 LUFS  -18.1 dBTP PASS
 land                         0.53s  -27.6 LUFS  -12.3 dBTP PASS
 ruleTick                     0.15s  -70.0 LUFS  -15.9 dBTP PASS
 happy                        2.52s  -22.8 LUFS  -13.3 dBTP PASS
-stamp                        0.17s  -70.0 LUFS  -14.0 dBTP PASS
 ruleChord                    0.24s  -70.0 LUFS  -18.9 dBTP PASS
+stamp                        0.17s  -70.0 LUFS  -14.0 dBTP PASS
 cat0                         0.98s  -21.0 LUFS  -13.4 dBTP PASS
 cat1                         0.93s  -21.0 LUFS  -12.5 dBTP PASS
 cat2                         0.85s  -20.7 LUFS  -12.2 dBTP PASS
@@ -74,26 +74,26 @@ cat3                         0.93s  -20.8 LUFS  -12.1 dBTP PASS
 cat4                         0.85s  -20.8 LUFS  -13.4 dBTP PASS
 cat5                         0.81s  -20.7 LUFS  -12.6 dBTP PASS
 cat6                         0.76s  -20.3 LUFS  -12.1 dBTP PASS
-cat8                         0.85s  -20.8 LUFS  -13.4 dBTP PASS
 cat7                         0.85s  -20.6 LUFS  -12.2 dBTP PASS
+cat8                         0.85s  -20.8 LUFS  -13.4 dBTP PASS
 cat9                         0.81s  -20.8 LUFS  -12.6 dBTP PASS
-cat12                        1.10s  -22.9 LUFS  -13.3 dBTP PASS
 cat10                        0.76s  -20.4 LUFS  -12.1 dBTP PASS
 cat11                        0.81s  -20.8 LUFS  -12.1 dBTP PASS
+cat12                        1.10s  -22.9 LUFS  -13.3 dBTP PASS
 cat13                        1.02s  -22.6 LUFS  -12.8 dBTP PASS
-cat15                        1.06s  -22.4 LUFS  -11.9 dBTP PASS
 cat14                        0.98s  -22.0 LUFS  -12.3 dBTP PASS
-owl1                         1.32s  -21.3 LUFS  -13.4 dBTP PASS
+cat15                        1.06s  -22.4 LUFS  -11.9 dBTP PASS
 owl0                         1.45s  -21.6 LUFS  -14.0 dBTP PASS
+owl1                         1.32s  -21.3 LUFS  -13.4 dBTP PASS
 owl2                         1.28s  -21.4 LUFS  -13.9 dBTP PASS
-owl5                         1.19s  -21.2 LUFS  -13.4 dBTP PASS
-owl4                         1.28s  -21.4 LUFS  -13.8 dBTP PASS
 owl3                         1.40s  -21.8 LUFS  -13.1 dBTP PASS
-owl7                         1.19s  -21.6 LUFS  -13.1 dBTP PASS
+owl4                         1.28s  -21.4 LUFS  -13.8 dBTP PASS
+owl5                         1.19s  -21.2 LUFS  -13.4 dBTP PASS
 owl6                         1.10s  -21.6 LUFS  -14.2 dBTP PASS
+owl7                         1.19s  -21.6 LUFS  -13.1 dBTP PASS
 owl8                         1.28s  -21.5 LUFS  -14.3 dBTP PASS
-owl10                        1.10s  -21.5 LUFS  -13.6 dBTP PASS
 owl9                         1.19s  -21.0 LUFS  -13.2 dBTP PASS
+owl10                        1.10s  -21.5 LUFS  -13.6 dBTP PASS
 owl11                        1.19s  -21.5 LUFS  -14.0 dBTP PASS
 owl12                        1.57s  -23.4 LUFS  -14.4 dBTP PASS
 owl13                        1.49s  -23.0 LUFS  -13.7 dBTP PASS
@@ -102,25 +102,25 @@ owl15                        1.53s  -23.6 LUFS  -15.0 dBTP PASS
 parrot0                      1.02s  -24.9 LUFS  -16.7 dBTP PASS
 parrot1                      0.93s  -24.5 LUFS  -16.5 dBTP PASS
 parrot2                      0.89s  -24.4 LUFS  -16.8 dBTP PASS
-parrot3                      0.98s  -23.8 LUFS  -15.6 dBTP PASS
 parrot4                      0.89s  -24.2 LUFS  -16.3 dBTP PASS
+parrot3                      0.98s  -23.8 LUFS  -15.6 dBTP PASS
 parrot5                      0.81s  -24.1 LUFS  -16.4 dBTP PASS
 parrot6                      0.76s  -23.6 LUFS  -16.6 dBTP PASS
-parrot9                      0.81s  -24.0 LUFS  -16.1 dBTP PASS
 parrot7                      0.85s  -23.6 LUFS  -15.6 dBTP PASS
 parrot8                      0.89s  -24.2 LUFS  -16.1 dBTP PASS
+parrot9                      0.81s  -24.0 LUFS  -16.1 dBTP PASS
 parrot10                     0.76s  -23.8 LUFS  -15.8 dBTP PASS
 parrot12                     1.10s  -25.7 LUFS  -16.5 dBTP PASS
 parrot11                     0.85s  -23.6 LUFS  -15.6 dBTP PASS
 parrot13                     1.06s  -25.2 LUFS  -16.2 dBTP PASS
-parrot15                     1.06s  -25.2 LUFS  -15.7 dBTP PASS
 parrot14                     1.02s  -25.3 LUFS  -16.3 dBTP PASS
 skunk0                       0.85s  -26.1 LUFS  -10.5 dBTP PASS
-skunk2                       0.72s  -27.0 LUFS  -10.8 dBTP PASS
+parrot15                     1.06s  -25.2 LUFS  -15.7 dBTP PASS
 skunk1                       0.76s  -26.6 LUFS  -10.7 dBTP PASS
-skunk5                       0.68s  -25.3 LUFS  -10.6 dBTP PASS
-skunk4                       0.72s  -25.9 LUFS   -9.7 dBTP PASS
 skunk3                       0.81s  -26.4 LUFS  -11.4 dBTP PASS
+skunk2                       0.72s  -27.0 LUFS  -10.8 dBTP PASS
+skunk4                       0.72s  -25.9 LUFS   -9.7 dBTP PASS
+skunk5                       0.68s  -25.3 LUFS  -10.6 dBTP PASS
 skunk6                       0.68s  -25.6 LUFS  -11.4 dBTP PASS
 skunk7                       0.72s  -26.4 LUFS  -12.5 dBTP PASS
 skunk8                       0.72s  -26.4 LUFS  -10.7 dBTP PASS
@@ -134,103 +134,103 @@ skunk15                      0.89s  -27.4 LUFS  -11.2 dBTP PASS
 bunny0                       0.85s  -27.8 LUFS  -12.7 dBTP PASS
 bunny1                       0.76s  -28.2 LUFS  -12.8 dBTP PASS
 bunny2                       0.72s  -26.9 LUFS  -13.3 dBTP PASS
-bunny4                       0.72s  -27.6 LUFS  -13.6 dBTP PASS
 bunny3                       0.81s  -27.4 LUFS  -12.4 dBTP PASS
-bunny6                       0.64s  -26.8 LUFS  -12.4 dBTP PASS
+bunny4                       0.72s  -27.6 LUFS  -13.6 dBTP PASS
 bunny5                       0.68s  -27.1 LUFS  -13.4 dBTP PASS
+bunny6                       0.64s  -26.8 LUFS  -12.4 dBTP PASS
 bunny7                       0.68s  -26.4 LUFS  -10.9 dBTP PASS
 bunny8                       0.72s  -28.1 LUFS  -12.5 dBTP PASS
-bunny10                      0.64s  -27.1 LUFS  -12.2 dBTP PASS
 bunny9                       0.68s  -27.3 LUFS  -12.5 dBTP PASS
+bunny10                      0.64s  -27.1 LUFS  -12.2 dBTP PASS
 bunny11                      0.68s  -25.8 LUFS  -11.2 dBTP PASS
 bunny12                      0.93s  -29.3 LUFS  -12.5 dBTP PASS
 bunny13                      0.89s  -29.2 LUFS  -12.1 dBTP PASS
 bunny14                      0.85s  -29.0 LUFS  -12.4 dBTP PASS
-duckling0                    0.89s  -24.6 LUFS  -17.7 dBTP PASS
 bunny15                      0.89s  -28.4 LUFS  -12.1 dBTP PASS
+duckling0                    0.89s  -24.6 LUFS  -17.7 dBTP PASS
 duckling1                    0.85s  -24.3 LUFS  -17.5 dBTP PASS
-duckling3                    0.85s  -25.0 LUFS  -18.9 dBTP PASS
 duckling2                    0.81s  -24.6 LUFS  -17.0 dBTP PASS
-duckling5                    0.72s  -23.6 LUFS  -17.4 dBTP PASS
+duckling3                    0.85s  -25.0 LUFS  -18.9 dBTP PASS
 duckling4                    0.81s  -24.5 LUFS  -17.9 dBTP PASS
+duckling5                    0.72s  -23.6 LUFS  -17.4 dBTP PASS
 duckling6                    0.72s  -23.8 LUFS  -17.2 dBTP PASS
-duckling9                    0.72s  -23.7 LUFS  -17.6 dBTP PASS
-duckling8                    0.81s  -24.6 LUFS  -17.8 dBTP PASS
 duckling7                    0.76s  -24.5 LUFS  -19.0 dBTP PASS
+duckling8                    0.81s  -24.6 LUFS  -17.8 dBTP PASS
+duckling9                    0.72s  -23.7 LUFS  -17.6 dBTP PASS
+duckling12                   1.02s  -25.7 LUFS  -17.8 dBTP PASS
 duckling10                   0.68s  -23.1 LUFS  -17.0 dBTP PASS
 duckling11                   0.76s  -24.5 LUFS  -18.8 dBTP PASS
-duckling12                   1.02s  -25.7 LUFS  -17.8 dBTP PASS
-duckling13                   0.93s  -25.2 LUFS  -17.8 dBTP PASS
 duckling14                   0.89s  -24.4 LUFS  -16.8 dBTP PASS
+duckling13                   0.93s  -25.2 LUFS  -17.8 dBTP PASS
 duckling15                   0.98s  -25.5 LUFS  -14.8 dBTP PASS
 parentDuck1                  0.93s  -24.2 LUFS  -12.2 dBTP PASS
 parentDuck0                  0.98s  -23.9 LUFS  -12.0 dBTP PASS
 parentDuck2                  0.85s  -24.1 LUFS  -12.5 dBTP PASS
 parentDuck3                  0.93s  -24.1 LUFS  -12.9 dBTP PASS
-parentDuck4                  0.85s  -23.6 LUFS  -12.3 dBTP PASS
 parentDuck5                  0.81s  -23.6 LUFS  -12.3 dBTP PASS
+parentDuck4                  0.85s  -23.6 LUFS  -12.3 dBTP PASS
 parentDuck6                  0.76s  -23.8 LUFS  -12.7 dBTP PASS
-parentDuck7                  0.85s  -23.8 LUFS  -12.5 dBTP PASS
 parentDuck8                  0.85s  -23.7 LUFS  -12.0 dBTP PASS
+parentDuck7                  0.85s  -23.8 LUFS  -12.5 dBTP PASS
 parentDuck9                  0.81s  -23.7 LUFS  -12.1 dBTP PASS
 parentDuck10                 0.76s  -23.7 LUFS  -12.9 dBTP PASS
 parentDuck11                 0.81s  -24.1 LUFS  -12.8 dBTP PASS
-parentDuck12                 1.10s  -25.4 LUFS  -12.3 dBTP PASS
 parentDuck13                 1.02s  -24.9 LUFS  -12.2 dBTP PASS
+parentDuck12                 1.10s  -25.4 LUFS  -12.3 dBTP PASS
 parentDuck14                 0.98s  -24.7 LUFS  -12.1 dBTP PASS
 parentDuck15                 1.06s  -25.6 LUFS  -13.2 dBTP PASS
 dog0                         1.02s  -23.0 LUFS  -15.4 dBTP PASS
 dog1                         0.93s  -22.5 LUFS  -14.7 dBTP PASS
-dog2                         0.89s  -22.3 LUFS  -14.5 dBTP PASS
 dog3                         0.98s  -22.5 LUFS  -14.7 dBTP PASS
+dog2                         0.89s  -22.3 LUFS  -14.5 dBTP PASS
 dog4                         0.89s  -22.6 LUFS  -15.4 dBTP PASS
 dog5                         0.85s  -22.4 LUFS  -15.0 dBTP PASS
 dog6                         0.81s  -22.4 LUFS  -14.2 dBTP PASS
-dog8                         0.89s  -22.6 LUFS  -15.5 dBTP PASS
 dog7                         0.85s  -22.2 LUFS  -14.3 dBTP PASS
+dog8                         0.89s  -22.6 LUFS  -15.5 dBTP PASS
 dog9                         0.85s  -22.4 LUFS  -14.6 dBTP PASS
 dog10                        0.81s  -22.6 LUFS  -14.3 dBTP PASS
 dog11                        0.85s  -22.4 LUFS  -14.5 dBTP PASS
+dog13                        1.06s  -24.3 LUFS  -15.2 dBTP PASS
 dog12                        1.15s  -24.7 LUFS  -15.4 dBTP PASS
 dog14                        1.02s  -24.2 LUFS  -14.3 dBTP PASS
-dog13                        1.06s  -24.3 LUFS  -15.2 dBTP PASS
 dog15                        1.10s  -24.6 LUFS  -14.0 dBTP PASS
 air-bus                     20.00s  -36.0 LUFS  -22.0 dBTP PASS
-bus c0.42 j0                96.00s  -23.2 LUFS   -9.7 dBTP PASS
-bus c0.42 j0.48             96.00s  -23.2 LUFS  -10.5 dBTP PASS
 bus c0.61 j0                96.00s  -23.4 LUFS   -9.3 dBTP PASS
-bus c0.28 j0                96.00s  -23.1 LUFS   -9.4 dBTP PASS
+bus c0.42 j0.48             96.00s  -23.2 LUFS  -10.5 dBTP PASS
+bus c0.42 j0                96.00s  -23.2 LUFS   -9.7 dBTP PASS
 bus c0.61 j0.48             96.00s  -23.4 LUFS  -10.2 dBTP PASS
+bus c0.28 j0                96.00s  -23.1 LUFS   -9.4 dBTP PASS
 bus c0.28 j0.48             96.00s  -23.1 LUFS  -10.5 dBTP PASS
 air-cafe                    20.00s  -35.3 LUFS  -20.5 dBTP PASS
 cafe c0.42 j0               96.00s  -23.2 LUFS  -11.9 dBTP PASS
 cafe c0.42 j0.48            96.00s  -23.1 LUFS  -11.6 dBTP PASS
 cafe c0.61 j0               96.00s  -23.3 LUFS  -11.5 dBTP PASS
 cafe c0.61 j0.48            96.00s  -23.2 LUFS  -11.9 dBTP PASS
-cafe c0.28 j0.48            96.00s  -23.1 LUFS  -11.6 dBTP PASS
-air-theater                 20.00s  -35.0 LUFS  -20.6 dBTP PASS
 cafe c0.28 j0               96.00s  -23.2 LUFS  -12.3 dBTP PASS
+air-theater                 20.00s  -35.0 LUFS  -20.6 dBTP PASS
+cafe c0.28 j0.48            96.00s  -23.1 LUFS  -11.6 dBTP PASS
 theater c0.42 j0            96.00s  -23.1 LUFS   -9.8 dBTP PASS
 theater c0.42 j0.48         96.00s  -22.9 LUFS   -9.8 dBTP PASS
 theater c0.61 j0            96.00s  -23.1 LUFS  -10.0 dBTP PASS
-theater c0.28 j0            96.00s  -23.1 LUFS  -10.0 dBTP PASS
 theater c0.61 j0.48         96.00s  -23.0 LUFS  -10.1 dBTP PASS
-theater c0.28 j0.48         96.00s  -22.9 LUFS   -9.9 dBTP PASS
+theater c0.28 j0            96.00s  -23.1 LUFS  -10.0 dBTP PASS
 air-wedding                 20.00s  -34.9 LUFS  -21.9 dBTP PASS
-wedding c0.42 j0            96.00s  -23.1 LUFS  -10.1 dBTP PASS
+theater c0.28 j0.48         96.00s  -22.9 LUFS   -9.9 dBTP PASS
 wedding c0.42 j0.48         96.00s  -23.1 LUFS  -11.4 dBTP PASS
+wedding c0.42 j0            96.00s  -23.1 LUFS  -10.1 dBTP PASS
 wedding c0.61 j0            96.00s  -23.1 LUFS  -11.2 dBTP PASS
 wedding c0.61 j0.48         96.00s  -23.0 LUFS  -12.8 dBTP PASS
 wedding c0.28 j0            96.00s  -23.1 LUFS   -9.6 dBTP PASS
 air-ferry                   20.00s  -35.6 LUFS  -22.3 dBTP PASS
 wedding c0.28 j0.48         96.00s  -23.1 LUFS  -10.8 dBTP PASS
 ferry c0.42 j0              96.00s  -23.1 LUFS  -10.9 dBTP PASS
-ferry c0.42 j0.48           96.00s  -22.8 LUFS  -11.6 dBTP PASS
 ferry c0.61 j0              96.00s  -23.1 LUFS  -11.5 dBTP PASS
+ferry c0.42 j0.48           96.00s  -22.8 LUFS  -11.6 dBTP PASS
 ferry c0.61 j0.48           96.00s  -22.9 LUFS  -11.9 dBTP PASS
 ferry c0.28 j0              96.00s  -23.1 LUFS  -10.8 dBTP PASS
-ferry c0.28 j0.48           96.00s  -22.8 LUFS  -11.5 dBTP PASS
 air-concert                 20.00s  -35.6 LUFS  -21.7 dBTP PASS
+ferry c0.28 j0.48           96.00s  -22.8 LUFS  -11.5 dBTP PASS
 concert c0.42 j0            96.00s  -23.1 LUFS  -11.3 dBTP PASS
 concert c0.42 j0.48         96.00s  -22.9 LUFS  -11.8 dBTP PASS
 concert c0.61 j0            96.00s  -23.1 LUFS  -11.3 dBTP PASS
@@ -254,7 +254,7 @@ INV-114 PASS · 71 unique audio paths, 28 grouped routes including Daily Seat, a
 OL-5 / INV-112 rendered 35 pages at 150 dpi. 40357 glyphs, 0 collisions, 0 findings.
 ...
 ----------------------------------------------------------------------
-Ran 3 tests in 0.002s
+Ran 3 tests in 0.003s
 
 OK
 UTF-8 · 44/44 verbatim single-line prompts · 22/22 bilingual moments and listening notes

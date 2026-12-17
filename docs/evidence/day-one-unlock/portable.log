@@ -1,30 +1,30 @@
-GitHub Actions job 154102564848 · selected output
+GitHub Actions job 154105612658 · selected output
 UG-4 both unmodified XCTest controls passed.
 UG-4 rejected Early paywall with testINV133EveryEntryContext. : ("true") is not equal to ("false") -
 UG-4 rejected Paid Daily Seat with testINV133EveryEntryContext. : ("true") is not equal to ("false") -
 UG-4 rejected Gate inside play with testINV133EveryEntryContext. : ("true") is not equal to ("false") -
 UG-4 rejected Empty restore clears ownership with testINV141OnlyRevocationRemovesOwnership. : ("free") is not equal to ("fullJourney") -
 UG-4 passed 4 of 4 isolated mutations.
-Build complete! (47.62s)
-Test Case 'EntitlementTests.testINV133EveryEntryContext' started at 2026-12-17 06:40:05.722
+Build complete! (40.85s)
+Test Case 'EntitlementTests.testINV133EveryEntryContext' started at 2026-12-17 06:45:56.251
 INV-133/134/135/138 checked 3072 entry contexts, 40 gated.
 Test Case 'EntitlementTests.testINV133EveryEntryContext' passed (0.0 seconds)
-Test Case 'EntitlementTests.testINV136EverySupportedArchiveDate' started at 2026-12-17 06:40:05.722
+Test Case 'EntitlementTests.testINV136EverySupportedArchiveDate' started at 2026-12-17 06:45:56.251
 INV-136 checked 1000001 dates for each entitlement.
 Test Case 'EntitlementTests.testINV136EverySupportedArchiveDate' passed (0.007 seconds)
-Test Case 'EntitlementTests.testINV137FreeDailyAlbum' started at 2026-12-17 06:40:05.730
-Test Case 'EntitlementTests.testINV137FreeDailyAlbum' passed (0.019 seconds)
-Test Case 'EntitlementTests.testINV141OnlyRevocationRemovesOwnership' started at 2026-12-17 06:40:05.749
+Test Case 'EntitlementTests.testINV137FreeDailyAlbum' started at 2026-12-17 06:45:56.258
+Test Case 'EntitlementTests.testINV137FreeDailyAlbum' passed (0.013 seconds)
+Test Case 'EntitlementTests.testINV141OnlyRevocationRemovesOwnership' started at 2026-12-17 06:45:56.271
 Test Case 'EntitlementTests.testINV141OnlyRevocationRemovesOwnership' passed (0.0 seconds)
-Test Case 'PassProgressTests.testDirectLaunchSettingsDoNotCreateProgress' started at 2026-12-17 06:40:18.921
-Test Case 'PassProgressTests.testDirectLaunchSettingsDoNotCreateProgress' passed (0.023 seconds)
-Test Case 'PassProgressTests.testINV137RevocationKeepsEarnedAlbumAndStoryStamps' started at 2026-12-17 06:40:18.944
-Test Case 'PassProgressTests.testINV137RevocationKeepsEarnedAlbumAndStoryStamps' passed (0.026 seconds)
-Test Case 'PassProgressTests.testINV139CancelledFailedAndDeclinedResumePreserveStopNine' started at 2026-12-17 06:40:18.970
-Test Case 'PassProgressTests.testINV139CancelledFailedAndDeclinedResumePreserveStopNine' passed (0.024 seconds)
-Test Case 'PassProgressTests.testINV140BuildSixFreeAccessAndPreferencesSurvive' started at 2026-12-17 06:40:18.994
-Test Case 'PassProgressTests.testINV140BuildSixFreeAccessAndPreferencesSurvive' passed (0.031 seconds)
-Test Case 'PassProgressTests.testLeavePassPromptWithoutLosingAnyProgress' started at 2026-12-17 06:40:19.024
-Test Case 'PassProgressTests.testLeavePassPromptWithoutLosingAnyProgress' passed (0.023 seconds)
-	 Executed 161 tests, with 0 failures (0 unexpected) in 56.016 (56.016) seconds
-	 Executed 161 tests, with 0 failures (0 unexpected) in 56.016 (56.016) seconds
+Test Case 'PassProgressTests.testDirectLaunchSettingsDoNotCreateProgress' started at 2026-12-17 06:46:03.902
+Test Case 'PassProgressTests.testDirectLaunchSettingsDoNotCreateProgress' passed (0.018 seconds)
+Test Case 'PassProgressTests.testINV137RevocationKeepsEarnedAlbumAndStoryStamps' started at 2026-12-17 06:46:03.920
+Test Case 'PassProgressTests.testINV137RevocationKeepsEarnedAlbumAndStoryStamps' passed (0.02 seconds)
+Test Case 'PassProgressTests.testINV139CancelledFailedAndDeclinedResumePreserveStopNine' started at 2026-12-17 06:46:03.940
+Test Case 'PassProgressTests.testINV139CancelledFailedAndDeclinedResumePreserveStopNine' passed (0.019 seconds)
+Test Case 'PassProgressTests.testINV140BuildSixFreeAccessAndPreferencesSurvive' started at 2026-12-17 06:46:03.958
+Test Case 'PassProgressTests.testINV140BuildSixFreeAccessAndPreferencesSurvive' passed (0.024 seconds)
+Test Case 'PassProgressTests.testLeavePassPromptWithoutLosingAnyProgress' started at 2026-12-17 06:46:03.982
+Test Case 'PassProgressTests.testLeavePassPromptWithoutLosingAnyProgress' passed (0.019 seconds)
+	 Executed 161 tests, with 0 failures (0 unexpected) in 33.821 (33.821) seconds
+	 Executed 161 tests, with 0 failures (0 unexpected) in 33.821 (33.821) seconds

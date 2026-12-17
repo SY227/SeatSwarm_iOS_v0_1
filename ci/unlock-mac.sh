@@ -36,7 +36,7 @@ import sys
 
 log = Path(sys.argv[1]).read_text(encoding='utf-8', errors='replace')
 expected = (
-    "testPurchaseOpensStopNine", "testRestoreOwned", "testRestoreEmpty", "testCancelIsSilent",
+    "testPurchaseOpensStopNine", "testTicketTapStartsThePaidRoom", "testRestoreOwned", "testRestoreEmpty", "testCancelIsSilent",
     "testPendingThenApproved", "testPurchaseFailure", "testOfflineKnownAndNew",
     "testAlreadyOwned", "testRefundRelocks", "testRestoreFailurePreservesOwnership",
 )

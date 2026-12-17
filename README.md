@@ -19,10 +19,10 @@ dest="$(mktemp -d "$HOME/Desktop/SeatSwarm-Build7.XXXXXX")" &&
 ditto -x -k "$HOME/Downloads/SeatSwarm_day_one_unlock.zip" "$dest" &&
 cd "$dest/SeatSwarm_day_one_unlock" &&
 shasum -a 256 --quiet -c SHA256SUMS &&
-make run-sim
+make run-store
 ```
 
-Inside an extracted folder or a checkout of the `day-one-unlock` branch, use `make run-sim`. The launcher looks for full Xcode even when the selected developer directory points at Command Line Tools. It picks a compatible iPhone, preferring a booted one, and builds, installs and opens the game. It does not change your system-wide developer directory. On Xcode 27 the launcher opens Device Hub for the selected phone after boot completes. On earlier Xcode versions it uses Simulator. To choose another installed simulator, use its name or UDID.
+The command above exercises the ticket at stop 9. For unrestricted Debug preview in the extracted folder, use `make run-sim`. The launcher looks for full Xcode even when the selected developer directory points at Command Line Tools. It picks a compatible iPhone, preferring a booted one, and builds, installs and opens the game. It does not change your system-wide developer directory. On Xcode 27 the launcher opens Device Hub for the selected phone after boot completes. On earlier Xcode versions it uses Simulator. To choose another installed simulator, use its name or UDID.
 
 ```bash
 xcrun simctl list devices available
@@ -104,6 +104,9 @@ From the project directory use Make, Python 3.9 or later and Swift 6.0.3 for the
 
 | Command | What it does |
 | --- | --- |
+| `make unlock-check` | On a Mac, run the Swift release tests, unlock lints, package, gallery, StoreKit tests, Release and Arcade builds, frame checks, source checks and mutations. A successful run refreshes the automated register. |
+| `make unlock-store` | Run the hosted local purchase tests and ticket layouts in an iPhone simulator. |
+| `make unlock-mutate` | Confirm that four intentionally broken policies fail their specific tests in temporary copies. |
 | `make verify` | Check formatting, compilation, resources, imports, guide references, tests, reference hashes, all stages, both campaign paths and smoke sessions. |
 | `make test` | Run release XCTest. |
 | `make all-drops` | Try every seated rider at every other seat once per second across 48 stops, with both replay metadata bits. |

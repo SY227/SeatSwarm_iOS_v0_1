@@ -1,6 +1,5 @@
-GitHub Actions job 154102564765 · selected output
+GitHub Actions job 154105612588 · selected output
 D54 / INV-145 PASS · 445 pinned parent files, 72 installed sound files including manifest. 7 reviewed unlock files.
-OST parent replay · bfba558 app inventory, live pinned soundtrack and tools.
 PASS  OL-1 INV-100  complete index and page fields 22/22 including bars, seconds, level
 PASS  OL-2 INV-102  30 index destinations, 44 outline entries, return links
 PASS  OL-3 INV-106  22/22 paired prompts and ordered pitch tokens
@@ -20,20 +19,35 @@ PASS  INV-115  per-file acceptance appendix present
 PASS  INV-116  take log and listening page
 PASS  INV-117  22 energies calculated from assigned parts and rhythm
 PASS  INV-118/119  conductor, album, Daily Seat. Game source, art, controls and content unchanged
-19/19 book checks. Source TUNE differs from played quotes in cafe, wedding, concert.
-Loudness passed 210 of 210
+INV-101,107: 22/22 music, 71 files, 8 call banks.
+INV-108: 16 loop probes. Highest final 3 ms RMS -49.3 dBFS. Minimum onset contrast 12.0 dB.
+INV-109: 6 quotes 0.829 to 0.976.
+INV-110: frown -28.123 dBFS, chain3 -25.294 dBFS.
 INV-115: 71/71 rows PASS.
-OST review set verified. Candidate A is staged only. No listening sign-off.
+INV-105 | 48 voicings, six lead and six sting excerpts, 56 decoded pitch checks matched the performed order.
+INV-116 PASS | 22 cues | 66 slots | 0 generated | 0 kept | 0 deleted | 0 music replacements
+INV-114 PASS · 71 unique audio paths, 28 grouped routes including Daily Seat, album and overlays.
+OL-5 / INV-112 rendered 35 pages at 150 dpi. 40357 glyphs, 0 collisions, 0 findings.
+PASS S-F=B S-K=B commits=2 own=1 outside=1 worse=1 chains=1 size=3 dispatchCPUus=1038.21,1029.46 stampDispatchMS=9.47,2.33
+INV-81 556 seat sprites across 48 stops
+PASS S-F=B S-K=B commits=2 own=1 outside=1 worse=1 chains=1 size=3 dispatchCPUus=773.71,351.71 stampDispatchMS=4.35,0.51
+INV-81 556 seat sprites across 48 stops
+PASS S-F=B S-K=B commits=2 own=1 outside=1 worse=1 chains=1 size=3 dispatchCPUus=855.29,549.00 stampDispatchMS=3.20,0.87
+INV-87 three iPad UIKit widths, 24 clipped target controls
+INV-81 556 seat sprites across 48 stops
 D54 / INV-145 PASS · 445 pinned parent files, 72 installed sound files including manifest. 7 reviewed unlock files.
-OST parent replay · bfba558 app inventory, live pinned soundtrack and tools.
-AC-15 | 3/3 SHA-256, 16 MP3s, 16 game-ready AACs, 4 records. CRC and staging bytes checked.
+OL-11/12/13 INV-120/121 PASS · 22 enum selections, 16 originals, 64 take URLs, 22 master and edit hashes, 6 lead lineages.
 INV-122 PASS · 22/22 fallback store, 49/49 non-music. Drive SHA-256 b469b11b14dc473602df6f9f0ea9c89bd8122e239638a1b6f6d6ca064a829ea3
 INV-130 PASS · unchanged −6 dB, cap 2, 46 ms, frown -15.727, chain3 -25.294 dBFS RMS. Installed INV-110 remains open.
 OL-14/15 INV-132 PASS · Seat Swarm, 165 production files unchanged. SHA-256 a2ec397b9ac73d16d0341536159dc746b6db0b20be85f8381332a0473e820bc0
 INV-125 calibrated minimum D-major share 0.75754 over 16 matched v1 cues.
-v1 22 files INV-123 22/22, INV-124 22/22, INV-125 0/0, INV-126 22/22, INV-127 13/13, INV-128 16/16, INV-129 6/6
-input 16 files INV-123 16/16, INV-124 16/16, INV-125 1/16, INV-126 0/16, INV-127 0/13, INV-128 12/16, INV-129 0/0
-edit 22 files INV-123 22/22, INV-124 22/22, INV-125 1/22, INV-126 22/22, INV-127 13/13, INV-128 16/16, INV-129 6/6
 All 60 measured rows agree with their digests and the independent meter limits.
 INV-127/129/131 PASS · selected and all-v1 Drive trees built and compared. Reverted manifest b469b11b14dc473602df6f9f0ea9c89bd8122e239638a1b6f6d6ca064a829ea3
 PASS · 22 sources · 0 v2 installed. Listening status is separate from file checks.
+PASS S-F=B S-K=B commits=2 own=1 outside=1 worse=1 chains=1 size=3 dispatchCPUus=1038.21,1029.46 stampDispatchMS=9.47,2.33
+INV-81 556 seat sprites across 48 stops
+PASS S-F=B S-K=B commits=2 own=1 outside=1 worse=1 chains=1 size=3 dispatchCPUus=773.71,351.71 stampDispatchMS=4.35,0.51
+INV-81 556 seat sprites across 48 stops
+PASS S-F=B S-K=B commits=2 own=1 outside=1 worse=1 chains=1 size=3 dispatchCPUus=855.29,549.00 stampDispatchMS=3.20,0.87
+INV-87 three iPad UIKit widths, 24 clipped target controls
+INV-81 556 seat sprites across 48 stops

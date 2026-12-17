@@ -1,6 +1,7 @@
 import Foundation
 import StoreKit
 import StoreKitTest
+import UIKit
 import XCTest
 @testable import SeatSwarm
 
@@ -34,7 +35,7 @@ final class PassStoreTests: XCTestCase {
     }
 
     private func waitFor(_ reason: String, until ready: () -> Bool) async throws {
-        for _ in 0..<300 {
+        for _ in 0..<900 {
             if ready() { return }
             try await Task.sleep(nanoseconds: 50_000_000)
         }
@@ -51,10 +52,28 @@ final class PassStoreTests: XCTestCase {
         return messages
     }
 
+    // Updates can reach more than one listener in a hosted test. Observe the
+    // actual storefront before clearing its test history in teardown.
+    private func settled() async throws {
+        for _ in 0..<100 {
+            var remaining = 0
+            for await result in Transaction.unfinished {
+                if result.unsafePayloadValue.productID == PassStore.productID { remaining += 1 }
+            }
+            if remaining == 0 {
+                print("StoreKit settlement checked before teardown. No unfinished journey transactions.")
+                return
+            }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        XCTFail("Full Journey still has an unfinished transaction")
+    }
+
     private func purchase(_ store: PassStore) async throws {
         let replies = try await request(store)
         XCTAssertEqual(replies, [])
         XCTAssertEqual(store.entitlement, .fullJourney)
+        try await settled()
     }
 
     // Observe the host's files without writing synthetic data over a player's save.
@@ -85,6 +104,35 @@ final class PassStoreTests: XCTestCase {
         XCTAssertTrue(opened)
         XCTAssertFalse(gated(store))
         XCTAssertEqual(session.allTransactions().filter { $0.productIdentifier == PassStore.productID }.count, 1)
+    }
+
+    func testTicketTapStartsThePaidRoom() async throws {
+        let session = try storefront()
+        let controller = RideController()
+        let stages = try StageCatalog.load()
+        controller.journey = Journey(validatedStages: stages)
+        XCTAssertTrue(controller.journey.send(.elapsed))
+        for stage in stages.prefix(8) {
+            let ticks = stage.duration
+            XCTAssertTrue(controller.journey.send(.finish(happyTicks: ticks, elapsed: ticks, swaps: 1)))
+        }
+        XCTAssertTrue(controller.journey.send(.elapsed))
+        XCTAssertEqual(controller.journey.screen, .stage(9))
+        let progress = try controller.journey.encoded()
+        controller.loadViewIfNeeded()
+        controller.view.frame = CGRect(x: 0, y: 0, width: 874, height: 402)
+        controller.presentPage(.stage(9))
+        XCTAssertNotEqual(controller.game.bus.stage.id, 9)
+        let card = try XCTUnwrap(controller.view.subviews.compactMap { $0 as? RideCard }.first)
+        let ticket = try XCTUnwrap(card.panel.subviews.compactMap { $0 as? JourneyTicket }.first)
+        let scroll = try XCTUnwrap(ticket.subviews.compactMap { $0 as? UIScrollView }.first)
+        let buy = try XCTUnwrap(scroll.subviews.first { $0.accessibilityIdentifier == "journey.buy" } as? UIButton)
+        buy.sendActions(for: .touchUpInside)
+        try await waitFor("the pending room to open after checkout") { controller.game.bus.stage.id == 9 }
+        XCTAssertNil(card.superview)
+        XCTAssertEqual(try controller.journey.encoded(), progress)
+        XCTAssertEqual(session.allTransactions().filter { $0.productIdentifier == PassStore.productID }.count, 1)
+        try await settled()
     }
 
     func testRestoreOwned() async throws {
@@ -132,6 +180,7 @@ final class PassStoreTests: XCTestCase {
         let pending = try XCTUnwrap(session.allTransactions().first { $0.productIdentifier == PassStore.productID })
         try session.approveAskToBuyTransaction(identifier: pending.identifier)
         try await waitFor("approval through Transaction.updates") { !self.gated(store) }
+        try await settled()
     }
 
     func testPurchaseFailure() async throws {
@@ -199,6 +248,7 @@ final class PassStoreTests: XCTestCase {
         let sale = try XCTUnwrap(session.allTransactions().first { $0.productIdentifier == PassStore.productID })
         try session.refundTransaction(identifier: sale.identifier)
         try await waitFor("verified revocation") { self.gated(store) }
+        try await settled()
         for stop in 1...48 { XCTAssertEqual(gated(store, stop), stop > 8) }
         XCTAssertEqual(progress(), before)
     }

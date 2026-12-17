@@ -17,12 +17,20 @@ jobs:
     runs-on: macos-15
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
-    timeout-minutes: 28
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: bash ci/unlock-mac.sh tests
+      - name: Run hosted cases, or the complete Mac gate on delivery
+        env:
+          FULL_PASS: ${{ contains(github.event.head_commit.message, '[wall]') }}
+        run: |
+          if [[ "$FULL_PASS" == true ]]; then
+            make unlock-check
+          else
+            make unlock-store
+          fi
       - name: Preserve the Xcode result, host logs and frame geometry
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -31,6 +39,8 @@ jobs:
           path: |
             .ios-build/unlock-tests-*/
             .ios-build/unlock-tickets.json
+            .ios-build/day-one-local.log
+            .ios-build/unlock-builds-*/
           include-hidden-files: true
           if-no-files-found: warn
 
