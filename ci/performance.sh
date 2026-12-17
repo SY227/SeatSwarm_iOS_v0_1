@@ -19,7 +19,21 @@ while (( SECONDS < deadline )); do
         rc=0
         python3 "$ROOT/tests/regressions/ClaritySpans.py" "$LOGS/ClarityTiming.json" || rc=1
         python3 "$ROOT/ci/performance.py" "$LOGS/Performance.json" | tee "$LOGS/performance.txt" || rc=1
-        exit "$rc"
+        # A cold, independent inventory walk must not prime the concert profile.
+        rm -f "$documents/Prewarm.json" "$documents/TourReady.txt"
+        seat_launch -qaTour -qaPrewarm
+        deadline=$((SECONDS + 240))
+        while (( SECONDS < deadline )); do
+            if [[ -s "$documents/Prewarm.json" ]]; then
+                cp "$documents/Prewarm.json" "$LOGS/"
+                python3 "$ROOT/tests/regressions/ClaritySpans.py" "$LOGS/Prewarm.json" || rc=1
+                exit "$rc"
+            fi
+            if [[ -s "$documents/TourReady.txt" ]]; then cat "$documents/TourReady.txt"; exit 1; fi
+            sleep 1
+        done
+        echo "No complete 48-stop inventory" >&2
+        exit 1
     fi
     if [[ -s "$documents/TourReady.txt" ]]; then cat "$documents/TourReady.txt"; exit 1; fi
     sleep 2

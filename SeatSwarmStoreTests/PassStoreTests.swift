@@ -30,12 +30,13 @@ final class PassStoreTests: XCTestCase {
         print("INV-158 writable catalog verified on iOS \(os.majorVersion).\(os.minorVersion)")
         let session = try SKTestSession(contentsOf: url)
         session.resetToDefaultState()
-        session.clearTransactions()
         session.disableDialogs = true
         guard session.disableDialogs else {
             XCTFail("StoreKit Test could not activate the local storefront. No purchase attempted.")
             throw URLError(.cannotLoadFromNetwork)
         }
+        print("INV-166 storefront active")
+        session.clearTransactions()
         session.askToBuyEnabled = false
         addTeardownBlock {
             session.clearTransactions()

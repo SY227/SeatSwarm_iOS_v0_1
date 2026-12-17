@@ -4,6 +4,8 @@ import UIKit
 /// The rider's posture, cushion and concern read from the same projected room.
 /// Every node is installed once. The hint is a description, never an input event.
 final class RiderFeel {
+    static var pages: [SKTexture] { [ring, solid, tether, paw, paired, apart] }
+
     private enum Mood {
         case delighted, content, uneasy, upset
 

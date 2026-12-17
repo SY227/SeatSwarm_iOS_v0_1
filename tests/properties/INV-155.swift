@@ -27,7 +27,11 @@ final class TimedLanternTests: XCTestCase {
             let hundredths = try XCTUnwrap(receipt.goldHundredths)
             XCTAssertGreaterThanOrEqual(hundredths * Ride.hz, gold * 100)
             XCTAssertLessThan(hundredths * Ride.hz, (gold + 1) * 100)
-            XCTAssertTrue(receipt.completion.contains("all happy by"))
+            if bar.includesChange {
+                XCTAssertTrue(receipt.completion.hasSuffix("Gold for all happy when the street opens"))
+            } else {
+                XCTAssertTrue(receipt.completion.contains("all happy by"))
+            }
         }
         XCTAssertEqual(MoveReceipt.seconds(444), "7.4")
         XCTAssertEqual(MoveReceipt.seconds(1200), "20")

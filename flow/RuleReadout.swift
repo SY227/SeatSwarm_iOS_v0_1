@@ -91,7 +91,7 @@ public enum RuleGlyph: Hashable {
         case .alone: request = "No neighbours"
         case .nearGroup: request = "Near the ducks"
         case .freshAir: request = "Fresh air"
-        case .quiet: return "Quiet (hears neighbours and dashed seats)"
+        case .quiet: return "Wants quiet (no chatter within two seats)"
         case .bakery, .window, .sightline, .openView, .scenery, .likesNoise, .sheltered, .faceTravel:
             return phrase(in: venue)
         }

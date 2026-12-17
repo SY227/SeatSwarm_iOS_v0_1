@@ -33,7 +33,7 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         count.textAlignment = .center
         addSubview(heading)
         addSubview(count)
-        moves.text = "Moves"
+        moves.text = "Moves · dots = par"
         moves.font = Stationery.font(11.5, .bold)
         moves.textColor = Stationery.teal
         moves.textAlignment = .center
@@ -44,8 +44,12 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
 
     func place(in window: PlayWindow) {
         let lane = window.right
-        let w = min(112, lane.width)
-        let h = min(108, lane.height)
+        let tablet = traitCollection.userInterfaceIdiom == .pad && lane.width >= 150
+        let w = min(tablet ? 150 : 112, lane.width)
+        let h = min(tablet ? 116 : 108, lane.height)
+        moves.text = w >= 135 ? "Moves · dots = par" : "Dots = par"
+        moves.font = Stationery.font(tablet ? 14 : 11.5, .bold)
+        heading.font = Stationery.font(tablet ? 14 : 11.5, .bold)
         frame = CGRect(x: lane.maxX - w, y: lane.maxY - h, width: w, height: h)
     }
 
@@ -116,6 +120,8 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
     }
 
     override func layoutSubviews() {
+        let span = ClarityTiming.begin("Ticket layout")
+        defer { span.end() }
         super.layoutSubviews()
         let compact = bounds.height < 99 || bounds.width < 96
         heading.isHidden = compact

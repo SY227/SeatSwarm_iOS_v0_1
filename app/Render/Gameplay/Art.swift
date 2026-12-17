@@ -18,12 +18,31 @@ enum Art {
     static let planCenter = CGPoint(x: planSize.width / 2, y: planSize.height / 2)
     static let door = CGPoint(x: planCenter.x, y: 18)
     static let names = ["cat", "owl", "parrot", "skunk", "bunny", "duckling", "parentDuck", "dog"]
+    // Entry, draw and the SpriteKit completion callback are serialized on main.
+    static var playing = false
+    static private(set) var missesDuringPlay = 0
+    static private(set) var rendersDuringPlay = 0
+
+    static func missed() {
+        guard playing && Thread.isMainThread else { return }
+        missesDuringPlay += 1
+        ClarityTiming.count("missesDuringPlay")
+    }
+
+    static func rendering() {
+        guard playing && Thread.isMainThread else { return }
+        rendersDuringPlay += 1
+        ClarityTiming.count("rendersDuringPlay")
+    }
+
     private static let cache: NSCache<NSString, SKTexture> = {
         let items = NSCache<NSString, SKTexture>()
         items.totalCostLimit = 80 * 1024 * 1024
         return items
     }()
     static func painting(_ name: String, _ folder: String, _ suffix: String = "png") -> UIImage {
+        let span = ClarityTiming.begin("Image decode")
+        defer { span.end() }
         guard let url = Bundle.main.url(forResource: name, withExtension: suffix, subdirectory: folder),
             let bytes = try? Data(contentsOf: url, options: .mappedIfSafe), let image = UIImage(data: bytes)
         else { preconditionFailure("Missing bundled art \(name)") }
@@ -32,8 +51,9 @@ enum Art {
     static func load(_ name: String, _ folder: String = "Assets", _ suffix: String = "png") -> SKTexture {
         let key = (folder + "/" + name + "." + suffix) as NSString
         if let texture = cache.object(forKey: key) { return texture }
-        os_signpost(.begin, log: trace, name: "Texture load")
-        defer { os_signpost(.end, log: trace, name: "Texture load") }
+        missed()
+        let span = ClarityTiming.begin("Texture load")
+        defer { span.end() }
         let image = painting(name, folder, suffix)
         let texture = SKTexture(image: image)
         texture.filteringMode = .linear
@@ -41,6 +61,9 @@ enum Art {
         return texture
     }
     static func make(_ size: CGSize, painting: (CGContext) -> Void) -> SKTexture {
+        rendering()
+        let span = ClarityTiming.begin("Effect render")
+        defer { span.end() }
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         let art = UIGraphicsImageRenderer(size: size, format: format).image { box in painting(box.cgContext) }

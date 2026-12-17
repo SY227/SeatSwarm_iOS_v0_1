@@ -10,10 +10,9 @@ SEAT_QA_LIMITS=1
 store_tests() {
     local frames="${UNLOCK_TICKET_FRAMES:-$BUILD_DIR/unlock-tickets.json}"
     # The chosen simulator can boot while Xcode builds the test host.
-    seat_limit 120 xcrun simctl list devices available --json > "$LOGS/available.json"
-    local sdk udid rc
-    sdk="$(seat_limit 30 xcrun --sdk iphonesimulator --show-sdk-version)"
-    udid="$(seat_limit 60 python3 ci/simulator.py "$LOGS/available.json" "$sdk")"
+    seat_limit 120 xcrun simctl list --json > "$LOGS/available.json"
+    local udid rc
+    udid="$(seat_limit 60 python3 -B ci/clarity_store.py "$SEAT_IOS" "$LOGS" --destination)"
     echo "Testing the local StoreKit configuration with iOS Simulator $udid"
     # Keep the unfiltered XCTest output, including all ticket geometry, JPEGs and failures.
     # Parse the frames only after the entire suite has run.
@@ -86,24 +85,30 @@ app_build() {
 
 mode="${1:-all}"
 case "$mode" in
-    tests|builds|all) ;;
-    matrix)
-        case "${2:-}" in
-            26.2|26.5) ;;
-            *) echo "Expected matrix 26.2 or matrix 26.5" >&2; exit 2 ;;
-        esac ;;
-    *) echo 'Usage: bash ci/unlock-mac.sh [tests|builds|all|matrix <26.2|26.5>]' >&2; exit 2 ;;
+    matrix) exec python3 -B ci/release_store.py "${2:-}" ;;
+    tests) exec python3 -B ci/release_store.py 26.2 --hosted ;;
+    all) python3 -B ci/release_store.py 26.2 --hosted ;;
+    builds) ;;
+    isolated|hosted)
+        : "${SEAT_IOS:?Select a runtime via release_store.py}" "${SEAT_RUNTIME:?}" "${DEVELOPER_DIR:?}"
+        requested="$DEVELOPER_DIR" ;;
+    *) echo 'Usage: bash ci/unlock-mac.sh [tests|builds|all|matrix <26.2|newest|26.5>]' >&2; exit 2 ;;
 esac
 seat_select_xcode
+if [[ -n "${requested:-}" && "${DEVELOPER_DIR:-}" != "$requested" ]]; then
+    echo 'INV-166 BLOCKED · selected Xcode disappeared' >&2
+    exit 2
+fi
 mkdir -p "$BUILD_DIR"
+if [[ "$mode" == isolated ]]; then mode=matrix; fi
+if [[ "$mode" == hosted ]]; then mode=tests; fi
 LOGS="$(mktemp -d "$BUILD_DIR/unlock-$mode-XXXXXX")"
 echo "Unlock evidence in $LOGS"
 if [[ "$mode" == matrix ]]; then
-    # Reject substitution of a different simulator OS, even if the SDK differs.
-    seat_limit 120 xcrun simctl list devices available --json > "$LOGS/available.json"
-    exec python3 -B ci/clarity_store.py "$2" "$LOGS"
+    seat_limit 120 xcrun simctl list --json > "$LOGS/available.json"
+    exec python3 -B ci/clarity_store.py "$SEAT_IOS" "$LOGS"
 fi
-if [[ "$mode" == tests || "$mode" == all ]]; then store_tests; fi
+if [[ "$mode" == tests ]]; then store_tests; fi
 if [[ "$mode" == builds || "$mode" == all ]]; then
     app_build Release ''
     app_build Arcade SEAT_ARCADE

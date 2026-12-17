@@ -1,6 +1,5 @@
 import SpriteKit
 import UIKit
-import os.signpost
 
 /// Cloth edging is paint, not a target. The parent is clipped by the same
 /// camera as the cushions. It sits below every seated or lifted passenger.
@@ -50,11 +49,12 @@ final class NeighbourRing {
         }
     }
 
+    static var pages: [SKTexture] { [solid, dashed, stitches] }
+
     func install(in root: SKNode) {
         layer.zPosition = 5
         layer.isUserInteractionEnabled = false
         root.addChild(layer)
-        SKTexture.preload([Self.solid, Self.dashed, Self.stitches]) {}
     }
 
     func prepare(_ count: Int) {
@@ -108,12 +108,8 @@ final class NeighbourRing {
 
     private func display(_ room: State, cabin: Cabin, source: SeatID?, hover: SeatID?, quiet: Bool) {
         guard cursor.update(selected: source, hover: hover, quiet: quiet, graph: room.graph) else { return }
-        let started = CACurrentMediaTime()
-        os_signpost(.begin, log: Art.trace, name: "Ring layout")
-        defer {
-            os_signpost(.end, log: Art.trace, name: "Ring layout")
-            ClarityTiming.record("ring", since: started)
-        }
+        let span = ClarityTiming.begin("ring")
+        defer { span.end() }
         guard let value = cursor.visible else { layer.isHidden = true; return }
         layer.isHidden = false
         let pitch = CGFloat(room.stage.layout?.pitch ?? 236)

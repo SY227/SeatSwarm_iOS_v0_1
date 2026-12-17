@@ -7,7 +7,7 @@ import stat
 import subprocess
 import zipfile
 
-NAME = "SeatSwarm_build8_clarity"
+NAME = "SeatSwarm_release_ready"
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "SHA256SUMS"
 OUTPUT = ROOT / "dist"

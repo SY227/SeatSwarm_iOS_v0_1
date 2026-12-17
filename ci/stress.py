@@ -4,6 +4,36 @@ import json
 import math
 from pathlib import Path
 import sys
+from performance import frame_times
+
+
+def pair_layouts(row, times):
+    # Derive every selection from the original frame clock, including
+    # warm-up. The same cache key can recur after skipping an entire phase.
+    expected = []
+    phase = -1
+    for i, t in enumerate(times):
+        step = int((t - times[0]) * 2)
+        if step != phase:
+            expected.append((i, step))
+            phase = step
+    if row['selections'] != len(expected) or len(row['pairs']) != len(expected):
+        raise ValueError("INV-164 missing or duplicate selection")
+    previous = 0
+    reused = 0
+    for n, ((i, step), pair) in enumerate(zip(expected, row['pairs']), 1):
+        if (pair['selection'], pair['sample'], pair['phase'], pair['before']) != (n, i, step, previous):
+            raise ValueError(f"INV-164 mismatched selection {n} at sample {i}")
+        delta = pair['after'] - previous
+        if delta == 0 and i and times[i] - times[i-1] >= .5 and (step - expected[n-2][1]) % 2 == 0:
+            print(f"INV-164 reuse at selection {n}, sample {i}, gap {(times[i]-times[i-1])*1000:.3f} ms")
+            reused += 1
+        elif delta != 1:
+            raise ValueError(f"INV-164 selection {n} at sample {i} produced {delta} layouts")
+        previous = pair['after']
+    if previous != row['layouts']:
+        raise ValueError("INV-164 unpaired layout")
+    print(f"INV-164 matched {len(expected)} selections, {reused} explained reuses.")
 
 
 def evaluate(row, seconds):
@@ -33,12 +63,13 @@ def evaluate(row, seconds):
     print(f"p95 {p95:.3f} ms, peak {max(frames):.3f} ms, {len(slow)} intervals above 33 ms.")
     print(f"{row['layouts']} layouts, cached path p99 {p99:.2f} µs, "
           f"{row['selections']} selections and {row['voiceRequests']} rider voice requests.")
-    # Offsets alternate every 500 ms. A gap that skips an odd number of
-    # phases can return to the *same* geometry. Such a stall still fails
-    # the budget, but must not hide the profile or count as a layout miss.
-    reused = row['selections'] - row['layouts']
-    if not 0 <= reused <= sum(frame >= 500 for frame in frames):
-        raise ValueError("Unexpected placement count for the camera changes.")
+    times = frame_times(row['stamps'])
+    measured = [t for t in times if t-times[0] >= row['warmup']]
+    if len(measured) != len(frames) + 1 or any(
+            not math.isclose((b-a)*1000, d, rel_tol=1e-10)
+            for a, b, d in zip(measured, measured[1:], frames)):
+        raise ValueError("INV-160 stress samples differ from the SpriteKit clock")
+    pair_layouts(row, times)
     if seconds < 300:
         print("Smoke check only. Run the full five minutes for a stress budget result.")
         return

@@ -39,10 +39,13 @@ private final class AudioTask: NSObject {
     }
 }
 
-/// Submit immutable snapshots in game order. The render thread never decodes a
-/// call or waits for Core Audio. The player and allocator have one owner.
+/// Commands keep their order. Only the continuous room mix can be replaced.
+/// AVAudioPlayer and the allocator stay on the audio thread.
 final class BusAudio {
     private let playback: AudioPlayback
+    private let latest = LatestSnapshot<State>()
+    private var signaled: WorldCue?
+    private var lastWarning: Change?
     var outputIsZero: Bool { AVAudioSession.sharedInstance().outputVolume == 0 }
 
     init(duckDb: Float = Float(Ride.duckDb), maxCues: Int = Ride.maxCues) {
@@ -51,32 +54,104 @@ final class BusAudio {
 
     private func send(_ action: @escaping (AudioPlayback) -> Void) {
         let start = CACurrentMediaTime()
-        AudioTask { [playback] in
-            ClarityTiming.record("audioWait", since: start)
-            action(playback)
-        }.submit()
+        AudioTask { [playback] in action(playback) }.submit()
         ClarityTiming.record("audio", since: start)
     }
 
+    func afterPreparation(_ action: @escaping @MainActor () -> Void) {
+        send { _ in DispatchQueue.main.async { action() } }
+    }
+
     func configure(sound: Bool, music: Bool) { send { $0.configure(sound: sound, music: music) } }
-    func story(_ page: AppScreen, next: Venue?) { send { $0.story(page, next: next) } }
-    func enter(_ next: Venue?) { send { $0.enter(next) } }
+
+    func story(_ page: AppScreen, next: Venue?) {
+        latest.clear()
+        send { $0.story(page, next: next) }
+    }
+
+    func enter(_ next: Venue?) {
+        latest.clear()
+        signaled = nil
+        lastWarning = nil
+        send { $0.enter(next) }
+    }
+
     func start() { send { $0.start() } }
-    func pause() { send { $0.pause() } }
+
+    func pause() {
+        latest.clear()
+        send { $0.pause() }
+    }
+
     func skipCadence() { send { $0.skipCadence() } }
-    func resolve() { send { $0.resolve() } }
-    func setHappy(_ value: Bool) { send { $0.setHappy(value) } }
-    func observe(_ room: State) { send { $0.observe(room) } }
-    func cue(_ name: String) { send { $0.cue(name) } }
-    func chain(_ count: Int) { send { $0.chain(count) } }
-    func signsSatisfied(_ count: Int) { send { $0.signsSatisfied(count) } }
+
+    func resolve() {
+        let start = CACurrentMediaTime()
+        send { $0.resolve(requestedAt: start) }
+    }
+
+    func setHappy(_ value: Bool) {
+        let start = CACurrentMediaTime()
+        send { $0.setHappy(value, requestedAt: start) }
+    }
+
+    func observe(_ room: State) {
+        let start = CACurrentMediaTime()
+        defer { ClarityTiming.record("audio", since: start) }
+        // Keep single-tick edges independent of a replaceable level sample.
+        if let landed = room.lastCommits.first?.mover, room.concern(landed) == nil {
+            let name = AudioPlayback.passengers[landed.rawValue]
+            let mood: CallRotation.Mood = room.happy ? .delighted : .content
+            cue(name, mood: mood)
+        }
+        let upcoming = room.upcomingCue
+        if let upcoming, signaled != upcoming {
+            let side = room.upcoming?.side
+            var pan: Float = 0
+            if side == .left || room.warning == .sunLeft || room.warning == .frontNoise { pan = -0.72 }
+            if side == .right || room.warning == .sunRight || room.warning == .rearNoise { pan = 0.72 }
+            if room.warning?.isTransit == true { pan = 0.86 }
+            cue("cue-" + upcoming.rawValue, pan: pan)
+        } else if upcoming == nil && room.warning != nil && lastWarning == nil {
+            cue(room.warning?.isTransit == true ? "door" : "breeze")
+        }
+        lastWarning = room.warning
+        signaled = upcoming
+        guard room.tick == 1 || room.tick.isMultiple(of: 12) || room.tick.isMultiple(of: 30)
+            || room.disruption || !room.lastCommits.isEmpty
+        else { return }
+        guard let token = latest.offer(room) else { return }
+        AudioTask { [latest, playback] in
+            if let current = latest.take(token) { playback.observe(current) }
+        }.submit()
+    }
+
+    func land(since landing: Double) {
+        ClarityTiming.record("landRequest", since: landing)
+        cue("land")
+    }
+
+    func cue(_ name: String, pan: Float? = nil, mood: CallRotation.Mood? = nil) {
+        let request = CACurrentMediaTime()
+        send { $0.cue(name, requestedAt: request, pan: pan, mood: mood) }
+    }
+
+    func chain(_ count: Int) {
+        guard count >= 2 else { return }
+        cue("chain" + String(min(count, 8)))
+    }
+
+    func signsSatisfied(_ count: Int) {
+        guard count > 0 else { return }
+        cue(count >= 3 ? "ruleChord" : "ruleTick")
+    }
 }
 
 /// All stems start on one hardware clock. Audio only observes the simulation.
 /// In particular a relaxed ride or fast forward does not change musical tempo.
 private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
     private static let trace = OSLog(subsystem: "SeatSwarm", category: .pointsOfInterest)
-    private static let passengers = [
+    static let passengers = [
         "cat", "owl", "parrot", "skunk", "bunny", "duckling", "parentDuck", "dog",
     ]
     private static let foley = ["lift", "land", "door", "happy", "breeze", "ruleTick", "ruleChord", "stamp"]
@@ -95,7 +170,7 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
     private var effectsEnabled = true
     private var musicEnabled = true
     private var voices: [String: AVAudioPlayer] = [:]
-    private var banks: [String: [Data]] = [:]
+    private var banks: [String: [AVAudioPlayer?]] = [:]
     private var moods: [String: CallRotation.Mood] = [:]
     private var calls = CallRotation()
     private var active = false
@@ -105,9 +180,6 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
     private var variation = 0
     private var lastBeat: TimeInterval = 0
     private var playheads: [String: (offset: TimeInterval, variation: Int)] = [:]
-    private var signaled: WorldCue?
-    private var lastWarning: Change?
-    private var needsSample = true
 
     init(duckDb: Float = Float(Ride.duckDb), maxCues: Int = Ride.maxCues) {
         mixer = VoiceAllocator(limit: maxCues, decibels: Int(duckDb))
@@ -125,13 +197,20 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
         NotificationCenter.default.removeObserver(self)
     }
 
+    private func buildPlayer(_ create: () throws -> AVAudioPlayer) -> AVAudioPlayer? {
+        let start = CACurrentMediaTime()
+        if ClarityTiming.isPlaying { ClarityTiming.count("playersDuringPlay") }
+        defer { ClarityTiming.record("playerWork", since: start) }
+        return try? create()
+    }
+
     private func load(_ name: String, _ ext: String = "m4a", _ folder: String = AudioPlayback.folder)
         -> AVAudioPlayer?
     {
         guard let url = Bundle.main.url(forResource: name, withExtension: ext, subdirectory: folder) else {
             return nil
         }
-        return try? AVAudioPlayer(contentsOf: url)
+        return buildPlayer { try AVAudioPlayer(contentsOf: url) }
     }
 
     /// One small bank per rider. Each entry holds a UInt32 little-endian length
@@ -157,7 +236,27 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
 
     private func prepareCues() {
         guard voices.isEmpty else { return }
-        for name in Self.passengers { banks[name] = bank(name) }
+        let span = ClarityTiming.begin("Audio pool")
+        defer { span.end() }
+        // The same eight riders appear across all venues. Keep their fixed
+        // 4 moods × 4 takes resident across resets, including the WAV fallback.
+        for name in Self.passengers {
+            let clips = bank(name)
+            var fallback: AVAudioPlayer?
+            banks[name] = (0..<16).map { index -> AVAudioPlayer? in
+                var player: AVAudioPlayer?
+                if clips.indices.contains(index) {
+                    player = buildPlayer { try AVAudioPlayer(data: clips[index]) }
+                }
+                if player == nil, let fallback { return fallback }
+                let call = player ?? load(name, "wav", "Assets/Sound")
+                if player == nil { fallback = call }
+                call?.delegate = self
+                call?.volume = 0.82
+                call?.prepareToPlay()
+                return call
+            }
+        }
         for name in ["hmm"] + (2...8).map({ "chain" + String($0) }) {
             if let effect = load(name, "wav", "Assets/Sound/Six") {
                 if name == "hmm" { effect.volume = 0.12 }
@@ -204,10 +303,11 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
 
     func enter(_ next: Venue?) {
         skipCadence()
-        needsSample = true
-        signaled = nil
-        lastWarning = nil
+        prepareCues()
         select(next, name: next.map { "base-" + $0.rawValue } ?? "opening")
+        // A stage may be entered while paused. The preparation barrier must
+        // include its stems even when start() is still queued.
+        if !audible { prepareScore() }
     }
 
     private var stems: [AVAudioPlayer] { [base, color, joy, ambience].compactMap { $0 } }
@@ -255,9 +355,7 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
         }
     }
 
-    private func playScore() {
-        os_signpost(.begin, log: Self.trace, name: "Music and crossing sting")
-        defer { os_signpost(.end, log: Self.trace, name: "Music and crossing sting") }
+    private func prepareScore() {
         if base == nil {
             base = load(theme == "firstBus" ? "opening" : theme)
             if theme == "firstBus" { color = load("sting-bus") }
@@ -283,6 +381,12 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
                 loop.prepareToPlay()
             }
         }
+    }
+
+    private func playScore() {
+        os_signpost(.begin, log: Self.trace, name: "Music and crossing sting")
+        defer { os_signpost(.end, log: Self.trace, name: "Music and crossing sting") }
+        prepareScore()
         guard let base else { return }
         let offset = base.currentTime
         lastBeat = offset
@@ -369,6 +473,7 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
         ambience = nil
         cadence = nil
         voices.removeAll()
+        banks.removeAll()
         if active { start() }
     }
 
@@ -378,7 +483,8 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
 
     /// Resolve the four-bar theme with the tail of its own crossing motif.
     /// No I/O, fades or animations have to finish before another move.
-    func resolve() {
+    func resolve(requestedAt: Double) {
+        ClarityTiming.record("audioWait", since: requestedAt)
         guard audible, musicEnabled, let cadence else { return }
         os_signpost(.begin, log: Self.trace, name: "Venue cadence")
         defer { os_signpost(.end, log: Self.trace, name: "Venue cadence") }
@@ -387,13 +493,13 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
         cadence.play()
     }
 
-    func setHappy(_ value: Bool) {
-        if mixer.settle(value) { cue("happy") }
+    func setHappy(_ value: Bool, requestedAt: Double) {
+        if mixer.settle(value) { cue("happy", requestedAt: requestedAt) }
     }
 
     func observe(_ room: State) {
         guard audible, venue != nil else { return }
-        if room.tick.isMultiple(of: 30), let base {
+        if let base {
             let beat = base.currentTime
             if beat + 1 < lastBeat {
                 os_signpost(.begin, log: Self.trace, name: "Music loop")
@@ -403,45 +509,24 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
             }
             lastBeat = beat
         }
-        if needsSample || room.disruption || !room.lastCommits.isEmpty || room.tick.isMultiple(of: 12) {
-            needsSample = false
-            var seated = 0
-            var comfortable = 0
-            for rider in room.stage.cast where room.seating.seat(of: rider) != nil {
-                seated += 1
-                let feeling = room.satisfaction(rider)
-                if feeling >= Ride.content { comfortable += 1 }
-                let name = Self.passengers[rider.rawValue]
-                if room.concern(rider) == nil {
-                    moods[name] = room.happy ? .delighted : .content
-                } else {
-                    moods[name] = feeling < Ride.upset ? .upset : .uneasy
-                }
-            }
-            let fraction = Float(comfortable) / Float(max(1, seated))
-            if fraction != share {
-                share = fraction
-                mix(fade: 0.8)
+        var seated = 0
+        var comfortable = 0
+        for rider in room.stage.cast where room.seating.seat(of: rider) != nil {
+            seated += 1
+            let feeling = room.satisfaction(rider)
+            if feeling >= Ride.content { comfortable += 1 }
+            let name = Self.passengers[rider.rawValue]
+            if room.concern(rider) == nil {
+                moods[name] = room.happy ? .delighted : .content
+            } else {
+                moods[name] = feeling < Ride.upset ? .upset : .uneasy
             }
         }
-        if let landed = room.lastCommits.first?.mover, room.concern(landed) == nil {
-            cue(Self.passengers[landed.rawValue])
+        let fraction = Float(comfortable) / Float(max(1, seated))
+        if fraction != share {
+            share = fraction
+            mix(fade: 0.8)
         }
-        let upcoming = room.upcomingCue
-        if let upcoming, signaled != upcoming {
-            let name = "cue-" + upcoming.rawValue
-            let side = room.upcoming?.side
-            var pan: Float = 0
-            if side == .left || room.warning == .sunLeft || room.warning == .frontNoise { pan = -0.72 }
-            if side == .right || room.warning == .sunRight || room.warning == .rearNoise { pan = 0.72 }
-            if room.warning?.isTransit == true { pan = 0.86 }
-            voices[name]?.pan = pan
-            cue(name)
-        } else if upcoming == nil && room.warning != nil && lastWarning == nil {
-            cue(room.warning?.isTransit == true ? "door" : "breeze")
-        }
-        lastWarning = room.warning
-        signaled = upcoming
     }
 
     /// Constant-power stem balance. Alternate the lead on successive laps of the
@@ -472,18 +557,16 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
         }
     }
 
-    func chain(_ count: Int) {
-        guard count >= 2 else { return }
-        cue("chain" + String(min(count, 8)))
-    }
-
-    func signsSatisfied(_ count: Int) {
-        guard count > 0 else { return }
-        cue(count >= 3 ? "ruleChord" : "ruleTick")
-    }
-
-    func cue(_ name: String) {
+    func cue(_ name: String, requestedAt: Double, pan: Float? = nil, mood: CallRotation.Mood? = nil) {
+        let arrival = CACurrentMediaTime()
+        ClarityTiming.record("audioWait", since: requestedAt)
+        if CueDeadline.stale(name, requestedAt: requestedAt, now: arrival) {
+            ClarityTiming.count("staleCues")
+            return
+        }
         guard audible, effectsEnabled, voices[name] != nil || banks[name] != nil else { return }
+        if let pan { voices[name]?.pan = pan }
+        if let mood { moods[name] = mood }
         let request: VoiceAllocator.Cue
         switch name {
         case "ruleTick", "ruleChord", "stamp", "hmm": request = .stamp(name)
@@ -502,13 +585,11 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
     }
 
     private func fillVoices() {
-        let started = CACurrentMediaTime()
-        defer { ClarityTiming.record("playerWork", since: started) }
         os_signpost(.begin, log: Self.trace, name: "Rider calls and stamps")
         defer { os_signpost(.end, log: Self.trace, name: "Rider calls and stamps") }
         while let request = mixer.start() {
             let name = request.name
-            if let clips = banks[name] {
+            if let pool = banks[name] {
                 guard
                     let take = calls.take(
                         name, mood: moods[name] ?? .uneasy, now: ProcessInfo.processInfo.systemUptime)
@@ -516,12 +597,7 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
                     mixer.finish(name)
                     continue
                 }
-                var player: AVAudioPlayer?
-                if clips.indices.contains(take) { player = try? AVAudioPlayer(data: clips[take]) }
-                let call = player ?? load(name, "wav", "Assets/Sound")
-                call?.delegate = self
-                call?.volume = 0.82
-                voices[name] = call
+                voices[name] = pool[take]
             }
             guard let sound = voices[name] else {
                 mixer.finish(name)

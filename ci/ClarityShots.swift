@@ -108,6 +108,13 @@ extension RideController {
                         data["texts"] = rows.map { $0.text }
                         data["expected"] = rows.map { $0.spoken }
                         data["direction"] = Adjacency.directions(in: room.graph)
+                        data["usesReach"] = rows.map { row -> Bool in
+                            switch row.glyph {
+                            case .near, .avoid, .company, .alone, .nearGroup, .freshAir, .quiet: return true
+                            case .bakery, .window, .sightline, .openView, .scenery, .likesNoise, .sheltered,
+                                .faceTravel, nil: return false
+                            }
+                        }
                         data["rowHeight"] = buttons.map { $0.bounds.height }
                         data["seats"] = room.graph.ids.map { SeatAccess.neighbourhood($0, in: room, quiet: false) }
                         data["hits"] = game.cabin.auditRingHits(room)

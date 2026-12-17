@@ -123,7 +123,7 @@ private final class WishRow: UIView {
     required init?(coder: NSCoder) { nil }
 
     func configure(_ line: RuleLine, animated: Bool) {
-        if check.line?.glyph != line.glyph { icon.image = RuleArt.icon(line.glyph) }
+        if check.line?.glyph != line.glyph { icon.image = RuleArt.preparedIcon(line.glyph) }
         let changed = check.line?.status != line.status
         check.line = line
         copy.textColor = Stationery.ink
@@ -220,7 +220,7 @@ private final class PeekButton: UIButton {
         if old?.rider != row.rider {
             accessibilityIdentifier = "ride.peek." + row.rider.riderName
             rider.text = row.rider.riderName
-            face.image = RuleArt.portrait(row.rider)
+            face.image = RuleArt.preparedPortrait(row.rider)
             wish.tintColor = Stationery.pine
         }
         if old?.status != row.status {
@@ -230,7 +230,7 @@ private final class PeekButton: UIButton {
             request.textColor = happy ? Stationery.pine : Stationery.ink
         }
         if old == nil || old?.glyph != row.glyph {
-            wish.image = row.glyph.map { RuleArt.icon($0) } ?? Self.check
+            wish.image = row.glyph.map { RuleArt.preparedIcon($0) } ?? Self.check
         }
         if old?.text != row.text || old?.rider != row.rider {
             request.text = row.text
@@ -582,7 +582,7 @@ final class RideNote: UIView {
         let changed = reading?.selected != next.selected || reading?.name != next.name
         if changed {
             sheet.contentOffset = .zero
-            portrait.image = next.selected.map { RuleArt.portrait($0) }
+            portrait.image = next.selected.map { RuleArt.preparedPortrait($0) }
         }
         name.text = next.name
         role.text = next.role
@@ -693,12 +693,16 @@ final class RideNote: UIView {
     /// The footer never scrolls. Even the title and role join the vertical
     /// scroll region so AX5 cannot squeeze the requests out of the column.
     private func reflow() {
+        let span = ClarityTiming.begin("Note layout")
+        defer { span.end() }
         guard let reading, lane.width > 0, lane.height > 0 else { return }
-        let w = min(150, lane.width)
+        let tablet = traitCollection.userInterfaceIdiom == .pad && lane.width >= 150
+        let w = min(tablet ? 204 : 150, lane.width)
         let body = max(1, w - 10)
         let traits =
             auditCategory.map { UITraitCollection(preferredContentSizeCategory: $0) } ?? traitCollection
-        let size = max(13, UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traits).pointSize)
+        let preferred = UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traits)
+        let size = max(tablet ? 16 : 13, preferred.pointSize)
         if reading.selected == nil {
             arrangePeek(reading, width: w, size: size)
             return

@@ -13,6 +13,15 @@ final class SystemicViewTests: XCTestCase {
             let stage = try StageCatalog.decode(bytes)
             let initial = State(stage: stage)
             var raw = try StageFixtures.object(bytes)
+            // Edited fixtures no longer match the two frozen file digests.
+            // Keep the declared clock boundary when varying only the scenery.
+            if let clock = stage.lanterns.bar, case .event(let tick) = clock.gate {
+                var targets = try XCTUnwrap(raw["lanterns"] as? [String: Any])
+                var bar = try XCTUnwrap(targets["bar"] as? [String: Any])
+                bar["gate"] = ["event": ["tick": tick]]
+                targets["bar"] = bar
+                raw["lanterns"] = targets
+            }
             let phases = try XCTUnwrap(raw["timeline"] as? [[String: Any]])
             for animal in stage.cast {
                 for rule in initial.rules(animal) {

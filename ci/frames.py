@@ -296,7 +296,7 @@ def clarity(folder):
                 a,b,c,d=row[box]
                 expect(max(x-a-c, a-x-w, y-b-d, b-y-h)>=7.999,'INV-153 '+box)
             heights=row['rowHeight']
-            expect(len(heights)==row['cast'] and min(heights)>=44 and row['minimumFont']>=11,
+            expect(len(heights)==row['cast'] and min(heights)>=44 and row['minimumFont']>=(15 if device in ('iPad','narrow') else 11),
                    'INV-152 text or row')
             ratio=row['scroll']/max(heights)
             expect(abs(ratio-(2.5 if device=='narrow' else 3.5))<.01,'INV-152 visible rows '+str(ratio))
@@ -304,8 +304,8 @@ def clarity(folder):
             expect(row['selected'] and row['moves'],'INV-149/154 action or spoken punches')
             expect(len(set(row['labels']))==row['cast'] and row['labels']==row['expected']
                    and all(row['elements']) and all((len(s.split(', ')) >= 2 and s.split(', ')[1].split('.')[0] in ('happy','unhappy','unseated'))
-                   and {1:'same bench',9:'across the table',25:'behind',41:'same row'}[stop] in s.lower()
-                   for s in row['labels']) and row['seats'] and all(s.startswith('Neighbours: ') for s in row['seats']),
+                   and ({1:'same bench',9:'across the table',25:'behind',41:'same row'}[stop] in s.lower()) == reach
+                   for s,reach in zip(row['labels'],row['usesReach'])) and len(row['usesReach'])==row['cast'] and row['seats'] and all(s.startswith('Neighbours: ') for s in row['seats']),
                    'INV-159 spoken status and reach')
             print(f"{key} aperture {w}/{width} ({100*w/width:.2f}%) · rows {ratio:.2f} × {max(heights):.2f}pt · labels {len(row['labels'])}/{row['cast']}")
     if problems:raise SystemExit('\n'.join(problems))

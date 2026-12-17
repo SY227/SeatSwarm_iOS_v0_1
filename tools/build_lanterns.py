@@ -92,6 +92,18 @@ def verify(write=False):
         assert current.get("source") == prior_source, ("Changed calibration data or parent source", sid)
         output.writerow([sid, prior["gold"]["ticks"], prior["silver"]["ticks"],
                          gold, silver, gg, sg, ng, len(rows), source])
+        # D73 annotates a measured cutoff, without changing clocks or the
+        # Build 8 fit hash. Keep the declaration when rebuilding the bands.
+        live = current.get("bar", {})
+        if "gate" in live:
+            gate = live["gate"]
+            assert isinstance(gate, dict) and set(gate) == {"event"}, ("Bad gate", sid)
+            event = gate["event"]
+            assert isinstance(event, dict) and set(event) == {"tick"}, ("Bad boundary", sid)
+            tick = event["tick"]
+            assert type(tick) is int and tick in {e["at"] for e in stage["events"] + stage["timeline"]}
+            assert min(abs(tick - gold), abs(tick - silver)) <= 1, ("Unrelated gate", sid)
+            bar["gate"] = gate
         if write:
             current.update(bar=bar)
             changes.append((path, stage))

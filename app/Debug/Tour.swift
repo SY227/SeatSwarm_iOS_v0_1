@@ -62,6 +62,14 @@ extension RideController {
                 }
             #endif
             #if DEBUG || targetEnvironment(simulator)
+                if ProcessInfo.processInfo.arguments.contains("-qaPrewarm") {
+                    Task { @MainActor in
+                        do {
+                            try await self.auditWarmup(documents)
+                        } catch { self.failTour(String(describing: error), documents) }
+                    }
+                    return
+                }
                 if ProcessInfo.processInfo.arguments.contains("-qaStress") {
                     runStressRoom(documents)
                     return
@@ -71,9 +79,13 @@ extension RideController {
                 guard let concert = stages.last, concert.venue == .concert else {
                     return failTour("No concert to profile", documents)
                 }
+                let entry = ClarityTiming.begin("Stage entry")
                 presentPage(.stage(concert.id))
-                game.profileClock = []
-                collectConcert(concert, documents)
+                game.sound.afterPreparation { [weak self] in
+                    entry.end()
+                    self?.game.profileClock = []
+                    self?.collectConcert(concert, documents)
+                }
                 return
             }
             #if DEBUG
@@ -98,10 +110,34 @@ extension RideController {
         }
     }
 
-    private func collectConcert(_ concert: StageDefinition, _ documents: URL) {
+    #if DEBUG || targetEnvironment(simulator)
+        // Separate launch so the inventory walk cannot prime the five-minute capture.
+        private func auditWarmup(_ documents: URL) async throws {
+            var inspected = [Int]()
+            for stage in stages {
+                presentPage(.stage(stage.id))
+                qaEntry()
+                while game.entryHeld || !game.prewarm.ready || game.bus.tick < 2 {
+                    try await Task.sleep(nanoseconds: 20_000_000)
+                }
+                guard game.bus.stage.id == stage.id, ClarityTiming.isPlaying else {
+                    return failTour("No active stage in warm-up audit", documents)
+                }
+                for rider in stage.cast {
+                    game.selectFromList(rider)
+                    game.qaFrame(nil)
+                }
+                try await Task.sleep(nanoseconds: 100_000_000)
+                inspected.append(stage.id)
+            }
+            try ClarityTiming.export(to: documents, file: "Prewarm.json", stages: inspected)
+        }
+    #endif
+
+    private func collectConcert(_ concert: StageDefinition, _ documents: URL, landed: Bool = false) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             guard let self, let samples = self.game.profileClock else { return }
-            if let start = samples.first, let end = samples.last, end - start >= 302 {
+            if let start = samples.first, let end = samples.last, end.frame - start.frame >= 302 {
                 self.game.profileClock = nil
                 do {
                     try ClarityTiming.export(to: documents)
@@ -110,10 +146,27 @@ extension RideController {
                 } catch { self.failTour(error.localizedDescription, documents) }
                 return
             }
+            // Exercise one actual drop via the same accessibility input path as a player.
+            // An idle concert cannot produce a measurement for the landing sound.
+            var requested = landed
+            if !requested, self.game.bus.tick >= 180 {
+                let room = self.game.bus
+                for who in room.stage.cast {
+                    guard let source = room.seating.seat(of: who),
+                        let target = room.graph.ids.first(where: { seat in
+                            if seat != source, case .lands = room.drop(who, on: seat) { return true }
+                            return false
+                        })
+                    else { continue }
+                    self.game.selectFromList(who)
+                    requested = self.game.chooseSpoken(target)
+                    break
+                }
+            }
             if self.game.bus.ended {
                 self.game.reset(seed: 227, stage: concert)
             }
-            self.collectConcert(concert, documents)
+            self.collectConcert(concert, documents, landed: requested)
         }
     }
 

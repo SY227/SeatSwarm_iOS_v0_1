@@ -10,9 +10,21 @@ final class RideScene: SKScene {
     var onFinish: ((Int, Int) -> Void)?
     var measuring = false
     private(set) var frameSamples = [Double]()
-    // Capture callback-to-callback intervals, including any delay across the
-    // concert restart. The simulation caps lag independently of this clock.
-    var profileClock: [Double]?
+    // The SpriteKit clock stays continuous across concert resets.
+    var profileClock: [FrameStamp]?
+    let prewarm = Prewarm()
+    private var audioGeneration = 0
+    private(set) var audioReady = false
+
+    private func markPlay(_ playing: Bool) {
+        Art.playing = playing
+        ClarityTiming.isPlaying = playing
+    }
+
+    override func willMove(from view: SKView) {
+        markPlay(false)
+        super.willMove(from: view)
+    }
     var isolated = false
     private var finished: Bool {
         if let playback { return bus.tick >= playback.ticks }
@@ -96,7 +108,11 @@ final class RideScene: SKScene {
         pending = saved.pending
         lastInteraction = bus.tick
         sound.setHappy(bus.happy)
-        if cabin.ready { redraw() }
+        prewarm.prepare(bus)
+        if cabin.ready {
+            cabin.configure(bus)
+            redraw()
+        }
         return true
     }
     func clearCheckpoint() { if !isolated { session.clearSnapshot() } }
@@ -140,7 +156,9 @@ final class RideScene: SKScene {
     override func didMove(to view: SKView) {
         backgroundColor = Art.shadow
         if !cabin.ready {
+            prewarm.prepare(bus)
             cabin.install(in: self)
+            cabin.configure(bus)
             let args = ProcessInfo.processInfo.arguments
             if args.contains("-demo") { watchDemo() } else if args.contains("-replayLast") { watchLast() }
             redraw()
@@ -170,6 +188,9 @@ final class RideScene: SKScene {
         seed: UInt64, tuning: Tuning = Tuning(), guarded: Bool = false, stage: StageDefinition? = nil,
         systemic: Bool? = nil
     ) {
+        markPlay(false)
+        let resetSpan = ClarityTiming.begin("Scene reset")
+        defer { resetSpan.end() }
         saveProgress()
         removeAction(forKey: "tourSwap")
         previewDrag = false
@@ -185,7 +206,15 @@ final class RideScene: SKScene {
         session.start(
             stage ?? bus.stage, seed: seed, tuning: tuning, guarded: guarded,
             systemic: systemic ?? bus.exteriorSystemic)
+        audioGeneration += 1
+        let generation = audioGeneration
+        audioReady = false
         sound.enter(bus.stage.venue)
+        sound.afterPreparation { [weak self] in
+            guard let self, generation == self.audioGeneration else { return }
+            self.audioReady = true
+        }
+        prewarm.prepare(bus)
         commands.removeAll()
         pending.removeAll()
         recovery = [nil]; disrupted = 0; slowFrames = 0; peakFrame = 0
@@ -196,7 +225,10 @@ final class RideScene: SKScene {
         sound.setHappy(false)
         cancelTouch()
         cabin.reset()
-        if cabin.ready { redraw() }
+        if cabin.ready {
+            cabin.configure(bus)
+            redraw()
+        }
     }
     func watchLast() {
         guard let ride = try? RideLog.latest() else { return }
@@ -211,7 +243,16 @@ final class RideScene: SKScene {
         reset(seed: film.seed, tuning: film.tuning, guarded: film.commitGuard, stage: .legacy)
         playback = film
     }
+    override func didEvaluateActions() {
+        let phase = ClarityTiming.begin("Evaluate actions")
+        defer { phase.end() }
+        super.didEvaluateActions()
+    }
+
     override func didFinishUpdate() {
+        let phase = ClarityTiming.begin("Finish update")
+        defer { phase.end() }
+        super.didFinishUpdate()
         if let id = renderTrace {
             os_signpost(.end, log: Art.trace, name: "SKView render preparation", signpostID: id)
             renderTrace = nil
@@ -219,16 +260,19 @@ final class RideScene: SKScene {
     }
 
     override func update(_ currentTime: TimeInterval) {
+        let stamp = FrameStamp(currentTime, tick: bus.tick)
+        profileClock?.append(stamp)
+        let phase = ClarityTiming.begin("Frame update")
         let id = OSSignpostID(log: Art.trace)
-        os_signpost(.begin, log: Art.trace, name: "Frame update", signpostID: id)
         defer {
-            os_signpost(.end, log: Art.trace, name: "Frame update", signpostID: id)
+            phase.end()
             if view?.scene === self {
                 renderTrace = id
                 os_signpost(.begin, log: Art.trace, name: "SKView render preparation", signpostID: id)
             }
         }
-        if profileClock != nil { profileClock?.append(ProcessInfo.processInfo.systemUptime) }
+        guard prewarm.ready else { return }
+        markPlay(!entryHeld && !cabin.isEstablishing && !finished && audioReady)
         let dt = max(0, currentTime - (previousFrame ?? currentTime))
         previousFrame = currentTime
         guard cabin.ready else { return }
@@ -240,7 +284,7 @@ final class RideScene: SKScene {
             finish(bus.stage.id, bus.metrics.happyTicks)
             return
         }
-        if entryHeld || cabin.isEstablishing {
+        if entryHeld || cabin.isEstablishing || !audioReady {
             redraw()
             return
         }
@@ -471,11 +515,15 @@ final class RideScene: SKScene {
         let expired = bus.metrics.expired
         let cancelled = bus.metrics.cancelled
         let beforeUndo = bus.metrics.undos
+        let dispatchSpan = ClarityTiming.begin("Session dispatch")
         session.dispatch(pending)
+        let landedAt = bus.lastCommits.isEmpty ? 0 : CACurrentMediaTime()
+        dispatchSpan.end()
         #if DEBUG || targetEnvironment(simulator)
             let probe = measuringLandings && !bus.lastCommits.isEmpty
-            let committedAt = probe ? ProcessInfo.processInfo.systemUptime : 0
+            let committedAt = landedAt
         #endif
+        if !bus.lastCommits.isEmpty { sound.land(since: landedAt) }
         pending.removeAll(keepingCapacity: true)
         sound.observe(bus)
         if bus.metrics.expired > expired || (bus.disruption && bus.metrics.cancelled > cancelled) {
@@ -497,9 +545,11 @@ final class RideScene: SKScene {
             recovery[recovery.count - 1] = bus.tick - disrupted
         }
         if !bus.lastCommits.isEmpty {
-            os_signpost(.begin, log: Art.trace, name: "Landing effects")
+            let landingSpan = ClarityTiming.begin("Landing effects")
             if let prior {
+                let eventSpan = ClarityTiming.begin("Landing decisions")
                 let events = LandingFeel.events(from: prior, to: bus, chains: BuildOptions.chains)
+                eventSpan.end()
                 for event in events { react(event) }
                 if events.allSatisfy({ $0.chain.isEmpty }) && BuildOptions.juice {
                     sound.signsSatisfied(1)
@@ -509,14 +559,13 @@ final class RideScene: SKScene {
                 // Measure render and audio request dispatch. Player execution
                 // and hardware output are separate from main-thread latency.
                 if probe {
-                    stampMillis.append((ProcessInfo.processInfo.systemUptime - committedAt) * 1000)
+                    stampMillis.append((CACurrentMediaTime() - committedAt) * 1000)
                 }
             #endif
-            os_signpost(.end, log: Art.trace, name: "Landing effects")
+            landingSpan.end()
             if preferences.haptics && Ride.haptics && playback == nil {
                 onLand.impactOccurred(intensity: 0.67)
             }
-            sound.cue("land")
             nextVoice = bus.tick + 53
         } else if beforeUndo != bus.metrics.undos {
             sound.cue("breeze")

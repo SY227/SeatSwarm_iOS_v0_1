@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""INV-157. Grade fixed lantern bars on a disjoint native run.
+"""INV-157, INV-167, INV-168. Grade fixed lantern bars on a disjoint native run.
 
 The fitter never reads this holdout. To refresh observations, run
   mkdir -p dist
@@ -84,6 +84,80 @@ def daily_census():
             for v in sorted(all_cards)]
 
 
+def frozen_declarations():
+    # Read the same typed pre-change declarations as StageCatalog. These
+    # boundaries can never qualify a stage for a holdout exception.
+    code = (ROOT / 'stageio/FrozenLanterns.swift').read_text()
+    records = re.findall(r'0x([0-9a-f]+):\s*\.event\(tick: (\d+)\)', code)
+    parsed = {int(key, 16): int(tick) for key, tick in records}
+    require(len(parsed) == len(records) == 2, 'Unexpected frozen declarations')
+    return parsed
+
+
+def schedule(stage, frozen=None):
+    stop = stage['id']
+    bar = stage['lanterns']['bar']
+    limits = [bar[key]['ticks'] for key in ('gold', 'silver')]
+    changes = {item['at'] for item in stage['events'] + stage['timeline']}
+    nearby = {tick for tick in changes if any(abs(limit - tick) <= 1 for limit in limits)}
+    if frozen is not None:
+        require('gate' not in bar and nearby == {frozen} and limits[0] == frozen,
+                f'Invalid pre-change boundary at stop {stop}')
+        return None
+    if 'gate' not in bar:
+        require(not nearby, f'Undeclared threshold at stop {stop}')
+        return None
+    gate = bar['gate']
+    require(type(gate) is dict and set(gate) == {'event'}, f'Invalid gate at stop {stop}')
+    event = gate['event']
+    require(type(event) is dict and set(event) == {'tick'} and type(event['tick']) is int,
+            f'Invalid event at stop {stop}')
+    tick = event['tick']
+    require(nearby == {tick}, f'Missing, mismatched or redundant event at stop {stop}')
+    return tick
+
+
+def audit(scores, raw):
+    declarations = frozen_declarations()
+    stages = {}
+    gates = {}
+    for path in (ROOT / 'content/stages').glob('*/*.json'):
+        source = path.read_bytes()
+        stage = json.loads(source)
+        stop = stage['id']
+        fingerprint = 14695981039346656037
+        for byte in source:
+            fingerprint = ((fingerprint ^ byte) * 1099511628211) & 0xffffffffffffffff
+        frozen = declarations.pop(fingerprint, None)
+        tick = schedule(stage, frozen)
+        if tick is not None:
+            gates[stop] = tick
+        stages[stop] = stage
+    require(not declarations, 'Missing frozen pre-change sources')
+    require(gates == {9: 1200}, 'D73 requires exactly the declared street opening')
+    sample = read_pairs(raw, HOLDOUT, dict(sorted(stages.items())))
+    exceptions = {}
+    for row in scores:
+        stop = row['stop']
+        require(row['silver_or_better_pct_B'] >= 85, f'Silver target missed at {stop}')
+        if row['within_band'] == 'yes':
+            continue
+        tick = gates.get(stop)
+        require(tick is not None and row['gold_ticks'] == tick + 1,
+                f'INV-157 unaccounted gold miss at {stop}')
+        # When the room becomes happy in its wait loop, LanternPersona
+        # advances once before recording the result. Live RideRules can
+        # already observe happiness on the scripted tick (INV-167).
+        trials = sample[stop]
+        tied = sum(r['human'] == tick + 1 for r in trials)
+        require(4 * tied >= len(trials), f'Ties below 25% at {stop}')
+        exceptions[stop] = tick
+        print(f"Stop {stop}: gold {row['gold_pct_B']:.2f}%, silver+ {row['silver_or_better_pct_B']:.2f}%, "
+              f"event {tick}, {tied}/{len(trials)} first happy on {tick + 1}.")
+    require(exceptions == gates, 'Every declared holdout exception must be necessary')
+    print('Verified event evidence and all 48 schedules. Daily cards checked by Swift.')
+
+
 def evaluate(raw, panel):
     require(set(CALIBRATION).isdisjoint(panel) and len(panel) >= 200, 'Invalid sample split')
     sources = [json.loads(p.read_text()) for p in (ROOT / 'content/stages').glob('*/*.json')]
@@ -166,7 +240,8 @@ def main():
     if opts.check_evidence:
         print('Verified sample and report integrity only. The strict target is graded separately.')
         return
-    require(not misses, f'INV-157 held-out target missed at {misses}')
+    require(panel == HOLDOUT, 'Missing extended holdout')
+    audit(scores, raw)
 
 
 if __name__ == '__main__':

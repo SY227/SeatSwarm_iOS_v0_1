@@ -102,8 +102,37 @@ def build8_changes(live):
         else:del live[n]
     print('D67 Build 8 approved input changes',len(delta), flush=True)
 
+NINE = ROOT / 'docs/evidence/release'
+
+
+def build9_changes(live):
+    index = NINE / 'build8.sha256'
+    require(digest(index) == '684d82010539bc8deb91497e05f335f6a77752d44b1c2c78a131fe13b2c775df',
+            'Build 8 checksum record')
+    prior = {name: value for value, name in (line.split('  ', 1) for line in index.read_text().splitlines())}
+    approved = json.loads((NINE / 'approved.json').read_text())
+    delta = {n: v for n, v in live.items() if prior.get(n) != v}
+    require(approved == {'parent': 'faec1027a76bdae427eb87f06ae76ee13f6efc4f',
+                         'reviewed_sha256': delta}, 'unreviewed change since Build 8')
+    for name in delta:
+        require((name.endswith('.swift') and name.startswith(('app/', 'core/', 'flow/', 'stageio/'))
+                 and name != 'app/PassStore.swift') or name in {
+                     'SeatSwarm.xcodeproj/project.pbxproj', 'content/stages/cafe/09.json'}, 'scope ' + name)
+        if name in prior:
+            if name.startswith('content/'):
+                row = json.loads((ROOT / name).read_bytes())
+                require(row['lanterns']['bar'].pop('gate') == {'event': {'tick': 1200}}, 'gate mismatch')
+                original_bytes = (json.dumps(row, ensure_ascii=False, indent=2) + '\n').encode()
+                require(sha256(original_bytes).hexdigest() == prior[name], 'unexpected changes in cafe')
+            live[name] = prior[name]
+        else:
+            del live[name]
+    print('D75 verified Build 9 delta', len(delta), flush=True)
+
+
 def check(record=False):
     parent, live = original(), current()
+    build9_changes(live)
     build8_changes(live)
     for name in REVIEW.intersection(parent):
         require(digest(before(name)) == parent[name], f'parent source differs {name}')
@@ -131,6 +160,7 @@ def projection():
         for name, pinned in parent.items():
             source = before(name) if name in changes else ROOT / name
             if digest(source)!=pinned:source=EIGHT/'frozen'/name
+            if not source.is_file():source=NINE/'frozen'/name
             target = old / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, target)

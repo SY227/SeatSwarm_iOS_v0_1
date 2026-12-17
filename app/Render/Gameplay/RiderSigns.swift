@@ -1,6 +1,5 @@
 import SpriteKit
 import UIKit
-import os.signpost
 
 /// All placement uses the final projected rider positions. These are ordinary
 /// sprites under the same aperture as the cabin, including while pinching.
@@ -21,7 +20,6 @@ final class RiderSigns {
     var frames: [CGRect] { visibleRiders.compactMap { positions[$0] } }
     private let cache = SignCache()
     var recomputations: Int { cache.recomputations }
-    private static let log = OSLog(subsystem: "SeatSwarm", category: .pointsOfInterest)
     private struct Still: Equatable {
         let seating: UInt64
         let satisfied: UInt64
@@ -62,20 +60,19 @@ final class RiderSigns {
         for bubble in signs { bubble.reset() }
     }
 
-    func prewarm(_ room: State) {
-        let icons = Set(room.stage.cast.flatMap { room.rules($0).map { RuleGlyph($0.preference) } })
-        WishCell.prewarm(icons)
+    static func prewarm(_ glyphs: Set<RuleGlyph>) -> [SKTexture] {
+        WishCell.prewarm(glyphs) + [RiderBubble.overflow]
+    }
+
+    static func preparedGlyph(_ glyph: RuleGlyph) -> SKTexture? {
+        WishCell.masters[glyph]
     }
 
     func draw(
         _ bus: State, cabin: Cabin, lift: Lift?, focus: Species?, time: CGFloat, reduced: Bool
     ) {
-        let started = CACurrentMediaTime()
-        os_signpost(.begin, log: Self.log, name: "Sign layout")
-        defer {
-            os_signpost(.end, log: Self.log, name: "Sign layout")
-            ClarityTiming.record("sign", since: started)
-        }
+        let span = ClarityTiming.begin("sign")
+        defer { span.end() }
         let root = cabin.root
         let play = cabin.playFrame
         let display = override ?? mode
@@ -188,7 +185,7 @@ final class RiderBubble {
     private var lastDraw: CGFloat = 0
     // A folded corner with a plus indicates more wishes in the paper note.
     // Keep the in-world mark free of floating numerals.
-    private static let overflow = Art.make(CGSize(width: 32, height: 48)) { c in
+    fileprivate static let overflow = Art.make(CGSize(width: 32, height: 48)) { c in
         let r = CGRect(x: 0, y: 0, width: 32, height: 48)
         c.setFillColor(Art.ivory.cgColor)
         c.addPath(UIBezierPath(roundedRect: r, cornerRadius: 12).cgPath)
@@ -258,7 +255,7 @@ private final class WishCell {
         let preview: Bool
     }
 
-    private static var masters = [RuleGlyph: SKTexture]()
+    fileprivate static var masters = [RuleGlyph: SKTexture]()
     private static var rims = [Style: SKTexture]()
     private static var badges = [Style: SKTexture]()
     let node = SKNode()
@@ -312,7 +309,7 @@ private final class WishCell {
         }
     }
 
-    static func prewarm(_ icons: Set<RuleGlyph>) {
+    static func prewarm(_ icons: Set<RuleGlyph>) -> [SKTexture] {
         for glyph in icons where masters[glyph] == nil {
             masters[glyph] = SKTexture(image: RuleArt.icon(glyph))
         }
@@ -325,18 +322,24 @@ private final class WishCell {
                 }
             }
         }
-        let pages = Array(masters.values) + Array(rims.values) + Array(badges.values)
-        SKTexture.preload(pages) {}
+        return icons.compactMap { masters[$0] } + Array(rims.values) + Array(badges.values)
     }
 
     func show(_ line: RuleLine, time: CGFloat, reduced: Bool, grace: Bool) {
         let tentative = grace && !line.preview && line.status == .violated
         if shown != line || priorGrace != tentative {
             priorGrace = tentative
-            icon.texture = Self.masters[line.glyph]
             let style = Style(status: tentative ? .pending : line.status, preview: line.preview)
-            rim.texture = Self.rims[style]
-            badge.texture = Self.badges[style]
+            guard let glyph = Self.masters[line.glyph], let outline = Self.rims[style],
+                let mark = Self.badges[style]
+            else {
+                Art.missed()
+                assertionFailure("Missing prepared sign")
+                return
+            }
+            icon.texture = glyph
+            rim.texture = outline
+            badge.texture = mark
             changedAt = shown == nil || line.preview ? nil : time
             shown = line
         }

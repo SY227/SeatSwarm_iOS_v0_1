@@ -1,6 +1,6 @@
 # Seat Swarm
 
-**Clarity and polish** · iOS 0.8.0 · Build 8
+**Release verification** · iOS 0.9.0 · Build 9
 
 ![The countryside bus in the iPhone simulator](docs/Captures/Release-bus.jpg)
 
@@ -8,16 +8,16 @@ Help eight animal friends find seats on their way to the Lantern Festival. Every
 
 There are six venues and 48 stops. Each room ends when the last change has passed and the riders settle, or at its time limit. Everyone gets to the festival. Your best lanterns at each stop count toward the ending.
 
-The first eight journey stops are free. Full Journey is one non-consumable purchase for the remaining 40 stops. The U.S. target price is $5.99. The app displays the StoreKit price for the current storefront. The album, Daily Seat and archive are free. The [Build 8 device pass](docs/evidence/build8/device-pass.csv), [D59 purchase sheet](docs/evidence/build8/purchase-pass.csv) and [submission checklist](docs/AppStoreConnect-day-one-unlock.md) are for Simon.
+The first eight journey stops are free. Full Journey is one non-consumable purchase for the remaining 40 stops. The U.S. target price is $5.99. The app displays the StoreKit price for the current storefront. The album, Daily Seat and archive are free. The [Build 9 device pass](docs/evidence/release/device-pass.csv), [D59 purchase sheet](docs/evidence/release/purchase-pass.csv) and [submission checklist](docs/AppStoreConnect-day-one-unlock.md) are for Simon.
 
 ## Start on a Mac
 
-Install full Xcode and open it once to finish setup, including an iOS Simulator runtime. This project supports iOS 16 and later. Download `SeatSwarm_build8_clarity.zip` to Downloads. Paste this block into Terminal at a normal shell prompt. Press Control-C first if zsh is waiting at `dquote>`.
+Install full Xcode and open it once to finish setup, including an iOS Simulator runtime. This project supports iOS 16 and later. Download `SeatSwarm_release_ready.zip` to Downloads. Paste this block into Terminal at a normal shell prompt. Press Control-C first if zsh is waiting at `dquote>`.
 
 ```bash
-dest="$(mktemp -d "$HOME/Desktop/SeatSwarm-Build8.XXXXXX")" &&
-ditto -x -k "$HOME/Downloads/SeatSwarm_build8_clarity.zip" "$dest" &&
-cd "$dest/SeatSwarm_build8_clarity" &&
+dest="$(mktemp -d "$HOME/Desktop/SeatSwarm-Build9.XXXXXX")" &&
+ditto -x -k "$HOME/Downloads/SeatSwarm_release_ready.zip" "$dest" &&
+cd "$dest/SeatSwarm_release_ready" &&
 shasum -a 256 --quiet -c SHA256SUMS &&
 make run-store
 ```
@@ -38,11 +38,9 @@ phone="$(xcrun simctl list devices booted | sed -nE 's/.*iPhone.*\(([A-F0-9-]{36
 test -n "$phone" && open "devices://device/open?id=$phone"
 ```
 
-## Build 8 verification
+## Build 9 verification
 
-Inspect [the release report](docs/Verification-build8.md), [all 48 thresholds](docs/evidence/build8/lantern-holdout.csv) and [the native comparisons](docs/evidence/build8/screens/). Keep the saved-device worksheet separate from the test checkout until the device pass is complete. The original Build 7 regression record remains intact.
-
-The strict command `make clarity-check` runs the portable properties and fails when a target is missed. On macOS it additionally requires the iPad and both iPhone simulator runtimes used by the [CI matrix](.github/workflows/clarity.yml). Set `CLARITY_XCODE_26_2` and `CLARITY_XCODE_26_5` to the corresponding Xcode Contents/Developer directories if the same selection cannot run both. Use `make run-store` for normal local play. The strict checks are independent of launching the game.
+Run `make release-check` from a clean checkout. See [the verification report](docs/Verification-release.md) for the release gates. Linux reports Apple-only tests as skipped. The StoreKit checks require Xcode and iOS 26.2, the newest compatible installed pair from 26.6 onward, and a separate iOS 26.5 diagnostic. Keep test results outside the source tree until review.
 
 ## First ride
 
@@ -142,7 +140,7 @@ From the project directory use Make, Python 3.9 or later and Swift 6.0.3 for the
 | `make run-sim` | Build and start the game in the iOS Simulator. |
 | `make ios-qa` | Build Debug and Release, check the live scene and replay, capture 27 screens per build, and sample concert frame intervals and measure clearances on iPhone and an SE-sized viewport. For the tablet matrix run `SEAT_FRAMES_ONLY=1 SIMULATOR_DEVICE="iPad Pro 13-inch" make ios-qa`. See `.ios-build/qa-*/`. |
 | `make store-captures` | Record an isolated tutorial exchange and a venue tour at native resolution. Select a device with `SIMULATOR_DEVICE`. Captures go in `.ios-build/showcase-*/`. |
-| `make zip` | Write and recheck `dist/SeatSwarm_build8_clarity.zip` and `.zip.sha256`. Git checkouts include tracked paths. Extracted copies use the embedded file list. |
+| `make zip` | Write and recheck `dist/SeatSwarm_release_ready.zip` and `.zip.sha256`. Git checkouts include tracked paths. Extracted copies use the embedded file list. |
 
 Direct portable equivalents follow. Adding `--strict` makes the swarm return a failure status for an unmet acceptance threshold.
 
@@ -180,6 +178,6 @@ xcrun simctl launch --terminate-running-process "$UDID" ai.foxforgestudio.SeatSw
 | `production/` | Blender scene and scripts, GLB and FBX props, optional Unity and Unreal import helpers. |
 | `tools/`, `tests/`, `ci/` | Generation, test harnesses, content checks and packaging. |
 | `replays/`, `swarm/reports/` | Golden recordings, diagnostic seeds and measured bot results. |
-| `docs/` | [Verification](docs/Verification-build8.md), [Build 8 gallery](docs/Captures/), [design decisions](docs/decisions.md), [invariants](docs/invariants.md) and [phone playtest](docs/Playtest.md). |
+| `docs/` | [Verification](docs/Verification-release.md), [Simulator gallery](docs/Captures/), [design decisions](docs/decisions.md), [invariants](docs/invariants.md) and [phone playtest](docs/Playtest.md). |
 
 Regenerate the project after adding Swift sources with `python3 tools/make_project.py`. After intentional stage edits, inspect the solver results before using `swift run -c release SeatReplay --record-stages all` and `swift run -c release SeatCampaign --record`. For classic tuning, edit `tuning/default.json` and run `python3 tools/bake.py`. See the [changelog](CHANGELOG.md) for compatibility and [production notes](production/README.md) for editable assets.

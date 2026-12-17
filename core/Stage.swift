@@ -301,6 +301,7 @@ public struct StageDefinition: Decodable {
             else { throw StageError.unreachableWindow }
         }
         let changes = Set(f.events.map(\.at) + f.timeline.map(\.at)).sorted()
+        try targets.bar?.validate(changes: changes)
         for (a, b) in zip(changes, changes.dropFirst()) where b - a < Ride.perCharTicks {
             throw StageError.missingLead
         }

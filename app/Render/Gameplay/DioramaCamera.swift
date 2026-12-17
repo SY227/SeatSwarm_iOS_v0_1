@@ -24,12 +24,14 @@ struct PlayWindow {
             // Use the long axis in narrow Split View. The title keeps its
             // own band and the note can scroll without touching the room.
             let start = top.maxY + 44 + pad
-            let footer = min(240, floor(safe.height * 0.34))
+            let footer = min(300, floor(safe.height * 0.34))
             let bottom = safe.maxY - edge - footer
             let width = ceil(safe.width * ratio)
             let height = max(1, bottom - pad - start)
-            let paper = min(150, (safe.width - 2 * edge - pad) / 2)
-            frame = CGRect(x: safe.midX - width / 2, y: start, width: width, height: height)
+            let paper = min(204, (safe.width - 2 * edge - pad) / 2)
+            let roomHeight = min(height, width * Art.planSize.height / Art.planSize.width * 1.8)
+            let y = max(start, min(safe.midY - roomHeight / 2, bottom - pad - roomHeight))
+            frame = CGRect(x: safe.midX - width / 2, y: y, width: width, height: roomHeight)
             left = CGRect(x: safe.minX + edge, y: bottom, width: paper, height: footer)
             right = CGRect(x: safe.maxX - edge - paper, y: bottom, width: paper, height: footer)
             unit = max(0.05, min(width / Art.planSize.width, height / Art.planSize.height))
@@ -43,7 +45,7 @@ struct PlayWindow {
         let width = min(max(1, safe.width - 226), safe.width * ratio)
         let aperture = ceil(width)
         frame = CGRect(x: safe.midX - aperture / 2, y: first, width: aperture, height: depth)
-        let side = min(150, floor((safe.width - aperture) / 2) - edge - pad)
+        let side = min(tablet ? 204 : 150, floor((safe.width - aperture) / 2) - edge - pad)
         let rail: CGFloat = 54
         let paper = max(1, depth - rail)
         left = CGRect(x: safe.minX + edge, y: first + rail, width: side, height: paper)

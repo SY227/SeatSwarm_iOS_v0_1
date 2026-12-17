@@ -108,16 +108,16 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         }
         game.onReading = { [weak self] reading, reduced in
             guard let self, self.inRoom else { return }
-            os_signpost(.begin, log: self.clocks, name: "Rule note")
+            let noteSpan = ClarityTiming.begin("Rule note")
             self.note.setTools(
                 hints: self.game.preferences.hints && !RideRules.allContent(self.game.bus),
                 canUndo: self.game.canUndo)
             let game = self.game
             self.note.update(reading, reduced: reduced, room: game.bus, dragging: game.isManipulating)
-            os_signpost(.end, log: self.clocks, name: "Rule note")
-            os_signpost(.begin, log: self.clocks, name: "Ticket")
+            noteSpan.end()
+            let ticketSpan = ClarityTiming.begin("Ticket")
             self.completionTicket.update(reading, reduced: reduced, room: self.game.bus)
-            os_signpost(.end, log: self.clocks, name: "Ticket")
+            ticketSpan.end()
             if !self.tour && self.journal.enabled { self.journal.observe(self.game.bus) }
             if self.storyFlow && !self.tour && self.daily == nil && BuildOptions.story {
                 let speakers = StoryLedger.observe(self.game.bus)
@@ -386,6 +386,8 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             canvas.addSubview(note)
             canvas.addSubview(completionTicket)
             placeInMargins()
+            note.layoutIfNeeded()
+            completionTicket.layoutIfNeeded()
             canvas.addSubview(ticket)
             canvas.addSubview(hurry)
             if frameAudit.enabled && route.isTutorial { canvas.addSubview(radio) }

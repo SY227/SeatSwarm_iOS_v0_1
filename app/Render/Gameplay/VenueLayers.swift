@@ -119,7 +119,7 @@ final class VenueLayers {
         }
         let night = venue == .concert || venue == .theater
         for i in 0..<(night ? 11 : 3) {
-            let light = SKSpriteNode(texture: night ? Art.load("Lantern", "Assets/Props") : ScenicArt.bird)
+            let light = SKSpriteNode(texture: night ? Prewarm.lantern : ScenicArt.bird)
             let size = CGFloat(57 + 8 * (i % 4))
             light.size = CGSize(width: size, height: size * (night ? 1.5 : 0.38))
             if !night {

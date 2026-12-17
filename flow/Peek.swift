@@ -26,9 +26,13 @@ public struct PeekRow: Equatable {
         let state: PeekStatus = seated ? (mark == nil ? .happy : .unhappy) : .unseated
         status = state
         let phrase = mark?.directionalPhrase(in: room.graph, venue: room.stage.venue)
-        let direction = Adjacency.directions(in: room.graph)
         let label = who.riderName + ", " + state.rawValue + (phrase.map { ", " + $0 } ?? "")
-        spoken = label.contains(direction) ? label : label + ". Neighbours: " + direction + "."
+        // The six direct wishes already name the direction in directionalPhrase.
+        if mark == .quiet {
+            spoken = label + ". Neighbours: " + Adjacency.directions(in: room.graph) + "."
+        } else {
+            spoken = label
+        }
         text = mark?.peekPhrase(in: room.stage.venue) ?? (seated ? "Happy" : "Unseated")
     }
 }

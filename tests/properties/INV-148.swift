@@ -35,7 +35,8 @@ final class ReachTests: XCTestCase {
                     case .company, .alone, .near, .avoid, .nearGroup, .freshAir:
                         XCTAssertTrue(line.displayText.contains(directions))
                     case .quiet:
-                        XCTAssertTrue(line.displayText.contains("dashed"))
+                        XCTAssertTrue(line.displayText.hasPrefix("Wants quiet (no chatter within two seats)"))
+                        XCTAssertFalse(line.displayText.contains("dashed"))
                     case .bakery, .window, .sightline, .openView, .scenery, .likesNoise, .sheltered,
                         .faceTravel:
                         break

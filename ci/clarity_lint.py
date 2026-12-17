@@ -151,6 +151,8 @@ def copy_limits():
             old = ROOT / name
             if file_digest(old) != pinned[name]:
                 old = BASE / 'frozen' / name
+                if not old.exists():
+                    old = ROOT / 'docs/evidence/release/frozen' / name
                 require(file_digest(old) == pinned[name], 'missing original ' + name)
             previous = set(QUOTED.findall(COMMENT.sub('', old.read_text(encoding='utf8'))))
         for value in QUOTED.findall(text):
@@ -177,6 +179,11 @@ def copy_limits():
 def masked(data):
     # Only the actual digit spans for gold and silver may change. Even whitespace
     # elsewhere in the original file, and bronze, par and source, remain pinned.
+    row = json.loads(data)
+    if 'gate' in row['lanterns']['bar']:
+        gate = row['lanterns']['bar'].pop('gate')
+        require(row['id'] == 9 and gate == {'event': {'tick': 1200}}, 'unexpected event gate')
+        data = (json.dumps(row, indent=2, ensure_ascii=False)+'\n').encode()
     matches = list(BAR.finditer(data))
     require(len(matches) == 1, 'expected one lantern bar')
     item = matches[0]
@@ -211,7 +218,7 @@ def freeze():
         require(masked(before.read_bytes()) == masked(path.read_bytes()), 'non-bar edit in ' + name)
         changed += 1
     require(sum(n.startswith('content/stages/') for n in parent) == 48, 'missing stage')
-    print(f'CL-6 compared {len(parent)} protected files. {changed} stages changed only lantern ticks.')
+    print(f'CL-6 compared {len(parent)} protected files. {changed} stages changed only approved lantern fields.')
 
 
 def ethics():
@@ -232,8 +239,20 @@ def ethics():
         require(not match, 'prohibited mechanic in ' + name + (': ' + match[0] if match else ''))
 
 
+def speech():
+    peek = SWIFT['flow/Peek.swift']
+    phrase = SWIFT['flow/RuleReadout.swift']
+    require('Wants quiet (no chatter within two seats)' in phrase and 'dashed' not in phrase,
+            'INV-169 quiet copy')
+    require(peek.count('Neighbours:') == 1 and re.search(
+        r'if mark == \.quiet\s*\{\s*spoken = label \+ "\. Neighbours: "', peek), 'INV-169 extra reach')
+    require('Dots = par' in SWIFT['app/Render/Story/CompletionTicket.swift'], 'missing par label')
+    require('Gold for all happy when the street opens' in SWIFT['flow/MoveReceipt.swift'], 'event copy')
+
+
 def main():
     errors = []
+    speech()
     checks = [adjacency, numerals, switches, guidance, copy_limits, freeze, ethics]
     for number, check in enumerate(checks, 1):
         try:

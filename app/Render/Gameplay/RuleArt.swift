@@ -5,6 +5,7 @@ import SpriteKit
 /// bubbles. Relational wishes use the actual cast portrait, including the ears.
 enum RuleArt {
     private static var icons = [RuleGlyph: UIImage]()
+    private static var badges = [RuleStatus: [Bool: UIImage]]()
     private static var portraits = [Species: UIImage]()
     private static let ink = UIColor(red: 0.25, green: 0.14, blue: 0.13, alpha: 1)
     private static let sky = UIColor(red: 0.56, green: 0.84, blue: 0.90, alpha: 1)
@@ -14,6 +15,7 @@ enum RuleArt {
     private static let red = UIColor(red: 0.93, green: 0.27, blue: 0.23, alpha: 1)
 
     static func image(_ paint: (CGContext) -> Void) -> UIImage {
+        Art.rendering()
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         let size = CGSize(width: 64, height: 64)
@@ -29,6 +31,9 @@ enum RuleArt {
 
     static func portrait(_ rider: Species) -> UIImage {
         if let saved = portraits[rider] { return saved }
+        Art.missed()
+        let span = ClarityTiming.begin("Portrait render")
+        defer { span.end() }
         let original = Art.painting(Art.names[rider.rawValue] + "0", "Assets/Cast")
         let crops: [(CGFloat, CGFloat, CGFloat)] = [
             (0.57, 0.36, 0.75), (0.50, 0.35, 0.72), (0.46, 0.34, 0.70), (0.41, 0.36, 0.69),
@@ -53,9 +58,30 @@ enum RuleArt {
 
     static func icon(_ glyph: RuleGlyph) -> UIImage {
         if let saved = icons[glyph] { return saved }
+        Art.missed()
+        let span = ClarityTiming.begin("Icon render")
+        defer { span.end() }
         let result = image { c in paint(glyph, on: c) }
         icons[glyph] = result
         return result
+    }
+
+    static func preparedIcon(_ glyph: RuleGlyph) -> UIImage {
+        guard let icon = icons[glyph] else {
+            Art.missed()
+            assertionFailure("Missing prepared glyph")
+            return UIImage()
+        }
+        return icon
+    }
+
+    static func preparedPortrait(_ rider: Species) -> UIImage {
+        guard let face = portraits[rider] else {
+            Art.missed()
+            assertionFailure("Missing prepared portrait")
+            return UIImage()
+        }
+        return face
     }
 
     private static func paint(_ glyph: RuleGlyph, on c: CGContext) {
@@ -240,7 +266,11 @@ enum RuleArt {
     }
 
     static func badge(_ status: RuleStatus, preview: Bool) -> UIImage {
-        image { c in
+        if let saved = badges[status]?[preview] { return saved }
+        Art.missed()
+        let span = ClarityTiming.begin("Badge render")
+        defer { span.end() }
+        let result = image { c in
             let color = tint(status)
             c.setLineWidth(6)
             c.setStrokeColor((preview ? color : Art.ivory).cgColor)
@@ -270,6 +300,8 @@ enum RuleArt {
             }
             c.strokePath()
         }
+        badges[status, default: [:]][preview] = result
+        return result
     }
 
     /// INV-55 samples the generated masters, including antialiasing. Check

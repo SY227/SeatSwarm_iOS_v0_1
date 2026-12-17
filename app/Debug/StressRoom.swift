@@ -9,13 +9,13 @@
             guard tour, game.isolated, let canvas = view as? SKView,
                 let concert = stages.last(where: { $0.venue == .concert })
             else { return }
+            let entry = ClarityTiming.begin("Stage entry")
             presentPage(.stage(concert.id))
             let args = ProcessInfo.processInfo.arguments
             let requested = args.firstIndex(of: "-stressSeconds").flatMap {
                 args.dropFirst($0 + 1).first.flatMap(Int.init)
             }
             game.sound.configure(sound: true, music: true)
-            game.cabin.signs.prewarm(game.bus)
             let crowd = StressRoom(size: canvas.bounds.size)
             crowd.scaleMode = .resizeFill
             crowd.duration = Double(min(300, max(5, requested ?? 300)))
@@ -23,14 +23,25 @@
             crowd.read = game.onReading
             crowd.call = { [weak self] in self?.game.sound.cue($0) }
             crowd.finished = { [weak self] in self?.game.sound.pause() }
-            canvas.presentScene(crowd)
+            game.sound.afterPreparation { [weak canvas] in
+                canvas?.presentScene(crowd)
+                entry.end()
+                ClarityTiming.isPlaying = true
+                Art.playing = true
+            }
         }
     }
 
     /// A full SpriteKit scene with the campaign's textures, bubbles, note,
     /// completion ticket and audio. Only the 200 projected anchors are synthetic.
     private final class StressRoom: SKScene {
+        private struct Pair: Encodable {
+            let selection, sample, phase, before, after: Int
+        }
+
         private struct Report: Encodable {
+            let stamps: [FrameStamp]
+            let pairs: [Pair]
             let riders, signs, layouts, selections, voiceRequests: Int
             let seconds, warmup: Double
             let frameMS, layoutUS: [Double]
@@ -50,6 +61,8 @@
         private var start: Double?
         private var previous: Double?
         private var measuringFrom: Double?
+        private var stamps = [FrameStamp]()
+        private var pairs = [Pair]()
         private var frames = [Double]()
         private var costs = [Double]()
         private var selections = 0
@@ -69,7 +82,7 @@
             readings = cast.map { RuleReadout(room, selected: $0) }
             for i in 0..<200 {
                 let rider = cast[i % cast.count]
-                let art = Art.load(Art.names[rider.rawValue] + "0", "Assets/Cast")
+                let art = Prewarm.castTexture(rider, smiling: true)
                 let sprite = SKSpriteNode(texture: art)
                 sprite.size = CGSize(width: 48, height: 48)
                 floor.addChild(sprite)
@@ -87,8 +100,12 @@
             guard let destination, !readings.isEmpty else { return }
             if start == nil { start = currentTime }
             let t = currentTime - (start ?? currentTime)
+            stamps.append(FrameStamp(currentTime, tick: Int(t * Double(Ride.hz))))
+            let span = ClarityTiming.begin("Stress update")
+            defer { span.end() }
             let step = Int(t * 2)
-            if phase != step {
+            let changed = phase != step
+            if changed {
                 phase = step
                 let offset = phase % 2
                 anchors = crowd.indices.map { i in
@@ -103,9 +120,18 @@
                     call?("stamp")
                 }
             }
+            let prior = cache.recomputations
+            let placement = ClarityTiming.begin("Stress layout")
             let before = DispatchTime.now().uptimeNanoseconds
             let boxes = cache.place(anchors, width: 1600, height: 860, size: 22)
             let micros = Double(DispatchTime.now().uptimeNanoseconds - before) / 1000
+            placement.end()
+            if changed {
+                pairs.append(
+                    Pair(
+                        selection: selections, sample: stamps.count - 1, phase: phase,
+                        before: prior, after: cache.recomputations))
+            }
             for (i, rider) in crowd.enumerated() {
                 let p = anchors[i]
                 rider.position = CGPoint(
@@ -129,8 +155,11 @@
             previous = currentTime
             guard let measuringFrom, currentTime - measuringFrom >= duration, !frames.isEmpty else { return }
             self.destination = nil
+            Art.playing = false
+            ClarityTiming.isPlaying = false
             finished?()
             let report = Report(
+                stamps: stamps, pairs: pairs,
                 riders: crowd.count, signs: visible, layouts: cache.recomputations, selections: selections,
                 voiceRequests: voiceRequests, seconds: frames.reduce(0, +) / 1000, warmup: warmup,
                 frameMS: frames, layoutUS: costs)

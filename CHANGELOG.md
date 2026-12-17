@@ -1,5 +1,9 @@
 # Change history
 
+## 0.9.0 · Build 9 · December 17, 2026
+
+The ticket explains par. VoiceOver names nearby seats only when they matter. Stop 9 describes the street opening. Stage entry prepares artwork and audio before play. The release checks cover StoreKit setup, frame timing and landing cues.
+
 ## 0.8.0 · Build 8
 
 Browse every rider’s needs in the margin. Select a rider to see which seats count, then drag to preview another seat. The ticket punches once per standing move. Lanterns still measure time to first happiness.

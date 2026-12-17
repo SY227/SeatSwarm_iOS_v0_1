@@ -70,7 +70,6 @@ enum StoryLedger {
 /// A travelling ticket at the origin preserves a live, identifiable drop
 /// target. A direct hold or swap immediately recalls the actor.
 final class StoryVisitArt {
-    private var route: UInt64?
     private var visit: StoryVisit?
     private let actor = SKSpriteNode()
     private let ticket = SKSpriteNode()
@@ -78,8 +77,7 @@ final class StoryVisitArt {
     private let wish = SKSpriteNode()
     private var threshold = Art.door
 
-    private func prepare(_ stage: StageDefinition, in cabin: Cabin) {
-        route = stage.fingerprint
+    func prepare(_ stage: StageDefinition, in cabin: Cabin) {
         visit = StoryVisit(stage)
         guard let visit, let door = stage.layout?.doors.first else { return }
         threshold = CGPoint(
@@ -91,11 +89,11 @@ final class StoryVisitArt {
         portrait.texture = actor.texture
         portrait.size = CGSize(width: 89, height: 89)
         portrait.position = CGPoint(x: -34, y: 0)
-        wish.texture = SKTexture(image: RuleArt.icon(RuleGlyph(visit.wish)))
+        wish.texture = RiderSigns.preparedGlyph(RuleGlyph(visit.wish))
         wish.size = CGSize(width: 61, height: 61)
         wish.position = CGPoint(x: 39, y: 0)
         if ticket.parent == nil {
-            ticket.texture = Art.load("Ticket", "Assets/Props")
+            ticket.texture = Prewarm.ticket
             ticket.size = CGSize(width: 170, height: 114)
             ticket.zPosition = 45
             ticket.addChild(portrait)
@@ -106,7 +104,6 @@ final class StoryVisitArt {
     }
 
     func draw(_ room: State, in cabin: Cabin, reduced: Bool, selected: Species?) {
-        if route != room.stage.fingerprint { prepare(room.stage, in: cabin) }
         actor.isHidden = true
         ticket.isHidden = true
         guard let visit, visit.warning(at: room.tick),

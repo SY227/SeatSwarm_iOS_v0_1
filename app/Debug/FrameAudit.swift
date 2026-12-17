@@ -503,13 +503,22 @@ final class FrameAudit: NSObject {
             rows[rows.count - 1].landingProbe = landing
             // Read the actual draw path, including irregular rooms 15, 23
             // and 24. This isolated camera audit never changes saved rides.
+            let wasPaused = canvas.isPaused
+            canvas.isPaused = true
             var rooms = [FrameAudit.Inventory]()
             for stage in stages {
                 let state = State(stage: stage)
                 game.cabin.reset()
+                game.prewarm.prepare(state)
+                while !game.prewarm.ready { try await Task.sleep(nanoseconds: 10_000_000) }
+                game.cabin.configure(state)
                 game.cabin.draw(state, lift: nil, focus: nil, time: 0, idle: 0, reduced: true)
                 rooms.append(frameAudit.inventory(game.cabin, state: state))
             }
+            game.prewarm.prepare(game.bus)
+            while !game.prewarm.ready { try await Task.sleep(nanoseconds: 10_000_000) }
+            game.cabin.configure(game.bus)
+            canvas.isPaused = wasPaused
             rows[rows.count - 1].allSeats = rooms
             if canvas.traitCollection.userInterfaceIdiom == .pad {
                 rows[rows.count - 1].splits = splitStudy(canvas)

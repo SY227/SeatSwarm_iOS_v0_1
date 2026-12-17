@@ -22,8 +22,10 @@ while (( SECONDS < deadline )); do
         cp "$documents/ClarityTiming.json" "$LOGS/"
         python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["tasks"])' "$LOGS/ClarityTiming.json"
         cp "$documents/StressProfile.json" "$LOGS/StressProfile.json"
-        python3 "$ROOT/ci/stress.py" "$LOGS/StressProfile.json" "$duration" | tee "$LOGS/metrics.txt"
-        exit 0
+        rc=0
+        python3 "$ROOT/ci/stress.py" "$LOGS/StressProfile.json" "$duration" | tee "$LOGS/metrics.txt" || rc=1
+        python3 "$ROOT/tests/regressions/ClaritySpans.py" "$LOGS/ClarityTiming.json" || rc=1
+        exit "$rc"
     fi
     if [[ -s "$documents/TourReady.txt" ]] && grep -q FAIL "$documents/TourReady.txt"; then
         cat "$documents/TourReady.txt" >&2

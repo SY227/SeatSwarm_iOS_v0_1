@@ -88,10 +88,10 @@ def main():
         stress,_=check('stress',['bash','ci/stress.sh'])
         result(68,concert and stress)
         store=[]
-        for version in ['26.2','26.5']:
+        for version in ['26.2','newest','26.5']:
             xcode=os.environ.get('CLARITY_XCODE_'+version.replace('.','_'))
             env={'DEVELOPER_DIR':xcode} if xcode else {}
-            ok,_=check('store-'+version,['bash','ci/unlock-mac.sh','matrix',version],env)
+            ok,_=check('store-'+version,py+['ci/release_store.py',version],env)
             store.append(ok)
         result(158,all(store))
     else:

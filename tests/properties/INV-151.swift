@@ -83,7 +83,14 @@ final class PeekTests: XCTestCase {
             list.refresh(room, reading: RuleReadout(room), dragging: false)
             for row in list.rows {
                 XCTAssertFalse(row.text.isEmpty)
-                XCTAssertTrue(row.spoken.contains(Adjacency.directions(in: route.graph)))
+                let direction = Adjacency.directions(in: route.graph)
+                switch row.glyph {
+                case .company, .alone, .near, .avoid, .nearGroup, .freshAir, .quiet:
+                    XCTAssertTrue(row.spoken.contains(direction))
+                case .bakery, .window, .sightline, .openView, .scenery, .likesNoise, .sheltered,
+                    .faceTravel, nil:
+                    XCTAssertFalse(row.spoken.contains(direction))
+                }
                 XCTAssertLessThanOrEqual(row.text.split(separator: " ").count + 1, 8)
                 XCTAssertFalse(row.text.contains(where: { $0.isNumber }))
             }

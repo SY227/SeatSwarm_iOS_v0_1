@@ -6,7 +6,24 @@ import sys
 from pathlib import Path
 
 
-def check(times, output):
+def frame_times(stamps):
+    if not isinstance(stamps, list) or len(stamps) < 2:
+        raise ValueError('Missing SpriteKit samples')
+    times = []
+    for row in stamps:
+        if not isinstance(row, dict) or set(row) != {'frame', 'tick'}:
+            raise ValueError('INV-160 needs FrameStamp samples, not callback times')
+        if type(row['tick']) is not int or row['tick'] < 0:
+            raise ValueError('Invalid simulation tick')
+        frame = row['frame']
+        if not math.isfinite(frame) or times and times[-1] >= frame:
+            raise ValueError('Sample clock did not advance')
+        times.append(frame)
+    return times
+
+
+def check(stamps, output):
+    times = frame_times(stamps)
     if not times or times[-1] - times[0] < 302 or not all(map(math.isfinite, times)):
         raise ValueError('Need two seconds of warm-up plus five minutes of continuous samples')
     slow = [0] * 5

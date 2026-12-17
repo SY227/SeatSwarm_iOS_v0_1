@@ -49,7 +49,7 @@ final class Cabin {
         camera.pinch(scale: scale, at: point, began: began, root: root)
     }
     func capture(zoom: CGFloat) { camera.capture(zoom: zoom) }
-    private var plan: Int?
+    private var plan: UInt64?
     private var cushions: [CGPoint] = []
     private var centers: [CGPoint] = []
     private var propBounds = [PlanRect]()
@@ -123,15 +123,15 @@ final class Cabin {
     }
     // Keep touches, upholstery and puppets in the same graph coordinate system.
     // Geometry is built once on stage entry. No per-frame texture generation.
-    private func configure(_ bus: State) {
-        guard plan != bus.stage.id else { return }
-        os_signpost(.begin, log: Art.trace, name: "Texture prewarm")
-        defer { os_signpost(.end, log: Art.trace, name: "Texture prewarm") }
-        plan = bus.stage.id
+    func configure(_ bus: State) {
+        guard ready, plan != bus.stage.fingerprint else { return }
+        let span = ClarityTiming.begin("Cabin layout")
+        defer { span.end() }
+        plan = bus.stage.fingerprint
         scenery.removeAllChildren()
         backdrop.removeAllChildren()
         world = VenueLayers(in: scenery, exterior: backdrop, stage: bus.stage)
-        signs.prewarm(bus)
+        if BuildOptions.surprises { storyArt.prepare(bus.stage, in: self) }
         ring.prepare(bus.graph.count)
         pitch = CGFloat(bus.stage.layout?.pitch ?? 236)
         if let entry = bus.stage.layout?.doors.first {
@@ -311,7 +311,7 @@ final class Cabin {
         }
     }
     func draw(_ bus: State, lift: Lift?, focus: Species?, time: CGFloat, idle: Int, reduced: Bool) {
-        configure(bus)
+        assert(plan == bus.stage.fingerprint)
         now = time
         if let hand = lift {
             if liftTime == nil { liftTime = time }
@@ -550,9 +550,8 @@ final class Puppet {
     private var content: Bool?
     init(_ rider: Species) {
         who = rider
-        let name = Art.names[rider.rawValue]
-        smiles = SKSpriteNode(texture: Art.load(name + "0", "Assets/Cast"))
-        frowns = SKSpriteNode(texture: Art.load(name + "1", "Assets/Cast"))
+        smiles = SKSpriteNode(texture: Prewarm.castTexture(rider, smiling: true))
+        frowns = SKSpriteNode(texture: Prewarm.castTexture(rider, smiling: false))
         for sprite in [smiles, frowns] {
             sprite.anchorPoint = CGPoint(x: 0.5, y: 0.04)
             sprite.size = CGSize(width: 443, height: 443)

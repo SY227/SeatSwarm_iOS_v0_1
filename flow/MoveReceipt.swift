@@ -9,11 +9,18 @@ public struct MoveReceipt: Equatable {
     public let moves: Int
     public let par: Int
     private let goldTicks: Int?
+    private let streetOpens: Bool
 
     public init(_ room: State) {
         moves = max(0, room.metrics.committed - room.metrics.undos)
         par = room.stage.lanterns.moves
-        goldTicks = room.stage.lanterns.bar?.gold.ticks
+        let bar = room.stage.lanterns.bar
+        goldTicks = bar?.gold.ticks
+        if let bar, bar.includesChange, case .event(let tick) = bar.gate {
+            streetOpens = room.stage.timeline.contains { $0.at == tick && $0.scenery == .street }
+        } else {
+            streetOpens = false
+        }
     }
 
     public var slots: Range<Int> { 0..<max(moves, par) }
@@ -42,6 +49,7 @@ public struct MoveReceipt: Equatable {
     public var completion: String {
         let summary = "\(spoken) · par \(par)"
         guard let goldTicks else { return summary }
+        if streetOpens { return summary + " · Gold for all happy when the street opens" }
         return summary + " · Gold for all happy by \(Self.seconds(goldTicks)) s"
     }
 }

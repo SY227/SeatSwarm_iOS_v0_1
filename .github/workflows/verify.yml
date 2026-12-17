@@ -99,21 +99,21 @@ jobs:
       - name: Build both configurations from a clean source archive
         run: |
           make zip
-          ditto -x -k dist/SeatSwarm_build8_clarity.zip "$RUNNER_TEMP"
-          cd "$RUNNER_TEMP/SeatSwarm_build8_clarity"
+          ditto -x -k dist/SeatSwarm_release_ready.zip "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/SeatSwarm_release_ready"
           shasum -a 256 -c SHA256SUMS > "$RUNNER_TEMP/archive-check.txt"
           tail -1 "$RUNNER_TEMP/archive-check.txt"
           make run-sim
           echo "Started the game from a clean archive."
       - name: Verify Debug and Release replays and capture screens
         run: |
-          cd "$RUNNER_TEMP/SeatSwarm_build8_clarity"
+          cd "$RUNNER_TEMP/SeatSwarm_release_ready"
           make ios-qa
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: simulator-review
-          path: ${{ runner.temp }}/SeatSwarm_build8_clarity/.ios-build/qa-*/
+          path: ${{ runner.temp }}/SeatSwarm_release_ready/.ios-build/qa-*/
           include-hidden-files: true
           if-no-files-found: warn
 

@@ -11,8 +11,9 @@ final class VenueAtlas {
             page.filteringMode = .linear
             return page
         }
-        SKTexture.preload(Array(textures.values)) {}
     }
+
+    var pages: [SKTexture] { Array(textures.values) }
 
     func textureNamed(_ name: String) -> SKTexture {
         guard let page = textures[name] else { preconditionFailure("Missing venue layer " + name) }
@@ -39,7 +40,11 @@ struct Cutaway {
 
     static func atlas(for stage: StageDefinition) -> VenueAtlas {
         if let recent, recent.0 == stage.fingerprint { return recent.1 }
+        Art.missed()
+        let span = ClarityTiming.begin("Cutaway render")
+        defer { span.end() }
         func render(_ size: CGSize, _ paint: (Cutaway) -> Void) -> UIImage {
+            Art.rendering()
             let format = UIGraphicsImageRendererFormat()
             format.scale = 2532 / Art.planSize.width
             return UIGraphicsImageRenderer(size: size, format: format).image { renderer in

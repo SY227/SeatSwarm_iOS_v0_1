@@ -36,8 +36,17 @@ public enum StageCatalog {
 
     public static func decode(_ data: Data) throws -> StageDefinition {
         guard validText(data) else { throw StageError.malformed }
-        do { return try JSONDecoder().decode(StageDefinition.self, from: data) } catch let error as StageError
-        { throw error } catch { throw StageError.malformed }
+        let decoder = JSONDecoder()
+        if let gate = FrozenLanterns.gate(for: data), let key = LanternGate.frozenKey {
+            decoder.userInfo[key] = gate
+        }
+        do {
+            return try decoder.decode(StageDefinition.self, from: data)
+        } catch let error as StageError {
+            throw error
+        } catch {
+            throw StageError.malformed
+        }
     }
 
     public static func load() throws -> [StageDefinition] {

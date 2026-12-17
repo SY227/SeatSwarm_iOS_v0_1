@@ -1,7 +1,7 @@
-name: Build 8 clarity
+name: Seat Swarm release checks
 "on":
   push:
-    branches: [build8-clarity]
+    branches: [build8-clarity, release-ready]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -15,7 +15,7 @@ permissions:
   contents: read
 jobs:
   props:
-    name: CG-1 · Clarity and held-out routes
+    name: RG-1 · Clarity and held-out routes
     runs-on: ubuntu-24.04
     timeout-minutes: 42
     steps:
@@ -23,7 +23,12 @@ jobs:
         with:
           persist-credentials: false
       - run: bash ci/swift-linux.sh
+      - name: Capture Swift diagnostics independently
+        run: |
+          mkdir -p .ios-build/clarity-check
+          swift test -c release 2>&1 | tee .ios-build/clarity-check/initial.log
       - name: Run the portable verification entrypoint on the fresh checkout
+        if: always()
         run: |
           git rev-parse HEAD
           set -o pipefail
@@ -38,7 +43,7 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
   store:
-    name: CG-2 · StoreKit ${{ matrix.ios }}
+    name: RG-3 · StoreKit ${{ matrix.ios }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 50
     strategy:
@@ -47,12 +52,10 @@ jobs:
         include:
           - ios: "26.2"
             runner: macos-15
-            developer: /Applications/Xcode_26.2.app/Contents/Developer
+          - ios: "newest"
+            runner: macos-latest
           - ios: "26.5"
             runner: macos-latest
-            developer: /Applications/Xcode_26.6.app/Contents/Developer
-    env:
-      DEVELOPER_DIR: ${{ matrix.developer }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -61,16 +64,20 @@ jobs:
         if: matrix.ios == '26.2'
         run: swift test -c release --filter 'INV1(4[6-9]|5[0-7])|INV68Concert'
       - if: always()
-        run: bash ci/unlock-mac.sh matrix ${{ matrix.ios }}
+        run: python3 -B ci/release_store.py "${{ matrix.ios }}"
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: store-${{ matrix.ios }}
-          path: .ios-build/unlock-matrix-*/
+          path: |
+            .ios-build/unlock-matrix-*/*.csv
+            .ios-build/unlock-matrix-*/*.log
+            .ios-build/store-policy-*/
+
           include-hidden-files: true
           if-no-files-found: warn
   frames:
-    name: CG-2 · UIKit ${{ matrix.revision }}
+    name: RG-2 · UIKit ${{ matrix.revision }}
     runs-on: macos-latest
     timeout-minutes: 42
     strategy:

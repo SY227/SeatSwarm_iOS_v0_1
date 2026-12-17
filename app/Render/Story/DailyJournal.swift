@@ -57,7 +57,7 @@ final class DailyJournal {
         previous = room
         let changed = album.collect(room) { preference, venue in
             let glyph = RuleGlyph(preference)
-            guard let icon = RuleArt.icon(glyph).pngData() else { return nil }
+            guard let icon = RuleArt.preparedIcon(glyph).pngData() else { return nil }
             return (glyph.phrase(in: venue), icon)
         }
         if changed { album.save() }
@@ -177,6 +177,7 @@ private final class DailyArchive: UITableViewController {
 
     private func picture(_ venue: Venue, rider: Species? = nil) -> UIImage {
         let frame = CGRect(x: 0, y: 0, width: 104, height: 58)
+        Art.rendering()
         return UIGraphicsImageRenderer(size: frame.size).image { _ in
             Art.painting(venue.rawValue, "Assets/Venues", "jpg").draw(in: frame)
             if let rider {
