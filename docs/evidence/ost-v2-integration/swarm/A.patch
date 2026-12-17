@@ -1,0 +1,23 @@
+From 7ed2970918f42066aecfeddcf0ea85753864e9dc Mon Sep 17 00:00:00 2001
+From: Codex <codex@localhost>
+Date: Wed, 16 Dec 2026 19:22:55 -0800
+Subject: [PATCH] Isolated soundtrack selection trial A
+
+
+diff --git a/tools/ost/strategy.py b/tools/ost/strategy.py
+new file mode 100644
+index 0000000..ceabc91
+--- /dev/null
++++ b/tools/ost/strategy.py
+@@ -0,0 +1,11 @@
++"""D47. Prefer the original bundle whenever an unedited input cannot ship."""
++ID, EDITS, RUNTIME = 'A', 0, 0
++
++def choose(stats, rows, acceptable):
++    choices = {i:'v1' for i in rows}
++    for i, raw in stats['input'].items():
++        # An unedited take must have its own signed hash. A pass for a separate edit cannot transfer.
++        if ('FAIL' not in raw['gates'].values() and acceptable(rows[i])
++                and raw['sha256'] == rows[i]['v2_sha256'] and rows[i]['source'] == 'v2'):
++            choices[i] = 'v2'
++    return choices

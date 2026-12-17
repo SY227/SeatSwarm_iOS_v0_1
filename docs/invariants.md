@@ -107,3 +107,7 @@ The links open the corresponding Swift tests. The application also checks its li
 ## OST v2
 
 The [score verification register](Verification-OST-v2.md#invariants) defines INV-100 through INV-119, reports both panels and identifies the measuring tools. Run `make ost-check` for the book and audition set. Run `make ost-current` for the unmodified installed files. An audition result cannot authorize an installation.
+
+## Soundtrack integration
+
+[INV-120 through INV-132](Verification-OST-v2-integration.md#2-invariants) cover provenance, approval, format, loudness, key, clock, joins, quotes, mix and rollback. Run `make ost-integrate-check` for both the installed and candidate panels. The book’s separate trial frown stays outside this integration.

@@ -1,0 +1,25 @@
+From b915181a521f467112070c138649e464e6e25ab6 Mon Sep 17 00:00:00 2001
+From: Codex <codex@localhost>
+Date: Wed, 16 Dec 2026 19:24:00 -0800
+Subject: [PATCH] Isolated soundtrack selection trial C1
+
+
+diff --git a/tools/ost/strategy.py b/tools/ost/strategy.py
+new file mode 100644
+index 0000000..20b82d1
+--- /dev/null
++++ b/tools/ost/strategy.py
+@@ -0,0 +1,13 @@
++"""C1. No pitch change. Build a single-clock group only when all members are approved."""
++from panel import STINGS
++from integration_metrics import SYNC,group_ok
++ID, EDITS, RUNTIME = 'C1', 22, 0
++
++def choose(stats, rows, acceptable):
++    decisions={k:'v1' for k in rows}
++    for i in ('01','21','22'):
++        if acceptable(rows[i]):decisions[i]='v2'
++    group=[*SYNC,*STINGS]
++    if group_ok(stats['edit']) and all(acceptable(rows[i]) for i in group):
++        for i in group:decisions[i]='v2'
++    return decisions

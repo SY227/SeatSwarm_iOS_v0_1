@@ -5,3 +5,4 @@
 *.wav binary
 *.png binary
 *.jpg binary
+assets/ost-v2/input/** -text -diff

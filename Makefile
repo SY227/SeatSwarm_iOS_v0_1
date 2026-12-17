@@ -201,3 +201,30 @@ ost-proof:
 
 ost-package:
 	@$(OST_PY)/package_ost.py
+
+# Build-time Seat Swarm integration. The listener and lossless masters remain outside the app.
+OST_INTEGRATION_OUT ?= docs/ost/integration/acceptance.csv
+OST_POLICY ?= tools/ost/strategy.py
+.PHONY: ost-integrate-check ost-integrate-lint ost-integrate-mutate ost-revert-check ost-integration-package ost-drive ost-listen
+ost-integrate-lint:
+	@$(OST_PY)/integrate.py lint
+
+ost-integrate-check:
+	@$(OST_PY)/integrate.py check --policy "$(OST_POLICY)" --out "$(OST_INTEGRATION_OUT)"
+	@python3 -B ci/scope.py
+	@python3 -B ci/frames.py docs/evidence/v0.6/iPhone.json docs/evidence/v0.6/SE.json docs/evidence/v0.6/iPad.json
+
+ost-integrate-mutate:
+	@$(OST_PY)/integrate.py mutate
+
+ost-revert-check:
+	@$(OST_PY)/integrate.py revert
+
+ost-drive:
+	@$(OST_PY)/integrate.py build
+
+ost-listen:
+	@$(OST_PY)/audition.py --standalone
+
+ost-integration-package:
+	@$(OST_PY)/package_integration.py

@@ -171,3 +171,13 @@ The static second lesson's pacing measurement uses the solver's elapsed time thr
 - **D43.** Print 六隻茶杯 on p.8. Begin the complete Chinese sentence on p.26 with 在. Check text geometry on every export.
 - **D44.** Preserve the original music, effects and app manifest. The candidate master stays outside the app until the device listening decision. Any replacement requires a passing installed sheet and the applicable listening evidence.
 - **D45.** Keep the title Seat Swarm. Add no music UI to play. The separate reader is an offline production tool.
+
+## OST v2 integration · The recorded takes
+
+- **D46.** Simon chose the performed Build 6 order on December 16, 2026 for the Suno material. Use the [actual prompts](../assets/ost-v2/input/suno-cues.md) and the recorded version on p.26. Café descends D5 B4 G4, wedding climbs B4 D5 F#5, and concert descends G5 B4 G4. LT-8 must establish whether those notes are audible in the takes. D37 remains part of the original score history.
+- **D47.** Resolve a typed, hash-checked 22-row [selection](ost/integration/manifest.json) at build time. The three isolated trials each cleared zero v2 installations. Keep A, with zero installed edits and zero runtime changes. B added a lookup without admitting more tracks. C1 rendered 22 proposals and resolved playback durations, but earned no listening sign-off. Keep those masters separately for review. [Trial records](evidence/ost-v2-integration/swarm/).
+- **D48.** The 22 v1 files remain byte-identical and outside the app in the [fallback set](../assets/ost-v2/v1/). The player reads only the resolved Drive. An absent candidate restores the affected set at build time. A bad or missing v1 file stops the build.
+- **D49.** The 13 shared layers must decode to exactly 3,072,000 samples per channel at 32 kHz. Opening and the bus sting are tested together. Each ending loops alone. Constant file duration preserves the loop clock. LT-10 checks musical phase and the perceived pulse.
+- **D50.** Recalibrating D-major energy on the 16 matched originals yielded a floor of 0.75754. Only cue 20 cleared the share and key tests. Keep the others open for Simon’s hash-bound LT-7 judgment. No pitch change.
+- **D51.** Start from MP3, extend only with material from the same take, use only the final bar for padding, and apply the 9 ms edge ramp. No tempo change. [Per-cue edits](ost/integration/recipes.json).
+- **D52.** Cut each four-second sting from its conformed lossless lead at the game’s entry offset. Keep the 2.80–4.00 s settlement tail. A lead and its sting change source together.

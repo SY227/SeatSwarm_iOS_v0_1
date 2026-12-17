@@ -1,0 +1,25 @@
+ZIP OK SeatSwarm_OST_v2_1_game-ready.zip b19a3fe1596f398c345d9f16ba75f4efdd5b1bab621a1aa0e966478d1a78020c
+ZIP OK SeatSwarm_OST_v2_2_originals_part1.zip 8f5b2ce3fcce59cfdfcfba74380795cf63cc0578c234eb0d6c767b43c4d89459
+ZIP OK SeatSwarm_OST_v2_3_originals_part2.zip b7bd34471f1dfa7de8b3ee8b2526f06ae94fae83fc4eded448bf027e5d3c209e
+AC-15 | 3/3 SHA-256, 16 MP3s, 16 game-ready AACs, 4 records. CRC and staging bytes checked.
+OL-11/12/13 INV-120/121 PASS · 22 enum selections, 16 originals, 64 take URLs, 22 master and edit hashes, 6 lead lineages.
+INV-122 PASS · 22/22 fallback store, 49/49 non-music. Drive SHA-256 b469b11b14dc473602df6f9f0ea9c89bd8122e239638a1b6f6d6ca064a829ea3
+INV-130 PASS · unchanged −6 dB, cap 2, 46 ms, frown -15.727, chain3 -25.294 dBFS RMS. Installed INV-110 remains open.
+OL-14/15 INV-132 PASS · Seat Swarm, 165 production files unchanged. SHA-256 a2ec397b9ac73d16d0341536159dc746b6db0b20be85f8381332a0473e820bc0
+INV-125 calibrated minimum D-major share 0.75754 over 16 matched v1 cues.
+v1 22 files INV-123 22/22, INV-124 22/22, INV-125 0/0, INV-126 22/22, INV-127 13/13, INV-128 16/16, INV-129 6/6
+v1 04 over 01 {'lufs': -23.2, 'true_peak_dbtp': -14.0, 'pass': True}
+input 16 files INV-123 16/16, INV-124 16/16, INV-125 1/16, INV-126 0/16, INV-127 0/13, INV-128 12/16, INV-129 0/0
+edit 22 files INV-123 22/22, INV-124 22/22, INV-125 1/22, INV-126 22/22, INV-127 13/13, INV-128 16/16, INV-129 6/6
+edit 04 over 01 {'lufs': -23.2, 'true_peak_dbtp': -8.7, 'pass': True}
+All 60 measured rows agree with their digests and the independent meter limits.
+04 from 03 +0s · selected corr 0.828692
+07 from 06 +8s · selected corr 0.952895
+10 from 09 +32s · selected corr 0.969867
+13 from 12 +48s · selected corr 0.972570
+16 from 15 +64s · selected corr 0.976114
+19 from 18 +24s · selected corr 0.944715
+INV-127/129/131 PASS · selected and all-v1 Drive trees built and compared. Reverted manifest b469b11b14dc473602df6f9f0ea9c89bd8122e239638a1b6f6d6ca064a829ea3
+STUDY A · installed 0/22 · edits 0 · runtime changes 0
+Resolved Drive built in dist/selected/Drive
+PASS · 22 sources · 0 v2 installed. Listening status is separate from file checks.

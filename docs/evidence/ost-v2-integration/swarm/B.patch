@@ -1,0 +1,42 @@
+From 5d0dd6db3bf9ef4629008dbe39d35ce700fd11f6 Mon Sep 17 00:00:00 2001
+From: Codex <codex@localhost>
+Date: Wed, 16 Dec 2026 19:23:26 -0800
+Subject: [PATCH] Isolated soundtrack selection trial B
+
+
+diff --git a/tools/ost/strategy.py b/tools/ost/strategy.py
+new file mode 100644
+index 0000000..2ab702c
+--- /dev/null
++++ b/tools/ost/strategy.py
+@@ -0,0 +1,30 @@
++"""Experimental runtime lookup for an unedited two-bank bundle."""
++from inputs import SOURCE,V1,sha,need
++ID, EDITS, RUNTIME = 'B', 0, 1
++
++class Resolver:
++    def __init__(self, table):
++        self.table=table
++    def load(self,name):
++        offered=SOURCE/'game-ready'/name
++        if name in self.table and offered.is_file() and sha(offered)==self.table[name]:
++            return offered
++        return V1/name
++
++def choose(stats, rows, acceptable):
++    eligible = {r['game_file']: r['v2_sha256'] for i,r in rows.items()
++                if i in stats['input'] and acceptable(r)
++                and 'FAIL' not in stats['input'][i]['gates'].values()
++                and r['v2_sha256']==stats['input'][i]['sha256']}
++    loader=Resolver(eligible)
++    selected={}
++    for k,r in rows.items():
++        path=loader.load(r['game_file'])
++        need(path.is_file(),'Runtime returned silence')
++        selected[k]='v1' if path.parent==V1 else 'v2'
++    # Probe the successful and stale paths independently of eligibility.
++    probe=rows['02']['game_file']
++    need(Resolver({probe:stats['input']['02']['sha256']}).load(probe).parent!=V1,'Positive lookup failed')
++    need(Resolver({probe:'0'*64}).load(probe).parent==V1,'Stale lookup did not recover')
++    need(Resolver({'sting-bus.m4a':'0'*64}).load('sting-bus.m4a').is_file(),'Missing lookup failed')
++    return selected

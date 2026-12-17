@@ -1,0 +1,28 @@
+ZIP OK SeatSwarm_OST_v2_1_game-ready.zip b19a3fe1596f398c345d9f16ba75f4efdd5b1bab621a1aa0e966478d1a78020c
+ZIP OK SeatSwarm_OST_v2_2_originals_part1.zip 8f5b2ce3fcce59cfdfcfba74380795cf63cc0578c234eb0d6c767b43c4d89459
+ZIP OK SeatSwarm_OST_v2_3_originals_part2.zip b7bd34471f1dfa7de8b3ee8b2526f06ae94fae83fc4eded448bf027e5d3c209e
+AC-15 | 3/3 SHA-256, 16 MP3s, 16 game-ready AACs, 4 records. CRC and staging bytes checked.
+INV-122 PASS · 22/22 installed baseline, 49/49 non-music. Drive SHA-256 b469b11b14dc473602df6f9f0ea9c89bd8122e239638a1b6f6d6ca064a829ea3
+INV-130 PASS · unchanged −6 dB, cap 2, 46 ms, frown -15.727, chain3 -25.294 dBFS RMS. Installed INV-110 remains open.
+OL-14/15 INV-132 PASS · Seat Swarm, 165 production files unchanged. SHA-256 a2ec397b9ac73d16d0341536159dc746b6db0b20be85f8381332a0473e820bc0
+INV-125 calibrated minimum D-major share 0.75754 over 16 matched v1 cues.
+v1 22 files INV-123 22/22, INV-124 22/22, INV-125 0/0, INV-126 22/22, INV-127 13/13, INV-128 16/16, INV-129 6/6
+v1 04 over 01 {'lufs': -23.2, 'true_peak_dbtp': -14.0, 'pass': True}
+input 16 files INV-123 16/16, INV-124 16/16, INV-125 1/16, INV-126 0/16, INV-127 0/13, INV-128 12/16, INV-129 0/0
+Baseline: installed originals only. No source selector or listening register in db0c63a.
+01 opening.m4a 29.72 C# major 0.63379 -29.249 failed INV-125,INV-126,INV-128
+02 base-bus.m4a 93.735 C# minor 0.60095 -62.846 failed INV-125,INV-126,INV-127
+03 color-bus.m4a 85.505 C# minor 0.63019 -50.49 failed INV-125,INV-126,INV-127
+05 base-cafe.m4a 94.14 F# minor 0.64263 -101.564 failed INV-125,INV-126,INV-127
+06 color-cafe.m4a 93.37 F# major 0.62398 -46.634 failed INV-125,INV-126,INV-127
+08 base-theater.m4a 94.78 D major 0.7207 -87.739 failed INV-125,INV-126,INV-127
+09 color-theater.m4a 93.535 C# major 0.63842 -95.783 failed INV-125,INV-126,INV-127
+11 base-wedding.m4a 94.66 F# minor 0.67148 -79.59 failed INV-125,INV-126,INV-127
+12 color-wedding.m4a 93.52 E major 0.69108 -57.308 failed INV-125,INV-126,INV-127
+14 base-ferry.m4a 94.8 F# major 0.65805 -77.603 failed INV-125,INV-126,INV-127
+15 color-ferry.m4a 93.26 C# minor 0.62559 -44.214 failed INV-125,INV-126,INV-127,INV-128
+17 base-concert.m4a 90.89 C# major 0.61749 -26.934 failed INV-125,INV-126,INV-127,INV-128
+18 color-concert.m4a 93.935 C# major 0.5969 -82.609 failed INV-125,INV-126,INV-127
+20 joy.m4a 94.84 D major 0.85539 -64.837 failed INV-126,INV-127
+21 lanternNight.m4a 59.2 C# major 0.63114 -43.365 failed INV-125,INV-126,INV-128
+22 quietRideHome.m4a 44.8 F# major 0.72055 -71.601 failed INV-125,INV-126

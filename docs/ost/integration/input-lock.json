@@ -1,0 +1,200 @@
+{
+  "SeatSwarm_OST_v2_1_game-ready.zip": {
+    "sha256": "b19a3fe1596f398c345d9f16ba75f4efdd5b1bab621a1aa0e966478d1a78020c",
+    "members": [
+      {
+        "path": "game-ready/base-bus.m4a",
+        "sha256": "f15b0cfeb56b4bad14cf63a0bcc68cd88caf6f2bc2b79df19d970bb4c8229e80",
+        "header": "UEsDBBQAAAAIAJcWkV1f74WXc4YLAPq9CwAXAAAAZ2FtZS1yZWFkeS9iYXNlLWJ1cy5tNGE="
+      },
+      {
+        "path": "game-ready/base-cafe.m4a",
+        "sha256": "c0d759eb75a50dab786eeef45d8db6e193d0d3699e0f9506aa3411a99409c861",
+        "header": "UEsDBBQAAAAIAJgWkV0QPKKXCZsLALPXCwAYAAAAZ2FtZS1yZWFkeS9iYXNlLWNhZmUubTRh"
+      },
+      {
+        "path": "game-ready/base-concert.m4a",
+        "sha256": "98defff1ae20c5de18dafdc180fe891bc6193e49fb4b61b15d3c1d189edf518d",
+        "header": "UEsDBBQAAAAIAKUWkV11UDjPqD8LANR3CwAbAAAAZ2FtZS1yZWFkeS9iYXNlLWNvbmNlcnQubTRh"
+      },
+      {
+        "path": "game-ready/base-ferry.m4a",
+        "sha256": "c6da3f818ff057f668f153f22b5cb70dfc1b7c8e0812214181dca67454a8922a",
+        "header": "UEsDBBQAAAAIAKIWkV3Dd2ibUqoLALTeCwAZAAAAZ2FtZS1yZWFkeS9iYXNlLWZlcnJ5Lm00YQ=="
+      },
+      {
+        "path": "game-ready/base-theater.m4a",
+        "sha256": "d35b29ec547cab62661ab5eae390a098fa685bf651d94e179b5990a4ab9496ac",
+        "header": "UEsDBBQAAAAIAJoWkV0IZ3ykLp8LAAjUCwAbAAAAZ2FtZS1yZWFkeS9iYXNlLXRoZWF0ZXIubTRh"
+      },
+      {
+        "path": "game-ready/base-wedding.m4a",
+        "sha256": "e2cf56f1fa9d8182e415ccd398ef6da28fcab1b53b7e4c39d1df6f750a44270f",
+        "header": "UEsDBBQAAAAIAJ0WkV0FP7lG0pcLAPTSCwAbAAAAZ2FtZS1yZWFkeS9iYXNlLXdlZGRpbmcubTRh"
+      },
+      {
+        "path": "game-ready/color-bus.m4a",
+        "sha256": "5063176fe39af151eccaf8019ca1c9f49a834c5297652778d0ddadf6d4234183",
+        "header": "UEsDBBQAAAAIAJIWkV302t/DtoQKAJbCCgAYAAAAZ2FtZS1yZWFkeS9jb2xvci1idXMubTRh"
+      },
+      {
+        "path": "game-ready/color-cafe.m4a",
+        "sha256": "3b56e1b7857ebd544e6ea5d14c455b0b04ec48dd42f997cc78b5fd24be1256f8",
+        "header": "UEsDBBQAAAAIAJMWkV1S9nqfy3MLAKmzCwAZAAAAZ2FtZS1yZWFkeS9jb2xvci1jYWZlLm00YQ=="
+      },
+      {
+        "path": "game-ready/color-concert.m4a",
+        "sha256": "c1d61e103a91acdeba2bd3af702c74a1e20e95824c5cd790fef421bd65b0d020",
+        "header": "UEsDBBQAAAAIAJUWkV2FYR43w4sLAPLUCwAcAAAAZ2FtZS1yZWFkeS9jb2xvci1jb25jZXJ0Lm00YQ=="
+      },
+      {
+        "path": "game-ready/color-ferry.m4a",
+        "sha256": "1c74f8dfd6670a0b91f85950ec2981b08e328dcfd8b7b679162a6a97e87a8c4b",
+        "header": "UEsDBBQAAAAIAKQWkV0SUrIoJHQLAH2vCwAaAAAAZ2FtZS1yZWFkeS9jb2xvci1mZXJyeS5tNGE="
+      },
+      {
+        "path": "game-ready/color-theater.m4a",
+        "sha256": "a6d63a9b3d31378368690d63a738ea25729e9579a63e6199b9e6effdbdd3fceb",
+        "header": "UEsDBBQAAAAIAJwWkV0g/CNvbncLAF+wCwAcAAAAZ2FtZS1yZWFkeS9jb2xvci10aGVhdGVyLm00YQ=="
+      },
+      {
+        "path": "game-ready/color-wedding.m4a",
+        "sha256": "37395fd2a73bc62945df940e075f40f05d7ab79506fc538816ba824c8da2b587",
+        "header": "UEsDBBQAAAAIAKEWkV3jLWqDtHELAJutCwAcAAAAZ2FtZS1yZWFkeS9jb2xvci13ZWRkaW5nLm00YQ=="
+      },
+      {
+        "path": "game-ready/joy.m4a",
+        "sha256": "24b7703c31be3ec47f2ecc7f632c2a6892e8e973f97a9a4a7f33543c868e9ea3",
+        "header": "UEsDBBQAAAAIAKcWkV29FzmqS5cLAJHVCwASAAAAZ2FtZS1yZWFkeS9qb3kubTRh"
+      },
+      {
+        "path": "game-ready/lanternNight.m4a",
+        "sha256": "461adbfe0d053b6d52de08fa020d2690a151a3e2cb1b8f58e4cf1b941b0d0931",
+        "header": "UEsDBBQAAAAIAKgWkV0MMUyH20kHAIlqBwAbAAAAZ2FtZS1yZWFkeS9sYW50ZXJuTmlnaHQubTRh"
+      },
+      {
+        "path": "game-ready/opening.m4a",
+        "sha256": "5333611cb95b50350c43a6f879a5d9bb3adfb652170e8843fd81827e453dcc54",
+        "header": "UEsDBBQAAAAIAJUWkV1fkyi1B6gDADu8AwAWAAAAZ2FtZS1yZWFkeS9vcGVuaW5nLm00YQ=="
+      },
+      {
+        "path": "game-ready/quietRideHome.m4a",
+        "sha256": "9d6698062f296ce2d0accca7c7678e959e1ec3d3a3cc8f186a944da2ba841ac4",
+        "header": "UEsDBBQAAAAIAKkWkV2wlvb3FHkFAMyUBQAcAAAAZ2FtZS1yZWFkeS9xdWlldFJpZGVIb21lLm00YQ=="
+      },
+      {
+        "path": "PICKS.md",
+        "sha256": "b4bbc99228b6e48d2be634f4b544982650afa08469921c826ec6ecf70fd8a5b2",
+        "header": "UEsDBBQAAAAIAMgWkV0abfUJ7g8AAKwrAAAIAAAAUElDS1MubWQ="
+      },
+      {
+        "path": "measurements.csv",
+        "sha256": "93652f139fb94541ef48c7f59b185e45b9af380dcf8e00155159f2627ed4f6f5",
+        "header": "UEsDBBQAAAAIALIWkV0hFsFHvwcAAHwUAAAQAAAAbWVhc3VyZW1lbnRzLmNzdg=="
+      },
+      {
+        "path": "takes.csv",
+        "sha256": "2eac2256f3c9ac09281e61c26d52e73e3832612c29978d2695026bf99e4e3789",
+        "header": "UEsDBBQAAAAIAK0WkV2kOZO9QgkAAPo1AAAJAAAAdGFrZXMuY3N2"
+      },
+      {
+        "path": "suno-cues.md",
+        "sha256": "b79a7cc58caf0eb61ca3fce03491cd87c069275e727203c8c7794536004d5ba8",
+        "header": "UEsDBBQAAAAIAJMQkV3BjsALchoAAFlYAAAMAAAAc3Vuby1jdWVzLm1k"
+      }
+    ],
+    "directory": "UEsBAhQDFAAAAAgAlxaRXV/vhZdzhgsA+r0LABcAAAAAAAAAAAAAAKSBAAAAAGdhbWUtcmVhZHkvYmFzZS1idXMubTRhUEsBAhQDFAAAAAgAmBaRXRA8opcJmwsAs9cLABgAAAAAAAAAAAAAAKSBqIYLAGdhbWUtcmVhZHkvYmFzZS1jYWZlLm00YVBLAQIUAxQAAAAIAKUWkV11UDjPqD8LANR3CwAbAAAAAAAAAAAAAACkgechFwBnYW1lLXJlYWR5L2Jhc2UtY29uY2VydC5tNGFQSwECFAMUAAAACACiFpFdw3dom1KqCwC03gsAGQAAAAAAAAAAAAAApIHIYSIAZ2FtZS1yZWFkeS9iYXNlLWZlcnJ5Lm00YVBLAQIUAxQAAAAIAJoWkV0IZ3ykLp8LAAjUCwAbAAAAAAAAAAAAAACkgVEMLgBnYW1lLXJlYWR5L2Jhc2UtdGhlYXRlci5tNGFQSwECFAMUAAAACACdFpFdBT+5RtKXCwD00gsAGwAAAAAAAAAAAAAApIG4qzkAZ2FtZS1yZWFkeS9iYXNlLXdlZGRpbmcubTRhUEsBAhQDFAAAAAgAkhaRXfTa38O2hAoAlsIKABgAAAAAAAAAAAAAAKSBw0NFAGdhbWUtcmVhZHkvY29sb3ItYnVzLm00YVBLAQIUAxQAAAAIAJMWkV1S9nqfy3MLAKmzCwAZAAAAAAAAAAAAAACkga/ITwBnYW1lLXJlYWR5L2NvbG9yLWNhZmUubTRhUEsBAhQDFAAAAAgAlRaRXYVhHjfDiwsA8tQLABwAAAAAAAAAAAAAAKSBsTxbAGdhbWUtcmVhZHkvY29sb3ItY29uY2VydC5tNGFQSwECFAMUAAAACACkFpFdElKyKCR0CwB9rwsAGgAAAAAAAAAAAAAApIGuyGYAZ2FtZS1yZWFkeS9jb2xvci1mZXJyeS5tNGFQSwECFAMUAAAACACcFpFdIPwjb253CwBfsAsAHAAAAAAAAAAAAAAApIEKPXIAZ2FtZS1yZWFkeS9jb2xvci10aGVhdGVyLm00YVBLAQIUAxQAAAAIAKEWkV3jLWqDtHELAJutCwAcAAAAAAAAAAAAAACkgbK0fQBnYW1lLXJlYWR5L2NvbG9yLXdlZGRpbmcubTRhUEsBAhQDFAAAAAgApxaRXb0XOapLlwsAkdULABIAAAAAAAAAAAAAAKSBoCaJAGdhbWUtcmVhZHkvam95Lm00YVBLAQIUAxQAAAAIAKgWkV0MMUyH20kHAIlqBwAbAAAAAAAAAAAAAACkgRu+lABnYW1lLXJlYWR5L2xhbnRlcm5OaWdodC5tNGFQSwECFAMUAAAACACVFpFdX5MotQeoAwA7vAMAFgAAAAAAAAAAAAAApIEvCJwAZ2FtZS1yZWFkeS9vcGVuaW5nLm00YVBLAQIUAxQAAAAIAKkWkV2wlvb3FHkFAMyUBQAcAAAAAAAAAAAAAACkgWqwnwBnYW1lLXJlYWR5L3F1aWV0UmlkZUhvbWUubTRhUEsBAhQDFAAAAAgAyBaRXRpt9QnuDwAArCsAAAgAAAAAAAAAAAAAAKSBuCmlAFBJQ0tTLm1kUEsBAhQDFAAAAAgAshaRXSEWwUe/BwAAfBQAABAAAAAAAAAAAAAAAKSBzDmlAG1lYXN1cmVtZW50cy5jc3ZQSwECFAMUAAAACACtFpFdpDmTvUIJAAD6NQAACQAAAAAAAAAAAAAApIG5QaUAdGFrZXMuY3N2UEsBAhQDFAAAAAgAkxCRXcGOwAtyGgAAWVgAAAwAAAAAAAAAAAAAAKSBIkulAHN1bm8tY3Vlcy5tZFBLBQYAAAAAFAAUAFwFAAC+ZaUAAAA="
+  },
+  "SeatSwarm_OST_v2_2_originals_part1.zip": {
+    "sha256": "8f5b2ce3fcce59cfdfcfba74380795cf63cc0578c234eb0d6c767b43c4d89459",
+    "members": [
+      {
+        "path": "originals/01_opening.mp3",
+        "sha256": "03af18f65f3af97e711e39f0056f5d3a541f1be5d94f9f321190f2cc219a4eff",
+        "header": "UEsDBBQAAAAIAJUWkV28E7tYPY0KAPe1CgAYAAAAb3JpZ2luYWxzLzAxX29wZW5pbmcubXAz"
+      },
+      {
+        "path": "originals/02_base-bus.mp3",
+        "sha256": "7eb0282873fef94725b18eb30027e4cab09521e5544355447a670cba2539b347",
+        "header": "UEsDBBQAAAAIAJYWkV2HvbYQII4iAKHJIgAZAAAAb3JpZ2luYWxzLzAyX2Jhc2UtYnVzLm1wMw=="
+      },
+      {
+        "path": "originals/03_color-bus.mp3",
+        "sha256": "12a03891823dcd5e8779f21902c29c4964dcd3a09265e4d07979dcf8cd739507",
+        "header": "UEsDBBQAAAAIAJAWkV1f33eVR50eAKzhHgAaAAAAb3JpZ2luYWxzLzAzX2NvbG9yLWJ1cy5tcDM="
+      },
+      {
+        "path": "originals/05_base-cafe.mp3",
+        "sha256": "69f210effdbf633e3b4c51488b1bd2b97af5869fceb22a61097c45fc1806254c",
+        "header": "UEsDBBQAAAAIAJcWkV0S3EktyNIhAJMXIgAaAAAAb3JpZ2luYWxzLzA1X2Jhc2UtY2FmZS5tcDM="
+      },
+      {
+        "path": "originals/06_color-cafe.mp3",
+        "sha256": "5708eb673ace3516401b9419fefcd5f9547bda14e27e1909535b20e452e57848",
+        "header": "UEsDBBQAAAAIAJIWkV2i649Ad7ciAKb6IgAbAAAAb3JpZ2luYWxzLzA2X2NvbG9yLWNhZmUubXAz"
+      },
+      {
+        "path": "originals/08_base-theater.mp3",
+        "sha256": "2a38eda3b707b59751aaf679554851932792035e141a12872cc4eca17a21255c",
+        "header": "UEsDBBQAAAAIAJkWkV3wyh1hK6ghAOHYIQAdAAAAb3JpZ2luYWxzLzA4X2Jhc2UtdGhlYXRlci5tcDM="
+      },
+      {
+        "path": "originals/09_color-theater.mp3",
+        "sha256": "656142f81602f616b944c6bda2edf201adb463af31dac35a4752a7509071d3b8",
+        "header": "UEsDBBQAAAAIAJoWkV35b59wGkMhADZ6IQAeAAAAb3JpZ2luYWxzLzA5X2NvbG9yLXRoZWF0ZXIubXAz"
+      },
+      {
+        "path": "originals/11_base-wedding.mp3",
+        "sha256": "9d34338a50f510843baeb44b2602bd41031d418ce0edd101276ca955c42f6700",
+        "header": "UEsDBBQAAAAIAJwWkV3kBMltOKkiALnZIgAdAAAAb3JpZ2luYWxzLzExX2Jhc2Utd2VkZGluZy5tcDM="
+      }
+    ],
+    "directory": "UEsBAhQDFAAAAAgAlRaRXbwTu1g9jQoA97UKABgAAAAAAAAAAAAAAKSBAAAAAG9yaWdpbmFscy8wMV9vcGVuaW5nLm1wM1BLAQIUAxQAAAAIAJYWkV2HvbYQII4iAKHJIgAZAAAAAAAAAAAAAACkgXONCgBvcmlnaW5hbHMvMDJfYmFzZS1idXMubXAzUEsBAhQDFAAAAAgAkBaRXV/fd5VHnR4ArOEeABoAAAAAAAAAAAAAAKSByhstAG9yaWdpbmFscy8wM19jb2xvci1idXMubXAzUEsBAhQDFAAAAAgAlxaRXRLcSS3I0iEAkxciABoAAAAAAAAAAAAAAKSBSblLAG9yaWdpbmFscy8wNV9iYXNlLWNhZmUubXAzUEsBAhQDFAAAAAgAkhaRXaLrj0B3tyIApvoiABsAAAAAAAAAAAAAAKSBSYxtAG9yaWdpbmFscy8wNl9jb2xvci1jYWZlLm1wM1BLAQIUAxQAAAAIAJkWkV3wyh1hK6ghAOHYIQAdAAAAAAAAAAAAAACkgflDkABvcmlnaW5hbHMvMDhfYmFzZS10aGVhdGVyLm1wM1BLAQIUAxQAAAAIAJoWkV35b59wGkMhADZ6IQAeAAAAAAAAAAAAAACkgV/ssQBvcmlnaW5hbHMvMDlfY29sb3ItdGhlYXRlci5tcDNQSwECFAMUAAAACACcFpFd5ATJbTipIgC52SIAHQAAAAAAAAAAAAAApIG1L9MAb3JpZ2luYWxzLzExX2Jhc2Utd2VkZGluZy5tcDNQSwUGAAAAAAgACABIAgAAKNn1AAAA"
+  },
+  "SeatSwarm_OST_v2_3_originals_part2.zip": {
+    "sha256": "b7bd34471f1dfa7de8b3ee8b2526f06ae94fae83fc4eded448bf027e5d3c209e",
+    "members": [
+      {
+        "path": "originals/12_color-wedding.mp3",
+        "sha256": "d7c8168e5436c0becd5d9cd44ed4030fb7166e8faedc3dd48ba9f59957ebb32a",
+        "header": "UEsDBBQAAAAIAJ0WkV0lygZB3l8hAL+OIQAeAAAAb3JpZ2luYWxzLzEyX2NvbG9yLXdlZGRpbmcubXAz"
+      },
+      {
+        "path": "originals/14_base-ferry.mp3",
+        "sha256": "a900563abf4f4f34de8462e010ba08504b103e08703d8ecb0695c0512f81dcc3",
+        "header": "UEsDBBQAAAAIAKEWkV1fPDzIyE0jAK2HIwAbAAAAb3JpZ2luYWxzLzE0X2Jhc2UtZmVycnkubXAz"
+      },
+      {
+        "path": "originals/15_color-ferry.mp3",
+        "sha256": "16ce2bc152082fe308434b5868ea101679ca31becf752c56a775d91fc2c127a2",
+        "header": "UEsDBBQAAAAIAKIWkV2EwX/tdMEhAGP3IQAcAAAAb3JpZ2luYWxzLzE1X2NvbG9yLWZlcnJ5Lm1wMw=="
+      },
+      {
+        "path": "originals/17_base-concert.mp3",
+        "sha256": "0b83b2ca2719a31dc990d5a7b42e4d2691443272077ec7eaaddf2b42522c46ac",
+        "header": "UEsDBBQAAAAIAKQWkV0v9S3kz7shALn8IQAdAAAAb3JpZ2luYWxzLzE3X2Jhc2UtY29uY2VydC5tcDM="
+      },
+      {
+        "path": "originals/18_color-concert.mp3",
+        "sha256": "260e1e1c9fb8fd5838532398c5bc05f43fd3be547e41491c79d9c431bbebac33",
+        "header": "UEsDBBQAAAAIAJMWkV00yTFSP68hAJ35IQAeAAAAb3JpZ2luYWxzLzE4X2NvbG9yLWNvbmNlcnQubXAz"
+      },
+      {
+        "path": "originals/20_joy.mp3",
+        "sha256": "f6b0f91bcdb94293c8c8f29b187f73b34cd4bdeac5d5b845220074d0ea100340",
+        "header": "UEsDBBQAAAAIAKYWkV3PQd8YnH8fAC6tHwAUAAAAb3JpZ2luYWxzLzIwX2pveS5tcDM="
+      },
+      {
+        "path": "originals/21_lanternNight.mp3",
+        "sha256": "cc362d99c46daf107f9efb5d1031395e04047ca64e594c9794f8f6c27af0f413",
+        "header": "UEsDBBQAAAAIAKcWkV3OIot8UVQWAJN6FgAdAAAAb3JpZ2luYWxzLzIxX2xhbnRlcm5OaWdodC5tcDM="
+      },
+      {
+        "path": "originals/22_quietRideHome.mp3",
+        "sha256": "a29c010a168fc0c4afc5657598eb6bfc67b443ffb2a365c685e17e2052d43439",
+        "header": "UEsDBBQAAAAIAKgWkV1sZWCEOH4QAFuqEAAeAAAAb3JpZ2luYWxzLzIyX3F1aWV0UmlkZUhvbWUubXAz"
+      }
+    ],
+    "directory": "UEsBAhQDFAAAAAgAnRaRXSXKBkHeXyEAv44hAB4AAAAAAAAAAAAAAKSBAAAAAG9yaWdpbmFscy8xMl9jb2xvci13ZWRkaW5nLm1wM1BLAQIUAxQAAAAIAKEWkV1fPDzIyE0jAK2HIwAbAAAAAAAAAAAAAACkgRpgIQBvcmlnaW5hbHMvMTRfYmFzZS1mZXJyeS5tcDNQSwECFAMUAAAACACiFpFdhMF/7XTBIQBj9yEAHAAAAAAAAAAAAAAApIEbrkQAb3JpZ2luYWxzLzE1X2NvbG9yLWZlcnJ5Lm1wM1BLAQIUAxQAAAAIAKQWkV0v9S3kz7shALn8IQAdAAAAAAAAAAAAAACkgclvZgBvcmlnaW5hbHMvMTdfYmFzZS1jb25jZXJ0Lm1wM1BLAQIUAxQAAAAIAJMWkV00yTFSP68hAJ35IQAeAAAAAAAAAAAAAACkgdMriABvcmlnaW5hbHMvMThfY29sb3ItY29uY2VydC5tcDNQSwECFAMUAAAACACmFpFdz0HfGJx/HwAurR8AFAAAAAAAAAAAAAAApIFO26kAb3JpZ2luYWxzLzIwX2pveS5tcDNQSwECFAMUAAAACACnFpFdziKLfFFUFgCTehYAHQAAAAAAAAAAAAAApIEcW8kAb3JpZ2luYWxzLzIxX2xhbnRlcm5OaWdodC5tcDNQSwECFAMUAAAACACoFpFdbGVghDh+EABbqhAAHgAAAAAAAAAAAAAApIGor98Ab3JpZ2luYWxzLzIyX3F1aWV0UmlkZUhvbWUubXAzUEsFBgAAAAAIAAgATwIAABwu8AAAAA=="
+  }
+}

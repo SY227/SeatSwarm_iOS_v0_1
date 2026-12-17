@@ -1,0 +1,10 @@
+OL-11/12/13 INV-120/121 PASS · 22 enum selections, 16 originals, 64 take URLs, 22 master and edit hashes, 6 lead lineages.
+INV-122 PASS · 22/22 fallback store, 49/49 non-music. Drive SHA-256 b469b11b14dc473602df6f9f0ea9c89bd8122e239638a1b6f6d6ca064a829ea3
+INV-130 PASS · unchanged −6 dB, cap 2, 46 ms, frown -15.727, chain3 -25.294 dBFS RMS. Installed INV-110 remains open.
+OL-14/15 INV-132 PASS · Seat Swarm, 165 production files unchanged. SHA-256 a2ec397b9ac73d16d0341536159dc746b6db0b20be85f8381332a0473e820bc0
+OG-10 rejected forced 03 · INV-121 unapproved v2 cue 03
+OG-10 rejected changed v1 digest · OL-11/12/13 stale or missing v1_sha256 cue 01
+OG-10 rejected bad enum · 'latest' is not a valid Source
+OG-10 rejected short stem · INV-127 unequal stem ends
+OG-10 rejected short duration · INV-126 wrong clock
+OG-10 missing lead restored complete v1 group without silence.
