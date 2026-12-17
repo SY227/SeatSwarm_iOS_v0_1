@@ -13,7 +13,9 @@
             var world = State(stage: stage)
             var book = StoryBook()
             guard let mum = world.seating.seat(of: .parentDuck),
-                let slot = Adjacency.indices(of: mum, in: world.graph).first(where: { world.seating.occupant(SeatID($0)) == nil })
+                let slot = Adjacency.indices(of: mum, in: world.graph).first(where: {
+                    world.seating.occupant(SeatID($0)) == nil
+                })
             else { return "FAIL cafe opening changed" }
             world.advance([.drop(.duckling, SeatID(slot))])
             for _ in 0...world.tuning.animTicks { world.advance() }

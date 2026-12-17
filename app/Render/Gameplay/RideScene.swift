@@ -618,7 +618,8 @@ final class RideScene: SKScene {
         let hit = within ? cabin.hit(current) : nil
         let target = hit == seat ? nil : hit
         if hand == nil || target != hand?.target {
-            cabin.ring.follow(bus, in: cabin, focus: rider, hover: target, time: runningTime, reduced: reduced)
+            cabin.ring.follow(
+                bus, in: cabin, focus: rider, hover: target, time: runningTime, reduced: reduced)
         }
         let neutral = reduced ? 0 : (cabin.passenger(rider).height * 0.19)
         let y = cabin.feet(seat).y - origin.y + neutral

@@ -67,7 +67,9 @@ final class Air {
         let troubled = bus.seating.seat(of: .owl) != nil && bus.concern(.owl) != nil
         let affected = bus.stage.cast.first { who in
             guard let seat = bus.seating.seat(of: who), bus.concern(who) == .freshAir else { return false }
-            return Adjacency.indices(of: seat, in: bus.graph).contains { bus.seating.occupant(SeatID($0)) == .skunk }
+            return Adjacency.indices(of: seat, in: bus.graph).contains {
+                bus.seating.occupant(SeatID($0)) == .skunk
+            }
         }
         let fumes = affected != nil
         let nose = affected.map { cast[$0.rawValue] } ?? cat

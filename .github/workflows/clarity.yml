@@ -59,3 +59,38 @@ jobs:
           path: .ios-build/unlock-matrix-*/
           include-hidden-files: true
           if-no-files-found: warn
+  frames:
+    name: CG-2 · UIKit ${{ matrix.revision }}
+    runs-on: macos-latest
+    timeout-minutes: 42
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: [before, after]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          path: source
+      - if: matrix.revision == 'before'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 7437b72764518baef2b192d21018856e32b6679b
+          persist-credentials: false
+          path: baseline
+      - name: Run native comparison
+        run: |
+          cd source
+          if [[ "${{ matrix.revision }}" == before ]]; then
+            bash ci/clarity-shots.sh before "$GITHUB_WORKSPACE/baseline"
+          else
+            bash ci/clarity-shots.sh after
+            python3 -B ci/frames.py --clarity .ios-build/clarity-after
+          fi
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: screens-${{ matrix.revision }}
+          path: source/.ios-build/clarity-${{ matrix.revision }}/
+          include-hidden-files: true
+          if-no-files-found: warn

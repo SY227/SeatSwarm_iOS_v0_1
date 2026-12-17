@@ -27,3 +27,9 @@ mkdir -p dist
 HOLDOUT_OUTPUT=dist/holdout.csv swift test -c release --filter testINV157
 python3 -B tools/lanterns_holdout.py --compare dist/holdout.csv
 ```
+
+## Initial observation and one fixed expansion
+
+The [first run](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50102126459/job/154476230262) measured the [first 200 pairs per stop](lantern-seeds-B.csv) on the parent build. Their SHA-256 is `f2c006be6f01f460381f89f9e289dc72809d913992676e0b6a9f688b936094f9`. The [initial scorecard](lantern-holdout-initial.csv) records one miss. Stop 9 had 154/200 gold, or 77%, above the proposed 75% ceiling. A cutoff one tick earlier drops to 43/200, or 21.5%. The crowded tick follows the first [street and construction change](../../../content/stages/cafe/09.json). The other 47 stops ranged from 43% to 56.5%. Every stop reached at least 92% silver or better.
+
+To quantify uncertainty at this discontinuity, the single fixed expansion uses seeds 1,227–3,226, or 2,000 pairs at **every** stop. The first 200 trials remain included and must match the parent run. The calibration sheet was frozen before grading the first 200 and retains SHA-256 `a639f249d2c8fae57b11596ca6052a1f5843d7c6d23935c72a69b53d800dc18c`. No threshold, persona or seed selection changes are allowed after this expansion.

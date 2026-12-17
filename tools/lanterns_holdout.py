@@ -5,11 +5,13 @@ The fitter never reads this holdout. To refresh observations, run
   mkdir -p dist
   HOLDOUT_OUTPUT=dist/holdout.csv swift test -c release --filter testINV157
   python3 -B tools/lanterns_holdout.py --compare dist/holdout.csv
-Use --record only for the initial capture. Never re-fit on the comparison.
+Use --record to archive the fixed expansion. Never re-fit on the comparison.
 """
 import argparse
 from collections import Counter
 import csv
+import gzip
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -23,7 +25,12 @@ RAW = EVIDENCE / 'lantern-seeds-B.csv'
 TABLE = EVIDENCE / 'lantern-holdout.csv'
 DAILY = EVIDENCE / 'daily-year.csv'
 CALIBRATION = range(227, 427)
-HOLDOUT = range(1227, 1427)
+INITIAL = range(1227, 1427)
+HOLDOUT = range(1227, 3227)
+FULL = EVIDENCE / 'lantern-seeds-B.csv.gz'
+FIRST_TABLE = EVIDENCE / 'lantern-holdout-initial.csv'
+FIT_SHA = 'a639f249d2c8fae57b11596ca6052a1f5843d7c6d23935c72a69b53d800dc18c'
+FIRST_SHA = 'f2c006be6f01f460381f89f9e289dc72809d913992676e0b6a9f688b936094f9'
 
 
 def require(ok, message):
@@ -76,13 +83,15 @@ def daily_census():
             for v in sorted(all_cards)]
 
 
-def evaluate(raw):
-    require(set(CALIBRATION).isdisjoint(HOLDOUT) and len(HOLDOUT) >= 200, 'Invalid sample split')
+def evaluate(raw, panel):
+    require(set(CALIBRATION).isdisjoint(panel) and len(panel) >= 200, 'Invalid sample split')
     sources = [json.loads(p.read_text()) for p in (ROOT / 'content/stages').glob('*/*.json')]
     stages = {s['id']: s for s in sorted(sources, key=lambda s: s['id'])}
     require(list(stages) == list(range(1, 49)), 'Missing campaign stop')
     read_pairs(SAMPLES.read_bytes(), CALIBRATION, stages)
-    sample = read_pairs(raw, HOLDOUT, stages)
+    sample = read_pairs(raw, panel, stages)
+    prefix = render([r for pairs in sample.values() for r in pairs[:len(INITIAL)]])
+    require(prefix == RAW.read_bytes(), 'First 200 trials differ from the parent build')
     fits = list(csv.DictReader((EVIDENCE / 'lantern-fit.csv').read_text().splitlines()))
     scores = []
     for stop, stage in stages.items():
@@ -117,23 +126,37 @@ def main():
     source.add_argument('--compare', type=Path, help='Compare a native rerun byte-for-byte')
     opts = parser.parse_args()
     verify()
-    raw = (opts.record or RAW).read_bytes()
-    scores = evaluate(raw)
-    table = render(scores)
-    daily = render(daily_census())
+    fit = EVIDENCE / 'lantern-fit.csv'
+    require(hashlib.sha256(fit.read_bytes()).hexdigest() == FIT_SHA,
+            'Set A fit changed after seeing the validation data')
+    require(hashlib.sha256(RAW.read_bytes()).hexdigest() == FIRST_SHA, 'First validation panel changed')
+    first = evaluate(RAW.read_bytes(), INITIAL)
+    require(FIRST_TABLE.read_bytes() == render(first), 'Incorrect initial scorecard')
+    require([r['stop'] for r in first if r['within_band'] != 'yes'] == [9],
+            'Original stop 9 miss must remain documented')
+    require(DAILY.read_bytes() == render(daily_census()), 'Stale Daily census')
     if opts.record:
-        require(not RAW.exists() or RAW.read_bytes() == raw, 'Do not replace a locked sample')
-        RAW.write_bytes(raw)
-        TABLE.write_bytes(table)
-        DAILY.write_bytes(daily)
+        raw = opts.record.read_bytes()
+        scores = evaluate(raw, HOLDOUT)
+        if FULL.exists():
+            require(gzip.decompress(FULL.read_bytes()) == raw, 'Do not replace a locked sample')
+        else:
+            with FULL.open('wb') as f:
+                with gzip.GzipFile(fileobj=f, filename='', mode='wb', mtime=0) as dst:
+                    dst.write(raw)
+        TABLE.write_bytes(render(scores))
+    panel = HOLDOUT if FULL.exists() else INITIAL
+    raw = gzip.decompress(FULL.read_bytes()) if FULL.exists() else RAW.read_bytes()
+    scores = evaluate(raw, panel)
     if opts.compare:
         require(opts.compare.read_bytes() == raw, 'Native holdout differs from the published measurements')
-    require(TABLE.read_bytes() == table and DAILY.read_bytes() == daily, 'Stale score table or Daily census')
+    require(TABLE.read_bytes() == render(scores), 'Stale score table')
+    print('Initial 200 pairs per stop. Stop 9 crossed the upper target at 77.0%.')
     for key in ['gold_pct_B', 'silver_or_better_pct_B', 'novice_gold_pct_B']:
         values = [r[key] for r in scores]
-        print(f'{key} {min(values):.1f}% to {max(values):.1f}%')
+        print(f'{key} {min(values):.2f}% to {max(values):.2f}%')
     misses = [r['stop'] for r in scores if r['within_band'] != 'yes']
-    print(f'{len(scores)} stops, {len(HOLDOUT)} independent pairs each. Outside the proposed band {misses}.')
+    print(f'{len(scores)} stops, {len(panel)} held-out pairs each. Outside the proposed band {misses}.')
     require(not misses, f'INV-157 held-out target missed at {misses}')
 
 

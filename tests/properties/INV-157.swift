@@ -8,8 +8,8 @@ final class LanternHoldoutTests: XCTestCase {
     /// Keep native observations independent of the bar fitter. First-happy
     /// times, not awards, are the only measurements consumed by Python.
     func testINV157IndependentSeeds() throws {
-        let seeds = 1227...1426
-        XCTAssertEqual(seeds.count, 200)
+        let seeds = 1227...3226
+        XCTAssertEqual(seeds.count, 2000)
         XCTAssertFalse(seeds.overlaps(227...426))
         let rooms = try StageCatalog.load()
         XCTAssertEqual(rooms.map(\.id), Array(1...48))

@@ -52,7 +52,9 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
     func update(_ reading: RuleReadout, reduced: Bool, room: State) {
         let standing = MoveReceipt(room)
         let changedMoves = receipt != standing
-        guard changedMoves || lights != reading.pips || preview != reading.preview || count.attributedText == nil
+        guard
+            changedMoves || lights != reading.pips || preview != reading.preview
+                || count.attributedText == nil
         else { return }
         if changedMoves {
             receipt = standing

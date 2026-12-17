@@ -19,7 +19,8 @@ final class NeighbourRing {
     private static func outline(dashed: Bool) -> SKTexture {
         Art.make(CGSize(width: 256, height: 228)) { c in
             let path = UIBezierPath(
-                roundedRect: CGRect(x: 14, y: 14, width: 228, height: 200), cornerRadius: 52).cgPath
+                roundedRect: CGRect(x: 14, y: 14, width: 228, height: 200), cornerRadius: 52
+            ).cgPath
             c.setLineCap(.round)
             if dashed { c.setLineDash(phase: 0, lengths: [23, 23]) }
             c.setLineWidth(22)
@@ -130,7 +131,8 @@ final class NeighbourRing {
             let thread = threads[seat.raw]
             thread.isHidden = false
             thread.position = start.mixed(point, 0.5)
-            thread.size = CGSize(width: max(pitch * 0.54, start.distance(to: point) - pitch * 0.80), height: 20)
+            thread.size = CGSize(
+                width: max(pitch * 0.54, start.distance(to: point) - pitch * 0.80), height: 20)
             thread.zRotation = atan2(point.y - start.y, point.x - start.x)
         }
         for link in value.neighbours { draw(link.seat, reach: .neighbour(link.kind)) }
@@ -145,7 +147,9 @@ final class NeighbourRing {
             else { return false }
             let saved = cursor.visible
             defer {
-                display(room, cabin: cabin, source: saved?.origin, hover: nil, quiet: saved?.outer.isEmpty == false)
+                display(
+                    room, cabin: cabin, source: saved?.origin, hover: nil,
+                    quiet: saved?.outer.isEmpty == false)
             }
             display(room, cabin: cabin, source: nil, hover: nil, quiet: false)
             let points = room.graph.ids.flatMap { [cabin.head($0), cabin.feet($0)] }
@@ -153,7 +157,8 @@ final class NeighbourRing {
             for target in room.graph.ids {
                 display(room, cabin: cabin, source: nil, hover: target, quiet: true)
                 let expected = Set(Adjacency.neighbours(of: target, in: room.graph).map(\.seat))
-                let actual = Set(room.graph.ids.filter { !threads[$0.raw].isHidden && !rims[$0.raw].isHidden })
+                let actual = Set(
+                    room.graph.ids.filter { !threads[$0.raw].isHidden && !rims[$0.raw].isHidden })
                 guard origin == target, seats == expected, actual == expected,
                     points.map({ cabin.nearestRider($0, in: room) }) == before
                 else { return false }

@@ -14,13 +14,15 @@ final class BufferedRingTests: XCTestCase {
                 cursor.update(selected: source, hover: nil, quiet: false, graph: room.graph)
                 for target in room.graph.ids.reversed() {
                     let before = cursor.visible?.origin
-                    let changed = cursor.update(selected: source, hover: target, quiet: true, graph: room.graph)
+                    let changed = cursor.update(
+                        selected: source, hover: target, quiet: true, graph: room.graph)
                     if before != target { XCTAssertTrue(changed) }
                     let ring = try XCTUnwrap(cursor.visible)
                     XCTAssertEqual(ring.origin, target)
                     let direct = Set(Adjacency.neighbours(of: target, in: room.graph).map(\.seat))
                     XCTAssertEqual(ring.seats, direct)
-                    XCTAssertEqual(ring.seats.union(ring.outer), Adjacency.earshot(of: target, in: room.graph))
+                    XCTAssertEqual(
+                        ring.seats.union(ring.outer), Adjacency.earshot(of: target, in: room.graph))
                     XCTAssertTrue(ring.seats.isDisjoint(with: ring.outer))
                     XCTAssertFalse(
                         cursor.update(selected: source, hover: target, quiet: true, graph: room.graph))

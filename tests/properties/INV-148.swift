@@ -36,7 +36,8 @@ final class ReachTests: XCTestCase {
                         XCTAssertTrue(line.displayText.contains(directions))
                     case .quiet:
                         XCTAssertTrue(line.displayText.contains("dashed"))
-                    case .bakery, .window, .sightline, .openView, .scenery, .likesNoise, .sheltered, .faceTravel:
+                    case .bakery, .window, .sightline, .openView, .scenery, .likesNoise, .sheltered,
+                        .faceTravel:
                         break
                     }
                 }

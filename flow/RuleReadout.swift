@@ -208,7 +208,8 @@ public struct RuleReadout: Equatable {
             }
             // Include neighbours who remain satisfied. They still participated
             // in the hypothetical exchange. Long-distance changes are included below.
-            let nearby = Adjacency.indices(of: from, in: room.graph) + Adjacency.indices(of: to, in: room.graph)
+            let nearby =
+                Adjacency.indices(of: from, in: room.graph) + Adjacency.indices(of: to, in: room.graph)
             for index in [from.raw, to.raw] + nearby {
                 if let rider = room.seating.occupant(SeatID(index)) { affected.insert(rider) }
             }
@@ -321,7 +322,8 @@ public struct RuleReadout: Equatable {
                         RuleLine(
                             text: mark.phrase(in: stage.venue) + " (bonus)", glyph: mark,
                             need: false, status: fulfilled ? .satisfied : .violated, preview: false,
-                            displayText: mark.directionalPhrase(in: stage.graph, venue: stage.venue) + " (bonus)"))
+                            displayText: mark.directionalPhrase(in: stage.graph, venue: stage.venue)
+                                + " (bonus)"))
                 }
             }
             cue = caption

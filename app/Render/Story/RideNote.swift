@@ -258,7 +258,8 @@ private final class PeekButton: UIButton {
         guard minimumFont >= 11, let row = current, accessibilityLabel == row.spoken else { return false }
         return [rider, request].allSatisfy { label in
             let limit = CGSize(width: label.bounds.width, height: 6000)
-            return bounds.contains(label.frame) && label.sizeThatFits(limit).height <= label.bounds.height + 0.5
+            return bounds.contains(label.frame)
+                && label.sizeThatFits(limit).height <= label.bounds.height + 0.5
         }
     }
 }
@@ -408,8 +409,9 @@ final class RideNote: UIView {
         let changed = peek.refresh(
             room, reading: next,
             dragging: dragging || peekScroll.isDragging || peekScroll.isDecelerating || peekScroll.isTracking)
-        guard changed || reading?.selected != nil || reading?.instruction != next.instruction
-            || reading?.cue != next.cue || sheet.isHidden == false
+        guard
+            changed || reading?.selected != nil || reading?.instruction != next.instruction
+                || reading?.cue != next.cue || sheet.isHidden == false
         else { return }
         os_signpost(.begin, log: peekLog, name: "Peek list")
         defer {

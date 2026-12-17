@@ -190,9 +190,10 @@ final class SeatAccess {
             let label = seatName(bus.graph[id], in: bus)
             let rider = bus.seating.occupant(id)
             let detail = rider.map { self.detail(bus, $0) } ?? "empty"
-            let quiet = (selected ?? rider).map { who in
-                bus.rules(who).contains { $0.preference == .quiet }
-            } ?? false
+            let quiet =
+                (selected ?? rider).map { who in
+                    bus.rules(who).contains { $0.preference == .quiet }
+                } ?? false
             let neighbours = Self.neighbourhood(id, in: bus, quiet: quiet)
             item.accessibilityLabel = bus.ended ? "Stop complete" : label + ". " + detail + " " + neighbours
             item.accessibilityTraits = .button

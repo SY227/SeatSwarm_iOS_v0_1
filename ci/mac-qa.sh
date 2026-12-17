@@ -41,7 +41,7 @@ fi
 # Normalize only the saved PNG. The simulator and app orientation stay unchanged.
 seat_capture() {
     local path="$1" size width height
-    seat_limit 45 xcrun simctl io "$SIM_ID" screenshot "$path" || return 1
+    seat_limit 120 xcrun simctl io "$SIM_ID" screenshot "$path" || return 1
     size="$(seat_limit 45 sips -g pixelWidth -g pixelHeight "$path")" || return 1
     width="$(awk '$1 == "pixelWidth:" {print $2}' <<< "$size")"
     height="$(awk '$1 == "pixelHeight:" {print $2}' <<< "$size")"

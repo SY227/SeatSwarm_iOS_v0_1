@@ -1,0 +1,129 @@
+// Test driver only. Mounted into an isolated simulator copy by clarity-shots.sh.
+import SpriteKit
+import UIKit
+import Accessibility
+
+@MainActor
+enum ClarityViewport {
+    static let key = ProcessInfo.processInfo.arguments.last ?? ""
+    static let sizes: [String: CGSize] = [
+        "iPhone": CGSize(width: 874, height: 402), "SE": CGSize(width: 667, height: 375),
+        "iPad": CGSize(width: 1376, height: 1032), "narrow": CGSize(width: 458, height: 1032)
+    ]
+    static var size: CGSize { sizes[key] ?? sizes["iPhone"]! }
+    static var pad: Bool { key == "narrow" || key == "iPad" }
+}
+final class ClarityCanvas: SKView {
+    override var safeAreaInsets: UIEdgeInsets {
+        switch ClarityViewport.key {
+        case "iPhone": return UIEdgeInsets(top: 0, left: 62, bottom: 20, right: 62)
+        case "SE": return .zero
+        default: return UIEdgeInsets(top: 0, left: 0, bottom: 25, right: 0)
+        }
+    }
+}
+
+final class ClarityHost: UIViewController {
+    private let ride: RideController
+    init(_ ride: RideController) { self.ride = ride; super.init(nibName: nil, bundle: nil) }
+    required init?(coder: NSCoder) { nil }
+    override var prefersStatusBarHidden: Bool { true }
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .landscape }
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .black
+        addChild(ride)
+        setOverrideTraitCollection(UITraitCollection(userInterfaceIdiom: ClarityViewport.pad ? .pad : .phone), forChild: ride)
+        ride.view.bounds = CGRect(origin: .zero, size: ClarityViewport.size)
+        view.addSubview(ride.view)
+        ride.didMove(toParent: self)
+    }
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        let size = ClarityViewport.size
+        let factor = min(view.bounds.width / size.width, view.bounds.height / size.height)
+        ride.view.bounds = CGRect(origin: .zero, size: size)
+        ride.view.center = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
+        ride.view.transform = CGAffineTransform(scaleX: factor, y: factor)
+    }
+}
+private extension CGRect {
+    var audit: [CGFloat] { [minX, minY, width, height] }
+}
+extension RideController {
+    func clarityGallery(_ documents: URL) {
+        let ready = documents.appendingPathComponent("ClarityReady.txt")
+        let ack = documents.appendingPathComponent("ClarityAck.txt")
+        Task { @MainActor in
+            do {
+                func next(_ name: String) async throws {
+                    try await Task.sleep(nanoseconds: 400_000_000)
+                    try name.write(to: ready, atomically: true, encoding: .utf8)
+                    for _ in 0..<1800 {
+                        if (try? String(contentsOf: ack, encoding: .utf8)) == name { return }
+                        try await Task.sleep(nanoseconds: 100_000_000)
+                    }
+                    throw NSError(domain: "Capture timeout", code: 1)
+                }
+                let key = ClarityViewport.key
+                for id in [1, 9, 25, 41] {
+                    presentPage(.stage(id))
+                    dismissEntry()
+                    game.cabin.capture(zoom: 1)
+                    try await Task.sleep(nanoseconds: 900_000_000)
+                    view.layoutIfNeeded()
+                    (view as? SKView)?.isPaused = true
+                    game.qaFrame(nil)
+                    note.layoutIfNeeded()
+                    let room = game.bus
+                    let safe = view.bounds.inset(by: view.safeAreaInsets)
+                    var data: [String: Any] = [
+                        "device": key, "stage": room.stage.id, "safe": safe.audit,
+                        "view": view.bounds.audit, "play": game.cabin.playFrame.audit,
+                        "note": note.frame.audit, "ticket": completionTicket.frame.audit,
+                        "pause": ticket.frame.audit, "cast": room.stage.cast.count,
+                        "clean": noHUD(in: view) && game.hasNoOverlay()
+                    ]
+                    let name = key + "-" + String(id)
+                    try await next(name)
+                    #if CLARITY_AFTER
+                        let buttons = note.peekButtons
+                        let rows = note.peekRows
+                        data["scroll"] = note.peekScroll.bounds.height
+                        data["minimumFont"] = note.peekFontSize
+                        data["labels"] = buttons.map { $0.accessibilityLabel ?? "" }
+                        data["elements"] = buttons.map { $0.isAccessibilityElement && $0.isEnabled && !$0.isHidden }
+                        data["texts"] = rows.map { $0.text }
+                        data["expected"] = rows.map { $0.spoken }
+                        data["rowHeight"] = buttons.map { $0.bounds.height }
+                        data["seats"] = room.graph.ids.map { SeatAccess.neighbourhood($0, in: room, quiet: false) }
+                        data["hits"] = game.cabin.auditRingHits(room)
+                        data["moves"] = completionTicket.receipt == MoveReceipt(room)
+                            && completionTicket.accessibilityCustomContent?.first?.value == MoveReceipt(room).spoken
+                        let preferred = rows.firstIndex { row in
+                            guard let seat = room.seating.seat(of: row.rider) else { return false }
+                            let kinds = Adjacency.neighbours(of: seat, in: room.graph).map { $0.kind }
+                            return id == 25 ? kinds.contains(.rowBehind) : (id == 9 ? kinds.contains(.facing) : !kinds.isEmpty)
+                        } ?? 0
+                        if buttons.indices.contains(preferred), rows.indices.contains(preferred) {
+                            let rider = rows[preferred].rider
+                            buttons[preferred].sendActions(for: .touchUpInside)
+                            (view as? SKView)?.isPaused = false
+                            let seat = room.seating.seat(of: rider)
+                            data["selected"] = seat != nil && game.cabin.ring.origin == seat
+                            data["name"] = rider.riderName
+                            data["spoken"] = (note.accessibilityElements?.first as? UIAccessibilityElement)?.accessibilityLabel ?? ""
+                        }
+                        try await next(name + "-ring")
+                    #endif
+                    try JSONSerialization.data(withJSONObject: data, options: .sortedKeys).write(
+                        to: documents.appendingPathComponent(name + ".json"), options: .atomic)
+                    (view as? SKView)?.isPaused = false
+                }
+                try "done".write(to: ready, atomically: true, encoding: .utf8)
+            } catch {
+                try? ("FAIL " + String(describing: error)).write(to: ready, atomically: true, encoding: .utf8)
+            }
+        }
+    }
+}

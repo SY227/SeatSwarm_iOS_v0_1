@@ -278,12 +278,47 @@ def tickets(path):
     print('INV-142/143: six ticket frames, 18 reachable button labels.')
 
 
+def clarity(folder):
+    """Build 8. Use live UIKit data for the list, selection and seat hit audit."""
+    problems=[]
+    for device, (width, aperture) in {
+            'iPhone': (750,458), 'SE': (667,441), 'iPad': (1376,909), 'narrow': (458,303)}.items():
+        for stop in [1,9,25,41]:
+            key=f'{device}-{stop}'
+            row=json.loads((folder/(key+'.json')).read_text())
+            x,y,w,h=row['play']
+            def expect(ok, label):
+                if not ok: problems.append(key+' '+label)
+            expect(row['device']==device and row['stage']==stop,'wrong room')
+            expect(row['clean'] and row['hits'],'INV-150 hit routing')
+            expect(row['safe'][2]==width and w==aperture,'INV-153 aperture')
+            for box in ['note','ticket','pause']:
+                a,b,c,d=row[box]
+                expect(max(x-a-c, a-x-w, y-b-d, b-y-h)>=7.999,'INV-153 '+box)
+            heights=row['rowHeight']
+            expect(len(heights)==row['cast'] and min(heights)>=44 and row['minimumFont']>=11,
+                   'INV-152 text or row')
+            ratio=row['scroll']/max(heights)
+            expect(abs(ratio-(2.5 if device=='narrow' else 3.5))<.01,'INV-152 visible rows '+str(ratio))
+            expect(all(0<len(t.split())<=8 for t in row['texts']),'INV-152 copy')
+            expect(row['selected'] and row['moves'],'INV-149/154 action or spoken punches')
+            expect(len(set(row['labels']))==row['cast'] and row['labels']==row['expected']
+                   and all(row['elements']) and all(('happy' in s or 'unseated' in s) and 'neighbour' in s.lower()
+                   for s in row['labels']) and row['seats'] and all(s.startswith('Neighbours: ') for s in row['seats']),
+                   'INV-159 spoken status and reach')
+            print(f"{key} aperture {w}/{width} ({100*w/width:.2f}%) · rows {ratio:.2f} × {max(heights):.2f}pt · labels {len(row['labels'])}/{row['cast']}")
+    if problems:raise SystemExit('\n'.join(problems))
+    print('INV-150/152/153/159 PASS · 16 live views including the narrow strip')
+
+
 if __name__ == '__main__':
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument('--self-test', action='store_true')
     args.add_argument('frames', nargs='*', type=Path)
     args.add_argument('--tickets',type=Path)
+    args.add_argument('--clarity',type=Path)
     options = args.parse_args()
+    if options.clarity:clarity(options.clarity)
     if options.tickets:
         tickets(options.tickets)
     if options.self_test:

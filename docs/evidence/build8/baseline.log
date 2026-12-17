@@ -1,0 +1,77 @@
+GitHub Actions job 154476230262 · selected output
+7437b72764518baef2b192d21018856e32b6679b
+make unlock-lint
+make verify
+7437b72764518baef2b192d21018856e32b6679b
+Checked 70 app sources, 48 stage files, 6 venues, 22 PNGs, 15 JPEGs, 26 PCM files and 37 AAC tracks.
+Checked the product, isolated test fixture and 3 hosted test sources.
+UL-1/3 PASS · purchase API isolation, INV-74 input boundary and no notification requests
+UL-2/4 PASS · localized price, buy/restore/back, neutral fallback, no countdown or pressure
+UL-5/6/7 PASS · Seat Swarm, Arcade source, unchanged non-consumable and Family Sharing
+D54 / INV-145 PASS · 445 pinned parent files, 72 installed sound files including manifest. 7 reviewed unlock files.
+INV-75 13 Release captures, build SHA-256 88e48ef7df3b73ff2fdc895feeddba2d8f9d734eac3658799c838fc075943899
+make format-check
+G0 checked 161 Swift files. Updated 0.
+make build
+Checked 70 app sources, 48 stage files, 6 venues, 22 PNGs, 15 JPEGs, 26 PCM files and 37 AAC tracks.
+Checked the product, isolated test fixture and 3 hosted test sources.
+make lint evals
+G2 passed 59 boundary controls.
+G2 inspected 156 files.
+make test
+Checked 267 scenery cues for 144 ticks each
+Checked 512 generated transaction scenarios per guard setting
+make golden
+make stages
+make static-room
+make campaign
+make smoke
+make swarm STAGES= SESSIONS=100 TICKS=7200 GUARD=on REPORT=swarm/reports/smoke.md
+INV-157 stop 1 gold 111 silver+ 198 novice 200 of 200
+INV-157 stop 2 gold 90 silver+ 180 novice 198 of 200
+INV-157 stop 3 gold 89 silver+ 180 novice 198 of 200
+INV-157 stop 4 gold 104 silver+ 188 novice 200 of 200
+INV-157 stop 5 gold 98 silver+ 181 novice 200 of 200
+INV-157 stop 6 gold 112 silver+ 184 novice 200 of 200
+INV-157 stop 7 gold 96 silver+ 182 novice 200 of 200
+INV-157 stop 8 gold 96 silver+ 182 novice 200 of 200
+INV-157 stop 9 gold 154 silver+ 179 novice 200 of 200
+INV-157 stop 10 gold 69 silver+ 187 novice 200 of 200
+INV-157 stop 11 gold 62 silver+ 173 novice 200 of 200
+INV-157 stop 12 gold 81 silver+ 184 novice 200 of 200
+INV-157 stop 13 gold 76 silver+ 183 novice 198 of 200
+INV-157 stop 14 gold 73 silver+ 185 novice 199 of 200
+INV-157 stop 15 gold 71 silver+ 186 novice 200 of 200
+INV-157 stop 16 gold 71 silver+ 178 novice 200 of 200
+INV-157 stop 17 gold 71 silver+ 192 novice 200 of 200
+INV-157 stop 18 gold 77 silver+ 181 novice 198 of 200
+INV-157 stop 19 gold 68 silver+ 176 novice 200 of 200
+INV-157 stop 20 gold 71 silver+ 190 novice 200 of 200
+INV-157 stop 21 gold 71 silver+ 177 novice 200 of 200
+INV-157 stop 22 gold 68 silver+ 185 novice 200 of 200
+INV-157 stop 23 gold 70 silver+ 179 novice 200 of 200
+INV-157 stop 24 gold 73 silver+ 179 novice 199 of 200
+INV-157 stop 25 gold 73 silver+ 177 novice 200 of 200
+INV-157 stop 26 gold 71 silver+ 183 novice 200 of 200
+INV-157 stop 27 gold 69 silver+ 182 novice 200 of 200
+INV-157 stop 28 gold 74 silver+ 184 novice 200 of 200
+INV-157 stop 29 gold 68 silver+ 182 novice 200 of 200
+INV-157 stop 30 gold 81 silver+ 188 novice 200 of 200
+INV-157 stop 31 gold 69 silver+ 183 novice 200 of 200
+INV-157 stop 32 gold 72 silver+ 190 novice 200 of 200
+INV-157 stop 33 gold 74 silver+ 190 novice 200 of 200
+INV-157 stop 34 gold 75 silver+ 186 novice 200 of 200
+INV-157 stop 35 gold 72 silver+ 181 novice 200 of 200
+INV-157 stop 36 gold 76 silver+ 183 novice 200 of 200
+INV-157 stop 37 gold 69 silver+ 185 novice 200 of 200
+INV-157 stop 38 gold 78 silver+ 177 novice 200 of 200
+INV-157 stop 39 gold 83 silver+ 182 novice 200 of 200
+INV-157 stop 40 gold 61 silver+ 175 novice 200 of 200
+INV-157 stop 41 gold 67 silver+ 180 novice 200 of 200
+INV-157 stop 42 gold 67 silver+ 187 novice 199 of 200
+INV-157 stop 43 gold 63 silver+ 173 novice 200 of 200
+INV-157 stop 44 gold 69 silver+ 189 novice 200 of 200
+INV-157 stop 45 gold 80 silver+ 183 novice 200 of 200
+INV-157 stop 46 gold 79 silver+ 188 novice 200 of 200
+INV-157 stop 47 gold 77 silver+ 185 novice 200 of 200
+INV-157 stop 48 gold 75 silver+ 177 novice 200 of 200
