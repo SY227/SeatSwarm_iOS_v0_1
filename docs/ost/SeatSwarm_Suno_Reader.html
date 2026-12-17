@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Seat Swarm, A Seat in the Song, OST v2. Twenty-two bilingual Suno cue sheets with the original Build 6 game audio.">
+<title>Seat Swarm · OST v2 · A Seat in the Song</title>
+<style>
+:root{--paper:#faf7ef;--side:#f2eee2;--teal:#123d3c;--ink:#132f32;--faint:#49605a;--red:#ab3822;--line:#d4cdbb;--gold:#fbd28b;--serif:Georgia,"Iowan Old Style","Liberation Serif",serif;--sans:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"PingFang TC","Noto Sans CJK TC",sans-serif;--mono:"DM Mono","SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink);font:16px/1.48 var(--sans);-webkit-text-size-adjust:100%}
+body,h1,h2,h3,p{margin:0}
+a,button,select,input{font:inherit;color:inherit}
+button,select,input[type=range]{cursor:pointer}
+button,a{touch-action:manipulation}
+a{text-decoration:none}
+button{border:1px solid transparent;background:none;padding:0}
+button,select,a{border-radius:2px}
+:focus-visible{outline:3px solid #cc6c31;outline-offset:3px}
+button:disabled{cursor:default;opacity:.43}
+svg{width:18px;height:18px;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+::selection{background:#ffdf9d;color:#102c2c}
+.layout{display:grid;grid-template-columns:285px minmax(0,1fr);max-width:1600px;margin:auto}
+aside{background:var(--side);border-right:1px solid var(--line);height:100vh;height:100dvh;position:sticky;top:0;display:flex;flex-direction:column;min-width:0}
+.mast{display:flex;align-items:center;padding:23px 16px 20px;color:var(--ink);gap:10px;border-top:4px solid var(--red)}
+.mast img{width:50px;height:54px;object-fit:contain}
+.mast b{font:700 29px/1.1 var(--serif);letter-spacing:-1px}
+.mast small{display:block;margin-top:4px;font-size:11px;color:var(--faint)}
+.tiny{font:700 11px/1.45 var(--sans);text-transform:uppercase;letter-spacing:1.35px}
+.mobile-picker{display:none}
+nav{padding:0 12px 28px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#b8b69d transparent}
+nav h3{border-top:1px solid var(--line);font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;color:var(--faint);padding:11px 7px 5px;display:flex;gap:4px;justify-content:space-between;align-items:center;font-weight:700;line-height:1.35;margin-top:9px}
+nav h3:first-child{margin-top:0}
+nav h3 span{font-size:11px;letter-spacing:.4px;font-weight:500}
+nav a{display:flex;gap:9px;align-items:baseline;line-height:1.33;font-weight:500;font-size:13.5px;color:var(--ink);margin:2px 0;padding:8px 8px 8px 6px;border-left:3px solid transparent}
+nav a span:first-child{font:12px var(--mono);color:var(--red)}
+nav a:hover{background:#e3decb}
+nav a[aria-current]{background:#fffaf0;border-color:var(--red);color:var(--red);font-weight:700}
+nav a:focus-visible{outline-offset:0}
+main{min-width:0;max-width:1190px;width:100%;margin:0 auto;padding:0 clamp(24px,3vw,48px) 30px}
+.top{min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.top .tiny{color:var(--teal)}
+.top .tiny span{color:var(--red)}
+.pager{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.pager output{font:12px var(--mono);margin:0 4px}
+.pager button{display:flex;align-items:center;justify-content:center;border:1px solid var(--line);width:34px;height:32px}
+.pager button:not([disabled]):hover{background:var(--teal);color:white;border-color:var(--teal)}
+.hero{position:relative;isolation:isolate;background:var(--teal);color:#fffaf1;min-height:clamp(164px,14vw,220px);display:flex;flex-direction:column;justify-content:center;padding:22px clamp(24px,3vw,43px);overflow:hidden}
+.hero>img,.hero:after{z-index:-2;position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+.hero:after{content:"";z-index:-1;background:linear-gradient(90deg,rgba(5,33,37,.95),rgba(8,35,36,.79) 35%,rgba(9,33,33,.2) 74%,rgba(0,0,0,.07))}
+.hero h1{font:700 clamp(31px,3.5vw,53px)/1.05 var(--serif);letter-spacing:-1.2px;max-width:78%;text-wrap:balance;text-shadow:0 2px 5px #0a29292b}
+.hero h1:focus{outline:0}
+.hero .tiny{margin-bottom:12px;color:var(--gold);letter-spacing:2px}
+.hero #zt{margin-top:8px;letter-spacing:1px;font-size:16px;font-weight:600}
+.tempo{padding:14px 0;display:flex;flex-wrap:wrap;align-items:baseline;row-gap:8px;border-bottom:1px solid var(--line);font:13px/1.25 var(--mono);color:var(--teal)}
+.tempo>span{white-space:nowrap}
+.tempo>span:before{content:"·";color:#8b8476;margin:0 13px}
+.tempo strong{font:700 13px/1.4 var(--sans);color:var(--red)}
+.energy{display:inline-flex;align-items:center}
+#level{display:inline-flex;gap:3px;height:13px;align-items:end;margin-left:8px}
+#level i{width:4px;background:#cec9b9}
+#level .on{background:var(--red)}
+.moment,.listen{padding:16px 0;display:grid;grid-template-columns:126px 1fr;column-gap:20px;align-items:start}
+.moment h2,.listen h2{color:var(--teal);padding-top:3px}
+.moment h2 span,.listen h2 span{display:block;letter-spacing:1px;margin-top:4px;font-weight:500;color:var(--faint)}
+.moment p,.listen p{font-size:15px;line-height:1.5}
+.moment p+p,.listen p+p{font-size:14px;color:var(--faint);margin-top:4px;line-height:1.6}
+.player{display:flex;align-items:center;flex-wrap:wrap;gap:16px 18px;background:var(--teal);color:#fffaf1;padding:13px 17px}
+.player button:focus-visible,.player input:focus-visible{outline-color:var(--gold)}
+#play{width:42px;height:42px;background:var(--gold);color:var(--teal);flex:none;display:inline-flex;justify-content:center;align-items:center}
+#play svg{width:20px;height:20px;fill:currentColor;stroke:none}
+#play:hover{background:white}
+.source{display:flex;align-items:center;gap:12px;flex:none}
+.source b{display:block;color:var(--gold);letter-spacing:1px;font-size:10.5px}
+.source span{font-size:12px}
+#file{font-family:var(--mono);font-size:12px;letter-spacing:-.25px}
+.timeline{display:flex;flex:1 1 210px;gap:12px;align-items:center}
+.timeline time{font:12px var(--mono);color:#f9edcf;font-variant-numeric:tabular-nums}
+#seek{appearance:none;-webkit-appearance:none;display:block;flex:1;min-width:44px;width:100%;margin:0;background:transparent;height:30px}
+#seek::-webkit-slider-runnable-track{height:3px;background:linear-gradient(to right,var(--gold) var(--progress,0%),#678282 var(--progress,0%))}
+#seek::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;border-radius:50%;background:var(--gold);height:13px;width:13px;margin-top:-5px}
+#seek::-moz-range-track{height:3px;background:#678282}
+#seek::-moz-range-progress{background:var(--gold);height:3px}
+#seek::-moz-range-thumb{border:0;background:var(--gold);height:13px;width:13px}
+.actions{display:flex;gap:8px;margin-left:auto}
+.actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:36px;min-height:35px;border-color:#799491;padding:6px 9px;font-size:12px;white-space:nowrap;font-weight:600;color:#fffaf1}
+.actions button:hover{border-color:white}
+.actions button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#315553}
+.notes{font-size:12px;line-height:1.4;color:var(--faint);margin:10px 0 17px}
+.notes b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.card{background:#f0eadb;border-left:3px solid var(--red);padding:16px 19px 18px;display:flex;flex-direction:column;min-width:0}
+.card.tc{border-color:var(--teal);background:#e8ede2}
+.card header{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:13px;flex-wrap:wrap}
+.card .tiny{color:var(--red);font-size:11.5px;letter-spacing:1px}
+.tc .tiny{color:var(--teal)}
+.card p{font:17px/1.45 var(--serif);user-select:text;overflow-wrap:break-word}
+.card.tc p{font:15px/1.75 var(--sans);letter-spacing:.1px}
+.copy{background:var(--red);color:white;display:flex;align-items:center;gap:6px;justify-content:center;padding:7px 10px;font-size:12px;line-height:1.3;font-weight:600;min-height:33px}
+.copy svg{width:15px;height:15px}
+.tc .copy{background:var(--teal)}
+.copy:hover{box-shadow:0 0 0 2px #14433933}
+.copy:active{opacity:.8}
+.listen{margin-top:18px;border-top:1px solid var(--line)}
+footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font:11px/1.5 var(--mono);color:var(--faint);border-top:1px solid var(--line);padding-top:15px;overflow-wrap:anywhere}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--teal);max-width:90%;width:max-content;font-size:14px;color:white;line-height:1.4;padding:11px 16px;box-shadow:0 3px 24px #091b1e3b;z-index:10}
+#toast:empty{display:none}
+@media(min-width:1450px){.layout{grid-template-columns:305px minmax(0,1fr)}nav a{font-size:14px}.card p{font-size:18px}.card.tc p{font-size:16px}}
+@media(max-width:1180px){.layout{grid-template-columns:259px minmax(0,1fr)}nav a{font-size:13px}nav h3{font-size:10px}.mast{padding-inline:13px}.mast b{font-size:26px}.mast small{font-size:10.5px}.mast img{width:44px}.cards{gap:13px}.card{padding:14px}.tempo>span:before{margin:0 8px}.card .tiny{font-size:10.5px;letter-spacing:.6px}.card p{font-size:16px}.card.tc p{font-size:14px}.moment,.listen{grid-template-columns:100px 1fr;gap:10px}.player{gap:10px 12px}.player input{min-width:80px}}
+@media(max-width:1020px){.layout{display:block}aside{position:static;height:auto;flex-direction:row;align-items:center;justify-content:space-between;padding:0 24px;gap:14px;border-top:4px solid var(--red);border-bottom:1px solid var(--line);border-right:none}.mast{border:0;padding:11px 0;gap:8px}nav{display:none}.mobile-picker{display:block;min-width:0}.mobile-picker select{color:var(--teal);background:#fffdf6;border:1px solid #bdb9a8;padding:9px 6px;width:100%;font-size:14px;text-overflow:ellipsis}.top{min-height:49px}.hero h1{font-size:39px}.tempo{font-size:12px}.player{padding:12px}.card .tiny{font-size:11px}}
+@media(max-width:735px){main{padding:0 16px 25px}aside{padding:0 16px}.mast b{font-size:23px}.mast img{width:36px;height:42px}.mast small{display:none}.mobile-picker{flex:1;max-width:360px}.mobile-picker select{font-size:16px}.cards{grid-template-columns:1fr}.card p{font-size:17px}.card.tc p{font-size:15px}.moment,.listen{display:block}.moment h2,.listen h2{display:flex;gap:8px;align-items:center;margin-bottom:5px;padding-top:0}.moment h2 span,.listen h2 span{margin-top:0}.player .timeline{order:3;flex:1 0 100%}.hero h1{font-size:34px;max-width:92%}.hero{padding:22px}.energy{white-space:nowrap}.tempo>span:before{margin:0 7px}.tiny{font-size:10.5px;letter-spacing:1px}.actions button{font-size:11.5px;padding:6px 7px}.hero:after{background:linear-gradient(90deg,rgba(5,33,37,.91),rgba(8,35,36,.65) 48%,rgba(9,33,33,.19))}.card .tiny{font-size:11.5px}}
+@media(max-width:580px){aside{display:block;padding-bottom:11px}.mast{padding:5px 0}.mast small{display:block;margin-top:1px}.mast b{font-size:22px;line-height:1}.mobile-picker{max-width:100%}.mobile-picker select{padding:7px}.top{gap:6px;min-height:52px}.pager{gap:4px}.pager output{font-size:11px}.pager button{width:33px;height:34px}.top .tiny{font-size:10px;letter-spacing:1px}.hero{min-height:154px;padding:18px}.hero h1{font-size:29px;max-width:100%;letter-spacing:-.6px}.hero .tiny{font-size:10px;letter-spacing:1.5px;margin-bottom:8px}.hero #zt{font-size:15px}.hero:after{background:linear-gradient(90deg,rgba(5,33,37,.9),rgba(8,35,36,.6) 55%,rgba(9,33,33,.4))}.tempo{column-gap:13px;padding:11px 0;font-size:12px}.tempo>span:before{display:none}.tempo strong{font-size:12px}.tempo>strong{flex-basis:100%}.moment,.listen{padding:12px 0}.moment p,.listen p{font-size:14px}.moment p+p,.listen p+p{font-size:13.5px}.player{gap:5px 8px}.source{gap:9px}.source b{font-size:9px;letter-spacing:.75px}.source #file{font-size:10.5px}#play{width:36px;height:36px}.actions{gap:6px}.actions button{min-height:34px;min-width:32px;padding:5px}.actions button span.long{display:none}.actions svg{width:16px}.card{padding:14px 15px}.notes{margin:9px 0 13px}.card header{margin-bottom:10px}.card .tiny{font-size:11px}.copy{font-size:12px}footer{font-size:10px}.listen{margin-top:14px}}
+@media(max-width:370px){aside{padding-inline:11px}main{padding-inline:11px}.top .tiny{letter-spacing:.5px}.player{padding:10px}.source #file{font-size:10px}.actions{gap:4px}.actions button{padding:4px}.hero h1{font-size:27px}.card{padding:12px 11px}.timeline{gap:7px}.top{gap:4px}}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:13px 24px;background:#f1ecdf;padding:13px 18px;margin-bottom:16px;border-top:1px solid var(--line)}
+.compare h2{grid-column:1/-1;color:var(--faint);font:600 12.5px/1.4 var(--sans)}
+.compare .part b{display:block;font:600 12px var(--sans);color:var(--teal);margin-bottom:5px}
+.compare .part:first-of-type b{color:var(--red)}
+.compare .part output{display:block;font:14px/1.4 var(--mono);letter-spacing:-.1px}
+.audition{padding:11px 0;border-top:1px solid var(--line);font-size:13px}
+.audition summary{cursor:pointer;color:var(--teal);font-weight:600;padding:5px 0}
+.audition summary:hover{color:var(--red)}
+.audition p{margin:6px 0;color:var(--faint)}
+.choices{display:flex;gap:10px;flex-wrap:wrap;margin:11px 0}
+.choices button{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--teal);border:1px solid #b7b79e;padding:8px 12px;min-height:42px;line-height:1.4;text-align:left}
+.choices button svg{fill:currentColor;stroke:none;width:12px;height:12px}
+.choices button span span{font-size:12px;font-weight:500;display:block}
+.choices button:hover{border-color:var(--teal)}
+.choices button[aria-pressed=true]{background:var(--teal);color:white}
+@media(max-width:735px){.compare{grid-template-columns:minmax(0,1fr);padding:11px 12px;gap:10px}.choices button{flex:1 1 120px}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+<symbol id="back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="forward" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="copies" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="1"/><path d="M16 5V3H4v13h1"/></symbol>
+<symbol id="playIcon" viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></symbol>
+<symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></symbol>
+<symbol id="repeatIcon" viewBox="0 0 24 24"><path d="M3 12V9a4 4 0 014-4h13l-3-3m3 3l-3 3M21 12v3a4 4 0 01-4 4H4l3 3m-3-3l3-3"/></symbol>
+</svg>
+<div class="layout">
+<aside>
+<div class="mast"><img alt="" src="../../app/Assets/Cast/duckling0.png"><div><b>Seat Swarm</b><small>A Seat in the Song · <span lang="zh-Hant">歌裡留個位</span></small></div></div>
+<nav aria-label="Campaign cue map"><h3>The long way there <span lang="zh-Hant">啟程</span></h3><a id="link01" href="#cue-01"><span>01</span><span>A Seat in the Song</span></a><h3>Countryside bus <span lang="zh-Hant">鄉間巴士</span></h3><a id="link02" href="#cue-02"><span>02</span><span>Wheels on the Orchard Road</span></a><a id="link03" href="#cue-03"><span>03</span><span>The Cushion Beside Mum</span></a><a id="link04" href="#cue-04"><span>04</span><span>Dog Shifts Over</span></a><h3>Harborside café <span lang="zh-Hant">海港咖啡館</span></h3><a id="link05" href="#cue-05"><span>05</span><span>Six Cups, Eight Paws</span></a><a id="link06" href="#cue-06"><span>06</span><span>A Crumb Between Us</span></a><a id="link07" href="#cue-07"><span>07</span><span>Owl Has Heard Enough</span></a><h3>Movie theater <span lang="zh-Hant">電影院</span></h3><a id="link08" href="#cue-08"><span>08</span><span>A Gap Between the Ears</span></a><a id="link09" href="#cue-09"><span>09</span><span>Stay for the Scary Part</span></a><a id="link10" href="#cue-10"><span>10</span><span>One Blanket, Four Paws</span></a><h3>Garden wedding <span lang="zh-Hant">花園婚禮</span></h3><a id="link11" href="#cue-11"><span>11</span><span>Petals Down the Aisle</span></a><a id="link12" href="#cue-12"><span>12</span><span>Two Paws Under the Arch</span></a><a id="link13" href="#cue-13"><span>13</span><span>A Step Closer</span></a><h3>Evening ferry <span lang="zh-Hant">暮色渡輪</span></h3><a id="link14" href="#cue-14"><span>14</span><span>The Deck Tilts Twice</span></a><a id="link15" href="#cue-15"><span>15</span><span>Duckling Goes First</span></a><a id="link16" href="#cue-16"><span>16</span><span>The Gull Turns Back</span></a><h3>Lantern concert <span lang="zh-Hant">燈會音樂會</span></h3><a id="link17" href="#cue-17"><span>17</span><span>The Drummer Tries the Big One</span></a><a id="link18" href="#cue-18"><span>18</span><span>Two Seats Away</span></a><a id="link19" href="#cue-19"><span>19</span><span>A Pair of Earmuffs</span></a><h3>Every room <span lang="zh-Hant">每個場景</span></h3><a id="link20" href="#cue-20"><span>20</span><span>Room for One More</span></a><h3>Lantern Night <span lang="zh-Hant">燈火之夜</span></h3><a id="link21" href="#cue-21"><span>21</span><span>Every Window Shines</span></a><h3>Quiet Ride Home <span lang="zh-Hant">靜靜回家</span></h3><a id="link22" href="#cue-22"><span>22</span><span>Save Me a Seat Tomorrow</span></a></nav>
+<div class="mobile-picker"><select id="picker" aria-label="Choose a cue"><optgroup label="The long way there · 啟程"><option value="01">01 · A Seat in the Song ／ 歌裡留個位</option></optgroup><optgroup label="Countryside bus · 鄉間巴士"><option value="02">02 · Wheels on the Orchard Road ／ 果園路上的車輪</option><option value="03">03 · The Cushion Beside Mum ／ 媽媽旁邊的坐墊</option><option value="04">04 · Dog Shifts Over ／ 小狗挪一挪</option></optgroup><optgroup label="Harborside café · 海港咖啡館"><option value="05">05 · Six Cups, Eight Paws ／ 六隻茶杯，八隻爪子</option><option value="06">06 · A Crumb Between Us ／ 分你一口</option><option value="07">07 · Owl Has Heard Enough ／ 貓頭鷹聽夠了</option></optgroup><optgroup label="Movie theater · 電影院"><option value="08">08 · A Gap Between the Ears ／ 耳朵之間的空隙</option><option value="09">09 · Stay for the Scary Part ／ 陪我看到最後</option><option value="10">10 · One Blanket, Four Paws ／ 一條毯子，四隻爪子</option></optgroup><optgroup label="Garden wedding · 花園婚禮"><option value="11">11 · Petals Down the Aisle ／ 一路撒花</option><option value="12">12 · Two Paws Under the Arch ／ 拱門下，牽著你</option><option value="13">13 · A Step Closer ／ 再靠近一步</option></optgroup><optgroup label="Evening ferry · 暮色渡輪"><option value="14">14 · The Deck Tilts Twice ／ 甲板輕晃兩下</option><option value="15">15 · Duckling Goes First ／ 小鴨先上船</option><option value="16">16 · The Gull Turns Back ／ 海鷗掉頭了</option></optgroup><optgroup label="Lantern concert · 燈會音樂會"><option value="17">17 · The Drummer Tries the Big One ／ 鼓手試大鼓</option><option value="18">18 · Two Seats Away ／ 隔兩個座位</option><option value="19">19 · A Pair of Earmuffs ／ 一副耳罩</option></optgroup><optgroup label="Every room · 每個場景"><option value="20">20 · Room for One More ／ 再坐一位</option></optgroup><optgroup label="Lantern Night · 燈火之夜"><option value="21">21 · Every Window Shines ／ 每扇窗都有光</option></optgroup><optgroup label="Quiet Ride Home · 靜靜回家"><option value="22">22 · Save Me a Seat Tomorrow ／ 明天也幫我留個位</option></optgroup></select></div>
+</aside>
+<main id="main">
+<div class="top">
+<div class="tiny">OST v2 <span>／</span> Suno <span lang="zh-Hant">配樂提示詞</span></div>
+<div class="pager"><button id="prev" aria-label="Previous cue" title="Previous cue"><svg aria-hidden="true"><use href="#back"/></svg></button><output id="page" aria-label="Cue number"></output><button id="next" aria-label="Next cue" title="Next cue"><svg aria-hidden="true"><use href="#forward"/></svg></button></div>
+</div>
+<section aria-labelledby="title">
+<header class="hero">
+<img id="hero" alt="">
+<div class="tiny" id="area"></div>
+<h1 id="title" tabindex="-1"></h1>
+<div id="zt" lang="zh-Hant"></div>
+</header>
+<div class="tempo">
+<strong><span id="lead"></span> · <span id="tc" lang="zh-Hant"></span></strong>
+<span id="bpm"></span><span>D major</span><span>3/4</span><span id="bars"></span><span id="dur"></span>
+<span class="energy">Energy<span id="level"></span></span>
+</div>
+<section class="moment">
+<h2 class="tiny">Moment <span lang="zh-Hant">遊戲片刻</span></h2><div><p id="mo"></p><p id="zm" lang="zh-Hant"></p></div>
+</section>
+<section aria-label="Original Build 6 reference audio">
+<div class="player">
+<div class="source">
+<button id="play" type="button" title="Play" aria-label="Play reference"><svg aria-hidden="true"><use id="toggle" href="#playIcon"/></svg></button>
+<div><b class="tiny">Build 6 reference</b><span id="file"></span></div>
+</div>
+<div class="timeline"><time id="now">0:00</time><input type="range" id="seek" aria-label="Seek in the original game audio" min="0" max="30" value="0" step="0.01"><time id="end">0:30</time></div>
+<div class="actions">
+<button id="jump" type="button" hidden></button>
+<button id="loop" aria-label="Repeat this recording" title="Repeat this recording" aria-pressed="false"><svg aria-hidden="true"><use href="#repeatIcon"/></svg><span class="long">Loop</span></button>
+</div>
+<audio id="audio" preload="metadata" hidden></audio>
+</div>
+<p class="notes">These are <b>Build 6 recordings</b>. No new music is installed. For Suno, choose Instrumental and paste one language into Styles. <span lang="zh-Hant">試聽第六版原聲。音樂維持原版，請選一種語言貼入 Suno。</span></p>
+</section>
+<section id="comparison" class="compare" hidden aria-labelledby="comparison-title">
+<h2 id="comparison-title"><span id="barsCompared"></span> · The note order changes in the new prompt. <span lang="zh-Hant">新版提示詞改用原譜的音序。</span></h2>
+<div class="part"><b>OST v2 target · <span lang="zh-Hant">新版目標</span></b><output id="targetNotes"></output></div>
+<div class="part"><b>Build 6 recording · <span lang="zh-Hant">第六版錄音</span></b><output id="playedNotes"></output></div>
+</section>
+<div class="cards">
+<section class="card">
+<header><h2 class="tiny">Suno Styles / English</h2><button class="copy" id="copyEN" aria-label="Copy English prompt"><svg aria-hidden="true"><use href="#copies"/></svg><span>Copy English</span></button></header>
+<p id="en" tabindex="-1"></p>
+</section>
+<section class="card tc" lang="zh-Hant">
+<header><h2 class="tiny">Suno 提示詞 / 繁體中文</h2><button class="copy" id="copyZH" aria-label="複製繁體中文提示詞"><svg aria-hidden="true"><use href="#copies"/></svg><span>複製繁中</span></button></header>
+<p id="zh" tabindex="-1"></p>
+</section>
+</div>
+<section class="listen">
+<h2 class="tiny">Listen for <span lang="zh-Hant">試聽重點</span></h2><div><p id="ear"></p><p id="ze" lang="zh-Hant"></p></div>
+</section>
+<details class="audition" id="audition">
+<summary>Audition only · Frown and reward <span lang="zh-Hant">／ 試聽皺眉聲與連鎖音</span></summary>
+<p>Start at low volume. Compare the three files at the same setting, outside the game mix. Candidate A is for listening review only.</p>
+<p lang="zh-Hant">請先調低音量，再以相同設定比較三個原始音檔。這裡未套用遊戲混音，A 版僅供試聽。</p>
+<div class="choices" role="group" aria-label="Compare three sound effects">
+<button type="button" data-wav="original" aria-pressed="false"><svg aria-hidden="true"><use href="#playIcon"/></svg><span>Build 6 frown<span lang="zh-Hant">第六版皺眉聲</span></span></button>
+<button type="button" data-wav="candidate" aria-pressed="false"><svg aria-hidden="true"><use href="#playIcon"/></svg><span>Candidate A<span lang="zh-Hant">A 版皺眉聲</span></span></button>
+<button type="button" data-wav="reward" aria-pressed="false"><svg aria-hidden="true"><use href="#playIcon"/></svg><span>Three-rider chain<span lang="zh-Hant">三人連鎖音</span></span></button>
+</div>
+<audio id="sample" preload="none" hidden></audio>
+</details>
+<footer><span id="target"></span><span id="where"></span></footer>
+</section>
+</main>
+</div>
+<div id="toast" aria-live="polite" role="status"></div>
+<noscript>Enable JavaScript to select a cue, listen and copy prompts.</noscript>
+<script type="application/json" id="music-01">../../app/Assets/Sound/Drive/opening.m4a</script>
+<script type="application/json" id="music-02">../../app/Assets/Sound/Drive/base-bus.m4a</script>
+<script type="application/json" id="music-03">../../app/Assets/Sound/Drive/color-bus.m4a</script>
+<script type="application/json" id="music-04">../../app/Assets/Sound/Drive/sting-bus.m4a</script>
+<script type="application/json" id="music-05">../../app/Assets/Sound/Drive/base-cafe.m4a</script>
+<script type="application/json" id="music-06">../../app/Assets/Sound/Drive/color-cafe.m4a</script>
+<script type="application/json" id="music-07">../../app/Assets/Sound/Drive/sting-cafe.m4a</script>
+<script type="application/json" id="music-08">../../app/Assets/Sound/Drive/base-theater.m4a</script>
+<script type="application/json" id="music-09">../../app/Assets/Sound/Drive/color-theater.m4a</script>
+<script type="application/json" id="music-10">../../app/Assets/Sound/Drive/sting-theater.m4a</script>
+<script type="application/json" id="music-11">../../app/Assets/Sound/Drive/base-wedding.m4a</script>
+<script type="application/json" id="music-12">../../app/Assets/Sound/Drive/color-wedding.m4a</script>
+<script type="application/json" id="music-13">../../app/Assets/Sound/Drive/sting-wedding.m4a</script>
+<script type="application/json" id="music-14">../../app/Assets/Sound/Drive/base-ferry.m4a</script>
+<script type="application/json" id="music-15">../../app/Assets/Sound/Drive/color-ferry.m4a</script>
+<script type="application/json" id="music-16">../../app/Assets/Sound/Drive/sting-ferry.m4a</script>
+<script type="application/json" id="music-17">../../app/Assets/Sound/Drive/base-concert.m4a</script>
+<script type="application/json" id="music-18">../../app/Assets/Sound/Drive/color-concert.m4a</script>
+<script type="application/json" id="music-19">../../app/Assets/Sound/Drive/sting-concert.m4a</script>
+<script type="application/json" id="music-20">../../app/Assets/Sound/Drive/joy.m4a</script>
+<script type="application/json" id="music-21">../../app/Assets/Sound/Drive/lanternNight.m4a</script>
+<script type="application/json" id="music-22">../../app/Assets/Sound/Drive/quietRideHome.m4a</script>
+<script type="application/json" id="img-0">../../app/Assets/Story/Dawn.jpg</script>
+<script type="application/json" id="img-1">../../app/Assets/Story/Map.jpg</script>
+<script type="application/json" id="img-2">../../app/Assets/Story/Menu.jpg</script>
+<script type="application/json" id="img-3">../../app/Assets/Story/Night.jpg</script>
+<script type="application/json" id="img-4">../../app/Assets/Story/Quiet.jpg</script>
+<script type="application/json" id="img-5">../../app/Assets/Story/Stop0.jpg</script>
+<script type="application/json" id="img-6">../../app/Assets/Story/Stop1.jpg</script>
+<script type="application/json" id="img-7">../../app/Assets/Story/Stop2.jpg</script>
+<script type="application/json" id="img-8">../../app/Assets/Story/Stop3.jpg</script>
+<script type="application/json" id="img-9">../../app/Assets/Venues/bus.jpg</script>
+<script type="application/json" id="img-10">../../app/Assets/Venues/cafe.jpg</script>
+<script type="application/json" id="img-11">../../app/Assets/Venues/concert.jpg</script>
+<script type="application/json" id="img-12">../../app/Assets/Venues/ferry.jpg</script>
+<script type="application/json" id="img-13">../../app/Assets/Venues/theater.jpg</script>
+<script type="application/json" id="img-14">../../app/Assets/Venues/wedding.jpg</script>
+<script type="application/json" id="wav-original">../../app/Assets/Sound/Six/hmm.wav</script>
+<script type="application/json" id="wav-candidate">audition/hmm.wav</script>
+<script type="application/json" id="wav-reward">../../app/Assets/Sound/Six/chain3.wav</script>
+<script type="application/json" id="cue-list">[{"id":"01","title":"A Seat in the Song","zt":"歌裡留個位","en":"Instrumental title loop, D major, 96 BPM, 3/4, 16 bars — pick out A5 C#6 E6 on a close music box on beat 1, the “and” of 2 and beat 3. Answer B5 A5 on beats 1 and 3 of bar 2. Let F#5 fall alone in bar 3. Leave bar 4 empty. At bar 5 mute the box and give the reply to flute over single harp plucks. Bring the box back at bar 9 as flute drops out. Land on D5 in bar 15. Keep bar 16 silent and loop to the bare A5.","zh":"標題畫面純器樂循環，D 大調，96 BPM，3/4 拍，16 小節，近收音樂盒在第 1 拍、第 2 拍後半拍、第 3 拍依次點出 A5 C#6 E6。第 2 小節第 1、3 拍以 B5 A5 回答。第 3 小節讓 F#5 單獨落下。第 4 小節全休。第 5 小節收起音樂盒，由長笛接答，豎琴每次只撥一音。第 9 小節長笛退出，音樂盒回來。第 15 小節落在 D5。第 16 小節留白，循環接回單獨的 A5。","ear":"The third note comes half a beat after the second. After the empty bar, a breath replaces the metal teeth.","ze":"第二音和第三音只隔半拍。空過一小節後，原本的金屬簧片聲換成一口笛音。","mo":"Duckling peeks past Dog before the first bus ride.","zm":"初次搭車，小鴨從小狗身後探出頭。","anchor":"blockedView","parts":["Music box","Harp","Flute"],"texture":"colour","fn":"Duckling calls before the bus moves.","i":1,"key":"opening","asset":"opening.m4a","e":3,"area":"The long way there","town":"啟程","act":"PROLOGUE","scope":"TITLE / MAP","pic":"Story/Menu.jpg","n":16,"bpm":96,"dur":30,"role":"opening","lead":"Title","tc":"標題循環","short":"Title","pos":1,"where":"TITLE   /   JOURNEY MAP","picture":2,"comparison":null},{"id":"02","title":"Wheels on the Orchard Road","zt":"果園路上的車輪","en":"Instrumental bus puzzle accompaniment, D major, 90 BPM, 3/4, 48 bars — pluck D2 on upright bass and A3 on muted nylon guitar, then tuck C#4 E4 into the back half of the bar. Walk the bass D2 C#2 B1 A1 across four downbeats. Brush only beats 2 and 3. Leave beat 3 of every eighth bar completely empty. At bar 17 cut brushes and upright bass. Let the guitar thumb take the bass line alone one octave higher. Restore the guitar chords at bar 25, bass and brushes at 33. Shorten A1 in bar 48 and loop cleanly to D2.","zh":"巴士解謎純器樂伴奏，D 大調，90 BPM，3/4 拍，48 小節，低音提琴撥 D2，悶音尼龍弦吉他同時撥 A3，後半小節輕放 C#4 E4。低音在連續四個小節的強拍走 D2 C#2 B1 A1。鼓刷只掃第 2、3 拍。每逢第八小節，第 3 拍全部休止。第 17 小節撤掉鼓刷和低音提琴，吉他拇指高八度獨自接手低音線。第 25 小節加回高音弦，第 33 小節加回低音提琴與鼓刷。第 48 小節縮短 A1，乾淨循環回 D2。","ear":"The guitar thumb keeps the wheels turning when the brushes and bass fall away.","ze":"低音提琴和鼓刷消失後，吉他拇指仍帶著車輪往前走。","mo":"The capybara conductor stands behind glass as Duckling finds Mum.","zm":"水豚車長站在玻璃隔板後，小鴨找到了媽媽。","anchor":"The conductor stands behind the cab partition.","parts":["Guitar","Bass","Brushes"],"texture":"steady","fn":"Keep time under a hovering hand.","i":2,"key":"bus","asset":"base-bus.m4a","e":4,"area":"Countryside bus","town":"鄉間巴士","act":"01","scope":"01–08","pic":"Venues/bus.jpg","n":48,"bpm":90,"dur":96,"role":"base","lead":"Bed","tc":"伴奏層","short":"Bed","pos":1,"where":"STOPS 01–08    /    IN 0:00","picture":9,"comparison":null},{"id":"03","title":"The Cushion Beside Mum","zt":"媽媽旁邊的坐墊","en":"Instrumental first-swap lead, D major, 90 BPM, 3/4, 48 bars — tap A4 C#5 E5 on felt piano at 1, the “and” of 2 and 3. Place B4 A4 on beats 1 and 3 of bar 2, with beat 2 silent. Play F#4 alone in bar 3. In bar 4 lift both hands and let a quiet glass bell answer E5 C#5. Repeat the question at bar 9 with the last two attacks lighter. At bar 17 silence the bell and play B4 D5 with the piano lid half shut. Recall the opening at bar 41. Rest all of bar 48 and loop to A4.","zh":"第一次換位的純器樂主旋律，D 大調，90 BPM，3/4 拍，48 小節，毛氈鋼琴在第 1 拍、第 2 拍後半拍及第 3 拍輕敲 A4 C#5 E5。第 2 小節第 1、3 拍彈 B4 A4，第 2 拍全休。第 3 小節只彈 F#4。第 4 小節雙手離鍵，讓玻璃鈴輕答 E5 C#5。第 9 小節重提問句，後兩音放輕。第 17 小節收鈴，鋼琴蓋半掩，彈 B4 D5。第 41 小節回到開頭。第 48 小節全休，再由 A4 循環。","ear":"Count the empty beat between B4 and A4. The bell should sound small enough to come from the next seat.","ze":"數一數 B4 和 A4 之間空出的一拍。鈴聲要輕，像從隔壁座位傳來。","mo":"Swap Duckling with Owl to sit beside Mum.","zm":"讓小鴨和貓頭鷹換位，坐到媽媽旁邊。","anchor":"Drag Duckling to the seat beside Mum","parts":["Felt piano","Glass"],"texture":"pulse","fn":"Answer from Mum’s cushion.","i":3,"key":"bus","asset":"color-bus.m4a","e":2,"area":"Countryside bus","town":"鄉間巴士","act":"01","scope":"01–08","pic":"Story/Dawn.jpg","n":48,"bpm":90,"dur":96,"role":"color","lead":"Lead","tc":"主旋律層","short":"Lead","pos":1,"where":"STOPS 01–08    /    IN 0:00","picture":0,"comparison":null},{"id":"04","title":"Dog Shifts Over","zt":"小狗挪一挪","en":"Instrumental bus arrival sting, D major, 90 BPM, 3/4, 2 bars — tap A4 C#5 E5 on felt piano at beat 1, the “and” of 2 and beat 3. Double the first attack with one short bass D2 and a soft glass A4. Leave the first half of beat 2 empty. In bar 2 touch C#2 and glass A4 on the downbeat under B4, then cut bass and glass. Rest beat 2. Let piano alone place A4 on beat 3. Stop at four seconds without a repeat. Leave the next downbeat to the bus loop.","zh":"巴士到站純器樂短句，D 大調，90 BPM，3/4 拍，2 小節，毛氈鋼琴在第 1 拍、第 2 拍後半拍及第 3 拍彈 A4 C#5 E5。首音疊上低音提琴短撥 D2 和輕輕一聲玻璃鈴 A4。第 2 拍前半拍留白。第 2 小節強拍，低音 C#2 和鈴音 A4 一起托住鋼琴的 B4，隨即收起低音和鈴。第 2 拍全休，第 3 拍由鋼琴獨奏 A4。四秒收住，只奏一次，下一個強拍交給巴士循環曲。","ear":"The last A4 belongs to the piano alone. It should still make sense if you start listening at 2.8 seconds.","ze":"最後的 A4 只剩鋼琴。從第 2.8 秒才開始聽，這個收尾也要自然。","mo":"Dog shifts over so Duckling can see out.","zm":"小狗挪了挪身子，讓小鴨看見窗外。","anchor":"blockedView","parts":["Piano","Bass","Glass"],"texture":"colour","fn":"Let Dog step out of the way.","i":4,"key":"bus","asset":"sting-bus.m4a","e":3,"area":"Countryside bus","town":"鄉間巴士","act":"01","scope":"01–08","pic":"Story/Menu.jpg","n":2,"bpm":90,"dur":4,"role":"sting","lead":"Sting","tc":"到站短句","short":"Sting","pos":1,"where":"PLAY ONCE   /   OPENING","picture":2,"comparison":null},{"id":"05","title":"Six Cups, Eight Paws","zt":"六隻茶杯，八隻爪子","en":"Instrumental café seating accompaniment, D major, 90 BPM, 3/4, 48 bars — start upright bass on D2, then pinch F#3 A3 E4 on muted electric piano halfway through beat 1. Answer on beat 3 with a shorter chord. At bar 5 put G1 then F#1 under dry brush taps on beats 2 and 3 of each bar. In bar 8 leave beat 3 silent. At bar 17 pull the keys and brushes out for two bars. Let bass walk G1 A1 alone, then give beat 3 back to the keys. End bar 48 with a clipped A1, one empty beat and a loop back to D2.","zh":"咖啡館排座純器樂伴奏，D 大調，90 BPM，3/4 拍，48 小節，低音提琴先撥 D2，悶音電鋼琴在第 1 拍後半拍短按 F#3 A3 E4。第 3 拍用更短的和弦回答。從第 5 小節起，低音依次走 G1、F#1，每小節第 2、3 拍各掃一下乾短鼓刷。第 8 小節第 3 拍全休。第 17 小節起撤去電鋼琴和鼓刷兩小節，讓低音獨走 G1 A1，再把第 3 拍還給電鋼琴。第 48 小節短撥 A1，空一拍，循環回 D2。","ear":"The bass arrives before the keys. You should be able to tap the missing third beat in bar 8.","ze":"低音先到，琴鍵晚半拍。第 8 小節少了第三拍，手指會想替它補上。","mo":"Six cups arrive for eight eager paws at stop 14.","zm":"第 14 站，六隻茶杯端上桌，八隻爪子伸過來。","anchor":"Six cups and eight eager paws.","parts":["Electric piano","Bass","Brushes"],"texture":"steady","fn":"Leave a place at the table.","i":5,"key":"cafe","asset":"base-cafe.m4a","e":4,"area":"Harborside café","town":"海港咖啡館","act":"02","scope":"09–16","pic":"Venues/cafe.jpg","n":48,"bpm":90,"dur":96,"role":"base","lead":"Bed","tc":"伴奏層","short":"Bed","pos":5,"where":"STOPS 09–16    /    IN 0:08","picture":10,"comparison":null},{"id":"06","title":"A Crumb Between Us","zt":"分你一口","en":"Instrumental café table lead, D major, 90 BPM, 3/4, 48 bars — play A4 C#5 E5 on close electric piano, delaying the third note. In bar 5 climb G4 B4 D5 on beats 1, 2 and the last eighth. Answer A4 F#4 on 1 and the “and” of 2 in bar 6. Leave beat 3 silent. At bar 7 cut the keys and pass three short offbeats to palm-muted nylon guitar. Restore the keys at bar 9. Keep guitar offbeats short. Clear bar 48 and loop to the electric piano A4.","zh":"咖啡桌純器樂主旋律，D 大調，90 BPM，3/4 拍，48 小節，近收電鋼琴彈 A4 C#5 E5，第三音稍遲。第 5 小節在第 1、2 拍與最後一個八分音符奏出上行的 G4 B4 D5。第 6 小節在第 1 拍及第 2 拍後半拍回答 A4 F#4，第 3 拍全休。第 7 小節琴鍵退下，換掌根悶弦的尼龍弦吉他接三個短促的反拍。第 9 小節琴聲回來，吉他反拍仍要短。第 48 小節全休，循環回電鋼琴的 A4。","ear":"The late D5 reaches Duckling. The two falling notes send a thank-you back across the table.","ze":"稍遲才響的 D5 抵達小鴨面前。兩個下行音，把一聲謝謝送回桌子另一頭。","mo":"Mum slides one crumb across the table to Duckling.","zm":"媽媽把一小塊麵包推過桌面，送到小鴨面前。","anchor":"Mum shares a crumb with Duckling.","parts":["Electric piano","Guitar"],"texture":"pulse","fn":"Pass a crumb across the table.","i":6,"key":"cafe","asset":"color-cafe.m4a","e":2,"area":"Harborside café","town":"海港咖啡館","act":"02","scope":"09–16","pic":"Story/Stop0.jpg","n":48,"bpm":90,"dur":96,"role":"color","lead":"Lead","tc":"主旋律層","short":"Lead","pos":5,"where":"STOPS 09–16    /    IN 0:08","picture":5,"comparison":{"bar":5,"target":"G4 B4 D5 / A4 F#4","performed":"D5 B4 G4 / F#4 A4"}},{"id":"07","title":"Owl Has Heard Enough","zt":"貓頭鷹聽夠了","en":"Instrumental café arrival sting, D major, 90 BPM, 3/4, 2 bars — flick G4 B4 D5 upward on electric piano on 1, 2 and the last eighth. Pluck G1 under the first note and damp a glass F#4 immediately. Rest the first half of beat 3. In bar 2 play A4 F#4 on 1 and the “and” of 2. Give only the downbeat to bass F#1 and glass A4, then cut them. Keep beat 3 silent. Stop at four seconds, play once and leave the next downbeat to the café loop.","zh":"咖啡館到站純器樂短句，D 大調，90 BPM，3/4 拍，2 小節，電鋼琴在第 1、2 拍和最後一個八分音符向上彈 G4 B4 D5。首音下方撥低音 G1，玻璃鈴輕敲 F#4 隨即止音。第 3 拍前半拍留白。第 2 小節在第 1 拍與第 2 拍後半拍彈 A4 F#4。低音 F#1 和鈴音 A4 只陪強拍，隨即收聲。第 3 拍全休。四秒收住，只奏一次，下一個強拍交給咖啡館循環曲。","ear":"Three notes climb and two descend. The last beat belongs to Owl.","ze":"三音上行，兩音落下。最後一拍留給貓頭鷹。","mo":"Parrot sends five notes flying. Owl winces.","zm":"鸚鵡唱出五個音，貓頭鷹瞇起眼睛。","anchor":"oneOfEach","parts":["Electric piano","Bass","Glass"],"texture":"colour","fn":"Give Owl the last beat.","i":7,"key":"cafe","asset":"sting-cafe.m4a","e":3,"area":"Harborside café","town":"海港咖啡館","act":"02","scope":"09–16","pic":"Story/Stop0.jpg","n":2,"bpm":90,"dur":4,"role":"sting","lead":"Sting","tc":"到站短句","short":"Sting","pos":5,"where":"PLAY ONCE   /   INTO 09","picture":5,"comparison":{"bar":5,"target":"G4 B4 D5 / A4 F#4","performed":"D5 B4 G4 / F#4 A4"}},{"id":"08","title":"A Gap Between the Ears","zt":"耳朵之間的空隙","en":"Instrumental theater puzzle accompaniment, D major, 90 BPM, 3/4, 48 bars — bow D2 on muted cello and set a second cello’s F#3 A3 double stop beneath viola E4. Release the whole chord before beat 3 and leave that beat empty. Use one bow per bar. At bar 17 let the second cello rest. Hold only G2 and D4. At bar 19 cut the viola and bow F#2 B2 on cello in separate bars. Bring viola back without vibrato in bar 25. At bar 48 shorten the A2 E3 fifth to one beat, rest two and loop to bowed D2.","zh":"電影院解謎純器樂伴奏，D 大調，90 BPM，3/4 拍，48 小節，弱音大提琴拉 D2，第二把大提琴以雙音 F#3 A3 托住中提琴單音 E4。第 3 拍前整個和弦收弓，這一拍留白。每小節一弓。第 17 小節第二把大提琴休息，只留 G2 與 D4。第 19 小節中提琴退出，大提琴分兩小節奏 F#2 B2。第 25 小節中提琴不用揉弦地回來。第 48 小節將 A2 E3 的五度縮成一拍，休兩拍，再由大提琴的 D2 循環。","ear":"The room opens up when the inner notes vanish. The cello stays just as quiet.","ze":"內聲部一抽掉，空間就打開了。大提琴的音量始終不變。","mo":"Move the tallest ears so everyone can see the screen.","zm":"挪開最高的那對耳朵，讓大家都看得見銀幕。","anchor":"Those ears are in the way.","parts":["Cello","Cello","Viola"],"texture":"colour","fn":"Open a gap between the ears.","i":8,"key":"theater","asset":"base-theater.m4a","e":3,"area":"Movie theater","town":"電影院","act":"03","scope":"17–24","pic":"Venues/theater.jpg","n":48,"bpm":90,"dur":96,"role":"base","lead":"Bed","tc":"伴奏層","short":"Bed","pos":17,"where":"STOPS 17–24    /    IN 0:32","picture":13,"comparison":null},{"id":"09","title":"Stay for the Scary Part","zt":"陪我看到最後","en":"Instrumental theater lead, D major, 90 BPM, 3/4, 48 bars — tongue A4 C#5 E5 softly on muted French horn, one quarter each. Cello marks each downbeat with a short bow. In bar 17 lean B4 into D5 on beats 1 and 3 with a full beat of silence between. Answer C#5 A4 the same way in bar 18. Hold A4 in bar 19. Cut the horn in bar 20 and pass F#4 D4 to a single bowed cello. Give the horn its first unmuted D5 at bar 47. Leave bar 48 empty and loop back to muted A4.","zh":"電影院純器樂主旋律，D 大調，90 BPM，3/4 拍，48 小節，弱音法國號用輕吐音吹 A4 C#5 E5，各一拍。大提琴在每個強拍短短拉一弓。第 17 小節第 1、3 拍從 B4 走向 D5，中間空一整拍。第 18 小節以同樣節奏回應 C#5 A4。第 19 小節留住 A4。第 20 小節法國號停下，讓一把大提琴用弓接過 F#4 D4。直到第 47 小節，法國號才第一次取下弱音器，吹出 D5。第 48 小節全休，循環回弱音 A4。","ear":"The horn waits a full beat for each reply. A bow finishes what the breath started.","ze":"每次回應前，法國號都要等滿一拍。靠氣息開始的樂句，交給弓弦奏完。","mo":"Skunk leaves before the thunder. Duckling stays beside Mum.","zm":"雷聲還沒響，臭鼬就離席了。小鴨留在媽媽身邊。","anchor":"Skunk steps out before the thunder.","parts":["Horn","Cello"],"texture":"pulse","fn":"Stay through the scary part.","i":9,"key":"theater","asset":"color-theater.m4a","e":2,"area":"Movie theater","town":"電影院","act":"03","scope":"17–24","pic":"Story/Stop1.jpg","n":48,"bpm":90,"dur":96,"role":"color","lead":"Lead","tc":"主旋律層","short":"Lead","pos":17,"where":"STOPS 17–24    /    IN 0:32","picture":6,"comparison":null},{"id":"10","title":"One Blanket, Four Paws","zt":"一條毯子，四隻爪子","en":"Instrumental theater arrival sting, D major, 90 BPM, 3/4, 2 bars — play B4 D5 on muted French horn on beats 1 and 3. Touch low G1 on plucked bass and glass F#4 on beat 1, then damp both. Keep beat 2 silent in each bar. On the second downbeat let the horn C#5 land over bass A1 and glass G4. Remove bass and glass at once. Set down a short horn A4 on beat 3. End at four seconds with no repeat. Leave the next B4 to the theater loop.","zh":"電影院到站純器樂短句，D 大調，90 BPM，3/4 拍，2 小節，弱音法國號在第 1、3 拍奏 B4 D5。第 1 拍低音提琴撥 G1，玻璃鈴敲 F#4，兩者立即止音。兩小節的第 2 拍都要全休。第二個強拍由法國號 C#5 落在低音 A1 和鈴音 G4 上，低音和鈴隨即退出。第 3 拍法國號輕放短音 A4。四秒收尾，不重複，下一個 B4 留給電影院循環曲。","ear":"The two empty middle beats make a throw and a catch. The final A4 must survive the cut to the last 1.2 seconds.","ze":"兩個空拍分出拋與接。只聽最後 1.2 秒，仍要聽見 A4。","mo":"Bunny tosses the checkered blanket to Cat.","zm":"小兔把格子毯拋給小貓。","anchor":"sharedBlanket","parts":["Horn","Bass","Glass"],"texture":"colour","fn":"Catch Bunny’s blanket.","i":10,"key":"theater","asset":"sting-theater.m4a","e":3,"area":"Movie theater","town":"電影院","act":"03","scope":"17–24","pic":"Story/Stop1.jpg","n":2,"bpm":90,"dur":4,"role":"sting","lead":"Sting","tc":"到站短句","short":"Sting","pos":17,"where":"PLAY ONCE   /   INTO 17","picture":6,"comparison":null},{"id":"11","title":"Petals Down the Aisle","zt":"一路撒花","en":"Instrumental garden wedding accompaniment, D major, 90 BPM, 3/4, 48 bars — pluck D2 on upright bass while harp rolls F#3 A3 C#4 E4 C#4 A3 in six even eighths. Lift the last two notes out of every eighth bar and leave beat 3 silent. At bar 25 drop the bass to B1. Let harp climb D3 F#3 A3 C#4, then cut it for one full bar at 27. Bass takes the three steps alone on G1 D2 G2. Return the harp in bar 28. Damp bar 48 after beat 2 and loop to D2.","zh":"花園婚禮純器樂伴奏，D 大調，90 BPM，3/4 拍，48 小節，低音提琴撥 D2，豎琴用六個均等的八分音符滾出 F#3 A3 C#4 E4 C#4 A3。每逢第八小節拿掉最後兩音，第 3 拍全休。第 25 小節低音落到 B1，豎琴沿 D3 F#3 A3 C#4 上行。第 27 小節豎琴停一整小節，低音獨自走 G1 D2 G2 三步。第 28 小節豎琴回來。第 48 小節第 2 拍後止音，循環接回 D2。","ear":"Six harp notes make a small arch. In bar 27 the three bass notes should sound like Duckling borrowing a grown-up stride.","ze":"六個豎琴音搭成小拱門。第 27 小節只剩三個低音，像小鴨學大人邁步。","mo":"Duckling carries the petals down the aisle.","zm":"小鴨捧著花瓣走過婚禮的走道。","anchor":"Duckling carries the petals.","parts":["Harp","Bass"],"texture":"pulse","fn":"Count Duckling’s steps in petals.","i":11,"key":"wedding","asset":"base-wedding.m4a","e":2,"area":"Garden wedding","town":"花園婚禮","act":"04","scope":"25–32","pic":"Venues/wedding.jpg","n":48,"bpm":90,"dur":96,"role":"base","lead":"Bed","tc":"伴奏層","short":"Bed","pos":25,"where":"STOPS 25–32    /    IN 0:48","picture":14,"comparison":null},{"id":"12","title":"Two Paws Under the Arch","zt":"拱門下，牽著你","en":"Instrumental wedding duet lead, D major, 90 BPM, 3/4, 48 bars — bow A4 C#5 E5 on violin and let harp answer B4 A4. Let harp keep time between violin phrases through bar 24. In bar 25 draw F#5 D5 B4 downward in one bow, one note per beat. In bar 26 drop the violin and let harp answer C#5 A4 on beats 1 and 3. Leave beat 2 empty. At bar 27 strike the first shared G4, then let violin hold F#4 alone in bar 28. Rest bar 48 and loop to violin A4.","zh":"婚禮二重奏純器樂主旋律，D 大調，90 BPM，3/4 拍，48 小節，小提琴拉 A4 C#5 E5，豎琴答 B4 A4。到第 24 小節為止，豎琴在小提琴樂句之間打拍。第 25 小節小提琴一弓向下拉 F#5 D5 B4，每拍一音。第 26 小節小提琴收聲，豎琴在第 1、3 拍答 C#5 A4，第 2 拍全休。第 27 小節兩人第一次同奏 G4，第 28 小節小提琴獨留 F#4。第 48 小節全休，循環回小提琴的 A4。","ear":"The violin steps down toward the harp. Both wait until bar 27 to share a downbeat.","ze":"小提琴一步步走向豎琴。兩者一直等到第 27 小節，才一起落在強拍上。","mo":"Seat Bunny and Cat together beneath their wedding arch.","zm":"讓小兔和小貓並肩坐在婚禮拱門下。","anchor":"Bunny and Cat say yes.","parts":["Violin","Harp"],"texture":"pulse","fn":"Let the couple play together.","i":12,"key":"wedding","asset":"color-wedding.m4a","e":2,"area":"Garden wedding","town":"花園婚禮","act":"04","scope":"25–32","pic":"Story/Stop2.jpg","n":48,"bpm":90,"dur":96,"role":"color","lead":"Lead","tc":"主旋律層","short":"Lead","pos":25,"where":"STOPS 25–32    /    IN 0:48","picture":7,"comparison":{"bar":25,"target":"F#5 D5 B4 / C#5 A4","performed":"B4 D5 F#5 / A4 C#5"}},{"id":"13","title":"A Step Closer","zt":"再靠近一步","en":"Instrumental wedding arrival sting, D major, 90 BPM, 3/4, 2 bars — bow F#5 D5 B4 down in one violin stroke, one note per beat. Pluck bass B1 with glass F#4 on the first attack. At the bar line remove violin. Let harp place C#5 A4 on beats 1 and 3. Bass A1 and glass F#4 touch only the second downbeat. Damp them and leave beat 2 silent. Let the last harp note decay to four seconds. Play once, then give the next beat to the wedding loop.","zh":"婚禮到站純器樂短句，D 大調，90 BPM，3/4 拍，2 小節，小提琴一弓向下拉 F#5 D5 B4，每拍一音。第一音配低音撥弦 B1 和玻璃鈴 F#4。到了小節線，小提琴退出。豎琴在第 1、3 拍奏 C#5 A4。低音 A1 和玻璃鈴 F#4 只碰第二個強拍，隨即止音，第 2 拍全休。豎琴末音在第四秒消散。只奏一次，下一拍交給婚禮循環曲。","ear":"The first three notes come closer to the ground. The harp leaves space for the heart to rise.","ze":"前三音越來越低。豎琴的兩音之間，剛好留出一顆心升起的空間。","mo":"Cat appears. Bunny steps closer. A heart rises.","zm":"小貓現身，小兔靠近一步，一顆心緩緩升起。","anchor":"peekaboo","parts":["Violin","Harp","Bass","Glass"],"texture":"colour","fn":"Lift the heart between two plucks.","i":13,"key":"wedding","asset":"sting-wedding.m4a","e":3,"area":"Garden wedding","town":"花園婚禮","act":"04","scope":"25–32","pic":"Story/Stop2.jpg","n":2,"bpm":90,"dur":4,"role":"sting","lead":"Sting","tc":"到站短句","short":"Sting","pos":25,"where":"PLAY ONCE   /   INTO 25","picture":7,"comparison":{"bar":25,"target":"F#5 D5 B4 / C#5 A4","performed":"B4 D5 F#5 / A4 C#5"}},{"id":"14","title":"The Deck Tilts Twice","zt":"甲板輕晃兩下","en":"Instrumental ferry puzzle accompaniment, D major, 90 BPM, 3/4, 48 bars — sound D2 on a soft low French horn. Rock two electric piano dyads, F#3 C#4 and A3 E4, on the offbeats after 1 and 2. Leave beat 3 dry. Keep that rocking figure as the horn changes notes each bar. At bar 33 cut the keys for two bars. Let the horn move from G2 to A2 with a full beat of air after each. Bring the keys back alone in bar 35. Return the horn at bar 37. Let A2 fade entirely by beat 3 of bar 48 and loop to D2.","zh":"渡輪解謎純器樂伴奏，D 大調，90 BPM，3/4 拍，48 小節，低音法國號輕托 D2。電鋼琴在第 1、2 拍的後半拍輪奏兩組雙音 F#3 C#4 與 A3 E4，第 3 拍不留尾音。法國號每小節換音，雙音繼續左右搖。第 33 小節起撤去琴鍵兩小節，法國號從 G2 走向 A2，每音後都空一整拍。第 35 小節電鋼琴獨自回來。第 37 小節法國號回來。第 48 小節的 A2 要在第 3 拍前完全消失，循環回 D2。","ear":"The keys rock twice against three steady beats. At the first sight of the pier, only the low horn remains.","ze":"三拍之中，琴鍵只搖兩下。第一眼望見碼頭時，只剩低音法國號。","mo":"Spray reaches one seat. Dog still wants the breeze.","zm":"浪花濺上座位，小狗還是想吹海風。","anchor":"Dog wants to face the wind.","parts":["Horn","Electric piano"],"texture":"pulse","fn":"Rock twice against three beats.","i":14,"key":"ferry","asset":"base-ferry.m4a","e":2,"area":"Evening ferry","town":"暮色渡輪","act":"05","scope":"33–40","pic":"Venues/ferry.jpg","n":48,"bpm":90,"dur":96,"role":"base","lead":"Bed","tc":"伴奏層","short":"Bed","pos":33,"where":"STOPS 33–40    /    IN 1:04","picture":12,"comparison":null},{"id":"15","title":"Duckling Goes First","zt":"小鴨先上船","en":"Instrumental ferry lead, D major, 90 BPM, 3/4, 48 bars — breathe A4 C#5 E5 on a close wooden flute with a short gap after A4. Answer on glass every fourth bar through bar 32. In bar 33 lift B4 D5 G5 on 1, the “and” of 2 and 3 in one breath. Drop to E5 D5 on beats 1 and 3 of bar 34. Leave beat 2 empty. In bar 35 silence the flute and pass C#5 A4 to glass. Return flute alone on F#4 in bar 36. Empty bar 48 and loop to the first breath on A4.","zh":"渡輪純器樂主旋律，D 大調，90 BPM，3/4 拍，48 小節，近收木製長笛吹 A4 C#5 E5，A4 後稍停。前 32 小節，每四小節讓玻璃鈴答一次。第 33 小節一口氣在第 1 拍、第 2 拍後半拍和第 3 拍吹上 B4 D5 G5。第 34 小節第 1、3 拍落下 E5 D5，第 2 拍留白。第 35 小節長笛退出，玻璃鈴接過 C#5 A4。第 36 小節長笛以 F#4 單獨回來。第 48 小節全休，循環回 A4 那一口氣。","ear":"G5 is the first clear view over the rail. Count two separate pier lights in the glass reply.","ze":"吹到 G5，視線剛好越過欄杆。玻璃鈴的答句裡，能數出兩盞碼頭燈。","mo":"Duckling leads up the ramp. Dog counts the pier lights.","zm":"小鴨帶頭走上斜板，小狗數著碼頭燈。","anchor":"Dog counts lights along the pier.","parts":["Flute","Glass"],"texture":"pulse","fn":"Let Duckling lead up the ramp.","i":15,"key":"ferry","asset":"color-ferry.m4a","e":2,"area":"Evening ferry","town":"暮色渡輪","act":"05","scope":"33–40","pic":"Story/Stop3.jpg","n":48,"bpm":90,"dur":96,"role":"color","lead":"Lead","tc":"主旋律層","short":"Lead","pos":33,"where":"STOPS 33–40    /    IN 1:04","picture":8,"comparison":null},{"id":"16","title":"The Gull Turns Back","zt":"海鷗掉頭了","en":"Instrumental ferry arrival sting, D major, 90 BPM, 3/4, 2 bars — send B4 D5 G5 up a wooden flute on 1, the “and” of 2 and 3. At the first B4 pluck bass G1 and tap glass F#4 once. Cut those two voices before beat 2. Turn the flute down to E5 on the second downbeat, over bass A1 and glass A4. Damp the bass and bell. Leave beat 2 completely empty and land on a short flute D5 at beat 3. End at four seconds, play once and yield to the ferry loop.","zh":"渡輪到站純器樂短句，D 大調，90 BPM，3/4 拍，2 小節，木製長笛在第 1 拍、第 2 拍後半拍和第 3 拍吹上 B4 D5 G5。首音 B4 疊低音提琴撥弦 G1 和一下玻璃鈴 F#4，兩者在第 2 拍前收聲。第二個強拍長笛轉頭吹下 E5，下方放低音 A1 和鈴音 A4，隨即按住低音和鈴。第 2 拍全休，第 3 拍長笛短奏 D5 落地。四秒收尾，只奏一次，交給渡輪循環曲。","ear":"The flute climbs three steps and comes down two. The turn should be funny even without the picture.","ze":"長笛往上三音、往下兩音。就算閉著眼，也該聽得出海鷗突然掉頭的趣味。","mo":"Above Skunk, a gull changes its mind and turns back.","zm":"海鷗飛到臭鼬頭頂，突然改變主意，轉身飛回去。","anchor":"wrongWay","parts":["Flute","Bass","Glass"],"texture":"colour","fn":"Turn the gull around.","i":16,"key":"ferry","asset":"sting-ferry.m4a","e":3,"area":"Evening ferry","town":"暮色渡輪","act":"05","scope":"33–40","pic":"Story/Stop3.jpg","n":2,"bpm":90,"dur":4,"role":"sting","lead":"Sting","tc":"到站短句","short":"Sting","pos":33,"where":"PLAY ONCE   /   INTO 33","picture":8,"comparison":null},{"id":"17","title":"The Drummer Tries the Big One","zt":"鼓手試大鼓","en":"Instrumental concert seating accompaniment, D major, 90 BPM, 3/4, 48 bars — plant D2 on plucked bass and play a hand drum low, rim, palm on 1, the “and” of 2 and 3. Pick A3 F#3 C#4 on muted guitar between the hits. At bar 13 strike bass G1 with one deep drum hit. Cut all three parts for beats 2 and 3. In bar 14 let guitar carry the drum rhythm alone. Rebuild with bass at bar 15 and fingertips at 16. Mute beat 3 of bar 48 and loop to the first low D2.","zh":"音樂會排座純器樂伴奏，D 大調，90 BPM，3/4 拍，48 小節，低音提琴撥 D2，手鼓在第 1 拍、第 2 拍後半拍和第 3 拍依次敲鼓心、鼓邊、掌擊。悶音吉他在鼓點之間撥 A3 F#3 C#4。第 13 小節低音移到 G1，鼓心重敲強拍，接著三個聲部在第 2、3 拍全休。第 14 小節只留吉他接打鼓的節奏。第 15 小節低音回來，第 16 小節恢復指尖敲鼓。第 48 小節第 3 拍全休，循環回第一個低音 D2。","ear":"One deep hit should clear two full beats. The fingers on the guitar keep the drummer’s accent after the drum disappears.","ze":"一記低鼓之後要空出整整兩拍。鼓聲退去，吉他的指尖還留著原來的重音。","mo":"The drummer tests the big drum. Find a quieter seat.","zm":"鼓手試敲大鼓。找個安靜一點的座位。","anchor":"The drummer tries the big one.","parts":["Guitar","Bass","Hand drum"],"texture":"steady","fn":"Clear two beats for the drum.","i":17,"key":"concert","asset":"base-concert.m4a","e":4,"area":"Lantern concert","town":"燈會音樂會","act":"06","scope":"41–48","pic":"Venues/concert.jpg","n":48,"bpm":90,"dur":96,"role":"base","lead":"Bed","tc":"伴奏層","short":"Bed","pos":13,"where":"STOPS 41–48    /    IN 0:24","picture":11,"comparison":null},{"id":"18","title":"Two Seats Away","zt":"隔兩個座位","en":"Instrumental lantern concert lead, D major, 90 BPM, 3/4, 48 bars — strike A4 C#5 E5 on glass bells on 1, the “and” of 1 and 3. Anchor D2 with plucked bass and tap the hand drum on 1 of each bar. In bar 13 rise through G4 B4 G5 in the same rhythm. Ring F#5 once in bar 14. Cut bass and drum for two beats, damp the bell before beat 3 and leave that beat silent. In bar 15 give the answer to electric piano alone. Restore the pulse at bar 17. Rest bar 48 and loop to glass A4.","zh":"燈會音樂會純器樂主旋律，D 大調，90 BPM，3/4 拍，48 小節，玻璃鈴在第 1 拍、第 1 拍後半拍與第 3 拍敲 A4 C#5 E5。低音提琴撥 D2，手鼓輕敲每小節的第 1 拍。第 13 小節用同一節奏向上敲 G4 B4 G5。第 14 小節只響一下 F#5。低音和鼓停兩拍，鈴聲在第 3 拍前按住，整拍留白。第 15 小節只讓電鋼琴作答。第 17 小節恢復節奏。第 48 小節全休，循環回鈴音 A4。","ear":"The bells climb a whole octave. Count two beats without a new attack before Mum’s reply.","ze":"玻璃鈴一路攀高八度。等兩拍，別讓新音進來，那是媽媽與小鴨之間的距離。","mo":"Duckling sits beside Dog. Mum smiles from two seats away.","zm":"小鴨坐在小狗旁，媽媽隔著兩個座位微笑。","anchor":"Mum beams from two seats away.","parts":["Glass","Bass","Hand drum","Electric piano"],"texture":"wide","fn":"Answer from two seats away.","i":18,"key":"concert","asset":"color-concert.m4a","e":5,"area":"Lantern concert","town":"燈會音樂會","act":"06","scope":"41–48","pic":"Story/Night.jpg","n":48,"bpm":90,"dur":96,"role":"color","lead":"Lead","tc":"主旋律層","short":"Lead","pos":13,"where":"STOPS 41–48    /    IN 0:24","picture":3,"comparison":{"bar":13,"target":"G4 B4 G5 / F#5","performed":"G5 B4 G4 / F#5"}},{"id":"19","title":"A Pair of Earmuffs","zt":"一副耳罩","en":"Instrumental concert arrival sting, D major, 90 BPM, 3/4, 2 bars — tap G4 B4 G5 on glass bells on 1, the “and” of 1 and 3. Support the first tap with plucked G1. Leave beat 2 empty. Ring F#5 once on the second downbeat with bass F#1. Stop the bass immediately and let the glass resonance hang through beat 2. Damp it before beat 3 and leave that beat silent. Cut at four seconds without a repeat. The concert loop takes the next downbeat.","zh":"音樂會到站純器樂短句，D 大調，90 BPM，3/4 拍，2 小節，玻璃鈴在第 1 拍、第 1 拍後半拍和第 3 拍敲 G4 B4 G5。第一音配低音撥弦 G1，第 2 拍全休。第二個強拍敲一聲 F#5，低音提琴撥 F#1。低音立刻停下，讓鈴聲延續到第 2 拍。第 3 拍前止音，整拍留白。四秒收尾，不重複，下一個強拍交給音樂會循環曲。","ear":"Three rising taps become one soft ring. Only the end of that ring remains in the settlement tail.","ze":"三下上行的敲擊換來一聲輕響。全員坐好時，只留下這一聲的尾韻。","mo":"Parrot hands Owl a pair of earmuffs.","zm":"鸚鵡遞給貓頭鷹一副耳罩。","anchor":"earmuffs","parts":["Glass","Bass"],"texture":"pulse","fn":"Let Owl slip on the earmuffs.","i":19,"key":"concert","asset":"sting-concert.m4a","e":2,"area":"Lantern concert","town":"燈會音樂會","act":"06","scope":"41–48","pic":"Story/Night.jpg","n":2,"bpm":90,"dur":4,"role":"sting","lead":"Sting","tc":"到站短句","short":"Sting","pos":13,"where":"PLAY ONCE   /   INTO 41","picture":3,"comparison":{"bar":13,"target":"G4 B4 G5 / F#5","performed":"G5 B4 G4 / F#5"}},{"id":"20","title":"Room for One More","zt":"再坐一位","en":"Instrumental comfort counterline, D major, 90 BPM, 3/4, 48 bars — enter on bass flute F#3 halfway through beat 1, leaving the downbeat bare. Withhold glass and viola until bar 2. Answer with soft glass A4 E5 B4 on the offbeats and one bowed viola B4 on beat 2. Leave the bottom octave clear. Every eighth bar, remove glass and viola, let flute finish on beat 2 and leave beat 3 silent. At bar 17 give D4 to flute alone, then hand the offbeats back to glass. Hold a steady level. End with a bare flute E3, rest one beat and loop to F#3.","zh":"安心聲部純器樂對旋律，D 大調，90 BPM，3/4 拍，48 小節，第一個強拍先留空，低音長笛在第 1 拍後半拍輕輕吹出 F#3。玻璃鈴與中提琴等到第 2 小節才進來。玻璃鈴在弱拍輕答 A4 E5 B4，中提琴在第 2 拍拉一個 B4。最底下一個八度留空。每逢第八小節收去鈴和中提琴，長笛到第 2 拍收住，第 3 拍全休。第 17 小節只留長笛的 D4，接著把弱拍還給玻璃鈴。全段保持固定音量。末尾長笛單奏 E3，休一拍，循環回 F#3。","ear":"Bring the layer up halfway. The gaps in the tune should start to glitter, yet the original melody should still be easy to hum.","ze":"把這一層推到一半音量，原曲的空隙就會透出幾點亮光。主旋律仍要清楚到能跟著哼。","mo":"In Daily Seat, one move makes two neighbors happy.","zm":"每日座位裡，換一次座，兩位鄰座都開心了。","anchor":"Daily Seat","parts":["Bass flute","Glass","Viola"],"texture":"colour","fn":"Reveal a second happy rider.","i":20,"key":"joy","asset":"joy.m4a","e":3,"area":"Every room","town":"每個場景","act":"ALL","scope":"01–48 / DAILY","pic":"Story/Map.jpg","n":48,"bpm":90,"dur":96,"role":"joy","lead":"Joy","tc":"安心聲部","short":"Joy","pos":1,"where":"ALL ROOMS   /   DAILY SEAT","picture":1,"comparison":null},{"id":"21","title":"Every Window Shines","zt":"每扇窗都有光","en":"Instrumental festival ending loop, D major, 96 BPM, 3/4, 32 bars — play A4 C#5 E5 on flute on 1, the “and” of 2 and 3. Let glass bells answer B5 A5 over hand drum fingertips. At bar 9 give the call to violin and remove flute. In bar 17 stop drum and bells for eight bars. Play B4 D5 on violin with one beat of silence between the notes. At bar 25 bring flute and violin together an octave apart. Let the drum return on beat 1 of each bar through bar 30. Ring D6 in bar 31, rest bar 32 and loop to the flute A4.","zh":"燈會結局純器樂循環，D 大調，96 BPM，3/4 拍，32 小節，長笛在第 1 拍、第 2 拍後半拍和第 3 拍吹 A4 C#5 E5。指尖輕敲手鼓，玻璃鈴答 B5 A5。第 9 小節長笛退下，問句交給小提琴。第 17 小節起，手鼓和鈴停八小節。小提琴拉 B4 D5，兩音中間空一拍。第 25 小節長笛和小提琴相隔八度同奏，手鼓回來敲每小節的第 1 拍，直到第 30 小節。第 31 小節敲響 D6，第 32 小節全休，再從長笛 A4 循環。","ear":"The first time flute and violin agree should feel like seeing all the windows light at once. The drum is gone by the last bell.","ze":"長笛和小提琴第一次合奏，像所有窗戶同時亮了起來。最後一聲鈴響時，手鼓早已安靜。","mo":"At 100 lanterns, everyone gathers beneath the lights.","zm":"集滿 100 盞燈，大家在燈火下相聚。","anchor":"100 of the 144 lanterns","parts":["Flute","Glass","Hand drum","Violin"],"texture":"wide","fn":"Gather the voices at 100 lanterns.","i":21,"key":"lanternNight","asset":"lanternNight.m4a","e":5,"area":"Lantern Night","town":"燈火之夜","act":"ENDING A","scope":"100–144","pic":"Story/Night.jpg","n":32,"bpm":96,"dur":60,"role":"lanternNight","lead":"Ending","tc":"燈會結局","short":"Ending","pos":1,"where":"100–144 LANTERNS","picture":3,"comparison":null},{"id":"22","title":"Save Me a Seat Tomorrow","zt":"明天也幫我留個位","en":"Instrumental homeward ending loop, D major, 96 BPM, 3/4, 24 bars — play A4 C#5 E5 on close felt piano on 1, the “and” of 2 and 3. Let the left hand answer B3 A3, leaving beat 2 empty. Use one piano, half pedal, no other players. In bar 9 lift the right hand completely. Carry B3 D4 and C#4 A3 with the left hand across two bars. At bar 17 bring the right hand back on A4 over a single low D3. Settle on D4 in bar 23. Clear the pedal, rest all of bar 24 and loop to A4.","zh":"靜夜歸途結局純器樂循環，D 大調，96 BPM，3/4 拍，24 小節，近收毛氈鋼琴在第 1 拍、第 2 拍後半拍及第 3 拍彈 A4 C#5 E5。左手回應 B3 A3，把第 2 拍留空。全曲只用一架鋼琴，踩半踏板。第 9 小節右手完全離鍵，左手用兩小節彈 B3 D4 和 C#4 A3。第 17 小節右手以 A4 回來，左手只放一個低音 D3。第 23 小節安放 D4。放開踏板，第 24 小節全休，再從 A4 循環。","ear":"The left hand gets to sing the question. Hold the silence after D4 long enough to hear the pedal come up.","ze":"這次換左手唱出問句。D4 後面要夠安靜，讓人聽見踏板鬆開。","mo":"Below 100 lanterns, everyone still rides home together.","zm":"未滿 100 盞燈，大家仍然一起回家。","anchor":"Quiet Ride Home","parts":["Felt piano"],"texture":"sparse","fn":"Bring everyone home below 100.","i":22,"key":"quietRideHome","asset":"quietRideHome.m4a","e":1,"area":"Quiet Ride Home","town":"靜靜回家","act":"ENDING B","scope":"0–99","pic":"Story/Quiet.jpg","n":24,"bpm":96,"dur":45,"role":"quietRideHome","lead":"Ending","tc":"歸途結局","short":"Ending","pos":1,"where":"0–99 LANTERNS","picture":4,"comparison":null}]</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const cues=JSON.parse($('cue-list').textContent);
+const audio=$('audio'),seek=$('seek');
+let index=-1, toastTimer, jumpAt=0;
+function clock(seconds){
+  const x=Math.max(0,Math.floor(seconds+0.0001));
+  return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')
+}
+function notify(message,ms=2400){
+  clearTimeout(toastTimer);$('toast').textContent=message;
+  toastTimer=setTimeout(()=>$('toast').textContent='',ms);
+}
+function playback(){
+  const on=!audio.paused&&!audio.ended;
+  $('play').setAttribute('aria-label',on?'Pause reference':'Play reference');
+  $('play').title=on?'Pause':'Play';
+  $('toggle').setAttribute('href',on?'#pauseIcon':'#playIcon')
+}
+function progress(){
+  const dur=cues[index].dur;
+  const t=audio.ended?dur:Math.min(dur,audio.currentTime||0);
+  $('now').textContent=clock(t);seek.value=t;
+  seek.setAttribute('aria-valuetext',clock(t)+' of '+clock(dur));
+  seek.style.setProperty('--progress',(100*t/dur)+'%');
+}
+function repeat(on){
+  audio.loop=on;
+  $('loop').setAttribute('aria-pressed',String(on));
+}
+const sample=$('sample'), choices=Array.from(document.querySelectorAll('[data-wav]'));
+function resetChoices(){
+  for(const button of choices)button.setAttribute('aria-pressed','false')
+}
+function stopSample(){
+  sample.pause();resetChoices()
+}
+function show(){
+  const n=cues.findIndex(c=>location.hash==='#cue-'+c.id);
+  const nextIndex=n<0?0:n;
+  if(index===nextIndex)return;
+  const cue=cues[nextIndex];
+  if(index>=0)$('link'+cues[index].id).removeAttribute('aria-current');
+  audio.pause();stopSample();$('audition').open=false;index=nextIndex;repeat(false);notify('');
+  const phrase=cue.comparison;
+  $('comparison').hidden=!phrase;
+  $('barsCompared').textContent=phrase?'Bars '+phrase.bar+'–'+(phrase.bar+1):'';
+  $('targetNotes').textContent=phrase?phrase.target:'';
+  $('playedNotes').textContent=phrase?phrase.performed:'';
+  document.title=cue.id+' · '+cue.title+' | Seat Swarm · OST v2';
+  for(const k of ['title','zt','mo','zm','en','zh','lead','tc','ear','ze','where'])$(k).textContent=cue[k];
+  $('hero').src=$('img-'+cue.picture).textContent;
+  $('hero').style.objectPosition=cue.key==='opening'?'70% 65%':cue.key==='lanternNight'?'50% 69%':'50% 52%';
+  $('area').textContent=cue.area+'  /  '+cue.town;
+  $('page').textContent=cue.id+' / '+cues.length;
+  $('picker').value=cue.id;
+  $('prev').disabled=index===0;$('next').disabled=index===cues.length-1;
+  const link=$('link'+cue.id);
+  link.setAttribute('aria-current','page');
+  if(link.getClientRects().length)link.scrollIntoView({block:'nearest'});
+  window.scrollTo({top:0,behavior:'instant'});
+  $('bpm').textContent=cue.bpm+' BPM';$('bars').textContent=cue.n+' bars';$('dur').textContent=cue.dur+' s';
+  $('level').setAttribute('role','img');$('level').setAttribute('aria-label',cue.e+' out of 5');$('level').replaceChildren();
+  for(let i=0;i<5;i++){
+    const bar=document.createElement('i');bar.style.height=(5+i*2)+'px';bar.className=i<cue.e?'on':'';
+    $('level').append(bar)
+  }
+  $('file').textContent=cue.asset;
+  $('target').textContent='app/Assets/Sound/Drive/'+cue.asset;
+  const sting=cue.role==='sting',venue=['base','color'].includes(cue.role);
+  $('loop').hidden=sting;$('jump').hidden=!venue&&!sting;
+  jumpAt=sting?cue.dur-1.2:(cue.pos-1)*2;
+  $('jump').textContent=sting?'Last 1.2 s':'Bar '+cue.pos+' · '+clock(jumpAt);
+  $('jump').title=sting?'Play the ending used when every rider is happy':'Play from the first-visit entry bar';
+  $('jump').setAttribute('aria-label',$('jump').title+' at '+jumpAt+' seconds');
+  seek.max=cue.dur;$('end').textContent=clock(cue.dur);
+  audio.src=$('music-'+cue.id).textContent;
+  audio.load();progress();playback()
+}
+function navigate(i){
+  if(i>=0&&i<cues.length)location.hash='cue-'+cues[i].id;
+}
+for(const button of choices){
+  button.onclick=async()=>{
+    const stop=button.getAttribute('aria-pressed')==='true';
+    audio.pause();stopSample();
+    if(stop)return;
+    button.setAttribute('aria-pressed','true');
+    sample.src=$('wav-'+button.dataset.wav).textContent;
+    try{await sample.play()}catch(e){
+      if(e.name!=='AbortError'){resetChoices();notify('Could not play the effect. Please open the downloaded reader in a browser.')}
+    }
+  }
+}
+sample.addEventListener('ended',resetChoices);
+$('audition').ontoggle=()=>{if(!$('audition').open)stopSample()};
+async function play(){
+  stopSample();
+  try{await audio.play()}
+  catch(e){if(e.name!=='AbortError')notify('The browser could not play this recording. Open the downloaded file in Safari or Chrome.',5000)}
+}
+$('play').onclick=()=>{if(audio.paused||audio.ended)play();else audio.pause()};
+$('jump').onclick=()=>{audio.currentTime=jumpAt;progress();play()};
+$('loop').onclick=()=>repeat(!audio.loop);
+seek.oninput=()=>{audio.currentTime=Number(seek.value);progress()};
+for(const e of ['loadedmetadata','timeupdate','seeked','ended'])audio.addEventListener(e,progress);
+for(const e of ['play','pause','ended','emptied'])audio.addEventListener(e,playback);
+$('picker').onchange=e=>navigate(Number(e.target.value)-1);
+$('prev').onclick=()=>navigate(index-1);$('next').onclick=()=>navigate(index+1);
+window.addEventListener('hashchange',show);
+function selectPrompt(node){
+  const range=document.createRange();range.selectNodeContents(node);
+  const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range)
+}
+async function copy(lang){
+  const here=index,node=$(lang),s=node.textContent;
+  let ok=false;
+  if(window.isSecureContext&&navigator.clipboard?.writeText){
+    try{await navigator.clipboard.writeText(s);ok=true}catch(e){}
+  }
+  if(index!==here)return;
+  if(!ok){
+    selectPrompt(node);
+    try{ok=document.execCommand('copy')}catch(e){}
+    if(ok)window.getSelection().removeAllRanges()
+  }
+  if(ok)notify(lang==='en'?'English prompt copied.':'已複製繁體中文提示詞。');
+  else{
+    node.scrollIntoView({block:'center'});selectPrompt(node);
+    notify(lang==='en'?'Prompt selected. Press ⌘C or Ctrl+C, or choose Copy.':'已選取提示詞。請按 ⌘C、Ctrl+C 或選擇「複製」。',6300)
+  }
+}
+$('copyEN').onclick=()=>copy('en');
+$('copyZH').onclick=()=>copy('zh');
+show();
+</script>
+</body>
+</html>

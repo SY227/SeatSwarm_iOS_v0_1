@@ -1,0 +1,44 @@
+$ make ost-check OST_PDF=SeatSwarm_Suno_Prompt_Book.pdf (original attachment)
+FAIL  OL-1 INV-100  original 27-page edition lacks bars, seconds and cue levels on both surfaces. Use make ost-baseline for diagnostics.
+make: *** [Makefile:169: ost-check] Error 1
+$ make ost-baseline OST_PDF=SeatSwarm_Suno_Prompt_Book.pdf (collect all baseline observations)
+Original book SHA-256 f9ae59d50f9cc1a39a7748cf8a166ffe6bbef36ba975428a52e724539f8d947f
+Build 6 b676fbc. Diagnostic run collects each defect before editing. Blank logs created later are not take evidence.
+FAIL  OL-1 INV-100  complete index and page fields 0/22 including bars, seconds, level
+PASS  OL-2 INV-102  25 index destinations, 36 outline entries, return links
+PASS  OL-3 INV-106  22/22 paired prompts and ordered pitch tokens
+FAIL  OL-4 INV-113  21/22 terminology checks including p.8 六隻茶杯
+FAIL  OL-5 INV-112  p.26 Chinese sentence begins 在 plus tempo, p.8 measure word. Pixel and collision audit runs at the render gate.
+PASS  OL-6 INV-101  22/22 footer files and durations within 0.05 s
+PASS  OL-7 INV-119  public game title
+FAIL  OL-8  musical specificity, numeric register and provenance
+FAIL  OL-9 INV-105  48-bar chart, D37 target and performed orders. Target mismatches = ['cafe', 'wedding', 'concert']
+PASS  OL-10 INV-118  no pressure or promotional sound triggers
+PASS  INV-103  6 venues and 48 stop numbers checked
+PASS  INV-104  6 first visits checked against entryBar and master positions
+FAIL  INV-110  mix, ducking, arbitration and staged frown. Audio thresholds checked independently.
+FAIL  INV-111  story source anchors and ≤12 words, maximum 33
+FAIL  INV-114  routing appendix. File-by-file audit follows.
+FAIL  INV-115  per-file acceptance appendix present
+FAIL  INV-116  take log and listening page
+FAIL  INV-117  22 energies calculated from assigned parts and rhythm
+FAIL  INV-118/119  conductor, album, Daily Seat. Game source, art, controls and content unchanged
+7/19 book checks. Source TUNE differs from played quotes in cafe, wedding, concert.
+lint exit 1
+D37 performed order differs from TUNE in entry quotes for cafe, concert, wedding
+INV-105 | 48 voicings, six lead and six sting excerpts, 56 decoded pitch checks matched the performed order.
+melody exit 0
+Panel: installed app audio without overlays.
+Sheet matches decoded assets.
+INV-101,107: 22/22 music, 71 files, 8 call banks.
+INV-108: 16 loop probes. Highest final 3 ms RMS -49.3 dBFS. Minimum onset contrast 12.0 dB.
+INV-109: 6 quotes 0.829 to 0.976.
+INV-110: frown -15.727 dBFS, chain3 -25.294 dBFS.
+INV-115: 70/71 rows PASS.
+FAIL Six/hmm.wav: INV-110 frown RMS exceeds chain3
+measure exit 1
+OL-5 / INV-112 rendered 27 pages at 150 dpi. 29641 glyphs, 0 collisions, 2 findings.
+OL-5 failed. p.8 D43/INV-113 title requires 六隻茶杯
+p.26 D43 shorter forms Chinese starts '96 BPM 下，標題選第 1–', expected 在
+layout exit 1
+Original book had no repository routing table, acceptance register, or take log. Diagnostic observations do not release the mix.

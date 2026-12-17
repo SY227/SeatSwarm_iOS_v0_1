@@ -159,3 +159,45 @@ personas:
 
 trace:
 	python3 ci/device_trace.py --device "$(DEVICE)" --frames "$(FRAMES)" --signposts "$(SIGNPOSTS)" --out hitches.csv
+
+# The reviewed set is Build 6 with one separate, non-installed audition WAV.
+OST_PDF ?= docs/ost/SeatSwarm_Suno_Prompt_Book.pdf
+OST_SOUND = --frown docs/ost/audition/hmm.wav --output docs/ost/acceptance.csv
+OST_PY = python3 -B tools/ost
+.PHONY: ost-check ost-baseline ost-current ost-proof ost-book ost-fresh ost-package
+ost-check:
+	@$(OST_PY)/lint.py --book "$(OST_PDF)"
+	@python3 -B tools/audio/drive_check.py --loudness
+	@$(OST_PY)/measure.py $(OST_SOUND)
+	@$(OST_PY)/melody.py --check
+	@$(OST_PY)/frown.py
+	@$(OST_PY)/takes.py
+	@$(OST_PY)/routing.py
+	@$(OST_PY)/layout.py --book "$(OST_PDF)"
+	@python3 -B tests/regressions/test_ost.py
+	@$(OST_PY)/plaintext.py --check
+	@python3 -B ci/frames.py docs/evidence/v0.6/iPhone.json docs/evidence/v0.6/SE.json docs/evidence/v0.6/iPad.json
+	@echo "OST review set verified. Candidate A is staged only. No listening sign-off."
+
+ost-current:
+	@$(OST_PY)/measure.py --baseline --check
+
+ost-fresh:
+	@$(OST_PY)/measure.py $(OST_SOUND) --check
+	@$(OST_PY)/layout.py --verify
+	@$(OST_PY)/reader.py --linked --check
+
+ost-baseline:
+	@$(OST_PY)/baseline.py "$(OST_PDF)"
+
+ost-book:
+	@$(OST_PY)/typeset.py
+	@$(OST_PY)/plaintext.py
+	@$(OST_PY)/reader.py
+	@$(OST_PY)/reader.py --linked
+
+ost-proof:
+	@$(OST_PY)/layout.py --proof
+
+ost-package:
+	@$(OST_PY)/package_ost.py

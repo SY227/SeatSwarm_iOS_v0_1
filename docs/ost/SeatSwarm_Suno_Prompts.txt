@@ -1,0 +1,934 @@
+Seat Swarm
+A Seat in the Song / 歌裡留個位
+Suno prompt book · OST v2 · 22 instrumental cues · English / 繁體中文
+
+Duckling’s three notes pass from seat to seat until Mum can hear the answer from two seats away.
+小鴨的三個音在座位間傳來傳去，最後，隔了兩個座位的媽媽也聽見了答句。
+
+Select Instrumental. Copy the paragraph below one Suno heading per cue. Use the same language for takes A, B and C.
+選擇純器樂。每首只複製一個語言版本的 Suno 提示詞正文。A、B、C 三版均用同一語言。
+
+The v2 prompts follow the written melody. Build 6 reverses selected bars before playback. Only the café, wedding and concert entry pairs change in this brief. The recordings remain unchanged.
+新版提示詞依照原譜。第六版播放前會把部分小節的音序倒轉。本次只調整咖啡館、婚禮和音樂會的進場短句，現有錄音維持原樣。
+
+────────────────────────────────────────────────────────
+
+MUSICAL DIRECTION / 配樂方向
+
+With eyes closed, the player should hear the instant one rider makes room for another.
+即使閉上眼睛，也要聽得出誰在那一刻挪了挪身子，給朋友讓了個位。
+
+The window tune / 窗邊的旋律
+Call A4 C#5 E5 on beat 1, the “and” of 2 and beat 3. Answer B4 A4 on beats 1 and 3 of the next bar. Let F#4 sit alone in bar 3. The lead rests in bar 4.
+第 1 拍、第 2 拍後半拍及第 3 拍唱出 A4 C#5 E5。下小節第 1、3 拍答 B4 A4。第 3 小節只留 F#4，第 4 小節主奏休息。
+
+One seat, one voice / 一個座位，一個聲音
+Give the bus felt piano and the café electric piano. Switch to horn for the theater, violin for the wedding, flute for the ferry and glass for the concert. Use a music box at the title and solo piano going home.
+巴士用毛氈鋼琴，咖啡館換電鋼琴。到了電影院就收起琴鍵，改用弱音法國號。婚禮用小提琴，渡輪用長笛，音樂會用玻璃鈴。音樂盒只在標題出現，歸途只留一架鋼琴。
+
+Keep the floor light / 腳步要輕
+Mark time with plucked bass, guitar or harp. Hold notes with cello, viola or bass flute. Keep brushes on the bus and in the café. Save hand drum for the concert and festival. Use two to four players except on the solo ride home.
+用低音提琴撥弦、吉他或豎琴打拍。長音交給大提琴、中提琴或低音長笛。鼓刷留給巴士與咖啡館，手鼓等到音樂會和燈會才進來。每曲二至四位樂手，只有歸途是獨奏。
+
+Let the answer arrive / 等一句回答
+Pass each phrase cleanly. Let Bunny and Cat first play together at the wedding. Damp tails on empty beats. Leave rider calls, stamps and the two-note frown to the game.
+前一位先收聲，後一位再接。小兔和小貓到了婚禮才第一次同時起音。標明空拍時，連尾音也要止住。乘客叫聲、蓋章聲與皺眉的兩個音都交給遊戲。
+
+Same clock, different steps / 同一個拍子，不同的步伐
+Keep all venues in D major at 90 BPM. Count three quarter notes per bar. Vary the accents and rests. Clear the end of bar 48 for A4. Title and endings use 96 BPM and a silent last bar.
+六個場景都用 D 大調、90 BPM，每小節三個四分音符。以重音、音區和休止改變步伐。第 48 小節提早收聲，替下一輪的 A4 留位。標題與結局用 96 BPM，最後一小節全休。
+
+────────────────────────────────────────────────────────
+
+CAMPAIGN CUE MAP / 曲目總覽
+
+THE LONG WAY THERE / 啟程 · TITLE / MAP
+01  A Seat in the Song / 歌裡留個位 · Title / 標題循環 · 96 BPM · D major · 3/4 · 16 bars · 30 s · LV 3 moving · Duckling calls before the bus moves.
+
+COUNTRYSIDE BUS / 鄉間巴士 · 01–08
+02  Wheels on the Orchard Road / 果園路上的車輪 · Bed / 伴奏層 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 4 dancing · Keep time under a hovering hand.
+03  The Cushion Beside Mum / 媽媽旁邊的坐墊 · Lead / 主旋律層 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 2 light · Answer from Mum’s cushion.
+04  Dog Shifts Over / 小狗挪一挪 · Sting / 到站短句 · 90 BPM · D major · 3/4 · 2 bars · 4 s · LV 3 moving · Let Dog step out of the way.
+
+HARBORSIDE CAFÉ / 海港咖啡館 · 09–16
+05  Six Cups, Eight Paws / 六隻茶杯，八隻爪子 · Bed / 伴奏層 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 4 dancing · Leave a place at the table.
+06  A Crumb Between Us / 分你一口 · Lead / 主旋律層 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 2 light · Pass a crumb across the table.
+07  Owl Has Heard Enough / 貓頭鷹聽夠了 · Sting / 到站短句 · 90 BPM · D major · 3/4 · 2 bars · 4 s · LV 3 moving · Give Owl the last beat.
+
+MOVIE THEATER / 電影院 · 17–24
+08  A Gap Between the Ears / 耳朵之間的空隙 · Bed / 伴奏層 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 3 moving · Open a gap between the ears.
+09  Stay for the Scary Part / 陪我看到最後 · Lead / 主旋律層 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 2 light · Stay through the scary part.
+10  One Blanket, Four Paws / 一條毯子，四隻爪子 · Sting / 到站短句 · 90 BPM · D major · 3/4 · 2 bars · 4 s · LV 3 moving · Catch Bunny’s blanket.
+
+GARDEN WEDDING / 花園婚禮 · 25–32
+11  Petals Down the Aisle / 一路撒花 · Bed / 伴奏層 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 2 light · Count Duckling’s steps in petals.
+12  Two Paws Under the Arch / 拱門下，牽著你 · Lead / 主旋律層 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 2 light · Let the couple play together.
+13  A Step Closer / 再靠近一步 · Sting / 到站短句 · 90 BPM · D major · 3/4 · 2 bars · 4 s · LV 3 moving · Lift the heart between two plucks.
+
+EVENING FERRY / 暮色渡輪 · 33–40
+14  The Deck Tilts Twice / 甲板輕晃兩下 · Bed / 伴奏層 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 2 light · Rock twice against three beats.
+15  Duckling Goes First / 小鴨先上船 · Lead / 主旋律層 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 2 light · Let Duckling lead up the ramp.
+16  The Gull Turns Back / 海鷗掉頭了 · Sting / 到站短句 · 90 BPM · D major · 3/4 · 2 bars · 4 s · LV 3 moving · Turn the gull around.
+
+LANTERN CONCERT / 燈會音樂會 · 41–48
+17  The Drummer Tries the Big One / 鼓手試大鼓 · Bed / 伴奏層 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 4 dancing · Clear two beats for the drum.
+18  Two Seats Away / 隔兩個座位 · Lead / 主旋律層 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 5 full · Answer from two seats away.
+19  A Pair of Earmuffs / 一副耳罩 · Sting / 到站短句 · 90 BPM · D major · 3/4 · 2 bars · 4 s · LV 2 light · Let Owl slip on the earmuffs.
+
+EVERY ROOM / 每個場景 · 01–48 / DAILY
+20  Room for One More / 再坐一位 · Joy / 安心聲部 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 3 moving · Reveal a second happy rider.
+
+LANTERN NIGHT / 燈火之夜 · 100–144
+21  Every Window Shines / 每扇窗都有光 · Ending / 燈會結局 · 96 BPM · D major · 3/4 · 32 bars · 60 s · LV 5 full · Gather the voices at 100 lanterns.
+
+QUIET RIDE HOME / 靜靜回家 · 0–99
+22  Save Me a Seat Tomorrow / 明天也幫我留個位 · Ending / 歸途結局 · 96 BPM · D major · 3/4 · 24 bars · 45 s · LV 1 still · Bring everyone home below 100.
+
+────────────────────────────────────────────────────────
+
+01  A Seat in the Song / 歌裡留個位
+Title / 標題循環 · 96 BPM · D major · 3/4 · 16 bars · 30 s · LV 3 moving
+The long way there / 啟程 · TITLE / JOURNEY MAP
+
+Moment / 遊戲時刻
+Duckling peeks past Dog before the first bus ride.
+初次搭車，小鴨從小狗身後探出頭。
+
+Suno Styles / English
+Instrumental title loop, D major, 96 BPM, 3/4, 16 bars — pick out A5 C#6 E6 on a close music box on beat 1, the “and” of 2 and beat 3. Answer B5 A5 on beats 1 and 3 of bar 2. Let F#5 fall alone in bar 3. Leave bar 4 empty. At bar 5 mute the box and give the reply to flute over single harp plucks. Bring the box back at bar 9 as flute drops out. Land on D5 in bar 15. Keep bar 16 silent and loop to the bare A5.
+
+Suno 提示詞 / 繁體中文
+標題畫面純器樂循環，D 大調，96 BPM，3/4 拍，16 小節，近收音樂盒在第 1 拍、第 2 拍後半拍、第 3 拍依次點出 A5 C#6 E6。第 2 小節第 1、3 拍以 B5 A5 回答。第 3 小節讓 F#5 單獨落下。第 4 小節全休。第 5 小節收起音樂盒，由長笛接答，豎琴每次只撥一音。第 9 小節長笛退出，音樂盒回來。第 15 小節落在 D5。第 16 小節留白，循環接回單獨的 A5。
+
+Listen for / 試聽重點
+The third note comes half a beat after the second. After the empty bar, a breath replaces the metal teeth.
+第二音和第三音只隔半拍。空過一小節後，原本的金屬簧片聲換成一口笛音。
+
+app/Assets/Sound/Drive/opening.m4a
+
+────────────────────────────────────────────────────────
+
+02  Wheels on the Orchard Road / 果園路上的車輪
+Bed / 伴奏層 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 4 dancing
+Countryside bus / 鄉間巴士 · STOPS 01–08 / IN 0:00
+
+Moment / 遊戲時刻
+The capybara conductor stands behind glass as Duckling finds Mum.
+水豚車長站在玻璃隔板後，小鴨找到了媽媽。
+
+Suno Styles / English
+Instrumental bus puzzle accompaniment, D major, 90 BPM, 3/4, 48 bars — pluck D2 on upright bass and A3 on muted nylon guitar, then tuck C#4 E4 into the back half of the bar. Walk the bass D2 C#2 B1 A1 across four downbeats. Brush only beats 2 and 3. Leave beat 3 of every eighth bar completely empty. At bar 17 cut brushes and upright bass. Let the guitar thumb take the bass line alone one octave higher. Restore the guitar chords at bar 25, bass and brushes at 33. Shorten A1 in bar 48 and loop cleanly to D2.
+
+Suno 提示詞 / 繁體中文
+巴士解謎純器樂伴奏，D 大調，90 BPM，3/4 拍，48 小節，低音提琴撥 D2，悶音尼龍弦吉他同時撥 A3，後半小節輕放 C#4 E4。低音在連續四個小節的強拍走 D2 C#2 B1 A1。鼓刷只掃第 2、3 拍。每逢第八小節，第 3 拍全部休止。第 17 小節撤掉鼓刷和低音提琴，吉他拇指高八度獨自接手低音線。第 25 小節加回高音弦，第 33 小節加回低音提琴與鼓刷。第 48 小節縮短 A1，乾淨循環回 D2。
+
+Listen for / 試聽重點
+The guitar thumb keeps the wheels turning when the brushes and bass fall away.
+低音提琴和鼓刷消失後，吉他拇指仍帶著車輪往前走。
+
+app/Assets/Sound/Drive/base-bus.m4a
+
+────────────────────────────────────────────────────────
+
+03  The Cushion Beside Mum / 媽媽旁邊的坐墊
+Lead / 主旋律層 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 2 light
+Countryside bus / 鄉間巴士 · STOPS 01–08 / IN 0:00
+
+Moment / 遊戲時刻
+Swap Duckling with Owl to sit beside Mum.
+讓小鴨和貓頭鷹換位，坐到媽媽旁邊。
+
+Suno Styles / English
+Instrumental first-swap lead, D major, 90 BPM, 3/4, 48 bars — tap A4 C#5 E5 on felt piano at 1, the “and” of 2 and 3. Place B4 A4 on beats 1 and 3 of bar 2, with beat 2 silent. Play F#4 alone in bar 3. In bar 4 lift both hands and let a quiet glass bell answer E5 C#5. Repeat the question at bar 9 with the last two attacks lighter. At bar 17 silence the bell and play B4 D5 with the piano lid half shut. Recall the opening at bar 41. Rest all of bar 48 and loop to A4.
+
+Suno 提示詞 / 繁體中文
+第一次換位的純器樂主旋律，D 大調，90 BPM，3/4 拍，48 小節，毛氈鋼琴在第 1 拍、第 2 拍後半拍及第 3 拍輕敲 A4 C#5 E5。第 2 小節第 1、3 拍彈 B4 A4，第 2 拍全休。第 3 小節只彈 F#4。第 4 小節雙手離鍵，讓玻璃鈴輕答 E5 C#5。第 9 小節重提問句，後兩音放輕。第 17 小節收鈴，鋼琴蓋半掩，彈 B4 D5。第 41 小節回到開頭。第 48 小節全休，再由 A4 循環。
+
+Listen for / 試聽重點
+Count the empty beat between B4 and A4. The bell should sound small enough to come from the next seat.
+數一數 B4 和 A4 之間空出的一拍。鈴聲要輕，像從隔壁座位傳來。
+
+app/Assets/Sound/Drive/color-bus.m4a
+
+────────────────────────────────────────────────────────
+
+04  Dog Shifts Over / 小狗挪一挪
+Sting / 到站短句 · 90 BPM · D major · 3/4 · 2 bars · 4 s · LV 3 moving
+Countryside bus / 鄉間巴士 · PLAY ONCE / OPENING
+
+Moment / 遊戲時刻
+Dog shifts over so Duckling can see out.
+小狗挪了挪身子，讓小鴨看見窗外。
+
+Suno Styles / English
+Instrumental bus arrival sting, D major, 90 BPM, 3/4, 2 bars — tap A4 C#5 E5 on felt piano at beat 1, the “and” of 2 and beat 3. Double the first attack with one short bass D2 and a soft glass A4. Leave the first half of beat 2 empty. In bar 2 touch C#2 and glass A4 on the downbeat under B4, then cut bass and glass. Rest beat 2. Let piano alone place A4 on beat 3. Stop at four seconds without a repeat. Leave the next downbeat to the bus loop.
+
+Suno 提示詞 / 繁體中文
+巴士到站純器樂短句，D 大調，90 BPM，3/4 拍，2 小節，毛氈鋼琴在第 1 拍、第 2 拍後半拍及第 3 拍彈 A4 C#5 E5。首音疊上低音提琴短撥 D2 和輕輕一聲玻璃鈴 A4。第 2 拍前半拍留白。第 2 小節強拍，低音 C#2 和鈴音 A4 一起托住鋼琴的 B4，隨即收起低音和鈴。第 2 拍全休，第 3 拍由鋼琴獨奏 A4。四秒收住，只奏一次，下一個強拍交給巴士循環曲。
+
+Listen for / 試聽重點
+The last A4 belongs to the piano alone. It should still make sense if you start listening at 2.8 seconds.
+最後的 A4 只剩鋼琴。從第 2.8 秒才開始聽，這個收尾也要自然。
+
+app/Assets/Sound/Drive/sting-bus.m4a
+
+────────────────────────────────────────────────────────
+
+05  Six Cups, Eight Paws / 六隻茶杯，八隻爪子
+Bed / 伴奏層 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 4 dancing
+Harborside café / 海港咖啡館 · STOPS 09–16 / IN 0:08
+
+Moment / 遊戲時刻
+Six cups arrive for eight eager paws at stop 14.
+第 14 站，六隻茶杯端上桌，八隻爪子伸過來。
+
+Suno Styles / English
+Instrumental café seating accompaniment, D major, 90 BPM, 3/4, 48 bars — start upright bass on D2, then pinch F#3 A3 E4 on muted electric piano halfway through beat 1. Answer on beat 3 with a shorter chord. At bar 5 put G1 then F#1 under dry brush taps on beats 2 and 3 of each bar. In bar 8 leave beat 3 silent. At bar 17 pull the keys and brushes out for two bars. Let bass walk G1 A1 alone, then give beat 3 back to the keys. End bar 48 with a clipped A1, one empty beat and a loop back to D2.
+
+Suno 提示詞 / 繁體中文
+咖啡館排座純器樂伴奏，D 大調，90 BPM，3/4 拍，48 小節，低音提琴先撥 D2，悶音電鋼琴在第 1 拍後半拍短按 F#3 A3 E4。第 3 拍用更短的和弦回答。從第 5 小節起，低音依次走 G1、F#1，每小節第 2、3 拍各掃一下乾短鼓刷。第 8 小節第 3 拍全休。第 17 小節起撤去電鋼琴和鼓刷兩小節，讓低音獨走 G1 A1，再把第 3 拍還給電鋼琴。第 48 小節短撥 A1，空一拍，循環回 D2。
+
+Listen for / 試聽重點
+The bass arrives before the keys. You should be able to tap the missing third beat in bar 8.
+低音先到，琴鍵晚半拍。第 8 小節少了第三拍，手指會想替它補上。
+
+app/Assets/Sound/Drive/base-cafe.m4a
+
+────────────────────────────────────────────────────────
+
+06  A Crumb Between Us / 分你一口
+Lead / 主旋律層 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 2 light
+Harborside café / 海港咖啡館 · STOPS 09–16 / IN 0:08
+
+Moment / 遊戲時刻
+Mum slides one crumb across the table to Duckling.
+媽媽把一小塊麵包推過桌面，送到小鴨面前。
+
+Suno Styles / English
+Instrumental café table lead, D major, 90 BPM, 3/4, 48 bars — play A4 C#5 E5 on close electric piano, delaying the third note. In bar 5 climb G4 B4 D5 on beats 1, 2 and the last eighth. Answer A4 F#4 on 1 and the “and” of 2 in bar 6. Leave beat 3 silent. At bar 7 cut the keys and pass three short offbeats to palm-muted nylon guitar. Restore the keys at bar 9. Keep guitar offbeats short. Clear bar 48 and loop to the electric piano A4.
+
+Suno 提示詞 / 繁體中文
+咖啡桌純器樂主旋律，D 大調，90 BPM，3/4 拍，48 小節，近收電鋼琴彈 A4 C#5 E5，第三音稍遲。第 5 小節在第 1、2 拍與最後一個八分音符奏出上行的 G4 B4 D5。第 6 小節在第 1 拍及第 2 拍後半拍回答 A4 F#4，第 3 拍全休。第 7 小節琴鍵退下，換掌根悶弦的尼龍弦吉他接三個短促的反拍。第 9 小節琴聲回來，吉他反拍仍要短。第 48 小節全休，循環回電鋼琴的 A4。
+
+Listen for / 試聽重點
+The late D5 reaches Duckling. The two falling notes send a thank-you back across the table.
+稍遲才響的 D5 抵達小鴨面前。兩個下行音，把一聲謝謝送回桌子另一頭。
+
+V2 target / 新版音序  ·  G4 B4 D5 / A4 F#4
+Build 6 / 現有錄音  ·  D5 B4 G4 / F#4 A4
+
+app/Assets/Sound/Drive/color-cafe.m4a
+
+────────────────────────────────────────────────────────
+
+07  Owl Has Heard Enough / 貓頭鷹聽夠了
+Sting / 到站短句 · 90 BPM · D major · 3/4 · 2 bars · 4 s · LV 3 moving
+Harborside café / 海港咖啡館 · PLAY ONCE / INTO 09
+
+Moment / 遊戲時刻
+Parrot sends five notes flying. Owl winces.
+鸚鵡唱出五個音，貓頭鷹瞇起眼睛。
+
+Suno Styles / English
+Instrumental café arrival sting, D major, 90 BPM, 3/4, 2 bars — flick G4 B4 D5 upward on electric piano on 1, 2 and the last eighth. Pluck G1 under the first note and damp a glass F#4 immediately. Rest the first half of beat 3. In bar 2 play A4 F#4 on 1 and the “and” of 2. Give only the downbeat to bass F#1 and glass A4, then cut them. Keep beat 3 silent. Stop at four seconds, play once and leave the next downbeat to the café loop.
+
+Suno 提示詞 / 繁體中文
+咖啡館到站純器樂短句，D 大調，90 BPM，3/4 拍，2 小節，電鋼琴在第 1、2 拍和最後一個八分音符向上彈 G4 B4 D5。首音下方撥低音 G1，玻璃鈴輕敲 F#4 隨即止音。第 3 拍前半拍留白。第 2 小節在第 1 拍與第 2 拍後半拍彈 A4 F#4。低音 F#1 和鈴音 A4 只陪強拍，隨即收聲。第 3 拍全休。四秒收住，只奏一次，下一個強拍交給咖啡館循環曲。
+
+Listen for / 試聽重點
+Three notes climb and two descend. The last beat belongs to Owl.
+三音上行，兩音落下。最後一拍留給貓頭鷹。
+
+V2 target / 新版音序  ·  G4 B4 D5 / A4 F#4
+Build 6 / 現有錄音  ·  D5 B4 G4 / F#4 A4
+
+app/Assets/Sound/Drive/sting-cafe.m4a
+
+────────────────────────────────────────────────────────
+
+08  A Gap Between the Ears / 耳朵之間的空隙
+Bed / 伴奏層 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 3 moving
+Movie theater / 電影院 · STOPS 17–24 / IN 0:32
+
+Moment / 遊戲時刻
+Move the tallest ears so everyone can see the screen.
+挪開最高的那對耳朵，讓大家都看得見銀幕。
+
+Suno Styles / English
+Instrumental theater puzzle accompaniment, D major, 90 BPM, 3/4, 48 bars — bow D2 on muted cello and set a second cello’s F#3 A3 double stop beneath viola E4. Release the whole chord before beat 3 and leave that beat empty. Use one bow per bar. At bar 17 let the second cello rest. Hold only G2 and D4. At bar 19 cut the viola and bow F#2 B2 on cello in separate bars. Bring viola back without vibrato in bar 25. At bar 48 shorten the A2 E3 fifth to one beat, rest two and loop to bowed D2.
+
+Suno 提示詞 / 繁體中文
+電影院解謎純器樂伴奏，D 大調，90 BPM，3/4 拍，48 小節，弱音大提琴拉 D2，第二把大提琴以雙音 F#3 A3 托住中提琴單音 E4。第 3 拍前整個和弦收弓，這一拍留白。每小節一弓。第 17 小節第二把大提琴休息，只留 G2 與 D4。第 19 小節中提琴退出，大提琴分兩小節奏 F#2 B2。第 25 小節中提琴不用揉弦地回來。第 48 小節將 A2 E3 的五度縮成一拍，休兩拍，再由大提琴的 D2 循環。
+
+Listen for / 試聽重點
+The room opens up when the inner notes vanish. The cello stays just as quiet.
+內聲部一抽掉，空間就打開了。大提琴的音量始終不變。
+
+app/Assets/Sound/Drive/base-theater.m4a
+
+────────────────────────────────────────────────────────
+
+09  Stay for the Scary Part / 陪我看到最後
+Lead / 主旋律層 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 2 light
+Movie theater / 電影院 · STOPS 17–24 / IN 0:32
+
+Moment / 遊戲時刻
+Skunk leaves before the thunder. Duckling stays beside Mum.
+雷聲還沒響，臭鼬就離席了。小鴨留在媽媽身邊。
+
+Suno Styles / English
+Instrumental theater lead, D major, 90 BPM, 3/4, 48 bars — tongue A4 C#5 E5 softly on muted French horn, one quarter each. Cello marks each downbeat with a short bow. In bar 17 lean B4 into D5 on beats 1 and 3 with a full beat of silence between. Answer C#5 A4 the same way in bar 18. Hold A4 in bar 19. Cut the horn in bar 20 and pass F#4 D4 to a single bowed cello. Give the horn its first unmuted D5 at bar 47. Leave bar 48 empty and loop back to muted A4.
+
+Suno 提示詞 / 繁體中文
+電影院純器樂主旋律，D 大調，90 BPM，3/4 拍，48 小節，弱音法國號用輕吐音吹 A4 C#5 E5，各一拍。大提琴在每個強拍短短拉一弓。第 17 小節第 1、3 拍從 B4 走向 D5，中間空一整拍。第 18 小節以同樣節奏回應 C#5 A4。第 19 小節留住 A4。第 20 小節法國號停下，讓一把大提琴用弓接過 F#4 D4。直到第 47 小節，法國號才第一次取下弱音器，吹出 D5。第 48 小節全休，循環回弱音 A4。
+
+Listen for / 試聽重點
+The horn waits a full beat for each reply. A bow finishes what the breath started.
+每次回應前，法國號都要等滿一拍。靠氣息開始的樂句，交給弓弦奏完。
+
+app/Assets/Sound/Drive/color-theater.m4a
+
+────────────────────────────────────────────────────────
+
+10  One Blanket, Four Paws / 一條毯子，四隻爪子
+Sting / 到站短句 · 90 BPM · D major · 3/4 · 2 bars · 4 s · LV 3 moving
+Movie theater / 電影院 · PLAY ONCE / INTO 17
+
+Moment / 遊戲時刻
+Bunny tosses the checkered blanket to Cat.
+小兔把格子毯拋給小貓。
+
+Suno Styles / English
+Instrumental theater arrival sting, D major, 90 BPM, 3/4, 2 bars — play B4 D5 on muted French horn on beats 1 and 3. Touch low G1 on plucked bass and glass F#4 on beat 1, then damp both. Keep beat 2 silent in each bar. On the second downbeat let the horn C#5 land over bass A1 and glass G4. Remove bass and glass at once. Set down a short horn A4 on beat 3. End at four seconds with no repeat. Leave the next B4 to the theater loop.
+
+Suno 提示詞 / 繁體中文
+電影院到站純器樂短句，D 大調，90 BPM，3/4 拍，2 小節，弱音法國號在第 1、3 拍奏 B4 D5。第 1 拍低音提琴撥 G1，玻璃鈴敲 F#4，兩者立即止音。兩小節的第 2 拍都要全休。第二個強拍由法國號 C#5 落在低音 A1 和鈴音 G4 上，低音和鈴隨即退出。第 3 拍法國號輕放短音 A4。四秒收尾，不重複，下一個 B4 留給電影院循環曲。
+
+Listen for / 試聽重點
+The two empty middle beats make a throw and a catch. The final A4 must survive the cut to the last 1.2 seconds.
+兩個空拍分出拋與接。只聽最後 1.2 秒，仍要聽見 A4。
+
+app/Assets/Sound/Drive/sting-theater.m4a
+
+────────────────────────────────────────────────────────
+
+11  Petals Down the Aisle / 一路撒花
+Bed / 伴奏層 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 2 light
+Garden wedding / 花園婚禮 · STOPS 25–32 / IN 0:48
+
+Moment / 遊戲時刻
+Duckling carries the petals down the aisle.
+小鴨捧著花瓣走過婚禮的走道。
+
+Suno Styles / English
+Instrumental garden wedding accompaniment, D major, 90 BPM, 3/4, 48 bars — pluck D2 on upright bass while harp rolls F#3 A3 C#4 E4 C#4 A3 in six even eighths. Lift the last two notes out of every eighth bar and leave beat 3 silent. At bar 25 drop the bass to B1. Let harp climb D3 F#3 A3 C#4, then cut it for one full bar at 27. Bass takes the three steps alone on G1 D2 G2. Return the harp in bar 28. Damp bar 48 after beat 2 and loop to D2.
+
+Suno 提示詞 / 繁體中文
+花園婚禮純器樂伴奏，D 大調，90 BPM，3/4 拍，48 小節，低音提琴撥 D2，豎琴用六個均等的八分音符滾出 F#3 A3 C#4 E4 C#4 A3。每逢第八小節拿掉最後兩音，第 3 拍全休。第 25 小節低音落到 B1，豎琴沿 D3 F#3 A3 C#4 上行。第 27 小節豎琴停一整小節，低音獨自走 G1 D2 G2 三步。第 28 小節豎琴回來。第 48 小節第 2 拍後止音，循環接回 D2。
+
+Listen for / 試聽重點
+Six harp notes make a small arch. In bar 27 the three bass notes should sound like Duckling borrowing a grown-up stride.
+六個豎琴音搭成小拱門。第 27 小節只剩三個低音，像小鴨學大人邁步。
+
+app/Assets/Sound/Drive/base-wedding.m4a
+
+────────────────────────────────────────────────────────
+
+12  Two Paws Under the Arch / 拱門下，牽著你
+Lead / 主旋律層 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 2 light
+Garden wedding / 花園婚禮 · STOPS 25–32 / IN 0:48
+
+Moment / 遊戲時刻
+Seat Bunny and Cat together beneath their wedding arch.
+讓小兔和小貓並肩坐在婚禮拱門下。
+
+Suno Styles / English
+Instrumental wedding duet lead, D major, 90 BPM, 3/4, 48 bars — bow A4 C#5 E5 on violin and let harp answer B4 A4. Let harp keep time between violin phrases through bar 24. In bar 25 draw F#5 D5 B4 downward in one bow, one note per beat. In bar 26 drop the violin and let harp answer C#5 A4 on beats 1 and 3. Leave beat 2 empty. At bar 27 strike the first shared G4, then let violin hold F#4 alone in bar 28. Rest bar 48 and loop to violin A4.
+
+Suno 提示詞 / 繁體中文
+婚禮二重奏純器樂主旋律，D 大調，90 BPM，3/4 拍，48 小節，小提琴拉 A4 C#5 E5，豎琴答 B4 A4。到第 24 小節為止，豎琴在小提琴樂句之間打拍。第 25 小節小提琴一弓向下拉 F#5 D5 B4，每拍一音。第 26 小節小提琴收聲，豎琴在第 1、3 拍答 C#5 A4，第 2 拍全休。第 27 小節兩人第一次同奏 G4，第 28 小節小提琴獨留 F#4。第 48 小節全休，循環回小提琴的 A4。
+
+Listen for / 試聽重點
+The violin steps down toward the harp. Both wait until bar 27 to share a downbeat.
+小提琴一步步走向豎琴。兩者一直等到第 27 小節，才一起落在強拍上。
+
+V2 target / 新版音序  ·  F#5 D5 B4 / C#5 A4
+Build 6 / 現有錄音  ·  B4 D5 F#5 / A4 C#5
+
+app/Assets/Sound/Drive/color-wedding.m4a
+
+────────────────────────────────────────────────────────
+
+13  A Step Closer / 再靠近一步
+Sting / 到站短句 · 90 BPM · D major · 3/4 · 2 bars · 4 s · LV 3 moving
+Garden wedding / 花園婚禮 · PLAY ONCE / INTO 25
+
+Moment / 遊戲時刻
+Cat appears. Bunny steps closer. A heart rises.
+小貓現身，小兔靠近一步，一顆心緩緩升起。
+
+Suno Styles / English
+Instrumental wedding arrival sting, D major, 90 BPM, 3/4, 2 bars — bow F#5 D5 B4 down in one violin stroke, one note per beat. Pluck bass B1 with glass F#4 on the first attack. At the bar line remove violin. Let harp place C#5 A4 on beats 1 and 3. Bass A1 and glass F#4 touch only the second downbeat. Damp them and leave beat 2 silent. Let the last harp note decay to four seconds. Play once, then give the next beat to the wedding loop.
+
+Suno 提示詞 / 繁體中文
+婚禮到站純器樂短句，D 大調，90 BPM，3/4 拍，2 小節，小提琴一弓向下拉 F#5 D5 B4，每拍一音。第一音配低音撥弦 B1 和玻璃鈴 F#4。到了小節線，小提琴退出。豎琴在第 1、3 拍奏 C#5 A4。低音 A1 和玻璃鈴 F#4 只碰第二個強拍，隨即止音，第 2 拍全休。豎琴末音在第四秒消散。只奏一次，下一拍交給婚禮循環曲。
+
+Listen for / 試聽重點
+The first three notes come closer to the ground. The harp leaves space for the heart to rise.
+前三音越來越低。豎琴的兩音之間，剛好留出一顆心升起的空間。
+
+V2 target / 新版音序  ·  F#5 D5 B4 / C#5 A4
+Build 6 / 現有錄音  ·  B4 D5 F#5 / A4 C#5
+
+app/Assets/Sound/Drive/sting-wedding.m4a
+
+────────────────────────────────────────────────────────
+
+14  The Deck Tilts Twice / 甲板輕晃兩下
+Bed / 伴奏層 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 2 light
+Evening ferry / 暮色渡輪 · STOPS 33–40 / IN 1:04
+
+Moment / 遊戲時刻
+Spray reaches one seat. Dog still wants the breeze.
+浪花濺上座位，小狗還是想吹海風。
+
+Suno Styles / English
+Instrumental ferry puzzle accompaniment, D major, 90 BPM, 3/4, 48 bars — sound D2 on a soft low French horn. Rock two electric piano dyads, F#3 C#4 and A3 E4, on the offbeats after 1 and 2. Leave beat 3 dry. Keep that rocking figure as the horn changes notes each bar. At bar 33 cut the keys for two bars. Let the horn move from G2 to A2 with a full beat of air after each. Bring the keys back alone in bar 35. Return the horn at bar 37. Let A2 fade entirely by beat 3 of bar 48 and loop to D2.
+
+Suno 提示詞 / 繁體中文
+渡輪解謎純器樂伴奏，D 大調，90 BPM，3/4 拍，48 小節，低音法國號輕托 D2。電鋼琴在第 1、2 拍的後半拍輪奏兩組雙音 F#3 C#4 與 A3 E4，第 3 拍不留尾音。法國號每小節換音，雙音繼續左右搖。第 33 小節起撤去琴鍵兩小節，法國號從 G2 走向 A2，每音後都空一整拍。第 35 小節電鋼琴獨自回來。第 37 小節法國號回來。第 48 小節的 A2 要在第 3 拍前完全消失，循環回 D2。
+
+Listen for / 試聽重點
+The keys rock twice against three steady beats. At the first sight of the pier, only the low horn remains.
+三拍之中，琴鍵只搖兩下。第一眼望見碼頭時，只剩低音法國號。
+
+app/Assets/Sound/Drive/base-ferry.m4a
+
+────────────────────────────────────────────────────────
+
+15  Duckling Goes First / 小鴨先上船
+Lead / 主旋律層 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 2 light
+Evening ferry / 暮色渡輪 · STOPS 33–40 / IN 1:04
+
+Moment / 遊戲時刻
+Duckling leads up the ramp. Dog counts the pier lights.
+小鴨帶頭走上斜板，小狗數著碼頭燈。
+
+Suno Styles / English
+Instrumental ferry lead, D major, 90 BPM, 3/4, 48 bars — breathe A4 C#5 E5 on a close wooden flute with a short gap after A4. Answer on glass every fourth bar through bar 32. In bar 33 lift B4 D5 G5 on 1, the “and” of 2 and 3 in one breath. Drop to E5 D5 on beats 1 and 3 of bar 34. Leave beat 2 empty. In bar 35 silence the flute and pass C#5 A4 to glass. Return flute alone on F#4 in bar 36. Empty bar 48 and loop to the first breath on A4.
+
+Suno 提示詞 / 繁體中文
+渡輪純器樂主旋律，D 大調，90 BPM，3/4 拍，48 小節，近收木製長笛吹 A4 C#5 E5，A4 後稍停。前 32 小節，每四小節讓玻璃鈴答一次。第 33 小節一口氣在第 1 拍、第 2 拍後半拍和第 3 拍吹上 B4 D5 G5。第 34 小節第 1、3 拍落下 E5 D5，第 2 拍留白。第 35 小節長笛退出，玻璃鈴接過 C#5 A4。第 36 小節長笛以 F#4 單獨回來。第 48 小節全休，循環回 A4 那一口氣。
+
+Listen for / 試聽重點
+G5 is the first clear view over the rail. Count two separate pier lights in the glass reply.
+吹到 G5，視線剛好越過欄杆。玻璃鈴的答句裡，能數出兩盞碼頭燈。
+
+app/Assets/Sound/Drive/color-ferry.m4a
+
+────────────────────────────────────────────────────────
+
+16  The Gull Turns Back / 海鷗掉頭了
+Sting / 到站短句 · 90 BPM · D major · 3/4 · 2 bars · 4 s · LV 3 moving
+Evening ferry / 暮色渡輪 · PLAY ONCE / INTO 33
+
+Moment / 遊戲時刻
+Above Skunk, a gull changes its mind and turns back.
+海鷗飛到臭鼬頭頂，突然改變主意，轉身飛回去。
+
+Suno Styles / English
+Instrumental ferry arrival sting, D major, 90 BPM, 3/4, 2 bars — send B4 D5 G5 up a wooden flute on 1, the “and” of 2 and 3. At the first B4 pluck bass G1 and tap glass F#4 once. Cut those two voices before beat 2. Turn the flute down to E5 on the second downbeat, over bass A1 and glass A4. Damp the bass and bell. Leave beat 2 completely empty and land on a short flute D5 at beat 3. End at four seconds, play once and yield to the ferry loop.
+
+Suno 提示詞 / 繁體中文
+渡輪到站純器樂短句，D 大調，90 BPM，3/4 拍，2 小節，木製長笛在第 1 拍、第 2 拍後半拍和第 3 拍吹上 B4 D5 G5。首音 B4 疊低音提琴撥弦 G1 和一下玻璃鈴 F#4，兩者在第 2 拍前收聲。第二個強拍長笛轉頭吹下 E5，下方放低音 A1 和鈴音 A4，隨即按住低音和鈴。第 2 拍全休，第 3 拍長笛短奏 D5 落地。四秒收尾，只奏一次，交給渡輪循環曲。
+
+Listen for / 試聽重點
+The flute climbs three steps and comes down two. The turn should be funny even without the picture.
+長笛往上三音、往下兩音。就算閉著眼，也該聽得出海鷗突然掉頭的趣味。
+
+app/Assets/Sound/Drive/sting-ferry.m4a
+
+────────────────────────────────────────────────────────
+
+17  The Drummer Tries the Big One / 鼓手試大鼓
+Bed / 伴奏層 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 4 dancing
+Lantern concert / 燈會音樂會 · STOPS 41–48 / IN 0:24
+
+Moment / 遊戲時刻
+The drummer tests the big drum. Find a quieter seat.
+鼓手試敲大鼓。找個安靜一點的座位。
+
+Suno Styles / English
+Instrumental concert seating accompaniment, D major, 90 BPM, 3/4, 48 bars — plant D2 on plucked bass and play a hand drum low, rim, palm on 1, the “and” of 2 and 3. Pick A3 F#3 C#4 on muted guitar between the hits. At bar 13 strike bass G1 with one deep drum hit. Cut all three parts for beats 2 and 3. In bar 14 let guitar carry the drum rhythm alone. Rebuild with bass at bar 15 and fingertips at 16. Mute beat 3 of bar 48 and loop to the first low D2.
+
+Suno 提示詞 / 繁體中文
+音樂會排座純器樂伴奏，D 大調，90 BPM，3/4 拍，48 小節，低音提琴撥 D2，手鼓在第 1 拍、第 2 拍後半拍和第 3 拍依次敲鼓心、鼓邊、掌擊。悶音吉他在鼓點之間撥 A3 F#3 C#4。第 13 小節低音移到 G1，鼓心重敲強拍，接著三個聲部在第 2、3 拍全休。第 14 小節只留吉他接打鼓的節奏。第 15 小節低音回來，第 16 小節恢復指尖敲鼓。第 48 小節第 3 拍全休，循環回第一個低音 D2。
+
+Listen for / 試聽重點
+One deep hit should clear two full beats. The fingers on the guitar keep the drummer’s accent after the drum disappears.
+一記低鼓之後要空出整整兩拍。鼓聲退去，吉他的指尖還留著原來的重音。
+
+app/Assets/Sound/Drive/base-concert.m4a
+
+────────────────────────────────────────────────────────
+
+18  Two Seats Away / 隔兩個座位
+Lead / 主旋律層 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 5 full
+Lantern concert / 燈會音樂會 · STOPS 41–48 / IN 0:24
+
+Moment / 遊戲時刻
+Duckling sits beside Dog. Mum smiles from two seats away.
+小鴨坐在小狗旁，媽媽隔著兩個座位微笑。
+
+Suno Styles / English
+Instrumental lantern concert lead, D major, 90 BPM, 3/4, 48 bars — strike A4 C#5 E5 on glass bells on 1, the “and” of 1 and 3. Anchor D2 with plucked bass and tap the hand drum on 1 of each bar. In bar 13 rise through G4 B4 G5 in the same rhythm. Ring F#5 once in bar 14. Cut bass and drum for two beats, damp the bell before beat 3 and leave that beat silent. In bar 15 give the answer to electric piano alone. Restore the pulse at bar 17. Rest bar 48 and loop to glass A4.
+
+Suno 提示詞 / 繁體中文
+燈會音樂會純器樂主旋律，D 大調，90 BPM，3/4 拍，48 小節，玻璃鈴在第 1 拍、第 1 拍後半拍與第 3 拍敲 A4 C#5 E5。低音提琴撥 D2，手鼓輕敲每小節的第 1 拍。第 13 小節用同一節奏向上敲 G4 B4 G5。第 14 小節只響一下 F#5。低音和鼓停兩拍，鈴聲在第 3 拍前按住，整拍留白。第 15 小節只讓電鋼琴作答。第 17 小節恢復節奏。第 48 小節全休，循環回鈴音 A4。
+
+Listen for / 試聽重點
+The bells climb a whole octave. Count two beats without a new attack before Mum’s reply.
+玻璃鈴一路攀高八度。等兩拍，別讓新音進來，那是媽媽與小鴨之間的距離。
+
+V2 target / 新版音序  ·  G4 B4 G5 / F#5
+Build 6 / 現有錄音  ·  G5 B4 G4 / F#5
+
+app/Assets/Sound/Drive/color-concert.m4a
+
+────────────────────────────────────────────────────────
+
+19  A Pair of Earmuffs / 一副耳罩
+Sting / 到站短句 · 90 BPM · D major · 3/4 · 2 bars · 4 s · LV 2 light
+Lantern concert / 燈會音樂會 · PLAY ONCE / INTO 41
+
+Moment / 遊戲時刻
+Parrot hands Owl a pair of earmuffs.
+鸚鵡遞給貓頭鷹一副耳罩。
+
+Suno Styles / English
+Instrumental concert arrival sting, D major, 90 BPM, 3/4, 2 bars — tap G4 B4 G5 on glass bells on 1, the “and” of 1 and 3. Support the first tap with plucked G1. Leave beat 2 empty. Ring F#5 once on the second downbeat with bass F#1. Stop the bass immediately and let the glass resonance hang through beat 2. Damp it before beat 3 and leave that beat silent. Cut at four seconds without a repeat. The concert loop takes the next downbeat.
+
+Suno 提示詞 / 繁體中文
+音樂會到站純器樂短句，D 大調，90 BPM，3/4 拍，2 小節，玻璃鈴在第 1 拍、第 1 拍後半拍和第 3 拍敲 G4 B4 G5。第一音配低音撥弦 G1，第 2 拍全休。第二個強拍敲一聲 F#5，低音提琴撥 F#1。低音立刻停下，讓鈴聲延續到第 2 拍。第 3 拍前止音，整拍留白。四秒收尾，不重複，下一個強拍交給音樂會循環曲。
+
+Listen for / 試聽重點
+Three rising taps become one soft ring. Only the end of that ring remains in the settlement tail.
+三下上行的敲擊換來一聲輕響。全員坐好時，只留下這一聲的尾韻。
+
+V2 target / 新版音序  ·  G4 B4 G5 / F#5
+Build 6 / 現有錄音  ·  G5 B4 G4 / F#5
+
+app/Assets/Sound/Drive/sting-concert.m4a
+
+────────────────────────────────────────────────────────
+
+20  Room for One More / 再坐一位
+Joy / 安心聲部 · 90 BPM · D major · 3/4 · 48 bars · 96 s · LV 3 moving
+Every room / 每個場景 · ALL ROOMS / DAILY SEAT
+
+Moment / 遊戲時刻
+In Daily Seat, one move makes two neighbors happy.
+每日座位裡，換一次座，兩位鄰座都開心了。
+
+Suno Styles / English
+Instrumental comfort counterline, D major, 90 BPM, 3/4, 48 bars — enter on bass flute F#3 halfway through beat 1, leaving the downbeat bare. Withhold glass and viola until bar 2. Answer with soft glass A4 E5 B4 on the offbeats and one bowed viola B4 on beat 2. Leave the bottom octave clear. Every eighth bar, remove glass and viola, let flute finish on beat 2 and leave beat 3 silent. At bar 17 give D4 to flute alone, then hand the offbeats back to glass. Hold a steady level. End with a bare flute E3, rest one beat and loop to F#3.
+
+Suno 提示詞 / 繁體中文
+安心聲部純器樂對旋律，D 大調，90 BPM，3/4 拍，48 小節，第一個強拍先留空，低音長笛在第 1 拍後半拍輕輕吹出 F#3。玻璃鈴與中提琴等到第 2 小節才進來。玻璃鈴在弱拍輕答 A4 E5 B4，中提琴在第 2 拍拉一個 B4。最底下一個八度留空。每逢第八小節收去鈴和中提琴，長笛到第 2 拍收住，第 3 拍全休。第 17 小節只留長笛的 D4，接著把弱拍還給玻璃鈴。全段保持固定音量。末尾長笛單奏 E3，休一拍，循環回 F#3。
+
+Listen for / 試聽重點
+Bring the layer up halfway. The gaps in the tune should start to glitter, yet the original melody should still be easy to hum.
+把這一層推到一半音量，原曲的空隙就會透出幾點亮光。主旋律仍要清楚到能跟著哼。
+
+app/Assets/Sound/Drive/joy.m4a
+
+────────────────────────────────────────────────────────
+
+21  Every Window Shines / 每扇窗都有光
+Ending / 燈會結局 · 96 BPM · D major · 3/4 · 32 bars · 60 s · LV 5 full
+Lantern Night / 燈火之夜 · 100–144 LANTERNS
+
+Moment / 遊戲時刻
+At 100 lanterns, everyone gathers beneath the lights.
+集滿 100 盞燈，大家在燈火下相聚。
+
+Suno Styles / English
+Instrumental festival ending loop, D major, 96 BPM, 3/4, 32 bars — play A4 C#5 E5 on flute on 1, the “and” of 2 and 3. Let glass bells answer B5 A5 over hand drum fingertips. At bar 9 give the call to violin and remove flute. In bar 17 stop drum and bells for eight bars. Play B4 D5 on violin with one beat of silence between the notes. At bar 25 bring flute and violin together an octave apart. Let the drum return on beat 1 of each bar through bar 30. Ring D6 in bar 31, rest bar 32 and loop to the flute A4.
+
+Suno 提示詞 / 繁體中文
+燈會結局純器樂循環，D 大調，96 BPM，3/4 拍，32 小節，長笛在第 1 拍、第 2 拍後半拍和第 3 拍吹 A4 C#5 E5。指尖輕敲手鼓，玻璃鈴答 B5 A5。第 9 小節長笛退下，問句交給小提琴。第 17 小節起，手鼓和鈴停八小節。小提琴拉 B4 D5，兩音中間空一拍。第 25 小節長笛和小提琴相隔八度同奏，手鼓回來敲每小節的第 1 拍，直到第 30 小節。第 31 小節敲響 D6，第 32 小節全休，再從長笛 A4 循環。
+
+Listen for / 試聽重點
+The first time flute and violin agree should feel like seeing all the windows light at once. The drum is gone by the last bell.
+長笛和小提琴第一次合奏，像所有窗戶同時亮了起來。最後一聲鈴響時，手鼓早已安靜。
+
+app/Assets/Sound/Drive/lanternNight.m4a
+
+────────────────────────────────────────────────────────
+
+22  Save Me a Seat Tomorrow / 明天也幫我留個位
+Ending / 歸途結局 · 96 BPM · D major · 3/4 · 24 bars · 45 s · LV 1 still
+Quiet Ride Home / 靜靜回家 · 0–99 LANTERNS
+
+Moment / 遊戲時刻
+Below 100 lanterns, everyone still rides home together.
+未滿 100 盞燈，大家仍然一起回家。
+
+Suno Styles / English
+Instrumental homeward ending loop, D major, 96 BPM, 3/4, 24 bars — play A4 C#5 E5 on close felt piano on 1, the “and” of 2 and 3. Let the left hand answer B3 A3, leaving beat 2 empty. Use one piano, half pedal, no other players. In bar 9 lift the right hand completely. Carry B3 D4 and C#4 A3 with the left hand across two bars. At bar 17 bring the right hand back on A4 over a single low D3. Settle on D4 in bar 23. Clear the pedal, rest all of bar 24 and loop to A4.
+
+Suno 提示詞 / 繁體中文
+靜夜歸途結局純器樂循環，D 大調，96 BPM，3/4 拍，24 小節，近收毛氈鋼琴在第 1 拍、第 2 拍後半拍及第 3 拍彈 A4 C#5 E5。左手回應 B3 A3，把第 2 拍留空。全曲只用一架鋼琴，踩半踏板。第 9 小節右手完全離鍵，左手用兩小節彈 B3 D4 和 C#4 A3。第 17 小節右手以 A4 回來，左手只放一個低音 D3。第 23 小節安放 D4。放開踏板，第 24 小節全休，再從 A4 循環。
+
+Listen for / 試聽重點
+The left hand gets to sing the question. Hold the silence after D4 long enough to hear the pedal come up.
+這次換左手唱出問句。D4 後面要夠安靜，讓人聽見踏板鬆開。
+
+app/Assets/Sound/Drive/quietRideHome.m4a
+
+────────────────────────────────────────────────────────
+
+MASTER SCORE / 和弦表與進場位置 · PDF p. 26 · 90 BPM · D major · 3/4
+
+Count from the file start / 小節從檔案開頭數
+Use one chord per bar. Export each 48-bar layer from bar 1. On a first visit the game starts all three layers at the offset below. A return visit resumes the saved position.
+每小節一個和弦，三條音軌都從第 1 小節輸出。首次進場時一起跳到下表所示位置，再次進場則從上次停下的地方繼續。
+
+01–08    Dmaj9  |  Aadd9/C#  |  Bm9  |  F#m7/A  |  Gmaj7  |  Dmaj7/F#  |  Em9  |  A9
+09–16    Dmaj9  |  Aadd9/C#  |  Bm9  |  F#m7/A  |  Gmaj7  |  Dmaj7/F#  |  Em9  |  A7
+17–24    Gmaj7  |  A9  |  F#m7  |  Bm9  |  Em9  |  A7  |  Dmaj9  |  Cmaj9
+25–32    Bm9  |  F#m7/A  |  Gmaj7  |  Dmaj7/F#  |  Em9  |  Bm9  |  Em9  |  A7
+33–40    Gmaj7  |  Asus4add9  |  F#m7  |  Bm9  |  Em9  |  A7  |  D6/9  |  Asus4add9
+41–48    Dmaj9  |  Aadd9/C#  |  Gmaj7  |  Dmaj7/F#  |  Em9  |  A7  |  Dmaj9  |  A9
+
+Contour changes / 旋律走向對照
+The v2 prompts follow the written melody. Build 6 reverses selected bars before playback. Only the café, wedding and concert entry pairs change in this brief. The recordings remain unchanged.
+新版提示詞依照原譜。第六版播放前會把部分小節的音序倒轉。本次只調整咖啡館、婚禮和音樂會的進場短句，現有錄音維持原樣。
+
+Venue  |  Cues  |  Bar  |  In  |  V2 target / 新版音序  |  Build 6 / 現有錄音
+Bus  |  03 → 04  |  01  |  0:00  |  A4 C#5 E5 / B4 A4  |  A4 C#5 E5 / B4 A4
+Café  |  06 → 07  |  05  |  0:08  |  G4 B4 D5 / A4 F#4  |  D5 B4 G4 / F#4 A4
+Theater  |  09 → 10  |  17  |  0:32  |  B4 D5 / C#5 A4  |  B4 D5 / C#5 A4
+Wedding  |  12 → 13  |  25  |  0:48  |  F#5 D5 B4 / C#5 A4  |  B4 D5 F#5 / A4 C#5
+Ferry  |  15 → 16  |  33  |  1:04  |  B4 D5 G5 / E5 D5  |  B4 D5 G5 / E5 D5
+Concert  |  18 → 19  |  13  |  0:24  |  G4 B4 G5 / F#5  |  G5 B4 G4 / F#5
+
+Three shorter forms / 三種短版曲式
+At 96 BPM the title uses bars 1–8 and 41–48. Lantern Night uses 1–24 and 41–48. Quiet Ride Home uses 1–8, 17–24 and 41–48. Rest the final bar of each new edit.
+在 96 BPM 的速度下，標題用第 1–8、41–48 小節。燈火之夜用第 1–24、41–48 小節。靜靜回家用第 1–8、17–24、41–48 小節。每首新版曲子的最後一小節全休。
+
+────────────────────────────────────────────────────────
+
+PRODUCTION / 從生成、剪接到實機試聽
+
+Generate the lead first / 先選主奏
+Use instrumental output. Paste one language from a single Styles block. Keep vocals and erhu out. Begin with 03, 06 and 18. Pick takes where the bus climbs, the café climbs to a late D5 and the concert waits two beats to answer. Reject extra fills in those gaps.
+選純器樂，每次只貼一個語言版本到 Styles。全套不用人聲或二胡。先做第 03、06、18 首。巴士向上走，咖啡館稍遲才到 D5，音樂會要等兩拍才回答。若空拍被過門填滿，就換一版。
+
+Build one performance per venue / 每個場景用同一份演奏
+Pitches, tempos and lengths are production targets. Check them in an editor. Fit the chosen take to the chord chart, repair the pitches and separate or replay the parts. Build the bed and lead from the same grid. Keep 20 as one shared counterline.
+音高、速度與長度都是製作目標，需在編輯軟體核對。把選好的版本對準和弦表，修正音高，再分軌或重奏。伴奏和主旋律共用同一份節拍格，第 20 首只做一條共用對旋律。
+
+Cut the postcard / 剪出明信片短句
+For v2, cut the sting from the matching new lead. The three changed entries on page 26 need a fresh lead before cutting. Check the tail from 2.80 seconds. Test 04 over 01. The other five lead into the next venue.
+短句從同一版新主旋律剪出。第 26 頁列出的三個變動段落，要先重錄主旋律再剪。從第 2.80 秒單聽尾段。將 04 疊在 01 上試聽，其餘五首接入下一個場景。
+
+Listen with the game / 放回遊戲試聽
+Loop three times in mono. Fade 20 up as more seats work, then undo. Listen for the B3 G3 frown and the chain notes 90 ms apart. Daily Seat reuses its venue. At 100 of 144 lanterns play 21. Below 100 play 22.
+用單聲道循環三遍。滿意的乘客增加時推高 20，再試復原。確認能聽見皺眉的 B3 G3 和相隔 90 毫秒的連鎖音。每日座位沿用場景配樂。144 盞燈中集滿 100 盞就播 21，未滿則播 22。
+
+Deliver the edit / 交付剪輯
+Keep lossless masters. Match Build 6 with stereo AAC at 32 kHz, 64 kbps in .m4a. Target −23 LUFS ±1 for music, true peaks at or below −6 dBTP. After replacing files, update the audio manifest and check the decoded loops and two-bar quotes.
+保留無損母帶。依第六版規格輸出 32 kHz、64 kbps 雙聲道 AAC，副檔名為 .m4a。音樂目標為 −23 LUFS ±1，真峰值不高於 −6 dBTP。換檔後更新音訊清單，檢查解碼後的循環接點和兩小節引句。
+
+3/4 · Seconds = bars × 3 × 60 ÷ BPM · 每小節三拍
+90 BPM · 2 bars = 4 s · 48 bars = 96 s · tail = 2.80–4.00 s
+
+────────────────────────────────────────────────────────
+
+MIX / 混音
+When a rider speaks / 乘客開口時
+
+Measured channel 1 or mono RMS in dBFS. Gains come from the player. Calls, stamps and the all-happy cue lower the music and ambience by −6 dB. Limit playback to 2 cues with a 46 ms attack.
+檔案以第一聲道或單聲道量度 RMS，單位為 dBFS。增益取自播放器。乘客叫聲、蓋章類及全員滿意音效讓音樂和環境聲降低 6 dB。最多同時播放兩個音效，起效時間 46 毫秒。
+
+SOUND / 聲音  |  RMS · dBFS  |  GAIN / 增益  |  ACTION / 用途
+Bus bed · 伴奏  |  −24.0  |  Power balance  |  Reference · 基準
+Bus lead · 主奏  |  −27.0  |  0.42 / 0.61 / 0.28  |  Rotate by lap · 每圈輪替
+Joy · 安心  |  −24.8  |  0.48 × share  |  Follow comfort · 依滿意比例
+Bus sting · 短句  |  −26.4  |  0.18 / 0.52  |  Intro / last 1.2 s · 開場／尾段
+Frown A · 皺眉  |  −28.1  |  1.0  |  B3 G3 · audition · 只供試聽
+Chains · 連鎖  |  −26.0…−24.5  |  0.8 / 0.38  |  Lower under calls · 叫聲時降低
+Stamp · 蓋章  |  −31.5  |  0.82  |  Ticket fills · 車票蓋章
+Sign · 心願  |  −31.0 / −34.0  |  0.82  |  Tick / chord · 單音／和弦
+All happy · 滿意  |  −25.1  |  0.82  |  Once on entry · 進入狀態一次
+Lift / land · 拖放  |  −27.8 / −25.3  |  0.82  |  Hands on / off · 提起／落座
+Atmosphere · 環境  |  −35.4…−34.2  |  1.0 × duck  |  −36…−32 LUFS · 環境目標
+World · 景物  |  −34.7…−31.1  |  0.82 × duck  |  View, sound, scent · 景色、聲音、氣味
+
+Make the frown quieter / 讓皺眉聲輕一點
+
+Installed hmm.wav measures −15.7 dBFS, 9.6 dB above chain3 at −25.3. The staged edit measures −28.1. Keep the frown at or below chain3. During rider calls, chain gain falls to 0.38. Check for masking on a phone before replacing anything.
+原版皺眉聲為 −15.7 dBFS，比三人連鎖的 −25.3 高 9.6 dB。試聽版為 −28.1。皺眉聲不可比連鎖更響。乘客叫聲會把連鎖增益壓到 0.38，換檔前要用手機檢查是否被蓋過。
+
+Priority / 聲音優先順序
+
+Build 6 ties frown, stamp, signs and chains at the top. They can displace lower voices. Next come the happy cue, calls, world and foley. A 0.18 gain blends the bus sting over the opening. A 0.52 gain plays the settlement tail.
+第六版把皺眉、蓋章、心願和連鎖並列最高，可中斷低順位音效。接著是全員滿意、乘客叫聲、景物和動作音。0.18 用於開場疊上巴士短句，0.52 用於全員坐好時的尾段。
+
+Proposed priority · Frown and stamp → chains → rider calls → all happy → world → ambience → music. Preserve the chain when a frown overlaps it.
+建議順序：皺眉與蓋章 → 連鎖 → 乘客叫聲 → 全員滿意 → 景物 → 環境 → 音樂。兩者相遇時，連鎖仍要清楚。
+
+────────────────────────────────────────────────────────
+
+ROUTING / 音樂路由
+Follow the journey / 從開場到歸途
+
+Read paths from app/Assets/Sound/. Start each venue’s bed, lead and joy together. The offset is for a first visit. A return uses the saved playhead.
+以下路徑由 app/Assets/Sound/ 開始。伴奏、主旋律與安心聲部對齊播放。初訪從表列時間開始，再訪接續上次的位置。
+
+Score entry points / 配樂起點
+TRIGGER / 觸發  |  FILES / 檔案  |  PLAY / 起點
+Title, map and menu settings 標題、地圖與主選單設定  |  Drive/opening.m4a  |  Loop · 0:00
+01–08 Countryside bus 鄉間巴士・第 1 小節  |  Drive/{base,color}-bus.m4a  |  Loop · 0:00
+09–16 Harborside café 海港咖啡館・第 5 小節  |  Drive/{base,color}-cafe.m4a  |  Loop · 0:08
+17–24 Movie theater 電影院・第 17 小節  |  Drive/{base,color}-theater.m4a  |  Loop · 0:32
+25–32 Garden wedding 花園婚禮・第 25 小節  |  Drive/{base,color}-wedding.m4a  |  Loop · 0:48
+33–40 Evening ferry 暮色渡輪・第 33 小節  |  Drive/{base,color}-ferry.m4a  |  Loop · 1:04
+41–48 Lantern concert 燈會音樂會・第 13 小節  |  Drive/{base,color}-concert.m4a  |  Loop · 0:24
+
+Postcards and screens / 明信片與畫面
+TRIGGER / 觸發  |  FILES / 檔案  |  PLAY / 起點
+Arrival / all riders settled 到站／全員坐好  |  Drive/sting-{venue}.m4a  |  Once · 0 / 2.80 s
+Share of comfortable riders 滿意乘客比例  |  Drive/joy.m4a  |  Loop · in sync
+100–144 lanterns → menu 燈火之夜，延續至選單  |  Drive/lanternNight.m4a  |  Loop · 0:00
+0–99 lanterns → menu 靜靜回家，延續至選單  |  Drive/quietRideHome.m4a  |  Loop · 0:00
+Daily Seat reuses its venue 每日座位沿用當日場景配樂  |  Same venue mix  |  Loop · venue
+Sticker album and awards 貼紙簿與獲得貼紙  |  No added sound  |  Silent · —
+Result continues, pause stops 結算續播，暫停則靜音  |  Current venue mix  |  Resume · saved
+
+The opening postcard layers the bus sting over the title. Crossings play the next venue’s sting once. Settlement reuses its last 1.2 seconds. Daily Seat adds no sound of its own. The stamp belongs to the completion ticket, never the album.
+開場在標題曲上疊巴士短句。過場只播一次下一站的短句，坐好時重用最後 1.2 秒。每日座位沒有額外音效。蓋章聲屬於完成車票，貼紙簿保持安靜。
+
+────────────────────────────────────────────────────────
+
+ROUTING / 音效路由
+What each move sounds like / 動作、環境與乘客聲音
+
+Each brace expands to the listed names. The game schedules these sounds separately. Keep the original calls and environmental sounds out of the Suno prompts.
+大括號依列出的檔名展開。各聲音由遊戲分開觸發。乘客叫聲和環境聲都留在配樂提示詞之外。
+
+Surroundings and calls / 環境與叫聲
+TRIGGER / 觸發  |  FILES / 檔案  |  PLAY / 起點
+Ambience by venue 各場景的環境聲  |  air-{venue}.m4a  |  Loop · 0:00
+View forecast 視野變化預告  |  Drive/cue-{landmark,tunnel,glare}.m4a  |  Once · 0:00
+Noise forecast 噪音變化預告  |  Drive/cue-{band,construction,horn}.m4a  |  Once · 0:00
+Smell forecast 氣味變化預告  |  Drive/cue-{bakery,fishmarket,flowers}.m4a  |  Once · 0:00
+Rider mood or postcard 乘客心情或明信片演出  |  Drive/{rider}.calls  |  Once · clip start
+Call unavailable or unreadable 叫聲缺失或無法解碼  |  {rider}.wav  |  Once · 0:00
+
+Moves and reactions / 操作與反應
+TRIGGER / 觸發  |  FILES / 檔案  |  PLAY / 起點
+Lift / land 提起／落座  |  lift.wav · land.wav  |  Once · 0:00
+Transit / undo or cancel 上下車／復原或取消  |  door.wav · breeze.wav  |  Once · 0:00
+Completion ticket fills 完成票集滿  |  stamp.wav  |  Once · 0:00
+Single sign / chord on standby 單音提示／和弦備用  |  ruleTick.wav · ruleChord.wav  |  Once · 0:00
+All happy or festival postcard 全員滿意或燈會明信片  |  happy.wav  |  Once · 0:00
+A move worsens seating 換位使乘客更不滿意  |  Six/hmm.wav  |  Once · 0:00
+2–8 riders turn happy 同時有 2 至 8 位轉為滿意  |  Six/chain2.wav … chain8.wav  |  Once · 0:00
+Legacy masters, no runtime cue 早期母帶，遊戲中不播放  |  journey.wav · sunshine.wav  |  Unused · —
+
+Venue names · bus, cafe, theater, wedding, ferry, concert. Rider names · cat, owl, parrot, skunk, bunny, duckling, parentDuck, dog. Each bank holds four moods with four takes each. The eight banks contain 128 distinct clips.
+六個場景代號與八位乘客的檔名如上。每個語音庫分四種情緒，每種四段，八個語音庫共 128 段。單音提示會響，多音和弦已載入備用。
+
+────────────────────────────────────────────────────────
+
+ACCEPTANCE / 音樂
+The 22 music files / 配樂檔案驗收
+
+All 22 installed cues passed the file checks. Printed seconds are decoded lengths. All files use stereo AAC at 32 kHz. The target is 64 kbps, −23 ±1 LUFS and a true peak no higher than −6 dBTP.
+現有 22 首配樂全部通過檔案檢查。秒數為解碼長度，格式為 32 kHz 雙聲道 AAC。目標 64 kbps、−23 ±1 LUFS，真峰值不超過 −6 dBTP。
+
+NO.  |  FILE / 檔案  |  ROLE  |  SEC  |  kbps  |  LUFS  |  dBTP  |  END / r  |  TEST
+01  |  opening.m4a  |  Title  |  30.016  |  62.3  |  −23.1  |  −13.9  |  Clear  |  PASS
+02  |  base-bus.m4a  |  Bed  |  96.000  |  65.5  |  −23.1  |  −8.9  |  Clear  |  PASS
+03  |  color-bus.m4a  |  Lead  |  96.000  |  64.0  |  −23.0  |  −9.3  |  Clear  |  PASS
+04  |  sting-bus.m4a  |  Sting  |  4.000  |  62.4  |  −22.7  |  −9.4  |  0.828692  |  PASS
+05  |  base-cafe.m4a  |  Bed  |  96.000  |  66.4  |  −23.1  |  −13.2  |  Clear  |  PASS
+06  |  color-cafe.m4a  |  Lead  |  96.000  |  63.8  |  −23.0  |  −13.9  |  Clear  |  PASS
+07  |  sting-cafe.m4a  |  Sting  |  4.000  |  61.7  |  −23.1  |  −13.3  |  0.952895  |  PASS
+08  |  base-theater.m4a  |  Bed  |  96.000  |  64.7  |  −23.1  |  −10.8  |  Clear  |  PASS
+09  |  color-theater.m4a  |  Lead  |  96.000  |  64.6  |  −23.0  |  −15.5  |  Clear  |  PASS
+10  |  sting-theater.m4a  |  Sting  |  4.000  |  63.2  |  −23.0  |  −16.5  |  0.969867  |  PASS
+11  |  base-wedding.m4a  |  Bed  |  96.000  |  65.2  |  −23.1  |  −9.3  |  Clear  |  PASS
+12  |  color-wedding.m4a  |  Lead  |  96.000  |  64.7  |  −23.0  |  −14.6  |  Clear  |  PASS
+13  |  sting-wedding.m4a  |  Sting  |  4.000  |  63.1  |  −23.1  |  −16.4  |  0.972570  |  PASS
+14  |  base-ferry.m4a  |  Bed  |  96.000  |  67.2  |  −23.1  |  −10.7  |  Clear  |  PASS
+15  |  color-ferry.m4a  |  Lead  |  96.000  |  64.3  |  −23.1  |  −17.8  |  Clear  |  PASS
+16  |  sting-ferry.m4a  |  Sting  |  4.000  |  63.5  |  −23.0  |  −17.0  |  0.976114  |  PASS
+17  |  base-concert.m4a  |  Bed  |  96.000  |  64.7  |  −23.1  |  −12.3  |  Clear  |  PASS
+18  |  color-concert.m4a  |  Lead  |  96.000  |  63.3  |  −23.0  |  −11.0  |  Clear  |  PASS
+19  |  sting-concert.m4a  |  Sting  |  4.000  |  59.6  |  −23.1  |  −9.6  |  0.944715  |  PASS
+20  |  joy.m4a  |  Joy  |  96.000  |  64.4  |  −23.1  |  −15.2  |  Clear  |  PASS
+21  |  lanternNight.m4a  |  Ending  |  60.000  |  63.5  |  −23.0  |  −13.4  |  Clear  |  PASS
+22  |  quietRideHome.m4a  |  Ending  |  45.024  |  63.0  |  −23.0  |  −8.7  |  Clear  |  PASS
+
+Clear means the final 3 ms measure at or below −45 dBFS in the mono probe, a proposed threshold. No loop has a fully silent last bar. For stings, r is the correlation with the installed lead. All six exceed 0.6. The new prompts set edit targets.
+Clear 依建議門檻判定，單聲道末 3 毫秒不高於 −45 dBFS。現有循環的末小節都不是全休。短句欄列出與主奏的相關係數，六首皆高於 0.6。新提示詞描述剪輯目標。
+
+────────────────────────────────────────────────────────
+
+ACCEPTANCE / 場景
+Rooms and riders / 環境音與乘客語音驗收
+
+The eight call banks are measured as consecutive audio clips. Each row excludes the binary length headers. World cues use the Drive folder. The six ambience beds use the Sound folder.
+八個乘客語音庫按片段順序解碼，略過標示長度的資料。景物音放在 Drive 資料夾，六條環境音放在 Sound 資料夾。
+
+FILE / 檔案  |  ROLE  |  SEC  |  kHz  |  CH  |  RMS  |  LUFS  |  dBTP  |  TEST
+bunny.calls  |  Calls  |  12.203  |  24  |  1  |  −30.3  |  −27.6  |  −10.7  |  PASS
+cat.calls  |  Calls  |  14.421  |  24  |  1  |  −22.5  |  −22.5  |  −11.9  |  PASS
+cue-bakery.m4a  |  World  |  2.016  |  32  |  2  |  −32.1  |  −28.0  |  −19.6  |  PASS
+cue-band.m4a  |  World  |  2.016  |  32  |  2  |  −31.9  |  −28.0  |  −21.2  |  PASS
+cue-construction.m4a  |  World  |  2.016  |  32  |  2  |  −32.8  |  −28.1  |  −19.1  |  PASS
+cue-fishmarket.m4a  |  World  |  2.016  |  32  |  2  |  −33.1  |  −28.1  |  −20.7  |  PASS
+cue-flowers.m4a  |  World  |  2.016  |  32  |  2  |  −33.0  |  −28.0  |  −22.6  |  PASS
+cue-glare.m4a  |  World  |  2.016  |  32  |  2  |  −34.7  |  −28.2  |  −22.9  |  PASS
+cue-horn.m4a  |  World  |  2.016  |  32  |  2  |  −31.1  |  −28.0  |  −21.1  |  PASS
+cue-landmark.m4a  |  World  |  2.016  |  32  |  2  |  −33.0  |  −28.1  |  −19.8  |  PASS
+cue-tunnel.m4a  |  World  |  2.016  |  32  |  2  |  −31.4  |  −28.0  |  −19.3  |  PASS
+dog.calls  |  Calls  |  15.019  |  24  |  1  |  −24.1  |  −24.3  |  −13.9  |  PASS
+duckling.calls  |  Calls  |  13.269  |  24  |  1  |  −27.2  |  −25.2  |  −14.8  |  PASS
+owl.calls  |  Calls  |  21.035  |  24  |  1  |  −22.2  |  −22.8  |  −13.1  |  PASS
+parentDuck.calls  |  Calls  |  14.421  |  24  |  1  |  −24.7  |  −24.7  |  −12.0  |  PASS
+parrot.calls  |  Calls  |  14.763  |  24  |  1  |  −26.0  |  −25.1  |  −15.5  |  PASS
+skunk.calls  |  Calls  |  12.331  |  24  |  1  |  −26.5  |  −26.2  |  −9.4  |  PASS
+air-bus.m4a  |  Ambience  |  20.000  |  32  |  1  |  −35.3  |  −36.0  |  −22.0  |  PASS
+air-cafe.m4a  |  Ambience  |  20.000  |  32  |  1  |  −35.4  |  −35.3  |  −20.5  |  PASS
+air-concert.m4a  |  Ambience  |  20.000  |  32  |  1  |  −35.3  |  −35.6  |  −21.7  |  PASS
+air-ferry.m4a  |  Ambience  |  20.000  |  32  |  1  |  −35.3  |  −35.6  |  −22.3  |  PASS
+air-theater.m4a  |  Ambience  |  20.000  |  32  |  1  |  −34.2  |  −35.0  |  −20.6  |  PASS
+air-wedding.m4a  |  Ambience  |  20.000  |  32  |  1  |  −35.4  |  −34.9  |  −21.9  |  PASS
+
+For ambience, test −36 to −32 LUFS. RMS is channel 1 or mono. See acceptance.csv for exact paths, codecs, bitrates and SHA-256 digests.
+環境音標準為 −36 至 −32 LUFS。RMS 取第一聲道或單聲道。完整路徑、編碼、位元率和雜湊值見 acceptance.csv。
+
+────────────────────────────────────────────────────────
+
+ACCEPTANCE / 回饋
+Hands, signs and reactions / 操作聲、情緒與備用檔案驗收
+
+The table uses the review WAV for A. The shipped frown still fails the file-level rule. A dash indicates a clip shorter than one complete loudness block.
+表內 A 代表試聽版 WAV。現有皺眉聲仍未通過音量要求。短於一個完整響度分析區塊的片段以橫線表示。
+
+FILE / 檔案  |  ROLE  |  SEC  |  kHz  |  CH  |  RMS  |  LUFS  |  dBTP  |  TEST
+chain2.wav  |  Chain  |  0.402  |  24  |  1  |  −26.0  |  −26.4  |  −13.3  |  PASS
+chain3.wav  |  Chain  |  0.492  |  24  |  1  |  −25.3  |  −24.7  |  −13.3  |  PASS
+chain4.wav  |  Chain  |  0.582  |  24  |  1  |  −24.9  |  −24.2  |  −13.3  |  PASS
+chain5.wav  |  Chain  |  0.672  |  24  |  1  |  −24.6  |  −23.6  |  −13.3  |  PASS
+chain6.wav  |  Chain  |  0.762  |  24  |  1  |  −24.5  |  −23.4  |  −13.2  |  PASS
+chain7.wav  |  Chain  |  0.852  |  24  |  1  |  −24.9  |  −23.7  |  −13.3  |  PASS
+chain8.wav  |  Chain  |  0.942  |  24  |  1  |  −24.8  |  −23.3  |  −13.3  |  PASS
+hmm.wav · A  |  Frown  |  0.281  |  24  |  1  |  −28.1  |  —  |  −21.7  |  PASS
+breeze.wav  |  Foley  |  1.960  |  24  |  1  |  −32.2  |  −30.3  |  −18.1  |  PASS
+bunny.wav  |  Fallback  |  0.620  |  24  |  1  |  −29.4  |  −26.9  |  −13.6  |  PASS
+cat.wav  |  Fallback  |  0.750  |  24  |  1  |  −21.7  |  −20.3  |  −13.1  |  PASS
+dog.wav  |  Fallback  |  0.780  |  24  |  1  |  −23.4  |  −22.1  |  −15.2  |  PASS
+door.wav  |  Foley  |  1.520  |  24  |  1  |  −24.4  |  −24.9  |  −12.1  |  PASS
+duckling.wav  |  Fallback  |  0.680  |  24  |  1  |  −26.2  |  −23.4  |  −17.9  |  PASS
+happy.wav  |  Foley  |  2.520  |  24  |  1  |  −25.1  |  −22.8  |  −13.3  |  PASS
+journey.wav  |  Legacy  |  60.000  |  24  |  2  |  −24.1  |  −22.7  |  −11.1  |  PASS
+land.wav  |  Foley  |  0.530  |  24  |  1  |  −25.3  |  −27.6  |  −12.3  |  PASS
+lift.wav  |  Foley  |  0.350  |  24  |  1  |  −27.8  |  —  |  −15.3  |  PASS
+owl.wav  |  Fallback  |  1.120  |  24  |  1  |  −21.6  |  −21.4  |  −14.1  |  PASS
+parentDuck.wav  |  Fallback  |  0.750  |  24  |  1  |  −23.9  |  −23.5  |  −12.3  |  PASS
+parrot.wav  |  Fallback  |  0.760  |  24  |  1  |  −25.3  |  −23.8  |  −16.7  |  PASS
+ruleChord.wav  |  Foley  |  0.245  |  44.1  |  1  |  −34.0  |  —  |  −18.9  |  PASS
+ruleTick.wav  |  Foley  |  0.155  |  44.1  |  1  |  −31.0  |  —  |  −15.9  |  PASS
+skunk.wav  |  Fallback  |  0.630  |  24  |  1  |  −25.6  |  −26.1  |  −11.0  |  PASS
+stamp.wav  |  Foley  |  0.175  |  44.1  |  1  |  −31.5  |  —  |  −14.0  |  PASS
+sunshine.wav  |  Legacy  |  60.000  |  24  |  2  |  −29.2  |  −27.0  |  −17.0  |  PASS
+
+Installed audio passed 70 of 71 rows. The review set with A passed all 71. The two legacy tracks remain unused. A device comparison is still required.
+現有檔案 71 項中通過 70 項。換入試聽版 A 後通過 71 項。兩首舊曲未啟用，仍須實機比較。
+
+────────────────────────────────────────────────────────
+
+ENERGY / 動感分級
+How busy is the room? / 從演奏聲部判斷動感
+
+Proposed scoring rule for the arrangements. Count distinct players used across a cue, including a handoff. A single piano counts once. Apply the highest matching level. The level describes the requested performance, not file volume.
+建議分級以整首曲子用到的演奏者計算，交接也算在內。鋼琴雙手仍算一人。符合多項時採最高級。分級描述編曲，與檔案響度分開。
+
+LEVEL  |  ARRANGEMENT  |  演奏方式
+1  still  |  Sparse solo. Leave a whole bar for the reply.  |  獨奏疏落，讓出整小節。
+2  light  |  A lead and one pulse or answering part.  |  主奏加一個拍點或答句聲部。
+3  moving  |  Three or four parts with colour and no steady drum.  |  三至四部，加入音色，沒有固定鼓點。
+4  dancing  |  Three or four parts with a repeated brush or drum.  |  三至四部，有規律的鼓刷或鼓點。
+5  full  |  Four players, drum and the widest register.  |  四位樂手，有鼓，音域最寬。
+
+NO.  |  LV  |  PARTS  |  PLAYERS / 演奏聲部
+01  |  3  |  3  |  Music box + Harp + Flute
+02  |  4  |  3  |  Guitar + Bass + Brushes
+03  |  2  |  2  |  Felt piano + Glass
+04  |  3  |  3  |  Piano + Bass + Glass
+05  |  4  |  3  |  Electric piano + Bass + Brushes
+06  |  2  |  2  |  Electric piano + Guitar
+07  |  3  |  3  |  Electric piano + Bass + Glass
+08  |  3  |  3  |  Cello + Cello + Viola
+09  |  2  |  2  |  Horn + Cello
+10  |  3  |  3  |  Horn + Bass + Glass
+11  |  2  |  2  |  Harp + Bass
+12  |  2  |  2  |  Violin + Harp
+13  |  3  |  4  |  Violin + Harp + Bass + Glass
+14  |  2  |  2  |  Horn + Electric piano
+15  |  2  |  2  |  Flute + Glass
+16  |  3  |  3  |  Flute + Bass + Glass
+17  |  4  |  3  |  Guitar + Bass + Hand drum
+18  |  5  |  4  |  Glass + Bass + Hand drum + Electric piano
+19  |  2  |  2  |  Glass + Bass
+20  |  3  |  3  |  Bass flute + Glass + Viola
+21  |  5  |  4  |  Flute + Glass + Hand drum + Violin
+22  |  1  |  1  |  Felt piano
+
+For the concert, count the bass and drum once when combining the parts. Keep the shared pulse in the bed export and isolate the bells and piano in the lead.
+音樂會合軌時，低音和鼓只留一份。共同拍點放在伴奏，主旋律分軌只保留玻璃鈴和電鋼琴。
+
+────────────────────────────────────────────────────────
+
+LISTENING / 試聽
+Choose the take / 選曲與試聽紀錄
+
+The 66 slots in takes.csv are blank. No Suno take has been generated, selected or deleted. The installed recordings are the references. All six listening checks are pending.
+試作表的 66 格均留空。目前沒有生成、選用或刪除 Suno 試作。現有錄音用作參考，以下六項均待試聽。
+
+One prompt, three takes / 同一段提示詞，三次試作
+
+Use the same language for A, B and C. Reject voices, erhu, extra fills, incorrect length or tempo. Measure each edit. Among the passing versions keep the closest match to the listening note. Break ties by proximity to −23 LUFS and the written tune. Record both rejected takes and reasons before deletion.
+A、B、C 使用同一語言。人聲、二胡、多餘過門、長度或速度錯誤都淘汰。逐一量度剪輯成品。合格者之中選最符合試聽重點的版本。若平手，看哪個更接近 −23 LUFS 和原譜。刪除前記下其餘兩版和原因。
+
+LT-1 · Blind listening
+Play the six pairs, stings and two endings. At least four of five listeners identify each venue, recognize the theme and find it calm. Nobody feels rushed.
+盲聽六組場景、短句與兩個結局。五人中至少四人認得各場景、聽出主題再現並感到放鬆，沒有人覺得被催促。
+
+LT-2 · Frown and chain
+Compare the original, A and chain3 on a phone, also during a call from a rider. The frown must never sound louder. Four of five should find it gentle and the chain rewarding.
+用手機比較原版、A 版和三人連鎖，也要加入乘客叫聲。皺眉聲不可更響。至少四人覺得它輕柔，連鎖像獎勵。
+
+LT-3 · Headphones
+Hear two full loops per venue. Check seams, ducking, calls, stamps and chains.
+每個場景戴耳機聽兩輪。檢查接縫、音量讓位、叫聲、蓋章及連鎖。
+
+LT-4 · Phone speaker
+Repeat at 50% volume. Check the ticket stamp and single sign over the bed.
+手機外放音量調到 50%，再聽蓋章和單音提示是否清楚。
+
+LT-5 · System audio
+Check silent mode, interruption, background return and both audio toggles.
+測試靜音、中斷、返回前景，以及音樂和音效兩個開關。
+
+LT-6 · Language
+Ask a Traditional Chinese reader to check phrasing, pitch order and rests.
+請繁中讀者核對行文、音序和休止拍數，確認讀來自然。
+
+Record judgments in docs/ost/listening.md. Do not install A until LT-2 passes.
+結果記在 docs/ost/listening.md。LT-2 通過後才可換入 A 版。

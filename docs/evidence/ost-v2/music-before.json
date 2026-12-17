@@ -1,0 +1,134 @@
+{
+  "01": {
+    "file": "Drive/opening.m4a",
+    "sha256": "765640a411a3387d68d7a2c81d3789b4f180f10c74ebf234fddc7b62e2574e1e",
+    "bpm": 96,
+    "bars": 16
+  },
+  "02": {
+    "file": "Drive/base-bus.m4a",
+    "sha256": "c82fe413c8bb0b0d5c5b2c020de9f3907cc75030ef168dcf4dca27ef797d90e5",
+    "bpm": 90,
+    "bars": 48
+  },
+  "03": {
+    "file": "Drive/color-bus.m4a",
+    "sha256": "989ec5085a244e0fff28da9e2a204676055b2ac5662c0acefa1b486e19204066",
+    "bpm": 90,
+    "bars": 48
+  },
+  "04": {
+    "file": "Drive/sting-bus.m4a",
+    "sha256": "4b58a98ba26ced495648e8801ff3555f3ee70c6b5484bffeec417527d828b84d",
+    "bpm": 90,
+    "bars": 2
+  },
+  "05": {
+    "file": "Drive/base-cafe.m4a",
+    "sha256": "aae085b520e66dd69766d975cdde35a663874cd254bcab00440b07f9d7efebb7",
+    "bpm": 90,
+    "bars": 48
+  },
+  "06": {
+    "file": "Drive/color-cafe.m4a",
+    "sha256": "e4166d6a4dc7093edc4325280d448179de0f42c14ef897fae0edf1995fb08752",
+    "bpm": 90,
+    "bars": 48
+  },
+  "07": {
+    "file": "Drive/sting-cafe.m4a",
+    "sha256": "a0f856e0699c4f9e164da8641bb6176999d6cebeee10338d5f5839a42be781d9",
+    "bpm": 90,
+    "bars": 2
+  },
+  "08": {
+    "file": "Drive/base-theater.m4a",
+    "sha256": "01c23918bdc27a91e8bda020d54a8e69fa72061ccc5014def77d6ab9c892a0cb",
+    "bpm": 90,
+    "bars": 48
+  },
+  "09": {
+    "file": "Drive/color-theater.m4a",
+    "sha256": "4de3fcf05018c6a6d4b868be718bc57304659b9da180527bd673a228384088de",
+    "bpm": 90,
+    "bars": 48
+  },
+  "10": {
+    "file": "Drive/sting-theater.m4a",
+    "sha256": "5407aec6292f2b254dccb492372ec55cd3e078fcc6aace9e16ce00dbd6e4581a",
+    "bpm": 90,
+    "bars": 2
+  },
+  "11": {
+    "file": "Drive/base-wedding.m4a",
+    "sha256": "3e2e09a1659ba9dc98e37a94cbfb9a5e496d502fab5e7081b7a9882d7c0ea78b",
+    "bpm": 90,
+    "bars": 48
+  },
+  "12": {
+    "file": "Drive/color-wedding.m4a",
+    "sha256": "0d3007f93a61ff44addede9db2d23f6fcc3b9408ffbe4c178db35f0e6e9463f6",
+    "bpm": 90,
+    "bars": 48
+  },
+  "13": {
+    "file": "Drive/sting-wedding.m4a",
+    "sha256": "fb6e0dcc563f0aa8f743d36baf6d56131a46651a2051b136f19ba4b0675ae77a",
+    "bpm": 90,
+    "bars": 2
+  },
+  "14": {
+    "file": "Drive/base-ferry.m4a",
+    "sha256": "3fad211b052d0fa1558e37ccd15dde666f30ff93dd36c01e88cf368b4549b07a",
+    "bpm": 90,
+    "bars": 48
+  },
+  "15": {
+    "file": "Drive/color-ferry.m4a",
+    "sha256": "4eec1bb566e3f47665d285083c7e378322bcb64f6d840ca286b1e822e6dfb85d",
+    "bpm": 90,
+    "bars": 48
+  },
+  "16": {
+    "file": "Drive/sting-ferry.m4a",
+    "sha256": "54e25fdf79dbad4a39df41f51f11188c4c32b55b9d572013b599b872e13e91b8",
+    "bpm": 90,
+    "bars": 2
+  },
+  "17": {
+    "file": "Drive/base-concert.m4a",
+    "sha256": "993d9390c174ebcdcbabbcb7c7597448f84a98c84fed9fb15804cf8fbdfcd95e",
+    "bpm": 90,
+    "bars": 48
+  },
+  "18": {
+    "file": "Drive/color-concert.m4a",
+    "sha256": "a92806bb980702ae3c8d23dc765c3ff5f9c6cb3e1d54bdc543696c78b67d05f9",
+    "bpm": 90,
+    "bars": 48
+  },
+  "19": {
+    "file": "Drive/sting-concert.m4a",
+    "sha256": "243a01a8b7a9cb60145e2168e41814c8a832fcab7b80a56e23da1f62b99d66c0",
+    "bpm": 90,
+    "bars": 2
+  },
+  "20": {
+    "file": "Drive/joy.m4a",
+    "sha256": "202ea152cc81f5f1c496001c657cf61ed340cf9f0ef1692f77d23636b0912fd9",
+    "bpm": 90,
+    "bars": 48
+  },
+  "21": {
+    "file": "Drive/lanternNight.m4a",
+    "sha256": "e7a7fb1cc059375a2f8d4d08930d383a147bdcaf11d4e96aa872dc013285a014",
+    "bpm": 96,
+    "bars": 32
+  },
+  "22": {
+    "file": "Drive/quietRideHome.m4a",
+    "sha256": "aa019a22ebcb0aef51be6191f8d735e72107871edc736bc7beec5e74af7a4257",
+    "bpm": 96,
+    "bars": 24
+  }
+}

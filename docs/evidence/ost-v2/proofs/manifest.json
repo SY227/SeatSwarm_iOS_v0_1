@@ -1,0 +1,16 @@
+{
+  "book": "SeatSwarm_Suno_Prompt_Book.pdf",
+  "sha256": "cb1123533f62975d4e89d45ce418d525be2c15d70da07d95921983399faf1e46",
+  "pages": 35,
+  "dpi": 150,
+  "images": {
+    "page-08.jpg": "7de2a68dc05fec253aefeb2a00effb820d6cabd09e670c87888e2f67592fc76f",
+    "page-26.jpg": "672101ce7e339dc9d206a917e01c9447008bf38cb79ce1a620ed5b725a4b60c4",
+    "contact-01-06.jpg": "1d5f9c0d2d27bb117ecda2b1d7e6f02044645c7b4477d0cd6c71d5a0a0165738",
+    "contact-07-12.jpg": "2087209f219a6e8f7777f000130ca971ef3e72483808619ab4b4a7114025dea5",
+    "contact-13-18.jpg": "0eeea4b428688a29f01c68a7d0ca3dda34f637ec8843be813b159eacbf8d29c5",
+    "contact-19-24.jpg": "7e490ff90e1feffd3ad1a6323183c5ac1d2d68589b9016db28f31e59650cc6fb",
+    "contact-25-30.jpg": "6680cce3481164159c56dad393948b0f5bb3064c150c4baf5cf1213d4fb5c2c9",
+    "contact-31-35.jpg": "71f9433fb60aed699f6fc96f74892e2d7a5ad05ad057532859da904c1c849e79"
+  }
+}

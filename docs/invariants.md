@@ -103,3 +103,7 @@ The links open the corresponding Swift tests. The application also checks its li
 | INV-97 | Each of three arcs per venue is unlocked by seating, with ≥90% novice coverage | [Story outcomes](../tests/regressions/StoryTests.swift) |
 | INV-98 | Skipping a crossing preserves story stamps | [Skip checks](../tests/regressions/StoryTests.swift) |
 | INV-99 | The same app ID reads prior saves and replays and preserves earned stickers | [Paused saves](../tests/regressions/PausedV5Tests.swift) and [album](../tests/regressions/StageUniquenessTests.swift) |
+
+## OST v2
+
+The [score verification register](Verification-OST-v2.md#invariants) defines INV-100 through INV-119, reports both panels and identifies the measuring tools. Run `make ost-check` for the book and audition set. Run `make ost-current` for the unmodified installed files. An audition result cannot authorize an installation.

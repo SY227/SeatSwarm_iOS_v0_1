@@ -1,0 +1,9 @@
+diff --git a/tools/audio/seat_cues.py b/tools/audio/seat_cues.py
+index 0798ae1..d56ef1d 100644
+--- a/tools/audio/seat_cues.py
++++ b/tools/audio/seat_cues.py
+@@ -25,3 +25,3 @@ def write(name, frequencies, step, length, wooden):
+             samples[start+i] += value * gate
+-    scale = (11200 if wooden else 7100)/max(map(abs, samples))
++    scale = (2688 if wooden else 7100)/max(map(abs, samples))
+     with wave.open(str(DEST / (name+'.wav')), 'wb') as audio:

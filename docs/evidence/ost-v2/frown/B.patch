@@ -1,0 +1,8 @@
+diff --git a/app/Audio/BusAudio.swift b/app/Audio/BusAudio.swift
+index c264cdf..ed9e1e7 100644
+--- a/app/Audio/BusAudio.swift
++++ b/app/Audio/BusAudio.swift
+@@ -96,2 +96,3 @@ final class BusAudio: NSObject, AVAudioPlayerDelegate {
+                 effect.delegate = self
++                if name == "hmm" { effect.volume = 0.24 }
+                 effect.prepareToPlay()

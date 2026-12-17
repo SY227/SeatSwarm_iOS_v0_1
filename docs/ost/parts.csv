@@ -1,0 +1,23 @@
+cue,level,label,part_count,pattern,players
+01,3,moving,3,colour,Music box + Harp + Flute
+02,4,dancing,3,steady,Guitar + Bass + Brushes
+03,2,light,2,pulse,Felt piano + Glass
+04,3,moving,3,colour,Piano + Bass + Glass
+05,4,dancing,3,steady,Electric piano + Bass + Brushes
+06,2,light,2,pulse,Electric piano + Guitar
+07,3,moving,3,colour,Electric piano + Bass + Glass
+08,3,moving,3,colour,Cello + Cello + Viola
+09,2,light,2,pulse,Horn + Cello
+10,3,moving,3,colour,Horn + Bass + Glass
+11,2,light,2,pulse,Harp + Bass
+12,2,light,2,pulse,Violin + Harp
+13,3,moving,4,colour,Violin + Harp + Bass + Glass
+14,2,light,2,pulse,Horn + Electric piano
+15,2,light,2,pulse,Flute + Glass
+16,3,moving,3,colour,Flute + Bass + Glass
+17,4,dancing,3,steady,Guitar + Bass + Hand drum
+18,5,full,4,wide,Glass + Bass + Hand drum + Electric piano
+19,2,light,2,pulse,Glass + Bass
+20,3,moving,3,colour,Bass flute + Glass + Viola
+21,5,full,4,wide,Flute + Glass + Hand drum + Violin
+22,1,still,1,sparse,Felt piano

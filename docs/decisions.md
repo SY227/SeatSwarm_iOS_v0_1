@@ -159,3 +159,15 @@ D27 uses a human timing sample for awards. Stop 2 now has a one-minute cap. At p
 D28 enables Daily Seat and the album by default. D29 keeps a top strip for narrow windows. D30 requires confirmation before a restart or replacement of a checkpoint. D31 returns from a crossing to the map. D32 keeps feedback and chains independent from lanterns. D33 uses Dog, Bunny, Cat, Mum and Duckling. D34 caps story text. D35 preserves the six existing venues and sixteen rule kinds. D36 requires human playtests before external testing.
 
 The static second lesson's pacing measurement uses the solver's elapsed time through the last five seconds of settlement, as the app ends the stop early. The separate clock cap remains 60 seconds. Other timed rooms use their full interval. This keeps the 47-room pacing requirement, with the first tutorial as the only exception.
+
+## OST v2 · A Seat in the Song
+
+- **D37.** Write the new entry phrases from the unmodified `TUNE` rows requested in the score brief. Build 6 reverses three of the six entry pairs during synthesis. The decoded leads and stings match that transformation. Keep those recordings and show the two orders side by side on p.26. A new lead requires a matching sting. See the [phrase audit](evidence/ost-v2/phrase-audit.md).
+- **D38.** Keep the playback rules on p.28 distinct from the proposed priority order. The existing frown exceeds chain3 by 9.567 dB RMS. A generator gain of 0.24 keeps both wooden notes at the same length and measures −28.123 dBFS, between chain3 and the stamp. Adjusting only player volume leaves the file too loud. Shortening to 249 ms changes articulation. Retain A only for LT-2. [Trials and removal records](ost/audition/README.md).
+- **D39.** Maintain an immutable installed reference and a separate 71-row audition sheet. Require three completed take records and a verified kept hash for each changed score file.
+- **D40.** Route through the existing event code. The album adds no sound. The completion ticket owns the stamp. Daily Seat uses its venue.
+- **D41.** Derive energy from the parts and pulse specified in each prompt. Count the shared concert bass and drum once when exporting layers. [Assignments](ost/parts.csv).
+- **D42.** Place the conductor behind glass. Reuse the existing six venues, 48 stops and character arcs. Keep the English moment to 12 words or fewer.
+- **D43.** Print 六隻茶杯 on p.8. Begin the complete Chinese sentence on p.26 with 在. Check text geometry on every export.
+- **D44.** Preserve the original music, effects and app manifest. The candidate master stays outside the app until the device listening decision. Any replacement requires a passing installed sheet and the applicable listening evidence.
+- **D45.** Keep the title Seat Swarm. Add no music UI to play. The separate reader is an offline production tool.
