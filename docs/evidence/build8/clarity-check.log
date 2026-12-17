@@ -18,7 +18,7 @@ INV-146 309 bench, 79 facing, 32 row pairs. Facing takes priority at shared tabl
 INV-146 checked 72 cards, 6 geometries and 1000001 date mappings
 INV-156 solver replays reached par in 48 rooms with 504 drops.
 INV-147 Build 7 parity across 480000 shuffled seatings and all sixteen preference kinds
-INV-68 idle probe tick 960 syncUS 499.155 deferredUS 3.177
+INV-68 idle probe tick 960 syncUS 499.867 deferredUS 3.449
 INV-157 stop 1 gold 1105 silver+ 1956 novice 1981 of 2000
 INV-157 stop 2 gold 891 silver+ 1927 novice 1994 of 2000
 INV-157 stop 3 gold 902 silver+ 1932 novice 1994 of 2000
@@ -70,7 +70,7 @@ INV-157 stop 48 gold 951 silver+ 1855 novice 2000 of 2000
 INV-154 checked 1617 committed moves, 560 rewinds and 415 replays.
 INV-151 checked 1152 settled casts and held-finger snapshots.
 INV-155 checked 1680 award decisions with varied move counts.
-	 Executed 15 tests, with 0 failures (0 unexpected) in 134.304 (134.304) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 137.4 (137.4) seconds
 Running /usr/bin/python3 -B tools/lanterns_holdout.py --compare /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/clarity-check/holdout.csv
 L7 checked 48 native lantern bands. Lantern Night in 159/200 first attempts.
 Initial 200 pairs per stop. Stop 9 crossed the upper target at 77.0%.

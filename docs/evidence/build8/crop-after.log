@@ -1,0 +1,11 @@
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.007s
+
+OK
+SE (0, 796, 2064, 1956, False) 12
+iPad (0, 602, 2064, 2150, False) 12
+iPhone (0, 901, 2064, 1851, False) 12
+narrow (688, 602, 1375, 2150, False) 12
+48/48 native before/after JPEGs decoded to BMP with ImageMagick. Every full child rectangle matched. No rotation required.
+macOS sips and live Simulator were not run in this Linux replay.

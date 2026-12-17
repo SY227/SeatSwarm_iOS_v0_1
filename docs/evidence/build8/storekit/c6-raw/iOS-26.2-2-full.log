@@ -1,0 +1,58 @@
+Test Case '-[SeatSwarmStoreTests.EntryTests testAlbumAndFreeSettingsLayout]' started.
+Test Case '-[SeatSwarmStoreTests.EntryTests testAlbumAndFreeSettingsLayout]' passed (1.558 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testFreeAlbumAndArchiveHaveNoStoreDependency]' started.
+Test Case '-[SeatSwarmStoreTests.EntryTests testFreeAlbumAndArchiveHaveNoStoreDependency]' passed (0.001 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testTicketDoesNotStartOrOverwriteThePendingRoom]' started.
+Test Case '-[SeatSwarmStoreTests.EntryTests testTicketDoesNotStartOrOverwriteThePendingRoom]' passed (0.154 seconds).
+Executed 3 tests, with 0 failures (0 unexpected) in 1.713 (2.226) seconds
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned]' started.
+INV-158 writable catalog verified on iOS 26.2
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned]' passed (4.768 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' started.
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' passed (0.453 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew]' started.
+INV-158 writable catalog verified on iOS 26.2
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew]' passed (1.934 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved]' started.
+INV-158 writable catalog verified on iOS 26.2
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved]' passed (1.989 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure]' started.
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure]' passed (0.519 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine]' started.
+INV-158 writable catalog verified on iOS 26.2
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine]' passed (1.568 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' started.
+INV-158 writable catalog verified on iOS 26.2
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' passed (3.179 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreEmpty]' started.
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreEmpty]' passed (0.559 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreFailurePreservesOwnership]' started.
+INV-158 writable catalog verified on iOS 26.2
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreFailurePreservesOwnership]' passed (1.654 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' started.
+INV-158 writable catalog verified on iOS 26.2
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' passed (1.805 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testTicketTapStartsThePaidRoom]' started.
+INV-158 writable catalog verified on iOS 26.2
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testTicketTapStartsThePaidRoom]' passed (1.713 seconds).
+Executed 11 tests, with 0 failures (0 unexpected) in 20.140 (20.146) seconds
+Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' started.
+Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' passed (0.215 seconds).
+Executed 1 test, with 0 failures (0 unexpected) in 0.215 (0.215) seconds
+Executed 15 tests, with 0 failures (0 unexpected) in 22.068 (22.589) seconds
+Executed 15 tests, with 0 failures (0 unexpected) in 22.068 (22.590) seconds
+** TEST EXECUTE SUCCEEDED **

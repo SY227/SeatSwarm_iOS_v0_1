@@ -1,0 +1,60 @@
+Test Case '-[SeatSwarmStoreTests.EntryTests testAlbumAndFreeSettingsLayout]' started.
+Test Case '-[SeatSwarmStoreTests.EntryTests testAlbumAndFreeSettingsLayout]' passed (0.647 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testFreeAlbumAndArchiveHaveNoStoreDependency]' started.
+Test Case '-[SeatSwarmStoreTests.EntryTests testFreeAlbumAndArchiveHaveNoStoreDependency]' passed (0.001 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testTicketDoesNotStartOrOverwriteThePendingRoom]' started.
+Test Case '-[SeatSwarmStoreTests.EntryTests testTicketDoesNotStartOrOverwriteThePendingRoom]' passed (0.161 seconds).
+Executed 3 tests, with 0 failures (0 unexpected) in 0.809 (1.051) seconds
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned]' started.
+INV-158 writable catalog verified on iOS 26.2
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned]' passed (5.534 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' started.
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' passed (1.802 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew]' started.
+INV-158 writable catalog verified on iOS 26.2
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew]' passed (13.403 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved]' started.
+INV-158 writable catalog verified on iOS 26.2
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved]' passed (9.015 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure]' started.
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure]' passed (1.279 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine]' started.
+INV-158 writable catalog verified on iOS 26.2
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine]' passed (10.486 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' started.
+INV-158 writable catalog verified on iOS 26.2
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' passed (8.933 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreEmpty]' started.
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreEmpty]' passed (1.104 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreFailurePreservesOwnership]' started.
+INV-158 writable catalog verified on iOS 26.2
+2026-12-17 18:00:32.608685+0000 SeatSwarm[24733:79312] [Default] [7ab7ba17_SK2] Error finishing transaction: Error Domain=storekitd.Request.RequestError Code=1 "(null)"
+2026-12-17 18:00:32.628331+0000 SeatSwarm[24733:79312] [Default] [f633615d_SK2] Error finishing transaction: Error Domain=storekitd.Request.RequestError Code=1 "(null)"
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreFailurePreservesOwnership]' passed (5.788 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' started.
+INV-158 writable catalog verified on iOS 26.2
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' passed (5.841 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testTicketTapStartsThePaidRoom]' started.
+INV-158 writable catalog verified on iOS 26.2
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testTicketTapStartsThePaidRoom]' passed (2.929 seconds).
+Executed 11 tests, with 0 failures (0 unexpected) in 66.112 (66.124) seconds
+Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' started.
+Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' passed (0.309 seconds).
+Executed 1 test, with 0 failures (0 unexpected) in 0.309 (0.313) seconds
+Executed 15 tests, with 0 failures (0 unexpected) in 67.231 (67.490) seconds
+Executed 15 tests, with 0 failures (0 unexpected) in 67.231 (67.491) seconds
+** TEST EXECUTE SUCCEEDED **

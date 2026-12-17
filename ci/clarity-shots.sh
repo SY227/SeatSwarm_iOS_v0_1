@@ -66,21 +66,19 @@ for profile in iPhone SE iPad narrow; do
         mv "$documents/.ack" "$documents/ClarityAck.txt"
         previous="$name"
         limit=$((SECONDS + 210))
-        w="$(sips -g pixelWidth "$LOGS/screen.png"|awk '/pixelWidth:/{print $2}')"
-        h="$(sips -g pixelHeight "$LOGS/screen.png"|awk '/pixelHeight:/{print $2}')"
-        echo "$name window=$orientation display=${w}x$h"
-        if [[ $orientation == landscape ]] && (( h>w )); then
-            sips -r -90 "$LOGS/screen.png" --out "$LOGS/out.png" >/dev/null
-            tmp=$h;h=$w;w=$tmp
-        else
-            cp "$LOGS/screen.png" "$LOGS/out.png"
+        # simctl may already have rendered the child upright, independently
+        # of the window orientation. Inspect the original raster before cropping.
+        sips -s format bmp "$LOGS/screen.png" --out "$LOGS/child.bmp" >/dev/null
+        crop="$(python3 -B "$src/ci/viewport_crop.py" "$LOGS/child.bmp" "$profile")"
+        read -r y x h w rotate <<< "$crop"
+        echo "$name window=$orientation child=${w}x${h} offset=$x,$y rotate=$rotate"
+        sips -c "$h" "$w" --cropOffset "$y" "$x" "$LOGS/screen.png" --out "$LOGS/crop.png" >/dev/null
+        shot="$LOGS/crop.png"
+        if [[ $rotate == 1 ]]; then
+            sips -r -90 "$shot" --out "$LOGS/out.png" >/dev/null
+            shot="$LOGS/out.png"
         fi
-        case $profile in
-            iPhone) a=874;b=402;; SE) a=667;b=375;; iPad) a=1376;b=1032;; narrow) a=458;b=1032;;
-        esac
-        if (( w*b > h*a )); then w=$((h*a/b)); else h=$((w*b/a)); fi
-        sips -c "$h" "$w" "$LOGS/out.png" --out "$LOGS/crop.png" >/dev/null
-        sips -Z 1250 -s format jpeg -s formatOptions 87 "$LOGS/crop.png" --out "$out/$name.jpg" >/dev/null
+        sips -Z 1250 -s format jpeg -s formatOptions 87 "$shot" --out "$out/$name.jpg" >/dev/null
     done
     [[ $name == done ]] || { echo "Failed to finish $profile after $previous"; exit 1; }
     cp "$documents/$profile"-*.json "$out/"

@@ -64,6 +64,9 @@ def main():
     check('format',['make','format-check'])
     lint,_=check('lints',py+['ci/clarity_lint.py'])
     check('unlock',['make','unlock-lint'])
+    for source in ('c5', 'c6'):
+        check('store-report-'+source,py+['ci/test_clarity_store.py',source])
+    check('viewport-crop',py+['tests/regressions/ViewportCrop.py'])
     check('project',py+['tools/make_project.py','--check'])
     raw=OUT/'holdout.csv'
     if raw.exists():raw.unlink()

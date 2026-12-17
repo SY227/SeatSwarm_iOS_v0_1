@@ -1,0 +1,12 @@
+Stress room 200 riders and 48 signs over 300.000 seconds, 18226 intervals.
+p95 16.667 ms, peak 317.144 ms, 70 intervals above 33 ms.
+603 layouts, cached path p99 62.17 µs, 604 selections and 1216 rider voice requests.
+Unexpected placement count for the camera changes.
+Exit 1
+audio count 1375 p95 0.0376 ms peak 0.8974 ms over33 0
+audioWait count 1367 p95 59.3165 ms peak 1961.4168 ms over33 236
+hint count 1 p95 0.0075 ms peak 0.0075 ms over33 0
+list count 1 p95 119.9985 ms peak 119.9985 ms over33 1
+playerWork count 1544 p95 18.9598 ms peak 77.5322 ms over33 34
+sign count 1 p95 0.3987 ms peak 0.3987 ms over33 0
+Gap 317.144 ms at 67.317s. Sign placement entering gap 1.417 µs, leaving gap 142.500 µs. Worst sign placement 247.625 µs.

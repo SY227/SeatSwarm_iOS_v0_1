@@ -1,5 +1,3 @@
-warning: 'seatswarm_ios_v0_1': found 1 file(s) which are unhandled; explicitly declare them as resources or exclude from the target
-    /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/tests/regressions/ClaritySpans.py
 Building for production...
 [0/21] Write sources
 [8/21] Write swift-version--16B9040AA478947F.txt
@@ -12,7 +10,7 @@ Building for production...
 [16/27] Compiling SeatCampaign StageRun.swift
 [16/27] Write Objects.LinkFileList
 [18/27] Compiling SeatPersonas LanternPersona.swift
-[18/27] Linking SeatCampaign
+[18/29] Linking SeatCampaign
 [20/29] Compiling SeatSwarm Plans.swift
 [20/29] Write Objects.LinkFileList
 [21/29] Linking SeatSwarm
@@ -25,45 +23,45 @@ Building for production...
 [29/31] Compiling SeatSwarmKitPackageTests runner.swift
 [29/31] Write Objects.LinkFileList
 [30/31] Linking SeatSwarmKitPackageTests.xctest
-Build complete! (53.29s)
-Test Suite 'Selected tests' started at 2026-12-17 17:14:19.711
-Test Suite 'AdjacencyTests' started at 2026-12-17 17:14:19.718
-Test Case 'AdjacencyTests.testINV146CampaignRingMatchesEverySeat' started at 2026-12-17 17:14:19.718
+Build complete! (56.90s)
+Test Suite 'Selected tests' started at 2026-12-17 17:24:04.566
+Test Suite 'AdjacencyTests' started at 2026-12-17 17:24:04.572
+Test Case 'AdjacencyTests.testINV146CampaignRingMatchesEverySeat' started at 2026-12-17 17:24:04.572
 INV-146 checked 48 campaign rooms, 556 seats and 420 distinct pairs
 INV-146 309 bench, 79 facing, 32 row pairs. Facing takes priority at shared tables.
-Test Case 'AdjacencyTests.testINV146CampaignRingMatchesEverySeat' passed (0.026 seconds)
-Test Case 'AdjacencyTests.testINV146DailyRingCoversEverySupportedDate' started at 2026-12-17 17:14:19.744
+Test Case 'AdjacencyTests.testINV146CampaignRingMatchesEverySeat' passed (0.028 seconds)
+Test Case 'AdjacencyTests.testINV146DailyRingCoversEverySupportedDate' started at 2026-12-17 17:24:04.600
 INV-146 checked 72 cards, 6 geometries and 1000001 date mappings
-Test Case 'AdjacencyTests.testINV146DailyRingCoversEverySupportedDate' passed (0.504 seconds)
-Test Suite 'AdjacencyTests' passed at 2026-12-17 17:14:20.248
-	 Executed 2 tests, with 0 failures (0 unexpected) in 0.53 (0.53) seconds
-Test Suite 'BufferedRingTests' started at 2026-12-17 17:14:20.248
-Test Case 'BufferedRingTests.testINV149PreviewTracksTheCurrentTargetWithoutLag' started at 2026-12-17 17:14:20.248
+Test Case 'AdjacencyTests.testINV146DailyRingCoversEverySupportedDate' passed (0.519 seconds)
+Test Suite 'AdjacencyTests' passed at 2026-12-17 17:24:05.119
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.547 (0.547) seconds
+Test Suite 'BufferedRingTests' started at 2026-12-17 17:24:05.119
+Test Case 'BufferedRingTests.testINV149PreviewTracksTheCurrentTargetWithoutLag' started at 2026-12-17 17:24:05.119
 Test Case 'BufferedRingTests.testINV149PreviewTracksTheCurrentTargetWithoutLag' passed (0.038 seconds)
-Test Case 'BufferedRingTests.testINV150EverySeatKeepsItsInputAndReleaseDisposition' started at 2026-12-17 17:14:20.286
+Test Case 'BufferedRingTests.testINV150EverySeatKeepsItsInputAndReleaseDisposition' started at 2026-12-17 17:24:05.157
 Test Case 'BufferedRingTests.testINV150EverySeatKeepsItsInputAndReleaseDisposition' passed (0.029 seconds)
-Test Suite 'BufferedRingTests' passed at 2026-12-17 17:14:20.314
-	 Executed 2 tests, with 0 failures (0 unexpected) in 0.066 (0.066) seconds
-Test Suite 'CampaignParTests' started at 2026-12-17 17:14:20.315
-Test Case 'CampaignParTests.testINV156SolverReachesPar' started at 2026-12-17 17:14:20.315
+Test Suite 'BufferedRingTests' passed at 2026-12-17 17:24:05.187
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.068 (0.068) seconds
+Test Suite 'CampaignParTests' started at 2026-12-17 17:24:05.187
+Test Case 'CampaignParTests.testINV156SolverReachesPar' started at 2026-12-17 17:24:05.187
 INV-156 solver replays reached par in 48 rooms with 504 drops.
-Test Case 'CampaignParTests.testINV156SolverReachesPar' passed (0.438 seconds)
-Test Suite 'CampaignParTests' passed at 2026-12-17 17:14:20.752
-	 Executed 1 test, with 0 failures (0 unexpected) in 0.438 (0.438) seconds
-Test Suite 'EvaluationParityTests' started at 2026-12-17 17:14:20.752
-Test Case 'EvaluationParityTests.testINV147EveryPreferenceOnRandomSeatings' started at 2026-12-17 17:14:20.752
+Test Case 'CampaignParTests.testINV156SolverReachesPar' passed (0.449 seconds)
+Test Suite 'CampaignParTests' passed at 2026-12-17 17:24:05.636
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.449 (0.449) seconds
+Test Suite 'EvaluationParityTests' started at 2026-12-17 17:24:05.636
+Test Case 'EvaluationParityTests.testINV147EveryPreferenceOnRandomSeatings' started at 2026-12-17 17:24:05.636
 INV-147 Build 7 parity across 480000 shuffled seatings and all sixteen preference kinds
-Test Case 'EvaluationParityTests.testINV147EveryPreferenceOnRandomSeatings' passed (100.806 seconds)
-Test Suite 'EvaluationParityTests' passed at 2026-12-17 17:16:01.559
-	 Executed 1 test, with 0 failures (0 unexpected) in 100.806 (100.806) seconds
-Test Suite 'HintFrameTests' started at 2026-12-17 17:16:01.559
-Test Case 'HintFrameTests.testINV68ConcertSearchIsDeferred' started at 2026-12-17 17:16:01.559
-INV-68 idle probe tick 960 syncUS 499.155 deferredUS 3.177
-Test Case 'HintFrameTests.testINV68ConcertSearchIsDeferred' passed (0.024 seconds)
-Test Suite 'HintFrameTests' passed at 2026-12-17 17:16:01.583
-	 Executed 1 test, with 0 failures (0 unexpected) in 0.024 (0.024) seconds
-Test Suite 'LanternHoldoutTests' started at 2026-12-17 17:16:01.583
-Test Case 'LanternHoldoutTests.testINV157IndependentSeeds' started at 2026-12-17 17:16:01.583
+Test Case 'EvaluationParityTests.testINV147EveryPreferenceOnRandomSeatings' passed (103.358 seconds)
+Test Suite 'EvaluationParityTests' passed at 2026-12-17 17:25:48.994
+	 Executed 1 test, with 0 failures (0 unexpected) in 103.358 (103.358) seconds
+Test Suite 'HintFrameTests' started at 2026-12-17 17:25:48.994
+Test Case 'HintFrameTests.testINV68ConcertSearchIsDeferred' started at 2026-12-17 17:25:48.994
+INV-68 idle probe tick 960 syncUS 499.867 deferredUS 3.449
+Test Case 'HintFrameTests.testINV68ConcertSearchIsDeferred' passed (0.025 seconds)
+Test Suite 'HintFrameTests' passed at 2026-12-17 17:25:49.019
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.025 (0.025) seconds
+Test Suite 'LanternHoldoutTests' started at 2026-12-17 17:25:49.019
+Test Case 'LanternHoldoutTests.testINV157IndependentSeeds' started at 2026-12-17 17:25:49.019
 INV-157 stop 1 gold 1105 silver+ 1956 novice 1981 of 2000
 INV-157 stop 2 gold 891 silver+ 1927 novice 1994 of 2000
 INV-157 stop 3 gold 902 silver+ 1932 novice 1994 of 2000
@@ -112,40 +110,40 @@ INV-157 stop 45 gold 964 silver+ 1848 novice 2000 of 2000
 INV-157 stop 46 gold 1025 silver+ 1914 novice 2000 of 2000
 INV-157 stop 47 gold 1049 silver+ 1910 novice 2000 of 2000
 INV-157 stop 48 gold 951 silver+ 1855 novice 2000 of 2000
-Test Case 'LanternHoldoutTests.testINV157IndependentSeeds' passed (31.917 seconds)
-Test Suite 'LanternHoldoutTests' passed at 2026-12-17 17:16:33.500
-	 Executed 1 test, with 0 failures (0 unexpected) in 31.917 (31.917) seconds
-Test Suite 'MoveReceiptTests' started at 2026-12-17 17:16:33.500
-Test Case 'MoveReceiptTests.testINV154RandomCommitUndoAndRedo' started at 2026-12-17 17:16:33.500
+Test Case 'LanternHoldoutTests.testINV157IndependentSeeds' passed (32.52 seconds)
+Test Suite 'LanternHoldoutTests' passed at 2026-12-17 17:26:21.540
+	 Executed 1 test, with 0 failures (0 unexpected) in 32.52 (32.52) seconds
+Test Suite 'MoveReceiptTests' started at 2026-12-17 17:26:21.540
+Test Case 'MoveReceiptTests.testINV154RandomCommitUndoAndRedo' started at 2026-12-17 17:26:21.540
 INV-154 checked 1617 committed moves, 560 rewinds and 415 replays.
-Test Case 'MoveReceiptTests.testINV154RandomCommitUndoAndRedo' passed (0.13 seconds)
-Test Case 'MoveReceiptTests.testINV154RecordedUndoAndReplay' started at 2026-12-17 17:16:33.630
+Test Case 'MoveReceiptTests.testINV154RandomCommitUndoAndRedo' passed (0.133 seconds)
+Test Case 'MoveReceiptTests.testINV154RecordedUndoAndReplay' started at 2026-12-17 17:26:21.673
 Test Case 'MoveReceiptTests.testINV154RecordedUndoAndReplay' passed (0.023 seconds)
-Test Suite 'MoveReceiptTests' passed at 2026-12-17 17:16:33.652
-	 Executed 2 tests, with 0 failures (0 unexpected) in 0.152 (0.152) seconds
-Test Suite 'PeekTests' started at 2026-12-17 17:16:33.652
-Test Case 'PeekTests.testINV151DepartingRidersRemainInTheList' started at 2026-12-17 17:16:33.652
-Test Case 'PeekTests.testINV151DepartingRidersRemainInTheList' passed (0.024 seconds)
-Test Case 'PeekTests.testINV151SettledOrderAndHeldFinger' started at 2026-12-17 17:16:33.677
+Test Suite 'MoveReceiptTests' passed at 2026-12-17 17:26:21.696
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.156 (0.156) seconds
+Test Suite 'PeekTests' started at 2026-12-17 17:26:21.696
+Test Case 'PeekTests.testINV151DepartingRidersRemainInTheList' started at 2026-12-17 17:26:21.696
+Test Case 'PeekTests.testINV151DepartingRidersRemainInTheList' passed (0.025 seconds)
+Test Case 'PeekTests.testINV151SettledOrderAndHeldFinger' started at 2026-12-17 17:26:21.721
 INV-151 checked 1152 settled casts and held-finger snapshots.
-Test Case 'PeekTests.testINV151SettledOrderAndHeldFinger' passed (0.161 seconds)
-Test Case 'PeekTests.testINV152RowCopyAndNoLiveNumbers' started at 2026-12-17 17:16:33.838
-Test Case 'PeekTests.testINV152RowCopyAndNoLiveNumbers' passed (0.026 seconds)
-Test Suite 'PeekTests' passed at 2026-12-17 17:16:33.864
-	 Executed 3 tests, with 0 failures (0 unexpected) in 0.212 (0.212) seconds
-Test Suite 'ReachTests' started at 2026-12-17 17:16:33.864
-Test Case 'ReachTests.testINV148EveryReachHasShapeAndWords' started at 2026-12-17 17:16:33.864
-Test Case 'ReachTests.testINV148EveryReachHasShapeAndWords' passed (0.033 seconds)
-Test Suite 'ReachTests' passed at 2026-12-17 17:16:33.897
-	 Executed 1 test, with 0 failures (0 unexpected) in 0.033 (0.033) seconds
-Test Suite 'TimedLanternTests' started at 2026-12-17 17:16:33.897
-Test Case 'TimedLanternTests.testINV155LanternsIgnoreMoveCount' started at 2026-12-17 17:16:33.897
+Test Case 'PeekTests.testINV151SettledOrderAndHeldFinger' passed (0.164 seconds)
+Test Case 'PeekTests.testINV152RowCopyAndNoLiveNumbers' started at 2026-12-17 17:26:21.886
+Test Case 'PeekTests.testINV152RowCopyAndNoLiveNumbers' passed (0.027 seconds)
+Test Suite 'PeekTests' passed at 2026-12-17 17:26:21.913
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.216 (0.216) seconds
+Test Suite 'ReachTests' started at 2026-12-17 17:26:21.913
+Test Case 'ReachTests.testINV148EveryReachHasShapeAndWords' started at 2026-12-17 17:26:21.913
+Test Case 'ReachTests.testINV148EveryReachHasShapeAndWords' passed (0.034 seconds)
+Test Suite 'ReachTests' passed at 2026-12-17 17:26:21.947
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.034 (0.034) seconds
+Test Suite 'TimedLanternTests' started at 2026-12-17 17:26:21.947
+Test Case 'TimedLanternTests.testINV155LanternsIgnoreMoveCount' started at 2026-12-17 17:26:21.947
 INV-155 checked 1680 award decisions with varied move counts.
-Test Case 'TimedLanternTests.testINV155LanternsIgnoreMoveCount' passed (0.126 seconds)
-Test Suite 'TimedLanternTests' passed at 2026-12-17 17:16:34.023
-	 Executed 1 test, with 0 failures (0 unexpected) in 0.126 (0.126) seconds
-Test Suite 'Selected tests' passed at 2026-12-17 17:16:34.023
-	 Executed 15 tests, with 0 failures (0 unexpected) in 134.304 (134.304) seconds
+Test Case 'TimedLanternTests.testINV155LanternsIgnoreMoveCount' passed (0.027 seconds)
+Test Suite 'TimedLanternTests' passed at 2026-12-17 17:26:21.974
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.027 (0.027) seconds
+Test Suite 'Selected tests' passed at 2026-12-17 17:26:21.974
+	 Executed 15 tests, with 0 failures (0 unexpected) in 137.4 (137.4) seconds
 ◇ Test run started.
 ↳ Testing Library Version: 6.0.3 (18c42c19cac3faf)
 ✔ Test run with 0 tests passed after 0.001 seconds.

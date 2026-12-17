@@ -1,0 +1,7 @@
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' started.
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' passed (2.448 seconds).
+Executed 1 test, with 0 failures (0 unexpected) in 2.448 (2.450) seconds
+Executed 1 test, with 0 failures (0 unexpected) in 2.448 (2.450) seconds
+Executed 1 test, with 0 failures (0 unexpected) in 2.448 (2.458) seconds
+** TEST SUCCEEDED **

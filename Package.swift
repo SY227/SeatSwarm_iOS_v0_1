@@ -25,5 +25,8 @@ let package = Package(
         .testTarget(
             name: "SeatCoreTests", dependencies: ["SeatCore", "StageIO", "SeatFlow", "SeatPersonas"],
             path: "tests",
-            exclude: ["regressions/test_calm.py", "regressions/test_ost.py", "regressions/ClaritySpans.py"]),
+            exclude: [
+                "regressions/test_calm.py", "regressions/test_ost.py", "regressions/ClaritySpans.py",
+                "regressions/ViewportCrop.py",
+            ]),
     ])

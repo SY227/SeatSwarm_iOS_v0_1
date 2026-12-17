@@ -1,0 +1,11 @@
+iOS-26.2-0-testCancelIsSilent.log PASS 1 cases 0 settled verified
+iOS-26.2-1-testRefundRelocks.log PASS 1 cases 2 settled verified
+iOS-26.2-1-testRestoreOwned.log PASS 1 cases 1 settled verified
+iOS-26.2-1-full.log PASS 15 cases 11 settled verified
+iOS-26.2-2-testRefundRelocks.log PASS 1 cases 2 settled verified
+iOS-26.2-2-testRestoreOwned.log PASS 1 cases 1 settled verified
+iOS-26.2-2-full.log PASS 15 cases 11 settled verified
+iOS-26.2-3-testRefundRelocks.log PASS 1 cases 2 settled verified
+iOS-26.2-3-testRestoreOwned.log PASS 1 cases 1 settled verified
+iOS-26.2-3-full.log PASS 15 cases 11 settled verified
+Accepted cold-start and all nine verified iOS 26.2 runs. Rejected false success, failed case, nonzero exit, Code 3 and wrong runtime.

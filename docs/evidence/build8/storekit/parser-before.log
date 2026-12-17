@@ -1,0 +1,7 @@
+iOS-26.2-0-testCancelIsSilent.log PASS 1 cases 0 settled
+iOS-26.2-1-testRefundRelocks.log FAIL 1 cases 2 settled XCTest did not succeed
+Traceback (most recent call last):
+  File "ci/test_clarity_store.py", line 17, in <module>
+    assert observed['result']=='PASS'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

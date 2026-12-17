@@ -1,0 +1,8 @@
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' started.
+INV-158 writable catalog verified on iOS 26.2
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' passed (3.400 seconds).
+Executed 1 test, with 0 failures (0 unexpected) in 3.400 (3.401) seconds
+Executed 1 test, with 0 failures (0 unexpected) in 3.400 (3.402) seconds
+Executed 1 test, with 0 failures (0 unexpected) in 3.400 (3.403) seconds
+** TEST EXECUTE SUCCEEDED **

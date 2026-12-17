@@ -1,0 +1,26 @@
+GitHub Actions job 154506473917 · selected output
+Xcode 26.6
+Xcode 26.6
+Using iPhone 17 Pro (iOS 26.5)
+Started the game from a clean archive.
+Xcode 26.6
+Using iPhone 17 Pro (iOS 26.5)
+Release replay passed. Captured 27 screens.
+SEAT_QA_PASS 18600 20ec41eedc13b23c
+INV-75 13 Release captures, build SHA-256 189366f47be8d247ffaf2fcf4d9d9613c6884065521dc9df8ae1925e7433803e
+SEAT_QA_PASS 18600 20ec41eedc13b23c
+Debug replay passed. Captured 27 screens.
+PASS S-F=B S-K=B commits=2 own=1 outside=1 worse=1 chains=1 size=3 dispatchCPUus=91.33,625.46 stampDispatchMS=0.32,1.36
+INV-81 556 seat sprites across 48 stops
+iPhone: 874×402pt. INV-57 54/54 frames. Minimum gap 8.00pt. INV-59 18/18 entry releases. Note sizes [13, 19, 23, 44]pt. VoiceOver action and undo verified.
+PASS S-F=B S-K=B commits=2 own=1 outside=1 worse=1 chains=1 size=3 dispatchCPUus=103.33,307.33 stampDispatchMS=0.36,0.56
+INV-81 556 seat sprites across 48 stops
+SE: 667×375pt. INV-57 54/54 frames. Minimum gap 8.00pt. INV-59 18/18 entry releases. Note sizes [13, 19, 23, 44]pt. VoiceOver action and undo verified.
+
+GitHub Actions job 154506473955 · selected output
+Xcode 26.6
+Using iPad Pro 13-inch (M5) (iOS 26.5)
+PASS S-F=B S-K=B commits=2 own=1 outside=1 worse=1 chains=1 size=3 dispatchCPUus=97.08,581.08 stampDispatchMS=0.36,0.94
+INV-87 three iPad UIKit widths, 24 clipped target controls
+INV-81 556 seat sprites across 48 stops
+iPad: 1376×1032pt. INV-57 54/54 frames. Minimum gap 8.00pt. INV-59 18/18 entry releases. Note sizes [13, 19, 23, 44]pt. VoiceOver action and undo verified.

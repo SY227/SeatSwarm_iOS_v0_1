@@ -1,0 +1,7 @@
+GitHub Actions job 154513387722 · selected output
+Xcode 26.6
+Build version 17F113
+Release includes the storefront. The local product fixture is absent.
+99d2a75a946689a89dbed2ea7462925928a3e26012bda23d90e9db7f65447ae5  /Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/UnlockDerived-Release/Build/Products/Release-iphonesimulator/SeatSwarm.app/SeatSwarm
+INV-144 PASS. No StoreKit frameworks or imported symbols in the Arcade executable.
+b3065e276da43274df8624a0c93aef6e4697c82d0567097c2bd5e4201520ad01  /Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/UnlockDerived-Arcade/Build/Products/Release-iphonesimulator/SeatSwarm.app/SeatSwarm

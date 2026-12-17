@@ -46,7 +46,7 @@ def observe(log, selection, version, rc):
     finish_errors = log.count('Error finishing transaction')
     code3 = len(re.findall(r'SKInternalErrorDomain Code=3\b', log))
     reasons = []
-    if rc or '** TEST SUCCEEDED **' not in log:
+    if rc or not re.search(r'(?m)^\*\* TEST (?:EXECUTE )?SUCCEEDED \*\*\s*$', log):
         reasons.append('XCTest did not succeed')
     if code3:
         reasons.append('SKInternalErrorDomain Code=3')

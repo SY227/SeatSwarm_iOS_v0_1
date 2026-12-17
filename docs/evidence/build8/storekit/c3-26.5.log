@@ -1,0 +1,196 @@
+GitHub Actions job 154482919562 · selected output
+Xcode 26.6
+Using iPhone 17 Pro (iOS 26.5)
+INV-158 starting iOS-26.5-0-testCancelIsSilent test
+INV-158 iOS-26.5-0-testCancelIsSilent SKInternalErrorDomain Code=3
+INV-158 writable catalog verified on iOS 26.5
+Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error clearing overrides: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error deleting all transactions: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error setting value to 1 for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error fetching value for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' failed (2.781 seconds).
+INV-158 cold-start {"code_3": 5, "exit": 65, "finish_errors": 0, "iteration": 0, "log": "iOS-26.5-0-testCancelIsSilent.log", "passes": 0, "reason": "XCTest did not succeed / SKInternalErrorDomain Code=3 / missing testCancelIsSilent / isolation count mismatch", "result": "FAIL", "runtime": "26.5", "selection": "testCancelIsSilent", "settlements": 0, "writable_checks": 1}
+INV-158 starting iOS-26.5-1-testRefundRelocks test-without-building
+INV-158 iOS-26.5-1-testRefundRelocks SKInternalErrorDomain Code=3
+INV-158 writable catalog verified on iOS 26.5
+Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error clearing overrides: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error deleting all transactions: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error setting value to 1 for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error fetching value for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testRefundRelocks] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testRefundRelocks] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' failed (1.151 seconds).
+INV-158 row {"code_3": 5, "exit": 65, "finish_errors": 0, "iteration": 1, "log": "iOS-26.5-1-testRefundRelocks.log", "passes": 0, "reason": "XCTest did not succeed / SKInternalErrorDomain Code=3 / missing testRefundRelocks / isolation count mismatch / no settlement observation", "result": "FAIL", "runtime": "26.5", "selection": "testRefundRelocks", "settlements": 0, "writable_checks": 1}
+INV-158 starting iOS-26.5-1-testRestoreOwned test-without-building
+INV-158 iOS-26.5-1-testRestoreOwned SKInternalErrorDomain Code=3
+INV-158 writable catalog verified on iOS 26.5
+Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error clearing overrides: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error deleting all transactions: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error setting value to 1 for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error fetching value for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testRestoreOwned] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testRestoreOwned] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' failed (1.346 seconds).
+INV-158 row {"code_3": 5, "exit": 65, "finish_errors": 0, "iteration": 1, "log": "iOS-26.5-1-testRestoreOwned.log", "passes": 0, "reason": "XCTest did not succeed / SKInternalErrorDomain Code=3 / missing testRestoreOwned / isolation count mismatch / no settlement observation", "result": "FAIL", "runtime": "26.5", "selection": "testRestoreOwned", "settlements": 0, "writable_checks": 1}
+INV-158 starting iOS-26.5-1-full test-without-building
+INV-158 iOS-26.5-1-full SKInternalErrorDomain Code=3
+Test Case '-[SeatSwarmStoreTests.EntryTests testAlbumAndFreeSettingsLayout]' passed (0.743 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testFreeAlbumAndArchiveHaveNoStoreDependency]' passed (0.001 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testTicketDoesNotStartOrOverwriteThePendingRoom]' passed (0.219 seconds).
+INV-158 writable catalog verified on iOS 26.5
+Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error clearing overrides: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error deleting all transactions: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error setting value to 1 for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error fetching value for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned]' failed (1.406 seconds).
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' failed (0.178 seconds).
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew]' failed (0.125 seconds).
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved]' failed (0.290 seconds).
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure]' failed (0.073 seconds).
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine]' failed (0.016 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' failed (0.021 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreEmpty]' failed (0.014 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreFailurePreservesOwnership]' failed (0.018 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' failed (0.086 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testTicketTapStartsThePaidRoom]' failed (0.040 seconds).
+Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' passed (0.359 seconds).
+INV-158 row {"code_3": 55, "exit": 65, "finish_errors": 0, "iteration": 1, "log": "iOS-26.5-1-full.log", "passes": 4, "reason": "XCTest did not succeed / SKInternalErrorDomain Code=3 / missing testAlreadyOwned testCancelIsSilent testOfflineKnownAndNew testPendingThenApproved testPurchaseFailure testPurchaseOpensStopNine testRefundRelocks testRestoreEmpty testRestoreFailurePreservesOwnership testRestoreOwned testTicketTapStartsThePaidRoom / no settlement observation", "result": "FAIL", "runtime": "26.5", "selection": "full", "settlements": 0, "writable_checks": 11}
+INV-158 starting iOS-26.5-2-testRefundRelocks test-without-building
+INV-158 iOS-26.5-2-testRefundRelocks SKInternalErrorDomain Code=3
+INV-158 writable catalog verified on iOS 26.5
+Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error clearing overrides: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error deleting all transactions: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error setting value to 1 for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error fetching value for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testRefundRelocks] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testRefundRelocks] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' failed (1.568 seconds).
+INV-158 row {"code_3": 5, "exit": 65, "finish_errors": 0, "iteration": 2, "log": "iOS-26.5-2-testRefundRelocks.log", "passes": 0, "reason": "XCTest did not succeed / SKInternalErrorDomain Code=3 / missing testRefundRelocks / isolation count mismatch / no settlement observation", "result": "FAIL", "runtime": "26.5", "selection": "testRefundRelocks", "settlements": 0, "writable_checks": 1}
+INV-158 starting iOS-26.5-2-testRestoreOwned test-without-building
+INV-158 iOS-26.5-2-testRestoreOwned SKInternalErrorDomain Code=3
+INV-158 writable catalog verified on iOS 26.5
+Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error clearing overrides: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error deleting all transactions: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error setting value to 1 for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error fetching value for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testRestoreOwned] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testRestoreOwned] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' failed (1.059 seconds).
+INV-158 row {"code_3": 5, "exit": 65, "finish_errors": 0, "iteration": 2, "log": "iOS-26.5-2-testRestoreOwned.log", "passes": 0, "reason": "XCTest did not succeed / SKInternalErrorDomain Code=3 / missing testRestoreOwned / isolation count mismatch / no settlement observation", "result": "FAIL", "runtime": "26.5", "selection": "testRestoreOwned", "settlements": 0, "writable_checks": 1}
+INV-158 starting iOS-26.5-2-full test-without-building
+INV-158 iOS-26.5-2-full SKInternalErrorDomain Code=3
+Test Case '-[SeatSwarmStoreTests.EntryTests testAlbumAndFreeSettingsLayout]' passed (0.637 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testFreeAlbumAndArchiveHaveNoStoreDependency]' passed (0.002 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testTicketDoesNotStartOrOverwriteThePendingRoom]' passed (0.384 seconds).
+INV-158 writable catalog verified on iOS 26.5
+Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error clearing overrides: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error deleting all transactions: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error setting value to 1 for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error fetching value for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned]' failed (0.930 seconds).
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' failed (0.051 seconds).
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew]' failed (0.148 seconds).
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved]' failed (0.052 seconds).
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure]' failed (0.097 seconds).
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine]' failed (0.025 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' failed (0.040 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreEmpty]' failed (0.013 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreFailurePreservesOwnership]' failed (0.019 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' failed (0.032 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testTicketTapStartsThePaidRoom]' failed (0.008 seconds).
+Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' passed (0.281 seconds).
+INV-158 row {"code_3": 55, "exit": 65, "finish_errors": 0, "iteration": 2, "log": "iOS-26.5-2-full.log", "passes": 4, "reason": "XCTest did not succeed / SKInternalErrorDomain Code=3 / missing testAlreadyOwned testCancelIsSilent testOfflineKnownAndNew testPendingThenApproved testPurchaseFailure testPurchaseOpensStopNine testRefundRelocks testRestoreEmpty testRestoreFailurePreservesOwnership testRestoreOwned testTicketTapStartsThePaidRoom / no settlement observation", "result": "FAIL", "runtime": "26.5", "selection": "full", "settlements": 0, "writable_checks": 11}
+INV-158 starting iOS-26.5-3-testRefundRelocks test-without-building
+INV-158 iOS-26.5-3-testRefundRelocks SKInternalErrorDomain Code=3
+INV-158 writable catalog verified on iOS 26.5
+Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error clearing overrides: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error deleting all transactions: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error setting value to 1 for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error fetching value for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testRefundRelocks] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testRefundRelocks] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' failed (1.088 seconds).
+INV-158 row {"code_3": 5, "exit": 65, "finish_errors": 0, "iteration": 3, "log": "iOS-26.5-3-testRefundRelocks.log", "passes": 0, "reason": "XCTest did not succeed / SKInternalErrorDomain Code=3 / missing testRefundRelocks / isolation count mismatch / no settlement observation", "result": "FAIL", "runtime": "26.5", "selection": "testRefundRelocks", "settlements": 0, "writable_checks": 1}
+INV-158 starting iOS-26.5-3-testRestoreOwned test-without-building
+INV-158 iOS-26.5-3-testRestoreOwned SKInternalErrorDomain Code=3
+INV-158 writable catalog verified on iOS 26.5
+Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error clearing overrides: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error deleting all transactions: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error setting value to 1 for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error fetching value for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testRestoreOwned] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testRestoreOwned] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' failed (1.256 seconds).
+INV-158 row {"code_3": 5, "exit": 65, "finish_errors": 0, "iteration": 3, "log": "iOS-26.5-3-testRestoreOwned.log", "passes": 0, "reason": "XCTest did not succeed / SKInternalErrorDomain Code=3 / missing testRestoreOwned / isolation count mismatch / no settlement observation", "result": "FAIL", "runtime": "26.5", "selection": "testRestoreOwned", "settlements": 0, "writable_checks": 1}
+INV-158 starting iOS-26.5-3-full test-without-building
+INV-158 iOS-26.5-3-full SKInternalErrorDomain Code=3
+Test Case '-[SeatSwarmStoreTests.EntryTests testAlbumAndFreeSettingsLayout]' passed (0.921 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testFreeAlbumAndArchiveHaveNoStoreDependency]' passed (0.003 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testTicketDoesNotStartOrOverwriteThePendingRoom]' passed (0.221 seconds).
+INV-158 writable catalog verified on iOS 26.5
+Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error clearing overrides: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error deleting all transactions: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error setting value to 1 for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error fetching value for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned]' failed (1.091 seconds).
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' failed (0.047 seconds).
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew]' failed (0.064 seconds).
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved]' failed (0.082 seconds).
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure]' failed (0.061 seconds).
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:36: error: -[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine] : failed - StoreKit Test could not activate the local storefront. No purchase attempted.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:37: error: -[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine] : failed: caught error: "Error Domain=NSURLErrorDomain Code=-2000 "(null)""
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine]' failed (0.106 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' failed (0.078 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreEmpty]' failed (0.057 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreFailurePreservesOwnership]' failed (0.033 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' failed (0.039 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testTicketTapStartsThePaidRoom]' failed (0.012 seconds).
+Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' passed (0.332 seconds).
+INV-158 row {"code_3": 55, "exit": 65, "finish_errors": 0, "iteration": 3, "log": "iOS-26.5-3-full.log", "passes": 4, "reason": "XCTest did not succeed / SKInternalErrorDomain Code=3 / missing testAlreadyOwned testCancelIsSilent testOfflineKnownAndNew testPendingThenApproved testPurchaseFailure testPurchaseOpensStopNine testRefundRelocks testRestoreEmpty testRestoreFailurePreservesOwnership testRestoreOwned testTicketTapStartsThePaidRoom / no settlement observation", "result": "FAIL", "runtime": "26.5", "selection": "full", "settlements": 0, "writable_checks": 11}
+INV-158 iOS 26.5 FAIL · 0/9 runs (refund, owned restore, full suite x3)

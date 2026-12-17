@@ -1,0 +1,10 @@
+Stress room 200 riders and 48 signs over 300.000 seconds, 17943 intervals.
+p95 16.667 ms, peak 285.595 ms, 72 intervals above 33 ms.
+605 layouts, cached path p99 78.33 µs, 605 selections and 1216 rider voice requests.
+Stress room exceeded its frame budget.
+Exit 1
+audio count 1554 p95 17.5293 ms peak 53.3298 ms over33 23
+hint count 1 p95 0.0103 ms peak 0.0103 ms over33 0
+list count 1 p95 63.8346 ms peak 63.8346 ms over33 1
+sign count 1 p95 0.4503 ms peak 0.4503 ms over33 0
+Gap 285.595 ms at 32.733s. Sign placement entering gap 2.375 µs, leaving gap 101.250 µs. Worst sign placement 368.042 µs.

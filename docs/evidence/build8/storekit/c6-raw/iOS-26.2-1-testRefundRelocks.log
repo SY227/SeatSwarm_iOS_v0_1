@@ -1,0 +1,11 @@
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' started.
+INV-158 writable catalog verified on iOS 26.2
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+StoreKit settlement checked before teardown. No unfinished journey transactions.
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' passed (17.587 seconds).
+Executed 1 test, with 0 failures (0 unexpected) in 17.587 (17.589) seconds
+Executed 1 test, with 0 failures (0 unexpected) in 17.587 (17.589) seconds
+Executed 1 test, with 0 failures (0 unexpected) in 17.587 (17.591) seconds
+2026-12-17 17:55:01.453463+0000 SeatSwarm[18597:59892] [Default] [e1486bb1_SK2] Error finishing transaction: Error Domain=storekitd.Request.RequestError Code=1 "(null)"
+2026-12-17 17:55:01.453790+0000 SeatSwarm[18597:59807] [Default] [c5877e3e_SK2] Error finishing transaction: Error Domain=storekitd.Request.RequestError Code=1 "(null)"
+** TEST EXECUTE SUCCEEDED **

@@ -1,0 +1,136 @@
+GitHub Actions job 154506474746 · selected output
+Xcode 26.6
+Using iPhone 17 Pro (iOS 26.5)
+INV-158 starting iOS-26.5-0-testCancelIsSilent test
+INV-158 iOS-26.5-0-testCancelIsSilent SKInternalErrorDomain Code=3
+INV-158 writable catalog verified on iOS 26.5
+Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error clearing overrides: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error setting value to 1 for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error fetching value for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' failed (1.205 seconds).
+INV-158 cold-start {"code_3": 5, "exit": 65, "finish_errors": 0, "iteration": 0, "log": "iOS-26.5-0-testCancelIsSilent.log", "passes": 0, "reason": "XCTest did not succeed / SKInternalErrorDomain Code=3 / missing testCancelIsSilent / isolation count mismatch", "result": "FAIL", "runtime": "26.5", "selection": "testCancelIsSilent", "settlements": 0, "writable_checks": 1}
+INV-158 starting iOS-26.5-1-testRefundRelocks test-without-building
+INV-158 iOS-26.5-1-testRefundRelocks SKInternalErrorDomain Code=3
+INV-158 writable catalog verified on iOS 26.5
+Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error clearing overrides: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error setting value to 1 for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error fetching value for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' failed (0.783 seconds).
+INV-158 row {"code_3": 5, "exit": 65, "finish_errors": 0, "iteration": 1, "log": "iOS-26.5-1-testRefundRelocks.log", "passes": 0, "reason": "XCTest did not succeed / SKInternalErrorDomain Code=3 / missing testRefundRelocks / isolation count mismatch / no settlement observation", "result": "FAIL", "runtime": "26.5", "selection": "testRefundRelocks", "settlements": 0, "writable_checks": 1}
+INV-158 starting iOS-26.5-1-testRestoreOwned test-without-building
+INV-158 iOS-26.5-1-testRestoreOwned SKInternalErrorDomain Code=3
+INV-158 writable catalog verified on iOS 26.5
+Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error clearing overrides: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error setting value to 1 for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error fetching value for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' failed (1.091 seconds).
+INV-158 row {"code_3": 5, "exit": 65, "finish_errors": 0, "iteration": 1, "log": "iOS-26.5-1-testRestoreOwned.log", "passes": 0, "reason": "XCTest did not succeed / SKInternalErrorDomain Code=3 / missing testRestoreOwned / isolation count mismatch / no settlement observation", "result": "FAIL", "runtime": "26.5", "selection": "testRestoreOwned", "settlements": 0, "writable_checks": 1}
+INV-158 starting iOS-26.5-1-full test-without-building
+INV-158 iOS-26.5-1-full SKInternalErrorDomain Code=3
+Test Case '-[SeatSwarmStoreTests.EntryTests testAlbumAndFreeSettingsLayout]' passed (0.675 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testFreeAlbumAndArchiveHaveNoStoreDependency]' passed (0.002 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testTicketDoesNotStartOrOverwriteThePendingRoom]' passed (0.173 seconds).
+INV-158 writable catalog verified on iOS 26.5
+Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error clearing overrides: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error setting value to 1 for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error fetching value for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned]' failed (1.216 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' failed (0.488 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew]' failed (0.194 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved]' failed (0.038 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure]' failed (0.043 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine]' failed (0.044 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' failed (0.044 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreEmpty]' failed (0.054 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreFailurePreservesOwnership]' failed (0.041 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' failed (0.071 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testTicketTapStartsThePaidRoom]' failed (0.075 seconds).
+Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' passed (1.638 seconds).
+INV-158 row {"code_3": 55, "exit": 65, "finish_errors": 0, "iteration": 1, "log": "iOS-26.5-1-full.log", "passes": 4, "reason": "XCTest did not succeed / SKInternalErrorDomain Code=3 / missing testAlreadyOwned testCancelIsSilent testOfflineKnownAndNew testPendingThenApproved testPurchaseFailure testPurchaseOpensStopNine testRefundRelocks testRestoreEmpty testRestoreFailurePreservesOwnership testRestoreOwned testTicketTapStartsThePaidRoom / no settlement observation", "result": "FAIL", "runtime": "26.5", "selection": "full", "settlements": 0, "writable_checks": 11}
+INV-158 starting iOS-26.5-2-testRefundRelocks test-without-building
+INV-158 iOS-26.5-2-testRefundRelocks SKInternalErrorDomain Code=3
+INV-158 writable catalog verified on iOS 26.5
+Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error clearing overrides: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error setting value to 1 for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error fetching value for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' failed (1.056 seconds).
+INV-158 row {"code_3": 5, "exit": 65, "finish_errors": 0, "iteration": 2, "log": "iOS-26.5-2-testRefundRelocks.log", "passes": 0, "reason": "XCTest did not succeed / SKInternalErrorDomain Code=3 / missing testRefundRelocks / isolation count mismatch / no settlement observation", "result": "FAIL", "runtime": "26.5", "selection": "testRefundRelocks", "settlements": 0, "writable_checks": 1}
+INV-158 starting iOS-26.5-2-testRestoreOwned test-without-building
+INV-158 iOS-26.5-2-testRestoreOwned SKInternalErrorDomain Code=3
+INV-158 writable catalog verified on iOS 26.5
+Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error clearing overrides: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error setting value to 1 for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error fetching value for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' failed (1.016 seconds).
+INV-158 row {"code_3": 5, "exit": 65, "finish_errors": 0, "iteration": 2, "log": "iOS-26.5-2-testRestoreOwned.log", "passes": 0, "reason": "XCTest did not succeed / SKInternalErrorDomain Code=3 / missing testRestoreOwned / isolation count mismatch / no settlement observation", "result": "FAIL", "runtime": "26.5", "selection": "testRestoreOwned", "settlements": 0, "writable_checks": 1}
+INV-158 starting iOS-26.5-2-full test-without-building
+INV-158 iOS-26.5-2-full SKInternalErrorDomain Code=3
+Test Case '-[SeatSwarmStoreTests.EntryTests testAlbumAndFreeSettingsLayout]' passed (2.010 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testFreeAlbumAndArchiveHaveNoStoreDependency]' passed (0.005 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testTicketDoesNotStartOrOverwriteThePendingRoom]' passed (0.151 seconds).
+INV-158 writable catalog verified on iOS 26.5
+Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error clearing overrides: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error setting value to 1 for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error fetching value for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned]' failed (2.619 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' failed (0.335 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew]' failed (0.125 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved]' failed (0.070 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure]' failed (0.036 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine]' failed (0.069 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' failed (0.024 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreEmpty]' failed (0.223 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreFailurePreservesOwnership]' failed (0.035 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' failed (0.057 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testTicketTapStartsThePaidRoom]' failed (0.038 seconds).
+Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' passed (0.626 seconds).
+INV-158 row {"code_3": 55, "exit": 65, "finish_errors": 0, "iteration": 2, "log": "iOS-26.5-2-full.log", "passes": 4, "reason": "XCTest did not succeed / SKInternalErrorDomain Code=3 / missing testAlreadyOwned testCancelIsSilent testOfflineKnownAndNew testPendingThenApproved testPurchaseFailure testPurchaseOpensStopNine testRefundRelocks testRestoreEmpty testRestoreFailurePreservesOwnership testRestoreOwned testTicketTapStartsThePaidRoom / no settlement observation", "result": "FAIL", "runtime": "26.5", "selection": "full", "settlements": 0, "writable_checks": 11}
+INV-158 starting iOS-26.5-3-testRefundRelocks test-without-building
+INV-158 iOS-26.5-3-testRefundRelocks SKInternalErrorDomain Code=3
+INV-158 writable catalog verified on iOS 26.5
+Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error clearing overrides: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error setting value to 1 for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error fetching value for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' failed (0.918 seconds).
+INV-158 row {"code_3": 5, "exit": 65, "finish_errors": 0, "iteration": 3, "log": "iOS-26.5-3-testRefundRelocks.log", "passes": 0, "reason": "XCTest did not succeed / SKInternalErrorDomain Code=3 / missing testRefundRelocks / isolation count mismatch / no settlement observation", "result": "FAIL", "runtime": "26.5", "selection": "testRefundRelocks", "settlements": 0, "writable_checks": 1}
+INV-158 starting iOS-26.5-3-testRestoreOwned test-without-building
+INV-158 iOS-26.5-3-testRestoreOwned SKInternalErrorDomain Code=3
+INV-158 writable catalog verified on iOS 26.5
+Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error clearing overrides: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error setting value to 1 for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error fetching value for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' failed (1.215 seconds).
+INV-158 row {"code_3": 5, "exit": 65, "finish_errors": 0, "iteration": 3, "log": "iOS-26.5-3-testRestoreOwned.log", "passes": 0, "reason": "XCTest did not succeed / SKInternalErrorDomain Code=3 / missing testRestoreOwned / isolation count mismatch / no settlement observation", "result": "FAIL", "runtime": "26.5", "selection": "testRestoreOwned", "settlements": 0, "writable_checks": 1}
+INV-158 starting iOS-26.5-3-full test-without-building
+INV-158 iOS-26.5-3-full SKInternalErrorDomain Code=3
+Test Case '-[SeatSwarmStoreTests.EntryTests testAlbumAndFreeSettingsLayout]' passed (0.767 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testFreeAlbumAndArchiveHaveNoStoreDependency]' passed (0.002 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testTicketDoesNotStartOrOverwriteThePendingRoom]' passed (0.207 seconds).
+INV-158 writable catalog verified on iOS 26.5
+Error saving configuration file: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error clearing overrides: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error setting value to 1 for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Error fetching value for identifier 2 for ai.foxforgestudio.SeatSwarmPrototype: Error Domain=SKInternalErrorDomain Code=3 "(null)"
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned]' failed (1.186 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' failed (0.030 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew]' failed (0.060 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved]' failed (0.089 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure]' failed (0.045 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine]' failed (0.033 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' failed (0.064 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreEmpty]' failed (0.033 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreFailurePreservesOwnership]' failed (0.037 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' failed (0.033 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testTicketTapStartsThePaidRoom]' failed (0.031 seconds).
+Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' passed (0.426 seconds).
+INV-158 row {"code_3": 55, "exit": 65, "finish_errors": 0, "iteration": 3, "log": "iOS-26.5-3-full.log", "passes": 4, "reason": "XCTest did not succeed / SKInternalErrorDomain Code=3 / missing testAlreadyOwned testCancelIsSilent testOfflineKnownAndNew testPendingThenApproved testPurchaseFailure testPurchaseOpensStopNine testRefundRelocks testRestoreEmpty testRestoreFailurePreservesOwnership testRestoreOwned testTicketTapStartsThePaidRoom / no settlement observation", "result": "FAIL", "runtime": "26.5", "selection": "full", "settlements": 0, "writable_checks": 11}
+INV-158 iOS 26.5 FAIL · 0/9 runs (refund, owned restore, full suite x3)

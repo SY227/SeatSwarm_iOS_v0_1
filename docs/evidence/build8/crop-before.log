@@ -1,0 +1,13 @@
+F
+======================================================================
+FAIL: test_host_does_not_decide_orientation (__main__.ViewportCrop.test_host_does_not_decide_orientation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/regressions/ViewportCrop.py", line 27, in test_host_does_not_decide_orientation
+    self.assertFalse('[[ $orientation == landscape ]] && (( h>w ))' in shell,
+AssertionError: True is not false : A landscape window can contain an upright child in portrait pixels
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (failures=1)
