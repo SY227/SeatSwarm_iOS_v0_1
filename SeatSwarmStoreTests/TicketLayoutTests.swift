@@ -113,7 +113,9 @@ final class TicketLayoutTests: XCTestCase {
             "priceLoaded": controls.first?.accessibilityLabel == "Unlock for " + price,
             "scrollEnabled": scroll.isScrollEnabled,
         ]
-        print("TicketFrame " + (try JSONSerialization.data(withJSONObject: summary, options: .sortedKeys)).base64EncodedString())
+        // Unified logging may put an Apple timestamp immediately after stdout.
+        let payload = try JSONSerialization.data(withJSONObject: summary, options: .sortedKeys).base64EncodedString()
+        print("TicketFrame [\(payload.utf8.count):\(payload)]")
         if !isLarge {
             let format = UIGraphicsImageRendererFormat()
             format.scale = min(1, 850 / size.width)

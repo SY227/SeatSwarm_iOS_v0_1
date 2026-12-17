@@ -210,3 +210,19 @@ A minimized runtime changes by retaining Boolean access flags. Its [preflight](e
 ### Three clarity variants
 
 [Preflight logs and patches](evidence/build8/swarm/) record the decision before retirement. A alone passed all seven clarity lints and all four presentation checks. B preserved the list and selection but introduced a live move numeral, violating INV-56 and CL-2. C eliminated the list, the standing-move display and the selection ring. Its quieter interface excluded non-selected riders from the note and lost the list’s accessibility path. All three share the identical PlayWindow calculation. B and C failed mandatory preflight before frame timing or player testing, so no timing, word-count or hardware advantage is claimed for either. Keep A. Simon retains the choice of an explicit live numeral in a later design revision.
+
+## Build 9 · Release verification
+
+- **D68.** Feed the concert and stress recorders SpriteKit frame timestamps and the corresponding tick. Keep the simulation’s catch-up cap independent of the recorded interval. Include the concert reset in the profile.
+- **D69.** Log rendering, layout, audio preparation, landing and update work using paired signposts. A span over 2 ms carries start, end, stage tick and thread. Count a long frame as explained only if one main-thread span covers at least half the interval.
+- **D70.** Prepare poses, glyphs, status and preview textures, reach rings and scenery at entry. Retain the current room’s references. A fingerprint check avoids new uploads on a same-stage restart. Chain spark positions use the scene clock and a fixed pool.
+- **D71.** A single pending room observation can be overwritten. Deliver discrete rider, world and landing events separately. Create banks and stems before advancing the room. Drop an ordinary cue if it reaches playback more than 150 ms late and count it. Keep the music and final swell.
+- **D72.** Require iOS 26.2 with Xcode 26.2 and the newest compatible installed iOS and Xcode from 26.6 onward. The iOS 26.5 diagnostic accepts only a verified FB22237318 failure before a purchase. A missing runtime blocks the check. No retry can replace a failed observation.
+- **D73.** Adopt option A. Stop 9 keeps its gold threshold at tick 1,201 and declares the street change at 1,200. The scripted player often samples an already-happy room one tick after its wait loop. The player can be happy earlier. The only permitted statistical exception requires a matching change and at least one quarter of the held-out runs tied at the cutoff. Stops 17 and 37 already have pre-change cutoffs on scripted ticks. Their typed declarations apply only to the exact frozen inputs. Both still have to meet the ordinary bands.
+- **D74.** Describe quiet as “Wants quiet (no chatter within two seats)”. Limit directions on the rider list to six direct rules and quiet. Identify the par dots in words. Numeric progress stays on the existing happy count.
+- **D75.** Use 0.9.0 (9), with the same bundle, non-consumable, local US price, Family Sharing setting and save container. Paid access begins after stop 8. Daily Seat, archive, album and settings remain free.
+- **D76.** The branch is for testing. Require RG-1 through RG-5 on one revision and both signed worksheets for release. Simon retains the merge and App Store submission.
+
+### Rendering variants
+
+[The comparison record](evidence/release/swarm/README.md) includes trial overlays, the removal check and original measurements. A retains stage-specific textures while playing. B adds an early background decode and UI barrier. C adds a 4,152,280-byte uncompressed atlas to the source assets. Compare the maximum observed concert interval across three runs only after all six performance and replay invariants pass. Use peak resident memory for a tie. If none qualify, keep A as the provisional implementation and hold release.

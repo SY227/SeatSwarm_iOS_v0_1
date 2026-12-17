@@ -1,0 +1,16 @@
+CI source tree dae4be9f7b6427e58992ded02de074e3da6add92
+SeatSwarm.xcodeproj is in sync.
+Checked 80 app sources, 48 stage files, 6 venues, 22 PNGs, 15 JPEGs, 26 PCM files and 37 AAC tracks.
+Checked the product, isolated test fixture and 3 hosted test sources.
+Trial A source preflight PASS. Asset bytes 41466570.
+SeatSwarm.xcodeproj is in sync.
+Checked 80 app sources, 48 stage files, 6 venues, 22 PNGs, 15 JPEGs, 26 PCM files and 37 AAC tracks.
+Checked the product, isolated test fixture and 3 hosted test sources.
+Trial B source preflight PASS. Asset bytes 41466570.
+Atlas built 4152280 bytes 10da73a7234dc0e9fcec5e0b0b47873dbfb35a18c1654a44e80c3af3579480dd
+Atlas checked 4152280 bytes 10da73a7234dc0e9fcec5e0b0b47873dbfb35a18c1654a44e80c3af3579480dd
+SeatSwarm.xcodeproj is in sync.
+Checked 80 app sources, 48 stage files, 6 venues, 23 PNGs, 15 JPEGs, 26 PCM files and 37 AAC tracks.
+Checked the product, isolated test fixture and 3 hosted test sources.
+Trial C source preflight PASS. Asset bytes 45618850.
+Trial overlays removed and generated atlas moved outside the app. Clean worktree.

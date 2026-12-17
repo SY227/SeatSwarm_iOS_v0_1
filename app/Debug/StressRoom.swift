@@ -96,13 +96,28 @@
             }
         }
 
+        private var phases = ClarityTiming.ScenePhases()
+
+        override func didEvaluateActions() {
+            super.didEvaluateActions()
+            phases.afterActions()
+        }
+
+        override func didFinishUpdate() {
+            super.didFinishUpdate()
+            phases.finish()
+        }
+
         override func update(_ currentTime: TimeInterval) {
             guard let destination, !readings.isEmpty else { return }
             if start == nil { start = currentTime }
             let t = currentTime - (start ?? currentTime)
             stamps.append(FrameStamp(currentTime, tick: Int(t * Double(Ride.hz))))
             let span = ClarityTiming.begin("Stress update")
-            defer { span.end() }
+            defer {
+                span.end()
+                phases.afterUpdate()
+            }
             let step = Int(t * 2)
             let changed = phase != step
             if changed {

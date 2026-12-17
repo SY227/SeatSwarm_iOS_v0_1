@@ -386,6 +386,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             canvas.addSubview(note)
             canvas.addSubview(completionTicket)
             placeInMargins()
+            note.prepareDetails(game.bus)
             note.layoutIfNeeded()
             completionTicket.layoutIfNeeded()
             canvas.addSubview(ticket)

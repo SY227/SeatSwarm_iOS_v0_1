@@ -20,5 +20,17 @@ final class StorefrontSetupTests: XCTestCase {
         XCTAssertFalse(setup.contains("purchase("))
         XCTAssertFalse(setup.contains("request("))
         XCTAssertEqual(source.components(separatedBy: "try await storefront()").count - 1, 11)
+        let first = try XCTUnwrap(source.range(of: "func testCancelIsSilent()"))
+        let last = try XCTUnwrap(source.range(of: "func testPendingThenApproved()"))
+        let cancel = String(source[first.upperBound..<last.lowerBound])
+        let ready = try XCTUnwrap(cancel.range(of: "try await requireLocalProduct()"))
+        let launch = try XCTUnwrap(cancel.range(of: "store.start()"))
+        let price = try XCTUnwrap(cancel.range(of: "store.price != nil"))
+        let attempt = try XCTUnwrap(cancel.range(of: "try await request(store)"))
+        XCTAssertLessThan(ready.upperBound, launch.lowerBound)
+        XCTAssertLessThan(launch.upperBound, price.lowerBound)
+        XCTAssertLessThan(price.upperBound, attempt.lowerBound)
+        XCTAssertEqual(cancel.components(separatedBy: "request(store)").count - 1, 1)
+        XCTAssertTrue(cancel.contains("XCTAssertEqual(calls, 1)"))
     }
 }

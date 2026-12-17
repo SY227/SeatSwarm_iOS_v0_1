@@ -1,0 +1,8 @@
+{
+  "policy": "newest",
+  "xcode": "27.2",
+  "developer": "/Applications/Xcode_27.2.app/Contents/Developer",
+  "runtime": "27.2",
+  "identifier": "com.apple.CoreSimulator.SimRuntime.iOS-27-2-iPhone19-4",
+  "commit": "ebeac54e3c85dda09d19d9b7fe26ab94bf7a54b6"
+}

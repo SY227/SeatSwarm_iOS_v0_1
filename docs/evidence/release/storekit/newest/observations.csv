@@ -1,0 +1,11 @@
+runtime,iteration,selection,result,exit,passes,writable_checks,settlements,finish_errors,code_3,log,reason
+27.2,0,testCancelIsSilent,FAIL,65,0,1,0,0,0,iOS-27.2-0-testCancelIsSilent.log,XCTest did not succeed / missing testCancelIsSilent / isolation count mismatch / exact case count or execution status mismatch
+27.2,1,testRefundRelocks,PASS,0,1,1,2,0,0,iOS-27.2-1-testRefundRelocks.log,
+27.2,1,testRestoreOwned,PASS,0,1,1,1,0,0,iOS-27.2-1-testRestoreOwned.log,
+27.2,1,full,PASS,0,15,11,11,0,0,iOS-27.2-1-full.log,
+27.2,2,testRefundRelocks,PASS,0,1,1,2,0,0,iOS-27.2-2-testRefundRelocks.log,
+27.2,2,testRestoreOwned,PASS,0,1,1,1,0,0,iOS-27.2-2-testRestoreOwned.log,
+27.2,2,full,PASS,0,15,11,11,0,0,iOS-27.2-2-full.log,
+27.2,3,testRefundRelocks,PASS,0,1,1,2,0,0,iOS-27.2-3-testRefundRelocks.log,
+27.2,3,testRestoreOwned,PASS,0,1,1,1,0,0,iOS-27.2-3-testRestoreOwned.log,
+27.2,3,full,PASS,0,15,11,11,0,0,iOS-27.2-3-full.log,

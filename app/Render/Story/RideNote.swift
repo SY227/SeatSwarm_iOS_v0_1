@@ -319,6 +319,37 @@ final class RideNote: UIView {
     let hintButton = UIButton(type: .system)
     let undoButton = UIButton(type: .system)
     private var reading: RuleReadout?
+    private var preparedDetails: UInt64?
+    private var preparedWidth: CGFloat = 0
+    private var preparedCategory: UIContentSizeCategory?
+
+    // The list and detail sheet use different labels, fonts and measurement paths.
+    // Bind the real rows before the first tap, without sending game input or events.
+    func prepareDetails(_ room: State) {
+        let category = traitCollection.preferredContentSizeCategory
+        guard lane.width > 0, lane.height > 0 else { return }
+        if preparedDetails == room.stage.fingerprint && preparedWidth == lane.width
+            && preparedCategory == category
+        {
+            return
+        }
+        let span = ClarityTiming.begin("Entry details")
+        defer { span.end() }
+        let original = RuleReadout(room)
+        let offset = sheet.contentOffset
+        UIView.performWithoutAnimation {
+            for rider in room.stage.cast {
+                update(RuleReadout(room, selected: rider), reduced: true, room: room)
+                sheet.layoutIfNeeded()
+            }
+            update(original, reduced: true, room: room)
+            sheet.contentOffset = offset
+        }
+        preparedDetails = room.stage.fingerprint
+        preparedWidth = lane.width
+        preparedCategory = category
+    }
+
     private var lane = CGRect.zero
     private let header = UIView()
     private let portrait = UIImageView()

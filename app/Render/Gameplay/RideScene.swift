@@ -22,6 +22,7 @@ final class RideScene: SKScene {
     }
 
     override func willMove(from view: SKView) {
+        phases = ClarityTiming.ScenePhases()
         markPlay(false)
         super.willMove(from: view)
     }
@@ -243,16 +244,16 @@ final class RideScene: SKScene {
         reset(seed: film.seed, tuning: film.tuning, guarded: film.commitGuard, stage: .legacy)
         playback = film
     }
+    private var phases = ClarityTiming.ScenePhases()
+
     override func didEvaluateActions() {
-        let phase = ClarityTiming.begin("Evaluate actions")
-        defer { phase.end() }
         super.didEvaluateActions()
+        phases.afterActions()
     }
 
     override func didFinishUpdate() {
-        let phase = ClarityTiming.begin("Finish update")
-        defer { phase.end() }
         super.didFinishUpdate()
+        phases.finish()
         if let id = renderTrace {
             os_signpost(.end, log: Art.trace, name: "SKView render preparation", signpostID: id)
             renderTrace = nil
@@ -267,6 +268,7 @@ final class RideScene: SKScene {
         defer {
             phase.end()
             if view?.scene === self {
+                phases.afterUpdate()
                 renderTrace = id
                 os_signpost(.begin, log: Art.trace, name: "SKView render preparation", signpostID: id)
             }

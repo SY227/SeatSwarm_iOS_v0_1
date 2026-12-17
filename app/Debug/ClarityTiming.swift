@@ -71,6 +71,31 @@ enum ClarityTiming {
         }
     }
 
+    // Bound each phase by actual SpriteKit callbacks. A missed callback can
+    // never turn the interval between two updates into a measured job.
+    struct ScenePhases {
+        private var actions: Span?
+        private var simulation: Span?
+
+        mutating func afterUpdate() {
+            guard ClarityTiming.enabled else { return }
+            actions = ClarityTiming.begin("Evaluate actions")
+            simulation = nil
+        }
+
+        mutating func afterActions() {
+            guard let current = actions else { return }
+            current.end()
+            actions = nil
+            simulation = ClarityTiming.begin("Physics and constraints")
+        }
+
+        mutating func finish() {
+            simulation?.end()
+            simulation = nil
+        }
+    }
+
     static func begin(_ name: StaticString) -> Span {
         let id = OSSignpostID(log: log)
         os_signpost(.begin, log: log, name: name, signpostID: id)

@@ -169,11 +169,25 @@ def destination(inventory, version):
     return choose(selected, os.getenv('SIMULATOR_DEVICE', '').strip(), version)
 
 
-def observe(log, selection, version, rc):
+# The simulator audio process can insert this entire line between any two
+# bytes of XCTest output (including "Er" and "ror Domain="). Match the
+# specific diagnostic and its own newline only. Preserve raw .log artifacts.
+LOUDNESS = re.compile(
+    r'20\d\d-\d\d-\d\d \d\d:\d\d:\d\d\.\d{6}[+-]\d{4} SeatSwarm\[\d+:\d+\] '
+    r'\[AQ\] +LoudnessManager\.mm:(?:1215  IsHardwareSupported: no plist loaded, returning false|'
+    r'1673  \[static\] IsHardwareSupported: no plist loaded, disallowing hardware)\r?\n')
+
+
+def xctest_transcript(log):
+    log = LOUDNESS.sub('', log)
     # Xcode merges unified logging and XCTest stdout. A timestamp may be
     # appended directly to a version, or a case event to an Apple log line.
     log = re.sub(r"(?<=\d)(?=20\d\d-\d\d-\d\d \d\d:\d\d:\d\d)", "\n", log)
-    log = re.sub(r"(?<=[^\n])(?=Test Case '-\[SeatSwarmStoreTests\.)", "\n", log)
+    return re.sub(r"(?<=[^\n])(?=Test Case '-\[SeatSwarmStoreTests\.)", "\n", log)
+
+
+def observe(log, selection, version, rc):
+    log = xctest_transcript(log)
     passes = re.findall(r"Test Case '[^'\n]*\b(test\w+)\]' passed", log)
     passed = set(passes)
     required = {selection} if selection != 'full' else set(CASES)

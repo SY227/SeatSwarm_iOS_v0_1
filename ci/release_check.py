@@ -85,6 +85,7 @@ def main():
     identity,_=run('identity',PY+['ci/release_identity.py'])
     status[170]=result(identity or inventory)
     run('negative-profile-tests',PY+['tests/regressions/ClaritySpans.py','--self-test'])
+    run('replay-controls',PY+['ci/test_release_replays.py'])
     run('store-fixtures',PY+['ci/test_clarity_store.py','c6'])
     run('reviewed-holdout',PY+['tools/lanterns_holdout.py'])
     import shutil

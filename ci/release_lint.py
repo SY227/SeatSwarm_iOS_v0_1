@@ -53,6 +53,15 @@ def artwork(a=scene):
     expect('SKTexture.preload' in warm and 'RiderSigns.prewarm' in warm and
            'prewarm.prepare(bus)' in function(a,'reset') and 'prewarm.ready' in function(a,'update'),
            'Missing entry barrier')
+    note = cl.CODE['app/Render/Story/RideNote.swift']
+    controller = function(cl.CODE['app/RideController.swift'], 'presentPage')
+    expect('note.prepareDetails(game.bus)' in controller and
+           'RuleReadout(room, selected: rider)' in function(note, 'prepareDetails'),
+           'Cold rider details on the first selection')
+    for source in (a, stress):
+        expect('phases.afterUpdate()' in function(source, 'update') and
+               'phases.afterActions()' in function(source, 'didEvaluateActions') and
+               'phases.finish()' in function(source, 'didFinishUpdate'), 'Incomplete scene measurement')
 
 
 def audio(src=cl.CODE['app/Audio/BusAudio.swift']):

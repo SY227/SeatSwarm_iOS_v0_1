@@ -1,4 +1,4 @@
-# Journey gallery
+# Journey gallery · Simulator frames
 
 Release captures from the simulator tour. The tour temporarily completes the bus chapter in memory to display Continue and the café on the map. The gallery includes both endings. No player save is changed. The black shape at the left is the simulated phone’s camera cutout.
 

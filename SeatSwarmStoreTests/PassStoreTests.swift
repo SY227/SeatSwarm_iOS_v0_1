@@ -197,6 +197,20 @@ final class PassStoreTests: XCTestCase {
         XCTAssertEqual(replies, ["No full journey was found for this Apple Account."])
     }
 
+    private func requireLocalProduct() async throws {
+        for _ in 0..<100 {
+            let products = try await Product.products(for: [PassStore.productID])
+            if let product = products.first {
+                guard products.count == 1, product.id == PassStore.productID, product.type == .nonConsumable
+                else { throw URLError(.badServerResponse) }
+                return
+            }
+            try await Task.sleep(nanoseconds: 150_000_000)
+        }
+        XCTFail("No Full Journey product in the local test storefront")
+        throw URLError(.timedOut)
+    }
+
     // Test the exact StoreKit result at the checkout boundary without driving Apple UI.
     func testCancelIsSilent() async throws {
         let session = try await storefront()
@@ -206,6 +220,12 @@ final class PassStoreTests: XCTestCase {
             calls += 1
             return .userCancelled
         })
+        // Empty transaction history does not imply the test product is available.
+        // Start the store exactly as the journey does and await its real price.
+        // Never reissue the checkout request or replay a failed cancellation.
+        try await requireLocalProduct()
+        store.start()
+        try await waitFor("the initial Full Journey product") { store.price != nil }
         let replies = try await request(store)
         XCTAssertEqual(calls, 1)
         XCTAssertTrue(gated(store))

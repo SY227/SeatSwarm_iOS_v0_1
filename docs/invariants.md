@@ -152,3 +152,19 @@ Run `make unlock-check` with Xcode and an iOS simulator. The table maps requirem
 | INV-157 | Separate fit and assessment samples. Check the proposed competent gold band and silver floor at every stop. | [Locked sample and scorecard](evidence/build8/lantern-method.md) |
 | INV-158 | Test refund, owned restore and the full suite three times each on both requested simulator runtimes. | [StoreKit matrix](../ci/clarity_store.py) |
 | INV-159 | Each row names its rider, state and direction. Spoken seats identify who counts as a neighbour. | [Seat description](../app/Input/SeatAccess.swift) and [live label audit](../ci/ClarityShots.swift) |
+
+## Build 9 · Release gates
+
+| ID | Required observation | Verification |
+| --- | --- | --- |
+| INV-160 | Three continuous five-minute runs per scene on SpriteKit time. Frame p95 ≤ 16.7 ms, peak ≤ 50 ms, at most one frame over 33 ms per minute. | [Concert](../ci/performance.py) and [stress](../ci/stress.py) |
+| INV-161 | At least half of every interval over 33 ms overlaps a single named main-thread span. | [Attribution](../tests/regressions/ClaritySpans.py) |
+| INV-162 | Zero play-time texture misses and rasterizations in 48 rooms and the concert. | [Glyph census](../tests/properties/INV-162.swift) and [native inventory](../app/Debug/Tour.swift) |
+| INV-163 | Per-cue wait p99 ≤ 50 ms and maximum ≤ 150 ms. No in-play player construction. Request the landing within one frame. | [Audio policy](../tests/regressions/INV-163.swift) and [profiles](../ci/release_metrics.py) |
+| INV-164 | Each selection has its own layout. A reused layout requires an observed gap of 500 ms or more and an identical phase key. | [Pair audit](../ci/stress.py) |
+| INV-165 | All 20 launches in each configuration match the golden replay. Both stamps on every launch arrive within 100 ms. | [Native driver](../ci/mac-qa.sh) and [table](../ci/replays.py) |
+| INV-166 | Nine independent runs with three complete 15-case suites on each blocking pair. Classify the 26.5 diagnostic independently. | [Runtime selection](../ci/release_store.py) and [XCTest results](../ci/clarity_store.py) |
+| INV-167 | Gold 35–75% and silver or better ≥ 85%. Only the documented stop 9 event can explain a gold miss. At least 25% must tie at the included first tick after the change. | [Independent samples](../tools/lanterns_holdout.py) |
+| INV-168 | Every threshold within one tick of a scripted change must declare the correct event. | [48 stops and 72 Daily cards](../tests/properties/INV-168.swift) |
+| INV-169 | D34 and INV-56 apply. Announce reach only on relevant rows, including quiet. Retain spoken seat descriptions. | [Speech tests](../tests/regressions/QuietSpeechTests.swift) and [live labels](../ci/ClarityShots.swift) |
+| INV-170 | Keep Seat Swarm 0.9.0 (9), bundle, non-consumable, price and Family Sharing settings consistent. | [Identity](../ci/release_identity.py) |

@@ -57,3 +57,11 @@ python3 tools/build_lanterns.py
 ```
 
 The L7 script independently derives the thresholds from the ordered rows and compares each SHA-256 source field against the data, stage mechanics and resulting bands. Deep CI repeats the Swift trials and compares all rows. The CLI `swift run -c release SeatSwarm --personas` writes fresh observations and returns failure when the installed bands disagree.
+
+## Build 9 · The Window Table
+
+The street opens at tick 1,200. A room that is already happy or settles by tick 1,201 earns gold. The result calls out the street opening so the player can recognize the moment without watching a timer.
+
+In the held-out set, 352 of 2,000 simulated runs were happy by tick 1,200. Another 1,151 were first recorded at 1,201 because the benchmark advances after waiting. That moves the reported gold rate from 17.60% to 75.15% in one tick. The decoder checks that the named event exists and that the threshold is adjacent. The holdout validator requires the tie mass and enforces the original silver floor. It still prints the raw percentages.
+
+The theater and ferry inputs at stops 17 and 37 have thresholds exactly on a change. They retain their original JSON. A typed declaration is bound to each file’s exact bytes, with independent SHA-256 checks. Neither receives a statistical exception.

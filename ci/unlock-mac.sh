@@ -26,27 +26,7 @@ store_tests() {
     # Print a short result index after the longer Xcode build log.
     grep -E 'Test Case .*([Pp]assStoreTests|TicketLayoutTests).* (passed|failed|skipped)|[[:space:]]error:|TEST (SUCCEEDED|FAILED)' "$LOGS/tests.log" | tail -n 35 || true
     if [[ "$rc" != 0 ]]; then return "$rc"; fi
-    python3 -B - "$LOGS/tests.log" "$frames" <<'PY'
-import base64
-import json
-from pathlib import Path
-import re
-import sys
-
-log = Path(sys.argv[1]).read_text(encoding='utf-8', errors='replace')
-sys.path.insert(0, 'ci')
-from clarity_store import observe
-result = observe(log, 'full', '26.2', 0)
-if result['result'] != 'PASS':
-    sys.exit('UG-3 incomplete 26.2 hosted test suite: ' + result['reason'])
-print(f"UG-3 verified {result['passes']} named StoreKit and presentation cases.")
-frames = [json.loads(base64.b64decode(v, validate=True)) for v in re.findall(r'TicketFrame ([A-Za-z0-9+/=]+)', log)]
-if len(frames) != 6:
-    sys.exit(f'Expected 6 ticket frames, received {len(frames)}.')
-target = Path(sys.argv[2])
-target.parent.mkdir(parents=True, exist_ok=True)
-target.write_text(json.dumps(frames, indent=2, sort_keys=True) + '\n')
-PY
+    python3 -B ci/ticket_frames.py "$LOGS/tests.log" "$frames"
     python3 -B ci/frames.py --tickets "$frames"
 }
 

@@ -101,3 +101,67 @@ for mutation in [
 assert policy.number('27')==(27,0)
 assert policy.number('27.10')>policy.number('27.9')
 print('INV-166 policy regressions passed. No live StoreKit result inferred.')
+
+# Interleaved unified logging on the hosted iOS 26.2 job 154642973125.
+import base64
+import json
+from ticket_frames import decode_frames
+expected=json.loads((root/'tickets.json').read_text())
+words=[base64.b64encode(json.dumps(row).encode()).decode() for row in expected]
+def record(words):
+    return "\n".join(f"TicketFrame [{len(word)}:{word}]" for word in words)
+def ticket_log(body):
+    key="Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]'"
+    return f"{key} started.\n{body}\n{key} passed (0.724 seconds)."
+aq="2026-12-17 20:31:26.516082+0000 SeatSwarm[6165:26750] [AQ]        "
+aq+="LoudnessManager.mm:1215  IsHardwareSupported: no plist loaded, returning false"
+# Job 154642974223 split the test name, configuration error, guard and
+# thrown error across lines. Only the interposed AQ record owns the newline.
+for part in ['PassStoreTest', 'configuration file: Er', 'local st', 'Code=-2000 "(n']:
+    interrupted=sentinel.replace(part,part+aq+'\n',1)
+    assert interrupted != sentinel
+    assert store.xctest_transcript(interrupted)==sentinel
+    assert store.observe(interrupted,name,'26.5',65)['result']=='FB22237318'
+    assert store.observe(interrupted.replace('Code=3','Code=5',1),name,'26.5',65)['result']=='FAIL'
+    assert store.observe(interrupted+'\nerror: unrelated failure',name,'26.5',65)['result']=='FAIL'
+for noise in [aq+' extra', aq.replace('[AQ]','[SKTestSession]'), aq.replace('false','true'),
+              aq.replace('1215','1200'), aq.replace('SeatSwarm[','OtherApp['), aq+' error: store failed']:
+    interrupted=sentinel.replace('local st','local st'+noise+'\n',1)
+    assert store.xctest_transcript(interrupted)==interrupted
+    assert store.observe(interrupted,name,'26.5',65)['result']=='FAIL'
+assert store.observe(full.replace('StoreTests','StoreTe'+aq+'\nsts'), 'full', '26.2', 0)['result']=='PASS'
+assert store.observe(full+'\n'+aq+'\nerror: failure', 'full', '26.2', 0)['result']=='FAIL'
+captured=['TicketFrame '+word for word in words]
+captured[0]=aq[:-24]+captured[0]+aq[-24:]
+captured[1]+=aq
+captured[2]=aq[:49]+captured[2]
+history=ticket_log('\n'.join(captured))
+assert decode_frames(history,legacy=True)==expected
+framed=record(words)
+assert decode_frames(ticket_log(framed.replace(']',']'+aq)))==expected
+for invalid,legacy in [
+    (history,False), (history.replace('2026-', 'abcd-'),True),
+    (ticket_log(record(words[:-1])),False), (ticket_log(record(words+[words[0]])),False),
+    (ticket_log(record(words[:-1]+[words[0]])),False),
+    (ticket_log(framed.replace(']', '',1)),False),
+    (ticket_log(framed.replace('[','[9',1)),False),
+    (ticket_log(record([words[0]+'2026',*words[1:]])),False),
+    (ticket_log(framed).replace('passed','failed'),False),
+    (ticket_log(framed).replace('TicketFrame ','TicketFrame [bogus]',1),False),
+]:
+    try:
+        decode_frames(invalid,legacy=legacy)
+    except ValueError:
+        continue
+    raise AssertionError('Invalid TicketFrame record accepted')
+print('TicketFrame regression passed for interrupted logs, corruption and duplicate/missing rows.')
+
+# Xcode 27.2 can split the fourth free-entry test name in the same way.
+aq27=aq.replace("1215  Is", "1673  [static] Is").replace("returning false", "disallowing hardware")
+prefix="testTicketDoesNotStartOrOverwriteTheP"
+assert prefix in full
+split=full.replace(prefix,prefix+aq27+'\n')
+assert store.xctest_transcript(split)==full
+assert store.observe(split,"full","26.2",0)["result"]=="PASS"
+assert store.observe(split.replace("disallowing hardware","missing"),"full","26.2",0)["result"]=="FAIL"
+assert store.observe(split+"\nerror: product unavailable","full","26.2",65)["result"]=="FAIL"

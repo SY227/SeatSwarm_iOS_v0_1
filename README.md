@@ -121,6 +121,7 @@ From the project directory use Make, Python 3.9 or later and Swift 6.0.3 for the
 | `make unlock-check` | On a Mac, run the Swift release tests, unlock lints, package, gallery, StoreKit tests, Release and Arcade builds, frame checks, source checks and mutations. A successful run refreshes the automated register. |
 | `make unlock-store` | Run the hosted local purchase tests and ticket layouts in an iPhone simulator. |
 | `make unlock-mutate` | Confirm that four intentionally broken policies fail their specific tests in temporary copies. |
+| `make release-check` | Verify source, new properties, held-out scoring, identity and native gates. A missing required runtime blocks the run. |
 | `make clarity-check` | Build 8 properties, independent lantern validation, audio, evidence checks and native simulator cases. Linux marks Mac-only measurements SKIPPED. A missed target returns a non-zero exit. |
 | `make verify` | Check formatting, compilation, resources, imports, guide references, tests, reference hashes, all stages, both campaign paths and smoke sessions. |
 | `make test` | Run release XCTest. |

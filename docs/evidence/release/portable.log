@@ -1,0 +1,188 @@
++ python3 -B ci/release_lint.py
+RL-1 PASS clock
+RL-2 PASS artwork
+RL-3 PASS audio
+RL-4 PASS matrix
+RL-5 PASS lanterns
+RL-6 PASS words
+CL-6 compared 376 protected files. 47 stages changed only approved lantern fields.
+Seat Swarm 0.9.0 (9) · ai.foxforgestudio.SeatSwarmPrototype · ai.foxforgestudio.SeatSwarm.fullJourney · US $5.99 · non-consumable · family sharing off
+RL-7 PASS freeze
+RL-8 PASS ethics
++ python3 -B ci/clarity_lint.py
+CL-1 PASS adjacency
+CL-2 PASS numerals
+CL-3 PASS switches
+CL-4 PASS guidance
+CL-5 PASS copy_limits
+CL-6 compared 376 protected files. 47 stages changed only approved lantern fields.
+CL-6 PASS freeze
+CL-7 PASS ethics
++ make unlock-lint
+python3 -B ci/unlock_lint.py
+Checked 80 app sources, 48 stage files, 6 venues, 22 PNGs, 15 JPEGs, 26 PCM files and 37 AAC tracks.
+Checked the product, isolated test fixture and 3 hosted test sources.
+UL-1/3 PASS · purchase API isolation, INV-74 input boundary and no notification requests
+UL-2/4 PASS · localized price, buy/restore/back, neutral fallback, no countdown or pressure
+UL-5/6/7 PASS · Seat Swarm, Arcade source, unchanged non-consumable and Family Sharing
+D75 verified Build 9 delta 34
+D67 Build 8 approved input changes 76
+D54 / INV-145 PASS · 445 pinned parent files, 72 installed sound files including manifest. 7 reviewed unlock files.
++ make lint evals
+bash lint/check-boundaries.sh
+G2 passed 59 boundary controls.
+G2 inspected 185 files.
+python3 ci/evals.py
+E1 passed 10 contributor guide reference checks.
++ python3 -B tools/bake.py --check
++ python3 -B tools/make_project.py --check
+SeatSwarm.xcodeproj is in sync.
++ python3 -B ci/baseline.py
+SeatSwarm.xcodeproj is in sync.
+Baseline regressions checked: reproducible project, CI prerequisites and unique cancellation edit
+Device-only inventory and SDK preference passed, no macOS tools required.
+Hosted simulator install retries once on timeout and propagates other errors.
+Verified Xcode 27 Device Hub and legacy Simulator launch selection.
++ python3 -B ci/check-package.py
+Checked 80 app sources, 48 stage files, 6 venues, 22 PNGs, 15 JPEGs, 26 PCM files and 37 AAC tracks.
+Checked the product, isolated test fixture and 3 hosted test sources.
++ python3 -B ci/readability.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 3.586s
+
+OK
+ReadabilityTests: 96 px, RGBA on 128 gray. Lower IoU and higher delta are better.
+cat          IoU 0.751   mean grayscale delta 21.74   SE model 44.69 pt
+owl          IoU 0.717   mean grayscale delta 26.98   SE model 44.69 pt
+parrot       IoU 0.684   mean grayscale delta 22.17   SE model 44.65 pt
+skunk        IoU 0.735   mean grayscale delta 32.53   SE model 44.52 pt
+bunny        IoU 0.589   mean grayscale delta 27.70   SE model 44.69 pt
+duckling     IoU 0.704   mean grayscale delta 21.78   SE model 44.53 pt
+parentDuck   IoU 0.657   mean grayscale delta 21.18   SE model 44.48 pt
+dog          IoU 0.789   mean grayscale delta 26.02   SE model 44.42 pt
++ python3 -B ci/readout.py
+Verified shared readout, input bounds, 3 accents and mandatory signs for all 48 stops.
++ python3 -B ci/build6.py
+INV-74/75 engagement and CHANGELOG checks passed for 0.9.0 build 9.
+L7 checked 48 native lantern bands. Lantern Night in 159/200 first attempts.
+Build 6 L1–L7, flags, restart and result checks passed.
++ python3 -B ci/scope.py
+D21 verified the 48 stops, six venues, preference set and exhaustive forecast switches.
++ python3 -B tools/mutate.py --preflight
+Preflight matched 115 source edits. No tests run.
++ python3 -B ci/frames.py --self-test
+Frame harness rejected clipped controls, missing markers, wrong hints, undersized signs and late banners.
++ python3 -B ci/islands.py --self-test
+INV-76 negative controls rejected detached hull and glass pixels.
++ python3 -B ci/device_trace.py --self-test
+iPhone synthetic test · 17999 intervals · p95 16.667 ms · peak 33.333 ms · >33 ms [1, 0, 0, 0, 0] · unattributed 0
+iPhone synthetic test · 17999 intervals · p95 16.667 ms · peak 33.333 ms · >33 ms [1, 0, 0, 0, 0] · unattributed 1
+iPhone synthetic test · 17994 intervals · p95 16.667 ms · peak 100.000 ms · >33 ms [2, 0, 0, 0, 0] · unattributed 0
++ python3 -B tests/regressions/test_calm.py
+INV-51 quiet saturation ratio 0.123 Sobel density ratio 0.000
+INV-51 counterexample saturation ratio 1.244 Sobel density ratio 0.000
+INV-51 counterexample saturation ratio 0.000 Sobel density ratio 1.000
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.224s
+
+OK
+INV-74/75 rejected purchase, notification, engagement, version, source and capture mutations.
++ python3 -B ci/diorama.py
+INV-87 6,720 compact tablet arrangements with independent top and bottom controls.
+SE painted-pad hit model 480,000/480,000, worst stage 100.00%.
+INV-81 288 compact prop centers excluded from extra touch padding.
+INV-50 556 seat and rider boxes, clear paths. Smallest target 56.19 pt.
+INV-57 6 profiles, 1152 camera transforms. Minimum gutter 8 pt.
+INV-67 aperture widths {'SE': 66.12, '12': 61.07, '15': 61.04, 'Max': 61.06, 'iPad': 66.02, 'iPad 11': 66.08}
+Native frame dumps and the live transform probe are separate simulator checks.
++ python3 -B tools/check_curve.py
+48 lesson sequences and lantern targets checked. 47/48 in pacing range. 9 cue bindings. Bot timing projected from replay routes.
++ python3 -B tools/audio/drive_check.py
+Drive score: 22 music tracks, 9 world sounds, 128 unique calls.
++ python3 -B ci/test_clarity_store.py c5
+iOS-26.2-0-testCancelIsSilent.log PASS 1 cases 0 settled verified
+iOS-26.2-1-testRefundRelocks.log PASS 1 cases 2 settled verified
+iOS-26.2-1-testRestoreOwned.log PASS 1 cases 1 settled verified
+iOS-26.2-1-full.log PASS 15 cases 11 settled verified
+iOS-26.2-2-testRefundRelocks.log PASS 1 cases 2 settled verified
+iOS-26.2-2-testRestoreOwned.log PASS 1 cases 1 settled verified
+iOS-26.2-2-full.log PASS 15 cases 11 settled verified
+iOS-26.2-3-testRefundRelocks.log PASS 1 cases 2 settled verified
+iOS-26.2-3-testRestoreOwned.log PASS 1 cases 1 settled verified
+iOS-26.2-3-full.log PASS 15 cases 11 settled verified
+Accepted cold-start and all nine verified iOS 26.2 runs. Rejected false success, failed case, nonzero exit, Code 3 and wrong runtime.
+INV-166 policy regressions passed. No live StoreKit result inferred.
++ python3 -B ci/test_clarity_store.py c6
+iOS-26.2-0-testCancelIsSilent.log PASS 1 cases 0 settled verified
+iOS-26.2-1-testRefundRelocks.log PASS 1 cases 2 settled verified
+iOS-26.2-1-testRestoreOwned.log PASS 1 cases 1 settled verified
+iOS-26.2-1-full.log PASS 15 cases 11 settled verified
+iOS-26.2-2-testRefundRelocks.log PASS 1 cases 2 settled verified
+iOS-26.2-2-testRestoreOwned.log PASS 1 cases 1 settled verified
+iOS-26.2-2-full.log PASS 15 cases 11 settled verified
+iOS-26.2-3-testRefundRelocks.log PASS 1 cases 2 settled verified
+iOS-26.2-3-testRestoreOwned.log PASS 1 cases 1 settled verified
+iOS-26.2-3-full.log PASS 15 cases 11 settled verified
+Accepted cold-start and all nine verified iOS 26.2 runs. Rejected false success, failed case, nonzero exit, Code 3 and wrong runtime.
+INV-166 policy regressions passed. No live StoreKit result inferred.
++ python3 -B tests/regressions/ViewportCrop.py
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.008s
+
+OK
++ python3 -B tests/regressions/ClaritySpans.py --self-test
+2.000000  40.000 ms  Landing effects  75.0%
+INV-161 0 unattributed of 1 long frames
+INV-161 1 unattributed of 1 long frames
+INV-161 1 unattributed of 1 long frames
+INV-163 100 cues, wait p99 50.000 ms, max 150.000 ms, dropped 0
+INV-163 1 land requests, maximum 1.000 ms
+INV-163 100 cues, wait p99 51.000 ms, max 51.000 ms, dropped 0
+INV-163 100 cues, wait p99 1.000 ms, max 151.000 ms, dropped 0
+INV-164 reuse at selection 2, sample 2, gap 530.000 ms
+INV-164 matched 2 selections, 1 explained reuses.
+INV-160…164 validator fixtures complete. Simulator measurements remain separate.
++ python3 -B ci/clarity_audio.py
+hmm gain 1.000 peak -9.325 RMS -15.727 dBFS
+hmm gain 0.120 peak -27.741 RMS -34.143 dBFS
+chain3 gain 0.800 peak -15.222 RMS -27.233 dBFS
+chain3 gain 0.380 peak -21.688 RMS -33.699 dBFS
+INV-110 PASS · output sample peak and RMS for both mix states
++ python3 -B tools/lanterns_holdout.py --compare ../holdout-new.csv
+L7 checked 48 native lantern bands. Lantern Night in 159/200 first attempts.
+Initial 200 pairs per stop. Stop 9 crossed the upper target at 77.0%.
+gold_pct_B 42.00% to 75.15%
+silver_or_better_pct_B 92.40% to 97.80%
+novice_gold_pct_B 99.05% to 100.00%
+48 stops, 2000 held-out pairs each. Outside the proposed band [9].
+Stop 9: gold 75.15%, silver+ 96.35%, event 1200, 1151/2000 first happy on 1201.
+Verified event evidence and all 48 schedules. Daily cards checked by Swift.
++ python3 -B ci/clarity_check.py --evidence
+Build 8 evidence verified.
++ for test in ci/*.sh Run_Seat_Swarm.sh
++ bash -n ci/clarity-shots.sh
++ for test in ci/*.sh Run_Seat_Swarm.sh
++ bash -n ci/compare-native.sh
++ for test in ci/*.sh Run_Seat_Swarm.sh
++ bash -n ci/mac-qa.sh
++ for test in ci/*.sh Run_Seat_Swarm.sh
++ bash -n ci/performance.sh
++ for test in ci/*.sh Run_Seat_Swarm.sh
++ bash -n ci/store-capture.sh
++ for test in ci/*.sh Run_Seat_Swarm.sh
++ bash -n ci/stress.sh
++ for test in ci/*.sh Run_Seat_Swarm.sh
++ bash -n ci/swift-linux.sh
++ for test in ci/*.sh Run_Seat_Swarm.sh
++ bash -n ci/unlock-gallery.sh
++ for test in ci/*.sh Run_Seat_Swarm.sh
++ bash -n ci/unlock-mac.sh
++ for test in ci/*.sh Run_Seat_Swarm.sh
++ bash -n ci/xcode-common.sh
++ for test in ci/*.sh Run_Seat_Swarm.sh
++ bash -n Run_Seat_Swarm.sh
++ sha256sum --quiet --check SHA256SUMS
++ git diff --exit-code HEAD
