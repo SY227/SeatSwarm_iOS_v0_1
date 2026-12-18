@@ -191,6 +191,13 @@ final class RideScene: SKScene {
         markPlay(false)
         let resetSpan = ClarityTiming.begin("Scene reset")
         defer { resetSpan.end() }
+        // An active scene may have drawn the last tick in this very frame.
+        // Reset gameplay immediately. The next update has zero delta and
+        // presents tick zero once, even while the audio barrier is closed.
+        let liveRestart =
+            bus.ended && (stage ?? bus.stage).fingerprint == bus.stage.fingerprint
+            && cabin.ready && prewarm.ready && !entryHeld && !cabin.isEstablishing
+            && view?.scene === self && view?.isPaused == false && !isPaused
         saveProgress()
         removeAction(forKey: "tourSwap")
         previewDrag = false
@@ -227,7 +234,7 @@ final class RideScene: SKScene {
         cabin.reset()
         if cabin.ready {
             cabin.configure(bus)
-            redraw()
+            if !liveRestart { redraw() }
         }
     }
     func watchLast() {

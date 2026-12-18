@@ -515,11 +515,15 @@ final class RideNote: UIView {
         }
     }
 
+    private var toolsChanged = false
+
     func setTools(hints: Bool, canUndo: Bool) {
         guard hintButton.isHidden == hints || undoButton.isHidden == canUndo else { return }
         hintButton.isHidden = !hints
         undoButton.isHidden = !canUndo
-        reflow()
+        // The controller supplies the current reading immediately after this.
+        // Never remeasure the old text and then repeat it for the new rows.
+        toolsChanged = true
     }
 
     func place(in window: PlayWindow) {
@@ -655,6 +659,9 @@ final class RideNote: UIView {
     }
 
     func update(_ next: RuleReadout, reduced: Bool, room: State, dragging: Bool = false) {
+        defer {
+            if toolsChanged { reflow() }
+        }
         if next.selected == nil {
             refreshPeek(next, room: room, dragging: dragging)
             return
@@ -793,6 +800,7 @@ final class RideNote: UIView {
     /// The footer never scrolls. Even the title and role join the vertical
     /// scroll region so AX5 cannot squeeze the requests out of the column.
     private func reflow() {
+        toolsChanged = false
         let span = ClarityTiming.begin("Note layout")
         defer { span.end() }
         guard let reading, lane.width > 0, lane.height > 0 else { return }
