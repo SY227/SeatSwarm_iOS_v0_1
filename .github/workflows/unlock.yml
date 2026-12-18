@@ -4,6 +4,9 @@ name: Day-one unlock
     branches: [day-one-unlock, build8-clarity, release-ready]
   pull_request:
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-${{ (github.event_name == 'push' || github.event_name == 'pull_request') && 'latest' || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
 permissions:
   contents: read
 

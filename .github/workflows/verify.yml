@@ -10,10 +10,43 @@ name: Ride verification
         description: Run the full milestone swarm after nightly checks
         type: boolean
         default: false
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-${{ (github.event_name == 'push' || github.event_name == 'pull_request') && 'latest' || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
 permissions:
   contents: read
 
 jobs:
+  migrate-queue:
+    name: D80 · Retire pre-concurrency release-ready push runs
+    if: github.repository == 'SY227/SeatSwarm_iOS_v0_1' && github.event_name == 'push' && github.ref == 'refs/heads/release-ready' && github.event.before == '758f624250ea7982611acc2462cd3112189d06c8'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - name: Verify each superseded Build 9 push before cancellation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          prior_push() {
+            local endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$1"
+            local row
+            row="$(gh api "$endpoint")"
+            jq -e --arg sha "$2" --arg repo "$GITHUB_REPOSITORY" '
+              .head_branch == "release-ready" and .event == "push" and .head_sha == $sha
+              and .head_repository.full_name == $repo
+              and (.name == "Seat Swarm release checks" or .name == "Ride verification")
+            ' <<< "$row" >/dev/null
+            if jq -e '.status == "queued" or .status == "in_progress"' <<< "$row" >/dev/null; then
+              echo "Cancelling superseded release-ready push $1 at $2"
+              gh api --method POST "$endpoint/cancel"
+            fi
+          }
+          prior_push 50160941842 4287ece1f405dec6715b8a71eb7517a30e6c9f7b
+          prior_push 50169560560 269ca8d35ee4262294d053dc55ecf50a3034b602
+          prior_push 50175412960 758f624250ea7982611acc2462cd3112189d06c8
+          prior_push 50175412962 758f624250ea7982611acc2462cd3112189d06c8
   review:
     name: G1 · Scope, release gallery and archive
     runs-on: ubuntu-24.04
