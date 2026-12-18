@@ -1,59 +1,59 @@
 {
   "version": "0.9.0",
-  "build": "10",
-  "commit": "beb687c64fab3af6bea7739721646768ea6a7b85",
+  "build": "11",
+  "commit": "a1982158801fb38dc41b46df1c15938ea1f28d55",
   "captures": {
     "Release-bus.jpg": {
-      "sha256": "1f331c5f3134676f04703ee0952d0faacd42984a19e823d47222e1224165d96d",
-      "buildSHA256": "d83f9327e2a9f95e4339248992946ef37975cc535d854b3d851103cd7247d45f"
+      "sha256": "cdbe03137d5caa72840b7b1e97f6cf24a8d18ddf48b7f31c25d022eb2be322af",
+      "buildSHA256": "570b5921ace2793100ea7ee55b7ff60b42cf170b97dccd3282a8f87b5af03a78"
     },
     "Release-cafe.jpg": {
-      "sha256": "060b50e89a7f7c7d3c2751193a02efe31c768a0aef317ccb874110ed0a35cae1",
-      "buildSHA256": "d83f9327e2a9f95e4339248992946ef37975cc535d854b3d851103cd7247d45f"
+      "sha256": "53a2c2efc4e912e37f6370e50c9a1a661bbfe2fd5c57cc4a38b51b301c91c4b8",
+      "buildSHA256": "570b5921ace2793100ea7ee55b7ff60b42cf170b97dccd3282a8f87b5af03a78"
     },
     "Release-concert.jpg": {
-      "sha256": "b6db770269ae7159940e175ea62db6556ccc5dd8b82a16d052bfa8e33d089ba8",
-      "buildSHA256": "d83f9327e2a9f95e4339248992946ef37975cc535d854b3d851103cd7247d45f"
+      "sha256": "fd683c653cfaf09fef28481d8a8d3952050ea38551a7de09d1e1cc0ad277306b",
+      "buildSHA256": "570b5921ace2793100ea7ee55b7ff60b42cf170b97dccd3282a8f87b5af03a78"
     },
     "Release-ferry.jpg": {
-      "sha256": "868ac3a9503b98fedfe77675d45f637b90c6e65c56fe35cea212f18693526bed",
-      "buildSHA256": "d83f9327e2a9f95e4339248992946ef37975cc535d854b3d851103cd7247d45f"
+      "sha256": "f25f3910dfd4573131a9613bdce12ec3ad429425f345421ceda8e91d187ba968",
+      "buildSHA256": "570b5921ace2793100ea7ee55b7ff60b42cf170b97dccd3282a8f87b5af03a78"
     },
     "Release-lanternNight.jpg": {
       "sha256": "11c397da5e75e13738d28703402d2a04de5d06f3c586ccdedffc70d68f152272",
-      "buildSHA256": "d83f9327e2a9f95e4339248992946ef37975cc535d854b3d851103cd7247d45f"
+      "buildSHA256": "570b5921ace2793100ea7ee55b7ff60b42cf170b97dccd3282a8f87b5af03a78"
     },
     "Release-map.jpg": {
       "sha256": "465afd06d4bdcabdca6d989e235ff55a3fc184233215911ce05a2a801608c9b1",
-      "buildSHA256": "d83f9327e2a9f95e4339248992946ef37975cc535d854b3d851103cd7247d45f"
+      "buildSHA256": "570b5921ace2793100ea7ee55b7ff60b42cf170b97dccd3282a8f87b5af03a78"
     },
     "Release-menu.jpg": {
       "sha256": "e7d9deec5ba877cc2a3eb44808c14b3dce1eb177032a7acf2949f4f214c0d89a",
-      "buildSHA256": "d83f9327e2a9f95e4339248992946ef37975cc535d854b3d851103cd7247d45f"
+      "buildSHA256": "570b5921ace2793100ea7ee55b7ff60b42cf170b97dccd3282a8f87b5af03a78"
     },
     "Release-opening.jpg": {
       "sha256": "5777a7f65ff0237b04a45ed51091ee5b7dc7691483daa7a31da141a62c10a760",
-      "buildSHA256": "d83f9327e2a9f95e4339248992946ef37975cc535d854b3d851103cd7247d45f"
+      "buildSHA256": "570b5921ace2793100ea7ee55b7ff60b42cf170b97dccd3282a8f87b5af03a78"
     },
     "Release-quietRideHome.jpg": {
       "sha256": "0c7dc52a7daa8bebe5679022a76e653c74b162120980ce0100f055a9c9c30fe7",
-      "buildSHA256": "d83f9327e2a9f95e4339248992946ef37975cc535d854b3d851103cd7247d45f"
+      "buildSHA256": "570b5921ace2793100ea7ee55b7ff60b42cf170b97dccd3282a8f87b5af03a78"
     },
     "Release-settings.jpg": {
       "sha256": "073ac1e0054874d2eabe8a1d1d00e82cfc0fc4fb59eb0150330fa6761ae27913",
-      "buildSHA256": "d83f9327e2a9f95e4339248992946ef37975cc535d854b3d851103cd7247d45f"
+      "buildSHA256": "570b5921ace2793100ea7ee55b7ff60b42cf170b97dccd3282a8f87b5af03a78"
     },
     "Release-theater.jpg": {
-      "sha256": "4b890dc6b35d904a3f8ddf9c9ec93fc92cf9b2d472e854518e7a8698532f1ea5",
-      "buildSHA256": "d83f9327e2a9f95e4339248992946ef37975cc535d854b3d851103cd7247d45f"
+      "sha256": "d0744770e9cc298dc2dac9c396721e14983be3150b2138734315b666e6939a04",
+      "buildSHA256": "570b5921ace2793100ea7ee55b7ff60b42cf170b97dccd3282a8f87b5af03a78"
     },
     "Release-transition.jpg": {
       "sha256": "7af955974cd7c11d7b75aa048174769f63857c25d18ccbc7ac715676cdbba194",
-      "buildSHA256": "d83f9327e2a9f95e4339248992946ef37975cc535d854b3d851103cd7247d45f"
+      "buildSHA256": "570b5921ace2793100ea7ee55b7ff60b42cf170b97dccd3282a8f87b5af03a78"
     },
     "Release-wedding.jpg": {
-      "sha256": "1d8cd452db495253677cfdd3f7bb22fd0e3a51df7ed13535dffdf1cb1104e84c",
-      "buildSHA256": "d83f9327e2a9f95e4339248992946ef37975cc535d854b3d851103cd7247d45f"
+      "sha256": "a29dfaea11de67abe58de6fa132df4a33aadeff7428ee5975a7f9e343c2e6036",
+      "buildSHA256": "570b5921ace2793100ea7ee55b7ff60b42cf170b97dccd3282a8f87b5af03a78"
     }
   }
 }
