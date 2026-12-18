@@ -25,11 +25,11 @@ final class RideSession {
     var nextWaveTick: Int? { RideRules.nextWaveTick(state) }
 
     func hint(idle: Int, enabled: Bool, requested: Bool = false) -> RideHint? {
-        let start = CACurrentMediaTime()
+        let span = ClarityTiming.begin("hint")
         os_signpost(.begin, log: BuildOptions.log, name: "Hint presentation")
         defer {
             os_signpost(.end, log: BuildOptions.log, name: "Hint presentation")
-            ClarityTiming.record("hint", since: start)
+            span.end()
         }
         let visible = rules.hint(
             state, idle: idle, enabled: enabled, requested: requested, deferSearch: true)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recalculate INV-160 through INV-164 across one commit's six raw simulator captures."""
+"""Audit six raw simulator captures on one revision, including CPU and wall diagnostics."""
 import argparse
 from contextlib import redirect_stdout
 from collections import deque
@@ -10,6 +10,7 @@ import math
 from pathlib import Path
 import sys
 
+import frame_work
 import performance
 import profile_source
 import stress
@@ -18,11 +19,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tests/regressions'
 import ClaritySpans as spans
 
 LABELS = {
-    160: 'Frame clock and INV-68 budgets',
+    160: 'SpriteKit cadence and D78 simulator budget',
     161: 'Named main-thread coverage',
     162: 'Play-time art and all 48 entries',
     163: 'Cue wait, player pool and landing',
     164: 'Selection and layout pairs',
+    173: 'Main-thread p95 ≤ 16.7 ms, peak ≤ 33 ms',
+    175: 'Per-frame phase, tick and main-thread coverage',
     'UI': 'List, ring and dispatch spans',
     'Data': 'Entry duration and peak RSS',
 }
@@ -85,7 +88,7 @@ class Report:
         try:
             with redirect_stdout(io.StringIO()):
                 if fn(*args) is False:
-                    raise ValueError('INV-68 frame budget exceeded')
+                    raise ValueError('profile check failed')
         except ERRORS as error:
             self.failed[key].append(f'{run} {str(error)[:115]}')
 
@@ -120,34 +123,49 @@ class Report:
             for key in LABELS:
                 if key != 164 or not concert:
                     self.missing[key].append(f'{run} source metadata missing or mismatched')
-        raw = self.load(path, [160, 161] if concert else [160, 161, 164])
+        frame_keys = [160, 161, 173, 175]
+        raw = self.load(path, frame_keys if concert else frame_keys + [164])
+        work = self.load(path.with_name('FrameWork.json'), frame_keys + ['UI'])
         timing = self.load(path.with_name('ClarityTiming.json'), [160, 161, 162, 163, 'UI', 'Data'])
-        values = [None] * 11
-        times = []
+        values = [None] * 16
+        times, samples = [], []
         if raw:
             try:
-                times = performance.frame_times(raw if concert else raw['stamps'])
+                stamps = raw if concert else raw['stamps']
+                times = performance.frame_times(stamps)
                 if times[-1] - times[0] < 302:
                     raise ValueError('Incomplete five-minute sample')
-                frames = ([(b-a)*1000 for a, b in zip(times, times[1:]) if 2 <= a-times[0] < 302]
-                          if concert else raw['frameMS'])
+                if concert:
+                    with redirect_stdout(io.StringIO()):
+                        frames = performance.wall_series(stamps)
+                else:
+                    with redirect_stdout(io.StringIO()):
+                        stress.check_frames(raw, 300)
+                    frames = raw['frameMS']
                 values[:4] = [percentile(frames, .95), max(frames), sum(x > 33 for x in frames),
                               slowest_minute(times, frames, concert)]
+                if work:
+                    samples = frame_work.validate(stamps, work)
             except ERRORS as error:
-                for key in (160, 161):
+                for key in frame_keys:
                     self.failed[key].append(f'{run} {error}')
-            if concert:
-                self.check(160, run, performance.check, raw, io.StringIO())
-            else:
-                self.check(160, run, stress.check_frames, raw, 300)
+            if not concert:
                 self.check(164, run, stress.pair_layouts, raw, times)
+        if samples:
+            summary = frame_work.grade(samples)
+            values[11:] = [summary.p95, summary.peak, summary.stalls, summary.pauses, summary.longest]
+            for key in (160, 173):
+                self.check(key, run, summary.require_budget)
+        else:
+            self.missing['UI'].append(f'{run} missing valid CPU spans')
         if timing:
             if not isinstance(timing, dict) or timing.get('clock') != 'SKScene.update':
                 self.failed[160].append(run + ' wrong clock')
-            self.check(161, run, lambda: spans.attribution(times, timing['over2ms']))
+            if samples:
+                self.check(161, run, lambda: spans.attribution(times, timing['over2ms'], samples))
+                self.check('UI', run, spans.main_work, timing, concert, samples)
             self.check(162, run, spans.inventory, timing)
             self.check(163, run, spans.audio, timing, concert)
-            self.check('UI', run, spans.main_work, timing, concert)
             try:
                 waits = timing['audioWait']
                 values[4:8] = [len(waits), percentile(waits, .99), max(waits), timing['counters']['staleCues']]
@@ -167,9 +185,11 @@ class Report:
     def summarize(self):
         print('## Simulator profiles\n')
         print('Times are in milliseconds. Each worst row shows the maximum of each column across all three runs.\n')
-        table_row('Profile', 'Capture', 'Frame p95', 'Peak', 'Over 33', 'Worst/min', 'Cues', 'Wait p99', 'Wait max',
-                  'Dropped', 'Land max', 'Entry', 'Peak MiB')
-        table_row('---', '---', *(['---:'] * 11))
+        print('Wall columns retain the original window. App columns include every CPU interval. '
+              'Host pauses have wall time over 33 ms and app time at or below 33 ms.\n')
+        table_row('Profile', 'Capture', 'Wall p95', 'Wall peak', 'Over 33', 'Worst/min', 'Cues', 'Wait p99', 'Wait max',
+                  'Dropped', 'Land max', 'Entry', 'Peak MiB', 'App p95', 'App peak', 'App stalls', 'Host pauses', 'Longest pause')
+        table_row('---', '---', *(['---:'] * 16))
         for name, file in [('Concert', 'Performance.json'), ('Stress', 'StressProfile.json')]:
             captures = sorted(self.root.rglob(file))
             if len(captures) != 3:

@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import sys
 
-from clarity_store import observe, xctest_transcript
+from clarity_store import archived_observation, observe, xctest_transcript
 
 MARK = 'TicketFrame '
 TEST = "Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]'"
@@ -70,11 +70,14 @@ def main():
     parser.add_argument('--legacy', action='store_true', help='Replay pre-delimiter XCTest evidence only')
     args = parser.parse_args()
     log = args.log.read_text(encoding='utf-8', errors='replace')
-    result = observe(log, 'full', '26.2', 0)
+    parse = archived_observation if args.legacy else observe
+    scope = 'Historical transcript only' if args.legacy else 'UG-3'
+    result = parse(log, 'full', '26.2', 0)
     if result['result'] != 'PASS':
-        sys.exit('UG-3 incomplete 26.2 hosted suite: ' + result['reason'])
-    print(f"UG-3 verified {result['passes']} named StoreKit and presentation cases.")
+        sys.exit(scope + ' incomplete 26.2 hosted suite: ' + result['reason'])
     rows = decode_frames(log if args.legacy else xctest_transcript(log), legacy=args.legacy)
+    print(f"{scope} verified {result['passes']} named StoreKit and presentation cases "
+          f"and {result['settlements']} settlements.")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(rows, indent=2, sort_keys=True)+'\n')
 

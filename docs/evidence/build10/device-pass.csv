@@ -1,0 +1,9 @@
+step,action,expected,tester,device,ios_version,build,date,result,trace,notes
+1,Fresh install. Open stop 1 with nobody selected.,"Within 30 seconds, identify what each rider needs.",,,,,,,,
+2,Drag beside a bus rider. Check the rows ahead and behind. Repeat at a wedding.,Only a bench mate counts on the bus. A linked row behind counts at the wedding.,,,,,,,,
+3,"Make moves, undo one and finish. Replay at par without using Undo.",Punches agree with the result. The Par Stamp appears only at or below par with no undo.,,,,,,,,
+4,Complete stop 9. Read “Gold for all happy when the street opens”.,The result and timing feel fair.,,,,,,,,
+5,Record five minutes each in Concert and Rush Commuter with Animation Hitches and os_signpost.,Attach both traces in one ZIP. Record each hitch ratio in notes. Check strict iPhone frame limits and attribution.,,,,,,,,
+6,Use headphones. Compare frown and chain. Trigger a landing and Chain Momentum. Toggle haptics off. Review keepsakes and venue-end postcards.,Frown sounds softer. Landing audio and haptics align. Disabled haptics stay silent. Stems blend naturally. The chain feels rewarding and story details carry through.,,,,,,,,
+7,Use VoiceOver on a rider row and seat. Set the largest accessibility text size.,Speech matches the rule. The note and ticket remain readable.,,,,,,,,
+8,Try narrow Split View on iPad.,Two and a half rows are visible. Nothing covers play.,,,,,,,,

@@ -1,5 +1,9 @@
 # Change history
 
+## 0.9.0 · Build 10 · December 17, 2026
+
+Full Journey uses one path to settle verified purchases during checkout, on launch and on refresh. Simulator profiles now measure main-thread work and report scheduling gaps separately. The physical iPhone retains its original frame limits.
+
 ## 0.9.0 · Build 9 · December 17, 2026
 
 The ticket explains par. VoiceOver names nearby seats only when they matter. Stop 9 describes the street opening. Stage entry prepares artwork and audio before play. The release checks cover StoreKit setup, frame timing and landing cues.

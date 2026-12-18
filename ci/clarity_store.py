@@ -16,7 +16,7 @@ from simulator import choose
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = 'SeatSwarmStoreTests'
-CASES = (
+ORIGINAL_CASES = (
     'testRefundRelocks', 'testRestoreOwned', 'testRestoreEmpty', 'testCancelIsSilent',
     'testPurchaseFailure', 'testAlreadyOwned', 'testRestoreFailurePreservesOwnership',
     'testPurchaseOpensStopNine', 'testTicketTapStartsThePaidRoom', 'testOfflineKnownAndNew',
@@ -24,12 +24,16 @@ CASES = (
     'testFreeAlbumAndArchiveHaveNoStoreDependency', 'testAlbumAndFreeSettingsLayout',
     'testTicketFrames',
 )
+SETTLEMENT_CASES = (
+    'testUnfinishedAtLaunchIsSettled', 'testRefreshFinishesVerifiedEntitlement',
+)
+CASES = ORIGINAL_CASES + SETTLEMENT_CASES
 MATRIX = ('testRefundRelocks', 'testRestoreOwned', 'full')
 FIELDS = ('runtime', 'iteration', 'selection', 'result', 'exit', 'passes',
           'writable_checks', 'settlements', 'finish_errors', 'code_3', 'log', 'reason')
 
 
-STORE_CASES = frozenset(CASES[:11])
+STORE_CASES = frozenset(ORIGINAL_CASES[:11] + SETTLEMENT_CASES)
 CASE = re.compile(r"^Test Case '-\[SeatSwarmStoreTests\.(\w+) (test\w+)\]' (started|passed|failed|skipped)\b")
 SIGNATURE = re.compile(
     r'(Error saving configuration file|Error clearing overrides|'
@@ -47,6 +51,7 @@ SETTLEMENTS = {
     'testPurchaseOpensStopNine': 1, 'testRefundRelocks': 2,
     'testRestoreFailurePreservesOwnership': 1, 'testRestoreOwned': 1,
     'testTicketTapStartsThePaidRoom': 1,
+    'testUnfinishedAtLaunchIsSettled': 1, 'testRefreshFinishesVerifiedEntitlement': 1,
 }
 
 
@@ -107,7 +112,7 @@ def known_setup(log, required, rc):
             if event == 'started':
                 if current:
                     return False
-                current, setup, errors, active, stamp = case, set(), [], False, 0
+                current, setup, errors, active, stamp, settled = case, set(), [], False, 0, 0
                 continue
             if current != case or event == 'skipped' or stamp != int(case in STORE_CASES):
                 return False
@@ -116,7 +121,7 @@ def known_setup(log, required, rc):
                         not setup.intersection({'Error saving configuration file', 'Error clearing overrides'})):
                     return False
                 failed.add(case)
-            elif errors or setup:
+            elif errors or setup or settled != SETTLEMENTS.get(case, 0):
                 return False
             seen.add(case)
             current = None
@@ -130,6 +135,7 @@ def known_setup(log, required, rc):
             if not current:
                 return False
             active = True
+            settled += line.count('No unfinished journey transactions.')
         elif 'SKInternalErrorDomain' in line or re.search(r'Error (saving|clearing|setting|fetching|deleting) .+: Error Domain=',line):
             sig = SIGNATURE.search(line)
             if (not current or not sig or not stamp or active or errors or
@@ -187,10 +193,21 @@ def xctest_transcript(log):
 
 
 def observe(log, selection, version, rc):
+    # Every live full suite, including the 26.5 sentinel, needs all 17 cases.
+    # An old transcript cannot set its own expected count.
+    return _observe(log, selection, version, rc, CASES)
+
+
+def archived_observation(log, selection, version, rc):
+    """Replay the 15-case transcripts from Builds 8–9. Never used by a release job."""
+    return _observe(log, selection, version, rc, ORIGINAL_CASES)
+
+
+def _observe(log, selection, version, rc, cases):
     log = xctest_transcript(log)
     passes = re.findall(r"Test Case '[^'\n]*\b(test\w+)\]' passed", log)
     passed = set(passes)
-    required = {selection} if selection != 'full' else set(CASES)
+    required = {selection} if selection != 'full' else set(cases)
     stamps = re.findall(r'INV-158 writable catalog verified on iOS (\d+\.\d+)', log)
     settled = log.count('No unfinished journey transactions.')
     finish_errors = log.count('Error finishing transaction')
@@ -210,6 +227,8 @@ def observe(log, selection, version, rc):
         reasons.append('exact case count or execution status mismatch')
     if set(stamps) != {version} or len(stamps) != len(required & STORE_CASES):
         reasons.append('writable fixture or runtime unverified')
+    if settled != sum(SETTLEMENTS.get(case, 0) for case in required):
+        reasons.append('settlement observation count mismatch')
     if not settled and selection != 'testCancelIsSilent':
         reasons.append('no settlement observation')
     result = 'FAIL' if reasons else 'PASS'
@@ -298,6 +317,11 @@ def main():
     outcomes = [probe['result'], *(row['result'] for row in rows)]
     ok = accepted(version, outcomes)
     status = 'PASS' if ok else 'FAIL'
+    for row in rows:
+        if row['selection'] == 'full':
+            print(f"INV-171 iOS {version} suite {row['iteration']} · {row['result']} · "
+                  f"{row['passes']}/{len(CASES)} cases · {row['writable_checks']}/{len(STORE_CASES)} "
+                  f"catalog checks · {row['settlements']}/{sum(SETTLEMENTS.values())} settlements")
     if version == '26.5':
         print(f'INV-166 sentinel {status} · {outcomes.count("FB22237318")}/10 FB22237318 '
               f'including cold probe, {passed}/9 ordinary successes. No blocking runtime credit.')

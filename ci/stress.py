@@ -4,7 +4,8 @@ import json
 import math
 from pathlib import Path
 import sys
-from performance import frame_times
+import frame_work
+from frame_work import frame_times
 
 
 def pair_layouts(row, times):
@@ -72,17 +73,19 @@ def check_frames(row, seconds):
     if seconds < 300:
         print("Smoke check only. Run the full five minutes for a stress budget result.")
         return
-    if p95 > 16.7 or max(frames) > 50 or any(b - a < 60000 for a, b in zip(slow, slow[1:])):
-        raise ValueError("Stress room exceeded its frame budget.")
 
 
-def evaluate(row, seconds):
+
+def evaluate(row, seconds, work, output):
     pair_layouts(row, frame_times(row['stamps']))
     check_frames(row, seconds)
+    return frame_work.check(row['stamps'], work, output)
 
 
 if __name__ == '__main__':
     try:
-        evaluate(json.loads(Path(sys.argv[1]).read_text()), int(sys.argv[2]))
-    except (KeyError, ValueError, OSError, IndexError) as error:
+        path = Path(sys.argv[1])
+        with path.with_suffix('.csv').open('w', newline='') as stream:
+            evaluate(json.loads(path.read_bytes()), int(sys.argv[2]), frame_work.load(path), stream)
+    except (KeyError, ValueError, OSError, IndexError, TypeError) as error:
         sys.exit(str(error))

@@ -6,6 +6,7 @@ a temporary directory. The unmodified OST programs and every audio file come
 from this checkout. No checksums, scripts or sound assets are patched.
 """
 import argparse
+import build10_scope
 from contextlib import contextmanager
 from hashlib import sha256
 import json
@@ -132,6 +133,9 @@ def build9_changes(live):
 
 def check(record=False):
     parent, live = original(), current()
+    reverted = build10_scope.check(live)
+    live.update(reverted)
+    print('D77–82 reviewed Phase 1 delta', len(reverted), flush=True)
     build9_changes(live)
     build8_changes(live)
     for name in REVIEW.intersection(parent):
@@ -161,6 +165,7 @@ def projection():
             source = before(name) if name in changes else ROOT / name
             if digest(source)!=pinned:source=EIGHT/'frozen'/name
             if not source.is_file():source=NINE/'frozen'/name
+            if not source.is_file():source=build10_scope.PROOF/'frozen'/name
             target = old / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, target)

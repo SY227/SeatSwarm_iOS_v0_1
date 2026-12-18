@@ -60,6 +60,7 @@ final class PassStoreTests: XCTestCase {
         // A cleared SKTestSession and the host's cached receipt can briefly disagree.
         // Require both views to be empty before exercising the real purchase path.
         try await waitForCatalog(owned: false, session: session)
+        PassStore.resetTestHistory()
         return session
     }
 
@@ -139,6 +140,63 @@ final class PassStoreTests: XCTestCase {
     private func progress() -> [Data?] {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         return ["Journey.json", "PausedRide.json"].map { try? Data(contentsOf: docs.appendingPathComponent($0)) }
+    }
+
+    // INV-171. Stop the original app instance immediately before acknowledgement.
+    // The purchase is real and must appear in StoreKit's unfinished sequence.
+    private func interruptedPurchase() async throws -> UInt64 {
+        let store = PassStore(arguments: ["-store"])
+        var interrupted: UInt64?
+        store.interruptBeforeFinish = { interrupted = $0 }
+        let replies = try await request(store)
+        XCTAssertEqual(replies, [])
+        XCTAssertTrue(store.entitlement.grantsAccess)
+        let id = try XCTUnwrap(interrupted)
+        try await waitForCatalog(owned: true)
+        for await result in Transaction.unfinished {
+            if case .verified(let receipt) = result, receipt.productID == PassStore.productID, receipt.id == id {
+                return id
+            }
+        }
+        XCTFail("INV-171 fixture did not create a verified unfinished transaction")
+        throw URLError(.cannotParseResponse)
+    }
+
+    func testUnfinishedAtLaunchIsSettled() async throws {
+        let session = try await storefront()
+        let id = try await interruptedPurchase()
+        let store = PassStore(arguments: ["-store"])
+        // Stop after the launch drain. Updates and refresh cannot mask a removed drain.
+        var completed = false
+        store.afterIsolatedDrain = { completed = true }
+        store.start()
+        try await waitFor("the initial unfinished scan") { completed }
+        guard store.finishedIDs == [id] else {
+            XCTFail("INV-171 launch did not settle the unfinished transaction")
+            return
+        }
+        XCTAssertFalse(gated(store))
+        XCTAssertEqual(session.allTransactions().count, 1)
+        try await settled()
+    }
+
+    func testRefreshFinishesVerifiedEntitlement() async throws {
+        let session = try await storefront()
+        let id = try await interruptedPurchase()
+        let store = PassStore(arguments: ["-store"], synchronize: {})
+        // No start() or network operation. Only the cached entitlement scan can settle.
+        let replies = try await request(store, restore: true)
+        guard store.finishedIDs == [id] else {
+            XCTFail("INV-171 refresh did not settle the unfinished transaction")
+            return
+        }
+        XCTAssertEqual(replies, ["Your full journey is restored."])
+        XCTAssertFalse(gated(store))
+        let repeated = try await request(store, restore: true)
+        XCTAssertEqual(repeated, replies)
+        XCTAssertEqual(store.finishedIDs, [id])
+        XCTAssertEqual(session.allTransactions().count, 1)
+        try await settled()
     }
 
     func testPurchaseOpensStopNine() async throws {

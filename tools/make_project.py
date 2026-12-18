@@ -108,7 +108,7 @@ def build_project():
     }
     app_common = {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
-        "CODE_SIGN_STYLE": "Automatic", "CURRENT_PROJECT_VERSION": "9",
+        "CODE_SIGN_STYLE": "Automatic", "CURRENT_PROJECT_VERSION": "10",
         "GENERATE_INFOPLIST_FILE": "NO", "INFOPLIST_FILE": "app/Info.plist",
         "LD_RUNPATH_SEARCH_PATHS": "$(inherited) @executable_path/Frameworks",
         "MARKETING_VERSION": "0.9.0",

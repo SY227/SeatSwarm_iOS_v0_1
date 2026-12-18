@@ -53,9 +53,9 @@ final class BusAudio {
     }
 
     private func send(_ action: @escaping (AudioPlayback) -> Void) {
-        let start = CACurrentMediaTime()
+        let span = ClarityTiming.begin("audio")
         AudioTask { [playback] in action(playback) }.submit()
-        ClarityTiming.record("audio", since: start)
+        span.end()
     }
 
     func afterPreparation(_ action: @escaping @MainActor () -> Void) {
@@ -96,8 +96,8 @@ final class BusAudio {
     }
 
     func observe(_ room: State) {
-        let start = CACurrentMediaTime()
-        defer { ClarityTiming.record("audio", since: start) }
+        let span = ClarityTiming.begin("audio")
+        defer { span.end() }
         // Keep single-tick edges independent of a replaceable level sample.
         if let landed = room.lastCommits.first?.mover, room.concern(landed) == nil {
             let name = AudioPlayback.passengers[landed.rawValue]

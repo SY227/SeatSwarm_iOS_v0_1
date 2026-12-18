@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """CL-1 through CL-7. Runs in a Git checkout or the unpacked release."""
 from hashlib import sha256
+import build10_scope
 import json
 from pathlib import Path
 import re
@@ -153,6 +154,8 @@ def copy_limits():
                 old = BASE / 'frozen' / name
                 if not old.exists():
                     old = ROOT / 'docs/evidence/release/frozen' / name
+                if not old.exists():
+                    old = build10_scope.PROOF / 'frozen' / name
                 require(file_digest(old) == pinned[name], 'missing original ' + name)
             previous = set(QUOTED.findall(COMMENT.sub('', old.read_text(encoding='utf8'))))
         for value in QUOTED.findall(text):
@@ -208,7 +211,10 @@ def freeze():
                 live.add(path.relative_to(ROOT).as_posix())
     require(live == set(parent), 'unexpected or missing files ' + str(sorted(live ^ set(parent))))
     changed = 0
+    phase_one = build10_scope.check()
     for name, expected in parent.items():
+        if phase_one.get(name) == expected:
+            continue
         path = ROOT / name
         if file_digest(path) == expected:
             continue

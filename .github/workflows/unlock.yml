@@ -21,7 +21,7 @@ jobs:
     runs-on: macos-15
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
-    timeout-minutes: 40
+    timeout-minutes: 85
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -35,6 +35,8 @@ jobs:
           else
             make unlock-store
           fi
+      - name: INV-172 · Challenge launch and refresh with isolated mutations
+        run: python3 -B ci/settlement_mutations.py
       - name: Preserve the Xcode result, host logs and frame geometry
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -43,6 +45,8 @@ jobs:
           path: |
             .ios-build/unlock-tests-*/
             .ios-build/unlock-tickets.json
+            .ios-build/settlement-mutations-*/*.log
+            .ios-build/settlement-mutations-*/*.json
             .ios-build/day-one-local.log
             .ios-build/unlock-builds-*/
           include-hidden-files: true

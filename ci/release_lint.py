@@ -1,4 +1,4 @@
-"""Build 9 policy, including negative controls for the release-only checks."""
+"""Build 10 policy, including negative controls for the release-only checks."""
 import ast
 from pathlib import Path
 import re
@@ -7,6 +7,7 @@ import json
 import clarity_lint as cl
 import release_store as store
 import evidence
+import build10_scope
 import release_identity
 from hashlib import sha256
 
@@ -115,7 +116,10 @@ def freeze():
     pinned = {k:v for v,k in (line.split('  ',1) for line in record.read_text().splitlines())
               if k.startswith(cl.PINNED) or k in cl.PINNED_FILES}
     cl.freeze()
+    phase_one = build10_scope.check()
     for name, before in pinned.items():
+        if phase_one.get(name) == before:
+            continue
         path = ROOT/name
         if name == 'content/stages/cafe/09.json':
             stage = json.loads(path.read_bytes())
@@ -133,9 +137,84 @@ def ethics():
     evidence.lint(ROOT)
 
 
+def concurrency(source=None):
+    files = sorted(p for p in (ROOT/'.github/workflows').iterdir() if p.suffix in ('.yml', '.yaml'))
+    expect(len(files) >= 5, 'Missing workflow')
+    condition = "${{ github.event_name == 'push' || github.event_name == 'pull_request' }}"
+    expected = "${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-" + (
+        "${{ (github.event_name == 'push' || github.event_name == 'pull_request') && 'latest' || github.run_id }}")
+    for text in ([source] if source is not None else [p.read_text() for p in files]):
+        expect(len(re.findall(r'^concurrency:',text,re.M))==1, 'Expected workflow-level concurrency')
+        block=text.split('\nconcurrency:\n',1)[-1].split('\n')[:2]
+        expect(block==['  group: '+expected, '  cancel-in-progress: '+condition],
+               'Only superseded runs for the same push or pull request may be cancelled')
+
+
+def settlement(source=None):
+    text = cl.CODE['app/PassStore.swift'] if source is None else source
+    body = text.split('#else',1)[1]
+    owner = ' '.join(function(body,'settle').split())
+    finish = re.compile(r'\.\s*finish\s*\(\s*\)')
+    expect(len(finish.findall(text)) == 1 and 'await receipt.finish()' in owner,
+           'Full Journey needs exactly one settlement owner')
+    expect(owner.startswith('guard case .verified(let receipt) = result, receipt.productID == Self.productID, '
+                            'receipt.productType == .nonConsumable else { return } apply(receipt)'),
+           'Only a matching verified entitlement may be applied and finished')
+    for name in ('start','observeUpdates','refresh','request'):
+        block = function(body,name)
+        expect(re.search(r'await (self\.)?settle\(',block),name+' bypasses settlement')
+    expect('Transaction.unfinished' in function(body,'start') and
+           'Transaction.currentEntitlements' in function(body,'refresh') and
+           'Transaction.updates' in function(body,'observeUpdates'), 'Incomplete StoreKit delivery paths')
+    for file,code in cl.CODE.items():
+        if file.startswith('app/') and file!='app/PassStore.swift':
+            expect(not re.search(r'\bimport StoreKit\b',code),file+' second StoreKit owner')
+
+
+def unchanged_tests(test=None):
+    tests = (ROOT/'SeatSwarmStoreTests/PassStoreTests.swift').read_text() if test is None else test
+    observed = ' '.join(function(tests,'settled').split())
+    expect(sha256(observed.encode()).hexdigest() == 'fd0e6d8fd0ce4528fb5aef11449e355dc644646f5d34a297ca63d68c61b41da4',
+           'Build 9 observation bound, failure or unfinished test changed')
+    expect('.finish()' not in tests and 'testUnfinishedAtLaunchIsSettled' in tests and
+           'testRefreshFinishesVerifiedEntitlement' in tests, 'Missing or contaminated hosted evidence')
+    for workflow in ('unlock','clarity','verify'):
+        text=(ROOT/f'.github/workflows/{workflow}.yml').read_text()
+        expect(not re.search(r'continue-on-error\s*:|\bretry\b|test-iterations|retry-tests-on-failure',text,re.I),
+               'CI cannot suppress failures or retry a failing suite')
+    for script in ('ci/clarity_store.py','ci/unlock-mac.sh','ci/performance.sh','ci/stress.sh','ci/mac-qa.sh'):
+        src=(ROOT/script).read_text()
+        expect(not re.search(r'retry-tests-on-failure|\buntil\s+.*(?:xcodebuild|make (?:performance|stress))',src),
+               'Unexpected rerun in '+script)
+
+
+def measured_work(code=None):
+    work = (ROOT/'ci/frame_work.py').read_text() if code is None else code
+    parsed = ast.unparse(ast.parse(work))
+    expect('FrameWork.json' in work and 'CLOCK_THREAD_CPUTIME_ID' in work
+           and 'len(rows) != len(times) - 1' in parsed and 'covered != row[\'appMS\']' in parsed,
+           'Frame evidence must cover every interval')
+    expect('sorted((row.app for row in samples))' in parsed and 'max(app)' in parsed
+           and 'self.p95 > 16.7 or self.peak > 33' in parsed, 'Incomplete or relaxed CPU budget')
+    for kind in ('stress','performance'):
+        expect('frame_work.check(' in (ROOT/f'ci/{kind}.py').read_text() and
+               'cp "$documents/FrameWork.json"' in (ROOT/f'ci/{kind}.sh').read_text(), 'Missing '+kind+' capture')
+    report=(ROOT/'ci/release_metrics.py').read_text()
+    expect(all(x in report for x in ('FrameWork.json','frame_work.validate(stamps, work)',
+                                     'frame_work.grade(samples)','summary.require_budget')), 'Missing CPU gate')
+    clock = cl.SWIFT['app/Debug/ClarityTiming.swift']
+    expect(all(x in clock for x in ('clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)',
+                                      'SKView render preparation','FrameWork.json','Main between callbacks')),
+           'CPU trace missing render preparation or inter-frame activity')
+
+
 def negative_controls():
     workflow=(ROOT/'.github/workflows/clarity.yml').read_text()
     for fn,arg in [
+        (concurrency,workflow.replace('cancel-in-progress:','cancel-disabled:')),
+        (settlement,cl.CODE['app/PassStore.swift'].replace('.verified(let receipt)', '.unverified(let receipt)')),
+        (unchanged_tests,(ROOT/'SeatSwarmStoreTests/PassStoreTests.swift').read_text().replace('0..<100','0..<200')),
+        (measured_work,(ROOT/'ci/frame_work.py').read_text().replace('self.peak > 33','self.peak > 55')),
         (clock,scene.replace('FrameStamp(currentTime','FrameStamp(CACurrentMediaTime()')),
         (artwork,scene.replace('session.dispatch(pending)','Art.load("")')),
         (audio,cl.CODE['app/Audio/BusAudio.swift'].replace('latest.offer(room)','send { room }')),
@@ -151,7 +230,7 @@ def negative_controls():
 
 if __name__=='__main__':
     errors = []
-    for i,fn in enumerate([clock,artwork,audio,matrix,lanterns,words,freeze,ethics],1):
+    for i,fn in enumerate([clock,artwork,audio,matrix,lanterns,words,freeze,ethics,concurrency,settlement,unchanged_tests,measured_work],1):
         try:
             fn()
             print(f'RL-{i} PASS {fn.__name__}')

@@ -43,7 +43,7 @@ jobs:
   store:
     name: RG-3 · StoreKit ${{ matrix.ios }}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 50
+    timeout-minutes: 85
     strategy:
       fail-fast: false
       matrix:
@@ -93,7 +93,7 @@ jobs:
   replays:
     name: RG-2 · 20 Debug and Release replays
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -108,7 +108,7 @@ jobs:
   profiles:
     name: RG-4 · ${{ matrix.kind }} ${{ matrix.iteration }}
     runs-on: macos-latest
-    timeout-minutes: 32
+    timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:

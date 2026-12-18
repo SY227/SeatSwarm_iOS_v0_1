@@ -155,6 +155,7 @@ extension RideController {
                 self.game.profileClock = nil
                 do {
                     try ClarityTiming.export(to: documents)
+                    try ClarityTiming.exportFrames(to: documents, stamps: samples.count)
                     try JSONEncoder().encode(samples).write(
                         to: documents.appendingPathComponent("Performance.json"), options: .atomic)
                 } catch { self.failTour(error.localizedDescription, documents) }

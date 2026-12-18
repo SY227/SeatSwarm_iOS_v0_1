@@ -51,7 +51,6 @@ final class RideScene: SKScene {
     private var lesson = GlyphLesson()
     private var introduce = true
     private var noteConcern: Species?
-    private var renderTrace: OSSignpostID?
     private(set) var demoCount = 0
     private var previewDrag = false
 
@@ -254,24 +253,16 @@ final class RideScene: SKScene {
     override func didFinishUpdate() {
         super.didFinishUpdate()
         phases.finish()
-        if let id = renderTrace {
-            os_signpost(.end, log: Art.trace, name: "SKView render preparation", signpostID: id)
-            renderTrace = nil
-        }
     }
 
     override func update(_ currentTime: TimeInterval) {
         let stamp = FrameStamp(currentTime, tick: bus.tick)
+        if profileClock != nil { ClarityTiming.beginFrame(stamp) }
         profileClock?.append(stamp)
-        let phase = ClarityTiming.begin("Frame update")
-        let id = OSSignpostID(log: Art.trace)
+        let phase = ClarityTiming.begin("Frame update", phase: true)
         defer {
             phase.end()
-            if view?.scene === self {
-                phases.afterUpdate()
-                renderTrace = id
-                os_signpost(.begin, log: Art.trace, name: "SKView render preparation", signpostID: id)
-            }
+            if view?.scene === self { phases.afterUpdate() }
         }
         guard prewarm.ready else { return }
         markPlay(!entryHeld && !cabin.isEstablishing && !finished && audioReady)

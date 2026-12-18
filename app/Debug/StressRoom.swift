@@ -113,7 +113,8 @@
             if start == nil { start = currentTime }
             let t = currentTime - (start ?? currentTime)
             stamps.append(FrameStamp(currentTime, tick: Int(t * Double(Ride.hz))))
-            let span = ClarityTiming.begin("Stress update")
+            ClarityTiming.beginFrame(stamps[stamps.count - 1])
+            let span = ClarityTiming.begin("Stress update", phase: true)
             defer {
                 span.end()
                 phases.afterUpdate()
@@ -180,6 +181,7 @@
                 frameMS: frames, layoutUS: costs)
             do {
                 try ClarityTiming.export(to: destination)
+                try ClarityTiming.exportFrames(to: destination, stamps: stamps.count)
                 try JSONEncoder().encode(report).write(
                     to: destination.appendingPathComponent("StressProfile.json"), options: .atomic)
             } catch {

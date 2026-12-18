@@ -15,12 +15,12 @@ python3 -B "$ROOT/ci/profile_source.py" "$LOGS"
 seat_install Release
 data="$(seat_limit 60 xcrun simctl get_app_container "$SIM_ID" "$BUNDLE_ID" data)"
 documents="$data/Documents"
-rm -f "$documents/ClarityTiming.json" "$documents/StressProfile.json" "$documents/TourReady.txt"
+rm -f "$documents/FrameWork.json" "$documents/ClarityTiming.json" "$documents/StressProfile.json" "$documents/TourReady.txt"
 seat_launch -qaTour -qaStress -stressSeconds "$duration" | tee "$LOGS/launch.log"
 deadline=$((SECONDS + duration + 90))
 while (( SECONDS < deadline )); do
     if [[ -s "$documents/StressProfile.json" ]]; then
-        cp "$documents/ClarityTiming.json" "$LOGS/"
+        cp "$documents/FrameWork.json" "$documents/ClarityTiming.json" "$LOGS/"
         python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["tasks"])' "$LOGS/ClarityTiming.json"
         cp "$documents/StressProfile.json" "$LOGS/StressProfile.json"
         rc=0

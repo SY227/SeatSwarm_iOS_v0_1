@@ -1,0 +1,8 @@
+INV-174 (a) PASS · CI rejected 40 ms of Frame update in a 40 ms interval
+INV-174 (b) PASS · CI rejected 40 ms of SKView render preparation in a 40 ms interval
+INV-174 (d) PASS · CI rejected 45 ms of Frame update in a 300 ms interval
+INV-174 (c) PASS · CI reported a 300 ms host pause with 3 ms of app work
+iPhone synthetic fixture · 17983 intervals · p95 16.667 ms · peak 300.000 ms · >33 ms [1, 0, 0, 0, 0] · unattributed 0
+INV-174 (e) PASS · INV-85 rejected the same host-pause fixture on the device path
+INV-174 controls PASS · corrupt and omitted records rejected, nested work counted once
+INV-174 integration PASS · concert, stress and aggregate accept only in-budget CPU traces

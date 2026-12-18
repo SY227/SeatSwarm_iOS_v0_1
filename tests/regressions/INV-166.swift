@@ -19,7 +19,7 @@ final class StorefrontSetupTests: XCTestCase {
         XCTAssertLessThan(active.lowerBound, reset.lowerBound)
         XCTAssertFalse(setup.contains("purchase("))
         XCTAssertFalse(setup.contains("request("))
-        XCTAssertEqual(source.components(separatedBy: "try await storefront()").count - 1, 11)
+        XCTAssertEqual(source.components(separatedBy: "try await storefront()").count - 1, 13)
         let scene = StageFixtures.root.appendingPathComponent("app/AppDelegate.swift")
         let host = try String(contentsOf: scene, encoding: .utf8)
         let shell = try XCTUnwrap(host.range(of: "window.rootViewController = UIViewController()"))

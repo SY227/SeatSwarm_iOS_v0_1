@@ -7,7 +7,7 @@ import stat
 import subprocess
 import zipfile
 
-NAME = "SeatSwarm_release_ready"
+NAME = "SeatSwarm_build10"
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "SHA256SUMS"
 OUTPUT = ROOT / "dist"
@@ -45,7 +45,9 @@ def main():
     args = parser.parse_args()
     names = list(input_names())
     for essential in ["Makefile", "README.md", "SeatSwarm.xcodeproj/project.pbxproj",
-                      "Run_Seat_Swarm.sh", "tools/package.py", "content/stages/bus/01.json"]:
+                      "Run_Seat_Swarm.sh", "tools/package.py", "content/stages/bus/01.json",
+                      "docs/Verification-build10.md", "docs/evidence/build10/preflight.log",
+                      "docs/evidence/build10/device-pass.csv", "docs/evidence/build10/purchase-pass.csv"]:
         if essential not in names:
             raise SystemExit(f"Missing {essential}. Stage the release files before packaging.")
     if len([n for n in names if n.startswith("content/stages/") and n.endswith(".json")]) != 48:

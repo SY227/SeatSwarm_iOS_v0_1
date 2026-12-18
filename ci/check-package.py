@@ -18,7 +18,7 @@ project = root / "SeatSwarm.xcodeproj"
 pbx = (project / "project.pbxproj").read_text()
 scheme = xml.parse(project / "xcshareddata/xcschemes/SeatSwarm.xcscheme")
 assert all(r.get("BlueprintIdentifier") in pbx for r in scheme.iter("BuildableReference"))
-assert pbx.count('CURRENT_PROJECT_VERSION = "9";') == 4
+assert pbx.count('CURRENT_PROJECT_VERSION = "10";') == 4
 assert pbx.count('MARKETING_VERSION = "0.9.0";') == 4
 
 

@@ -486,7 +486,8 @@ final class RideNote: UIView {
     }
 
     private func refreshPeek(_ next: RuleReadout, room: State, dragging: Bool) {
-        let started = CACurrentMediaTime()
+        let span = ClarityTiming.begin("list")
+        defer { span.end() }
         let newRoom = listedStage != room.stage.fingerprint
         let changed = peek.refresh(
             room, reading: next,
@@ -496,10 +497,7 @@ final class RideNote: UIView {
                 || reading?.cue != next.cue || sheet.isHidden == false
         else { return }
         os_signpost(.begin, log: peekLog, name: "Peek list")
-        defer {
-            os_signpost(.end, log: peekLog, name: "Peek list")
-            ClarityTiming.record("list", since: started)
-        }
+        defer { os_signpost(.end, log: peekLog, name: "Peek list") }
         if newRoom { peekScroll.contentOffset = .zero }
         listedStage = room.stage.fingerprint
         let opening = peekScroll.isHidden

@@ -1,4 +1,4 @@
-"""Build 9 verification entry point. Child logs are always kept, including failures."""
+"""Build 10 verification entry point. Child logs are always kept, including failures."""
 from pathlib import Path
 from hashlib import sha256
 import csv
@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-EV = ROOT/'docs/evidence/release'
+EV = ROOT/'docs/evidence/build10'
 MAC = sys.platform == 'darwin'
 PY = [sys.executable, '-B']
 os.chdir(ROOT)
@@ -40,13 +40,13 @@ def device():
     if [r['step'] for r in rows] != list(map(str,range(1,9))):
         sys.exit('RG-6 incomplete play worksheet')
     for row in rows:
-        if (row['result'].lower()!='pass' or row['build']!='9' or
+        if (row['result'].lower()!='pass' or row['build']!='10' or
                 not all(row[k].strip() for k in ('tester','device','ios_version','date'))):
             sys.exit('RG-6 pending play worksheet step '+row['step'])
     if not device_trace(EV, rows[4]):
         sys.exit('RG-6 missing Instruments trace or measured hitch ratio')
-    check(EV/'purchase-pass.csv', build='9')
-    print('Both Build 9 worksheets completed. Simon reviews the trace for INV-85.')
+    check(EV/'purchase-pass.csv', build='10')
+    print('Both Build 10 worksheets completed. Simon reviews the trace for INV-85.')
 
 
 def main():
@@ -54,7 +54,7 @@ def main():
     build.mkdir(exist_ok=True)
     out = Path(tempfile.mkdtemp(prefix='release-',dir=build))
     failures = []
-    status = {i:'SKIPPED' for i in range(160,171)}
+    status = {i:'SKIPPED' for i in range(160,179)}
     print('Logs',out,flush=True)
     if os.getenv('GITHUB_SHA'):
         print('Commit',os.getenv('GITHUB_SHA'))
@@ -77,7 +77,7 @@ def main():
             print('\n'.join(s[:500] for s in lines[-16:]))
         else:
             for line in lines:
-                if re.search(r'^(RL-|CL-|UL-|Stop 9:|\s*Executed [1-9]\d+ tests, with 0 failures|INV-16[78] |Seat Swarm 0.9.0)',line):
+                if re.search(r'^(RL-|CL-|UL-|Stop 9:|INV-17[24] |INV-75 ||\s*Executed [1-9]\d+ tests, with 0 failures|INV-16[78] |Seat Swarm 0.9.0)',line):
                     print(line[:400])
         return code,data
 
@@ -100,7 +100,14 @@ def main():
     run('unlock-lint',['make','unlock-lint'])
     run('boundaries',['make','lint'])
     identity,_=run('identity',PY+['ci/release_identity.py'])
-    status[170]=result(identity or inventory)
+    status[170]=status[178]=result(identity or inventory)
+    gallery,_=run('gallery',PY+['ci/evidence.py'])
+    status[177]=result(gallery)
+    status[176]=result(lint)
+    fixtures,_=run('frame-fixtures',PY+['tests/regressions/FrameWork.py'])
+    status[174]=result(fixtures)
+    portable,_=run('settlement-controls',PY+['ci/settlement_mutations.py','--portable'])
+    if portable:status[172]='FAIL'
     run('negative-profile-tests',PY+['tests/regressions/ClaritySpans.py','--self-test'])
     run('replay-controls',PY+['ci/test_release_replays.py'])
     run('trace-controls',PY+['ci/test_release_trace.py'])
@@ -132,7 +139,9 @@ def main():
         failures.append('swift')
         for i in (167,168,169):status[i]='BLOCKED'
     if MAC:
-        run('unlock',['make','unlock-check'])
+        unlock,_=run('unlock',['make','unlock-check'])
+        mutations,_=run('settlement-mutants',PY+['ci/settlement_mutations.py'])
+        status[172]='BLOCKED' if mutations == 2 else result(mutations or portable)
         run('ui',['bash','ci/clarity-shots.sh','after'])
         run('ui-frames',PY+['ci/frames.py','--clarity','.ios-build/clarity-after'])
         g3,_=run('g3',['bash','ci/mac-qa.sh'],{'SEAT_REPLAY_SERIES':'1','SEAT_REPLAY_ONLY':'0',
@@ -140,6 +149,7 @@ def main():
         status[165]=result(g3)
         store=[run('store-'+target,PY+['ci/release_store.py',target])[0] for target in ('26.2','newest','26.5')]
         status[166]='BLOCKED' if 2 in store else result(any(store))
+        status[171]='BLOCKED' if 2 in store else result(unlock or any(store))
         profiles=out/'profiles'
         profiles.mkdir()
         for case in ('performance','stress'):
@@ -150,7 +160,7 @@ def main():
                     shutil.copytree(directory,profiles/directory.name)
         _,report=run('worst',PY+['ci/release_metrics.py',str(profiles)])
         print(report)
-        for n in range(160,165):
+        for n in (*range(160,165),173,175):
             found=re.search(r'INV-'+str(n)+r'\s*\|\s*(PASS|FAIL|BLOCKED)',report)
             status[n]=found.group(1) if found else 'BLOCKED'
     else:

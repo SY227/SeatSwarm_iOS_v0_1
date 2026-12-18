@@ -5,11 +5,13 @@ import math
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'ci'))
-from performance import frame_times
+import frame_work
+from frame_work import frame_times
 from stress import pair_layouts
 
 
-def attribution(times, spans):
+def wall_overlap(times, spans):
+    """Keep the Build 9 overlap calculation as a raw diagnostic. It cannot identify CPU consumption."""
     intervals = []
     for row in spans:
         a, b = row['start'], row['end']
@@ -32,9 +34,18 @@ def attribution(times, spans):
             unnamed.append((round(a, 6), round((b - a)*1000, 3)))
         else:
             print(f'{a:.6f}  {(b-a)*1000:.3f} ms  {name}  {100*overlap/(b-a):.1f}%')
-    print(f'INV-161 {len(unnamed)} unattributed of {total} long frames')
-    if unnamed:
-        raise ValueError(f'INV-161 unattributed (start, ms) {unnamed}')
+    print(f'Wall diagnostic · {len(unnamed)} of {total} long frames lacked 50% wall overlap')
+    return unnamed
+
+
+def attribution(times, spans, samples):
+    wall_overlap(times, spans)
+    if len(times) != len(samples) + 1:
+        raise ValueError('INV-161 incomplete wall and CPU pairing')
+    for s in samples:
+        if s.wall > 33 or s.app > 33:
+            print(f'frame {s.index} · {s.classification} · wall {s.wall:.3f} ms · app {s.app:.3f} ms')
+    frame_work.grade(samples).require_budget()
 
 
 def inventory(report, audit=False):
@@ -71,7 +82,7 @@ def audio(report, concert):
         print(f"INV-163 {landing['count']} land requests, maximum {landing['max']:.3f} ms")
 
 
-def main_work(data, concert):
+def main_work(data, concert, samples):
     stats = data['tasks']
     bad = []
     for name in (('list', 'ring', 'audio') if concert else ('audio',)):
@@ -79,9 +90,11 @@ def main_work(data, concert):
             bad.append('No recorded '+name+' spans')
             continue
         x = stats[name]
-        print(f"{name} · {x['count']} spans, {x['max']:.3f} ms maximum, {x['over33']} over 33 ms")
-        if x['max'] > 33 or x['over33']:
+        cpu = [s.named[name] for s in samples if name in s.named]
+        if not cpu or max(cpu) > 33:
             bad.append(name)
+        print(f"{name} · {x['count']} spans, wall max {x['max']:.3f} ms, "
+              f"{x['over33']} wall spans over 33 ms, main-thread CPU max {max(cpu, default=0):.3f} ms")
     if bad:
         raise ValueError('Main thread regression · '+', '.join(bad))
 
@@ -98,9 +111,11 @@ def check(path):
     concert = path.with_name('Performance.json').exists()
     profile = path.with_name('Performance.json' if concert else 'StressProfile.json')
     row = json.loads(profile.read_bytes())
-    times = frame_times(row if concert else row['stamps'])
+    stamps = row if concert else row['stamps']
+    times = frame_times(stamps)
+    samples = frame_work.validate(stamps, frame_work.load(path))
     bad = []
-    for fn, args in [(main_work, (data, concert)), (attribution, (times, data['over2ms'])),
+    for fn, args in [(main_work, (data, concert, samples)), (attribution, (times, data['over2ms'], samples)),
                      (inventory, (data,)), (audio, (data, concert))]:
         try:
             fn(*args)
@@ -122,9 +137,10 @@ def self_test():
     reject(frame_times, [{'frame': 1, 'tick': 1}, {'frame': 1, 'tick': 2}])
     span = dict(start=2.01, end=2.04, ms=30, thread='main', tick=7, name='Landing effects')
     t = [0, 2, 2.04]
-    attribution(t, [span])
-    reject(attribution, t, [dict(span, thread='audio')])
-    reject(attribution, t, [dict(span, end=2.02, ms=10)])
+    assert not wall_overlap(t, [span])
+    assert wall_overlap(t, [dict(span, thread='audio')])
+    assert wall_overlap(t, [dict(span, end=2.02, ms=10)])
+    reject(attribution, t, [span], [])
     report = dict(tasks={'audioWait': {'count': 100}, 'landRequest': {'count': 1, 'max': 1}},
                   counters=dict(staleCues=0, missesDuringPlay=0, rendersDuringPlay=0, playersDuringPlay=0))
     audio(dict(report, audioWait=[50]*99+[150]), True)

@@ -1,6 +1,7 @@
 """Replay the two forms of xcodebuild success with real isolated and full runs."""
 from pathlib import Path
 import csv
+import re
 import sys
 import clarity_store as store
 
@@ -9,23 +10,29 @@ source=sys.argv[1] if len(sys.argv)>1 else 'c5'
 with (root/(source+'-26.2.csv')).open() as f:
     original=list(csv.DictReader(f))
 assert len(original)==10
+
+# INV-171. No Build 8 or Build 9 full log, even with a forged total,
+# establishes either of the two new settlement cases.
+historical=(root/(source+'-raw')/'iOS-26.2-1-full.log').read_text()
+assert store.observe(historical,'full','26.2',0)['result']=='FAIL'
+assert store.observe(historical.replace('15 tests','17 tests'),'full','26.2',0)['result']=='FAIL'
+
 for item in original:
     text=(root/(source+'-raw')/item['log']).read_text()
     case=item['selection']
-    observed=store.observe(text,case,item['runtime'],int(item['exit']))
-    print(item['log'],observed['result'],observed['passes'],'cases',observed['settlements'],'settled',observed['reason'] or 'verified')
+    observed=store.archived_observation(text,case,item['runtime'],int(item['exit']))
+    print('Build 8 archive',item['log'],observed['result'],observed['passes'],'cases',observed['settlements'],'settled',observed['reason'] or 'verified')
     assert observed['result']=='PASS'
     assert str(observed['passes'])==item['passes']
-    assert store.observe(text,case,'26.2',65)['result']=='FAIL'
-    assert store.observe(text.replace('SUCCEEDED','FAILED'),case,'26.2',0)['result']=='FAIL'
-    assert store.observe(text.replace('passed (','failed (',1),case,'26.2',0)['result']=='FAIL'
-    assert store.observe(text+'\nSKInternalErrorDomain Code=3',case,'26.2',0)['result']=='FAIL'
-    assert store.observe(text,case,'26.5',0)['result']=='FAIL'
-print('Accepted cold-start and all nine verified iOS 26.2 runs. Rejected false success, failed case, nonzero exit, Code 3 and wrong runtime.')
+    assert store.archived_observation(text,case,'26.2',65)['result']=='FAIL'
+    assert store.archived_observation(text.replace('SUCCEEDED','FAILED'),case,'26.2',0)['result']=='FAIL'
+    assert store.archived_observation(text.replace('passed (','failed (',1),case,'26.2',0)['result']=='FAIL'
+    assert store.archived_observation(text+'\nSKInternalErrorDomain Code=3',case,'26.2',0)['result']=='FAIL'
+    assert store.archived_observation(text,case,'26.5',0)['result']=='FAIL'
+print('Archived Build 8 fixtures accepted for cold-start and all nine iOS 26.2 runs. Rejected false success, failed case, nonzero exit, Code 3 and wrong runtime.')
 
 # Replay the recorded diagnostics inside a complete XCTest envelope. The archived
 # selection omits case starts, summary and footer. None alone proves the sentinel.
-import re
 import release_store as policy
 
 def fixture(case):
@@ -59,13 +66,60 @@ for mutation in [
     assert store.observe(mutation,name,'26.5',65)['result']=='FAIL',mutation
 for version,exit_code in [('26.2',65),('26.6',65),('26.5',0),('26.5',124)]:
     assert store.observe(sentinel,name,version,exit_code)['result']=='FAIL'
-full=(root/(source+'-raw')/'iOS-26.2-1-full.log').read_text()
+# Generating fixtures in memory tests transcript parsing, never a purchase.
+def success(case):
+    label = f"Test Case '-[SeatSwarmStoreTests.PassStoreTests {case}]'"
+    return (f"{label} started.\nINV-158 writable catalog verified on iOS 26.2\n"
+            "INV-166 storefront active\n"
+            "StoreKit settlement checked before teardown. No unfinished journey transactions.\n"
+            f"{label} passed (0.010 seconds).\n")
+
+extra = ('testUnfinishedAtLaunchIsSettled', 'testRefreshFinishesVerifiedEntitlement')
+assert store.SETTLEMENT_CASES == extra
+assert len(store.CASES) == len(set(store.CASES)) == 17
+assert len(store.ORIGINAL_CASES) == 15
+assert len(store.STORE_CASES) == sum(store.SETTLEMENTS.values()) == 13
+# A fixture cannot turn green if a Swift case is missing or in another suite.
+targets = Path(__file__).resolve().parents[1]/'SeatSwarmStoreTests'
+declared = sorted((path.stem, name) for path in targets.glob('*.swift')
+                  for name in re.findall(r'(?m)^\s*func (test\w+)\(', path.read_text()))
+assert declared == sorted((store.suite_for(name),name) for name in store.CASES)
+full = historical.replace('Executed 11 tests', ''.join(map(success, extra))+'Executed 13 tests')
+full = full.replace('Executed 15 tests', 'Executed 17 tests')
+sample = store.observe(full,'full','26.2',0)
+assert sample['result']=='PASS' and sample['passes']==17 and sample['settlements']==13
+assert sample['writable_checks']==13
+for case in extra:
+    row=success(case)
+    isolated=row+'Executed 1 test, with 0 failures (0 unexpected)\n** TEST EXECUTE SUCCEEDED **\n'
+    assert store.observe(isolated,case,'26.2',0)['result']=='PASS'
+    for invalid in ['', row+row, row.replace('passed (','skipped ('),
+                    row.replace('No unfinished journey transactions.', ''),
+                    row.replace('INV-158 writable', 'missing'),
+                    row.replace('SeatSwarmStoreTests.PassStoreTests', 'SeatSwarmStoreTests.EntryTests'),
+                    row.replace(case,'testAlreadyOwned')]:
+        assert store.observe(full.replace(row,invalid),'full','26.2',0)['result']=='FAIL'
+# Counts alone cannot substitute for settlement in both cases.
+marker='No unfinished journey transactions.'
+misplaced = full.replace(success(extra[0]),success(extra[0]).replace(marker,''))
+misplaced = misplaced.replace(success(extra[1]),success(extra[1]).replace(marker,marker+'\n'+marker))
+assert misplaced.count(marker)==13
+assert store.observe(misplaced,'full','26.2',0)['result']=='FAIL'
 assert store.observe(full.replace('26.2','26.6'),'full','26.6',0)['result']=='PASS'
-assert store.observe(full.replace('15 tests','14 tests'),'full','26.2',0)['result']=='FAIL'
+assert store.observe(full.replace('17 tests','16 tests'),'full','26.2',0)['result']=='FAIL'
 assert store.observe(full.replace("verified on iOS 26.2",'',1),'full','26.2',0)['result']=='FAIL'
 assert store.observe(full+full,'full','26.2',0)['result']=='FAIL'
 ui=''.join(re.findall(r"Test Case '[^\n]*\.(?:EntryTests|TicketLayoutTests) [^\n]+\n",full))
-suite=ui+''.join(fixture(case) for case in store.STORE_CASES)+footer(15,22)
+suite=ui+''.join(fixture(case) for case in sorted(store.STORE_CASES))+footer(17,26)
+for case in extra:
+    assert store.observe(suite.replace(fixture(case),''),'full','26.5',65)['result']=='FAIL'
+    assert store.observe(suite.replace(fixture(case),fixture(case).replace('Code=3','Code=4',1)),
+                         'full','26.5',65)['result']=='FAIL'
+    # A successful case inside a sentinel run must still prove settlement.
+    mixed=suite.replace(fixture(case),success(case).replace('26.2','26.5'))
+    mixed=mixed.replace(footer(17,26),footer(17,24))
+    assert store.observe(mixed,'full','26.5',65)['result']=='FB22237318'
+    assert store.observe(mixed.replace(marker,''),'full','26.5',65)['result']=='FAIL'
 assert store.observe(suite,'full','26.5',65)['result']=='FB22237318'
 assert store.observe(suite.replace('passed (','failed (',1),'full','26.5',65)['result']=='FAIL'
 assert store.observe(suite.replace('Code=3','Code=7',1),'full','26.5',65)['result']=='FAIL'
@@ -93,14 +147,14 @@ for mutation in [
     full.replace('No unfinished journey transactions.', '', 1),
     full.replace("]' started.", "]' renamed.", 1),
     full+'\nerror: unexpected XCTest failure',
-    full+'\nExecuted 15 tests, with 1 failure (1 unexpected)',
+    full+'\nExecuted 17 tests, with 1 failure (1 unexpected)',
     full+'\n[SKTestSession] Error clearing overrides: Error Domain=SKInternalErrorDomain Code=5',
     full+'\nTest Case abc failed.',
 ]:
     assert store.observe(mutation,'full','26.2',0)['result']=='FAIL'
 assert policy.number('27')==(27,0)
 assert policy.number('27.10')>policy.number('27.9')
-print('INV-166 policy regressions passed. No live StoreKit result inferred.')
+print('INV-166 and INV-171 parser fixtures passed with 17 cases and 13 settlement observations. No live StoreKit result inferred.')
 
 # Interleaved unified logging on the hosted iOS 26.2 job 154642973125.
 import base64

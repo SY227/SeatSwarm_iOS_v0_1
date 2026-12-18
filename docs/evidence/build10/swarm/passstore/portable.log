@@ -1,0 +1,10 @@
+A app finish sites=1, test finish sites=0, launch sync=False, launch settlement=True, refresh settlement=True
+A retained for hosted validation
+B app finish sites=1, test finish sites=0, launch sync=True, launch settlement=False, refresh settlement=False
+B REJECT launch requires a store synchronization attempt, no launch drain, no finish during refresh
+B patch applied and removed. Both files match A byte for byte.
+C app finish sites=1, test finish sites=1, launch sync=False, launch settlement=False, refresh settlement=False
+C REJECT observer writes to the measured transaction history, no launch drain, no finish during refresh
+C patch applied and removed. Both files match A byte for byte.
+PASS two unique source edits and synthetic transcript controls.
+INV-172 SKIPPED hosted execution requires Xcode and an iOS simulator.

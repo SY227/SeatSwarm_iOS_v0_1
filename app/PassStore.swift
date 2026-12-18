@@ -18,7 +18,23 @@ import Foundation
     @MainActor
     final class PassStore {
         static let productID = "ai.foxforgestudio.SeatSwarm.fullJourney"
+        // The store is shared by all scenes. A local test storefront may
+        // reuse a numeric transaction ID after its history has been cleared.
+        private struct PurchaseKey: Hashable {
+            let id: UInt64
+            let purchased: Date
+        }
+        private static var finishes: [PurchaseKey: Task<Void, Never>] = [:]
         private var listener: Task<Void, Never>?
+        private var started = false
+        #if DEBUG
+            var interruptBeforeFinish: ((UInt64) -> Void)?
+            var afterIsolatedDrain: (() -> Void)?
+            private(set) var finishedIDs = [UInt64]()
+
+            // A fresh SKTestSession history can reuse both the ID and purchase date.
+            static func resetTestHistory() { finishes.removeAll() }
+        #endif
         private var product: Product?
         private var activeReceipt: UInt64?
         private var revoked = Set<UInt64>()
@@ -47,22 +63,63 @@ import Foundation
         }
 
         func start() {
-            guard entitlement.showsStore, listener == nil else { return }
-            listener = Task { [weak self] in
-                for await event in Transaction.updates {
-                    guard let self else { break }
-                    if case .verified(let receipt) = event, receipt.productID == Self.productID {
-                        self.apply(receipt)
-                        await receipt.finish()
-                    }
-                }
-            }
+            guard entitlement.showsStore, !started else { return }
+            started = true
+            observeUpdates()
             Task {
+                for await result in Transaction.unfinished { await settle(result) }
+                #if DEBUG
+                    if let afterIsolatedDrain {
+                        afterIsolatedDrain()
+                        return
+                    }
+                #endif
                 _ = await refresh()
                 if !entitlement.grantsAccess { _ = try? await loadProduct() }
             }
         }
+
+        private func observeUpdates() {
+            guard listener == nil else { return }
+            #if DEBUG
+                if afterIsolatedDrain != nil || interruptBeforeFinish != nil { return }
+            #endif
+            listener = Task { [weak self] in
+                for await event in Transaction.updates {
+                    guard let self, !Task.isCancelled else { break }
+                    await self.settle(event)
+                }
+            }
+        }
+
         deinit { listener?.cancel() }
+
+        /// Every source applies its own verified state, including revocations.
+        /// Publish the task on the main actor before suspension so an overlapping
+        /// update, checkout or restore joins the same acknowledgement.
+        private func settle(_ result: VerificationResult<Transaction>) async {
+            guard case .verified(let receipt) = result, receipt.productID == Self.productID,
+                receipt.productType == .nonConsumable
+            else { return }
+            apply(receipt)
+            #if DEBUG
+                if let interruptBeforeFinish {
+                    interruptBeforeFinish(receipt.id)
+                    return
+                }
+            #endif
+            let key = PurchaseKey(id: receipt.id, purchased: receipt.purchaseDate)
+            if let existing = Self.finishes[key] {
+                await existing.value
+                return
+            }
+            let owner = Task { await receipt.finish() }
+            Self.finishes[key] = owner
+            await owner.value
+            #if DEBUG
+                finishedIDs.append(receipt.id)
+            #endif
+        }
 
         /// A delayed read must not resurrect a refunded receipt or remove a newer purchase.
         private func apply(_ receipt: Transaction) {
@@ -89,7 +146,7 @@ import Foundation
                 case .verified(let transaction):
                     guard transaction.productID == Self.productID else { continue }
                     observed = true
-                    apply(transaction)
+                    await settle(result)
                 case .unverified(let transaction, _):
                     guard transaction.productID == Self.productID else { continue }
                     entitlement = entitlement.applying(.unverified)
@@ -116,6 +173,7 @@ import Foundation
         func request(restore: Bool) {
             guard entitlement.showsStore, !busy else { return }
             busy = true
+            if !restore { observeUpdates() }
             Task {
                 defer {
                     busy = false
@@ -137,11 +195,12 @@ import Foundation
                     let pass = try await loadProduct()
                     guard !entitlement.grantsAccess else { return }
                     switch try await purchase(pass) {
-                    case .success(.verified(let receipt)):
-                        apply(receipt)
+                    case .success(let result):
+                        guard case .verified(let receipt) = result, receipt.productID == Self.productID,
+                            receipt.productType == .nonConsumable
+                        else { throw StoreError.unverified }
+                        await settle(result)
                         guard entitlement.grantsAccess else { throw StoreError.unverified }
-                        await receipt.finish()
-                    case .success(.unverified): throw StoreError.unverified
                     case .pending: message?("Waiting for purchase approval.")
                     case .userCancelled: break
                     @unknown default: throw StoreError.unverified

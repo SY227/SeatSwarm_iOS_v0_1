@@ -168,3 +168,18 @@ Run `make unlock-check` with Xcode and an iOS simulator. The table maps requirem
 | INV-168 | Every threshold within one tick of a scripted change must declare the correct event. | [48 stops and 72 Daily cards](../tests/properties/INV-168.swift) |
 | INV-169 | D34 and INV-56 apply. Announce reach only on relevant rows, including quiet. Retain spoken seat descriptions. | [Speech tests](../tests/regressions/QuietSpeechTests.swift) and [live labels](../ci/ClarityShots.swift) |
 | INV-170 | Keep Seat Swarm 0.9.0 (9), bundle, non-consumable, price and Family Sharing settings consistent. | [Identity](../ci/release_identity.py) |
+
+## Build 10 · Phase 1
+
+D78 changes the **simulator** verdict for INV-160/161. The simulator preserves wall-clock diagnostics, charges the entire main-thread CPU timeline and applies INV-173. INV-68 and INV-85 on physical hardware retain their original limits.
+
+| ID | Requirement | Verification |
+| --- | --- | --- |
+| INV-171 | Settle only verified Full Journey deliveries through one owner on launch, refresh, purchase and updates. | [Hosted regressions](../SeatSwarmStoreTests/PassStoreTests.swift) |
+| INV-172 | The launch and refresh regressions independently detect the removal of their own delivery path. | [Mutation checks](../ci/settlement_mutations.py) |
+| INV-173 | Main CPU p95 ≤ 16.7 ms and peak ≤ 33 ms across every interval of all three concerts and three stress runs. | [Metrics](../ci/release_metrics.py) |
+| INV-174 | Reject app and render stalls, distinguish a host pause, reject the same wall gap on hardware. | [Clock fixtures](../tests/regressions/FrameWork.py) |
+| INV-175 | Report update, actions, physics, render and remaining main work with tick and thread for every interval. | [Timeline](../ci/frame_work.py) |
+| INV-176 | Cancel superseded push and PR runs only within one workflow, event and ref. | [Workflow lint](../ci/release_lint.py) |
+| INV-177 | Require the captured Release gallery and the reconstructed source fingerprint to match. | [Gallery check](../ci/evidence.py) |
+| INV-178 | Require 0.9.0 (10) and the unchanged bundle and payment model. | [Identity check](../ci/release_identity.py) |

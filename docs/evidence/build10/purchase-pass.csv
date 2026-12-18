@@ -1,0 +1,10 @@
+step,action,expected,tester,device,ios_version,build,date,pass_fail,notes
+1,Fresh sandbox install. Finish stops 1–8 and open Bus Rush Commuter. Continue to stop 9.,"The first eight stops and Bus Rush Commuter are free. The purchase ticket appears before stop 9, outside play.",,,,,,,
+2,"Return to the map. Open Daily Seat, its archive, the album and Settings.",Each opens free. Journey progress and earned items remain.,,,,,,,
+3,Cancel the purchase sheet. Separately interrupt a purchase at the Apple ID prompt by cancelling. Close the app and relaunch.,"No charge, error or progress loss. Stop 9 remains locked. No verified transaction remains unfinished on relaunch.",,,,,,,
+4,Buy Full Journey once with the sandbox account.,Stop 9 opens. Settings confirms the purchase.,,,,,,,
+5,Force quit. Reopen and enter a later stop.,The same account retains access without another purchase.,,,,,,,
+6,Enable airplane mode and relaunch after a verified purchase.,Owned stops open offline without an explicit restore.,,,,,,,
+7,Reconnect. Delete only the test installation. Reinstall and tap Restore purchases.,The same account regains access. The confirmation is clear.,,,,,,,
+8,On a fresh installation use an empty sandbox account. Tap Restore purchases.,The app reports no purchase. Later stops remain locked.,,,,,,,
+9,Enable VoiceOver and the largest accessibility text on the ticket.,All three actions and the localized price are readable. Restore and Back to map activate correctly.,,,,,,,
