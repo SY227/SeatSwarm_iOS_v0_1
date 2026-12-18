@@ -1,5 +1,9 @@
 # Change history
 
+## 0.9.0 · Build 12 · December 18, 2026
+
+This candidate targets Rush Commuter cue timing, Ask to Buy settlement and the first Wedding frame. It retains all 22 OST v2 tracks, preset A and the original rollback bank. Device play, sandbox purchases, Instruments and listening review remain open.
+
 ## 0.9.0 · Build 11 · December 18, 2026
 
 Installed 22 conformed OST v2 tracks. The game keeps its existing transitions, ducking, rider calls and sound effects. [Verification and the iPhone listening pass](docs/Verification-OST-v2-install.md) cover this candidate.

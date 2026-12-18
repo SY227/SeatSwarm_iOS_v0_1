@@ -325,6 +325,17 @@ final class PassStoreTests: XCTestCase {
         XCTAssertEqual(progress(), before)
     }
 
+    private func logUnfinished(_ phase: String) async {
+        var ids = [String]()
+        for await item in Transaction.unfinished {
+            let receipt = item.unsafePayloadValue
+            if receipt.productID == PassStore.productID {
+                ids.append("\(receipt.id)@\(receipt.purchaseDate.timeIntervalSince1970)")
+            }
+        }
+        print("Ask to Buy", phase, "unfinished", ids)
+    }
+
     func testPendingThenApproved() async throws {
         let session = try await storefront()
         session.askToBuyEnabled = true
@@ -334,10 +345,16 @@ final class PassStoreTests: XCTestCase {
         XCTAssertTrue(gated(store))
         XCTAssertEqual(replies, ["Waiting for purchase approval."])
         let pending = try XCTUnwrap(session.allTransactions().first { $0.productIdentifier == PassStore.productID })
+        await logUnfinished("before approval")
+        XCTAssertTrue(store.finishedIDs.isEmpty)
+        XCTAssertTrue(gated(store))
         try session.approveAskToBuyTransaction(identifier: pending.identifier)
+        await logUnfinished("after approval")
         try await waitFor("approval through Transaction.updates") { !self.gated(store) }
         try await waitForCatalog(owned: true, session: session)
         try await settled()
+        await logUnfinished("after settlement")
+        XCTAssertEqual(store.finishedIDs.count, 1)
     }
 
     func testPurchaseFailure() async throws {

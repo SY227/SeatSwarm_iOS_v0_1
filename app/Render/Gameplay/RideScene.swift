@@ -22,6 +22,7 @@ final class RideScene: SKScene {
     }
 
     override func willMove(from view: SKView) {
+        prewarm.detachScene()
         phases = ClarityTiming.ScenePhases()
         haptics.reset()
         markPlay(false)
@@ -173,6 +174,7 @@ final class RideScene: SKScene {
     private var reduced: Bool { preferences.reduced || UIAccessibility.isReduceMotionEnabled }
 
     override func didMove(to view: SKView) {
+        prewarm.attachScene()
         backgroundColor = Art.shadow
         if !cabin.ready {
             prewarm.prepare(bus)
@@ -280,6 +282,7 @@ final class RideScene: SKScene {
     override func didFinishUpdate() {
         super.didFinishUpdate()
         phases.finish()
+        prewarm.finishSceneUpdate()
     }
 
     override func update(_ currentTime: TimeInterval) {
@@ -291,6 +294,7 @@ final class RideScene: SKScene {
             phase.end()
             if view?.scene === self { phases.afterUpdate() }
         }
+        prewarm.enterFrame()
         guard prewarm.ready else { return }
         markPlay(!entryHeld && !cabin.isEstablishing && !finished && audioReady)
         let dt = max(0, currentTime - (previousFrame ?? currentTime))
@@ -308,6 +312,8 @@ final class RideScene: SKScene {
             redraw()
             return
         }
+        sound.beginFrame()
+        defer { sound.finishFrame() }
         if !finished {
             peakFrame = max(peakFrame, Int(min(dt, 60) * 1000))
             if dt > 0.025 { slowFrames += 1 }
@@ -546,7 +552,7 @@ final class RideScene: SKScene {
             let probe = measuringLandings && !bus.lastCommits.isEmpty
             let committedAt = landedAt
         #endif
-        if !bus.lastCommits.isEmpty { sound.land(since: landedAt) }
+        if !bus.lastCommits.isEmpty { sound.land(since: landedAt, winning: !oldHappy && bus.happy) }
         pending.removeAll(keepingCapacity: true)
         sound.observe(bus)
         if bus.metrics.expired > expired || (bus.disruption && bus.metrics.cancelled > cancelled) {

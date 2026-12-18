@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import math
 from pathlib import Path
 import shutil
 import subprocess
@@ -20,9 +21,9 @@ LATEST = BUILD / 'ost-runtime-latest'
 RUSH = BUILD / 'ost-swarm/A/rush'
 VENUES = 'bus cafe theater wedding ferry concert'.split()
 PLAYER = {
-    'A': '766b8807690bf8bfd18ee4ab4f60b1cbf6cf147fc665e883868bc969ecbe6a13',
-    'B': '8174ac428b6e44de74d3cc5365032a5e84a31075b7eeba5ba6c9423fe18b7cca',
-    'C': '9f9aedcf041b6ee56a21ecf1cfbed66626c1f10509271b907992a1041801f2e8',
+    'A': '7dc212b2a1eeb53889caa9f7ddf60e4ab7d3e7ea3723bee48796d0251d7af6e1',
+    'B': 'b6e561493f0467aa5881b8a3c81a0d6d772c83af6d5e9502a03c990bb39d20ca',
+    'C': '8415802c6676d2417c60fe55275331bfe0ba3765d9aee05a3982194ca48e48cc',
 }
 
 
@@ -90,6 +91,22 @@ def grade(timing, samples, variant):
         raise
 
 
+def report_cues(timing):
+    """Join each observed wait to work on the same media clock, including fast calls."""
+    requests = timing['cueTrace']
+    work = timing['audioWork']
+    if not work or [r['ms'] for r in requests] != timing['audioWait']:
+        raise ValueError('INV-199 missing cue or audio work')
+    for item in requests:
+        if (item['name'] != 'audioWait' or not item['cue'] or not isinstance(item['tick'], int)
+                or not math.isclose(item['ms'], (item['end'] - item['start']) * 1000, abs_tol=1e-6)):
+            raise ValueError('INV-199 incomplete cue timing')
+        before = [w for w in work if w['end'] <= item['end']]
+        preceding = [w for w in before if w['end'] >= item['start']] or before[-1:]
+        details = ', '.join(f"{w['name']} {w.get('cue','')} {w['ms']:.3f} ms" for w in preceding)
+        print(f"INV-199 tick {item['tick']} {item['cue']} wait {item['ms']:.3f} ms · preceding {details or 'idle'}")
+
+
 def profile(folder, variant):
     commit = profile_source.validate(folder, profile_source.current())
     source = json.loads((folder/'source.json').read_bytes())
@@ -100,6 +117,8 @@ def profile(folder, variant):
     if timing['clock'] != 'SKScene.update':
         raise ValueError('Unexpected timing source')
     route(trace, folder.name)
+    if folder.name == 'rush':
+        report_cues(timing)
     count = metrics.rate_check(folder)
     samples = frame_work.validate(trace['stamps'], frame_work.load(folder/'Profile.json'))
     grade(timing, samples, variant)
@@ -160,6 +179,12 @@ def controls():
         except (KeyError, ValueError):
             return
         raise AssertionError('Unexpected acceptance by '+fn.__name__)
+    row = dict(name='audioWait', cue='land', tick=385, start=0.0, end=0.001, ms=1.0)
+    named = dict(cueTrace=[row], audioWait=[1.0], audioWork=[dict(name='Room mix', end=0.0005, ms=0.1)])
+    report_cues(named)
+    for fault in [dict(cueTrace=[]), dict(audioWork=[]), dict(audioWait=[2.0]),
+                  dict(cueTrace=[dict(row, cue='')]), dict(cueTrace=[dict(row, end=0.01)])]:
+        reject(report_cues, dict(named, **fault))
     with tempfile.TemporaryDirectory() as d:
         folder = Path(d)
         (folder/'launch.log').write_text('ai.foxforgestudio.SeatSwarmPrototype: 17\n')

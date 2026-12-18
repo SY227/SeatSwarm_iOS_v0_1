@@ -208,3 +208,12 @@ D78 changes the **simulator** verdict for INV-160/161. The simulator preserves w
 | INV-196 | All three release workflows must succeed on the same delivery commit. | GitHub Actions on release-ready |
 | INV-197 | The 13 Release images must come from the immediately preceding source commit. | [Gallery](../ci/upgrade_gallery.py) |
 | INV-198 | Require 0.9.0 (11) across the app and test target with the same bundle, Full Journey product and price. | [Identity](../ci/release_identity.py) |
+
+## Build 12 · Release fixes
+
+| ID | Required observation | Check |
+| --- | --- | --- |
+| INV-199 | Every Rush wait retains the original request time, cue name, tick and preceding audio work. Apply the existing 50 ms p99, 150 ms maximum and zero stale limits. | RL-21, [N1](../tests/regressions/Build12Traces.py), [winning landing](../tests/regressions/WinningLanding.py), RG-4 |
+| INV-200 | Pending approval keeps stop 9 locked. One verified unfinished purchase has one acknowledgement owner, even when sources overlap. | RL-22, [N2](../ci/settlement_mutations.py), UG-3 and RG-3 |
+| INV-201 | A newly attached scene completes its first presentation before its simulation clock runs. Every measured interval remains subject to the 16.7 ms p95 and 33 ms peak CPU limits. | [Entry](../tests/regressions/StagePresentation.py), [N3](../tests/regressions/Build12Traces.py), RG-4 |
+| INV-202 | Version 0.9.0 (12) changes only reviewed release paths relative to 295a69e. The original bank, installed audio, manifest, purchase settings, tuning and device records stay pinned. | [Scope](../ci/ost_scope.py), identity, INV-196 and INV-197 |

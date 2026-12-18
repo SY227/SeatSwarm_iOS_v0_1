@@ -6,7 +6,35 @@ final class Prewarm {
     private var fingerprint: UInt64?
     private var generation = 0
     private var resident = [SKTexture]()
-    private(set) var ready = false
+    // Scene presentation begins on attachment, not on a same-scene restart.
+    private var texturesReady = false
+    private var needsDisplay = false
+    private var presentation: ClarityTiming.Span?
+    var ready: Bool { texturesReady && !needsDisplay }
+
+    func attachScene() {
+        needsDisplay = true
+    }
+
+    func detachScene() {
+        presentation?.end()
+        presentation = nil
+        needsDisplay = false
+    }
+
+    // SpriteKit draws after didFinishUpdate. Keep that first presentation
+    // in stage entry so a cold view cannot consume time on the Rush clock.
+    func finishSceneUpdate() {
+        guard needsDisplay, texturesReady, presentation == nil else { return }
+        presentation = ClarityTiming.begin("Entry first presentation")
+    }
+
+    func enterFrame() {
+        guard let presentation else { return }
+        presentation.end()
+        self.presentation = nil
+        needsDisplay = false
+    }
 
     // Both upright and crouched poses use transforms of the same two faces.
     // The puppets, drag ghost, visit and recycled seats share these objects.
@@ -42,20 +70,20 @@ final class Prewarm {
         fingerprint = room.stage.fingerprint
         generation += 1
         let request = generation
-        var known = Set(ready ? resident.map { ObjectIdentifier($0) } : [])
-        ready = false
+        var known = Set(texturesReady ? resident.map { ObjectIdentifier($0) } : [])
+        texturesReady = false
         let glyphs = StageGlyphs.required(for: room)
         resident = stage(room.stage, cast: room.stage.cast, glyphs: glyphs)
         let pending = resident.filter { known.insert(ObjectIdentifier($0)).inserted }
         guard !pending.isEmpty else {
-            ready = true
+            texturesReady = true
             return
         }
         SKTexture.preload(pending) { [weak self] in
             DispatchQueue.main.async {
                 // A rapid restart or route change supersedes old uploads.
                 guard let self, self.generation == request else { return }
-                self.ready = true
+                self.texturesReady = true
             }
         }
     }

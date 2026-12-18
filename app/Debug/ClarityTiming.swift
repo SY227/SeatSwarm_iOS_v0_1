@@ -21,7 +21,7 @@ enum ClarityTiming {
     }
     private static let lock = NSLock()
     private static var observations = [String: [Double]]()
-    private static var slow = [[String: Any]]()
+    private static var timeline = [[String: Any]]()
     private static var counters = [
         "missesDuringPlay": 0, "rendersDuringPlay": 0, "playersDuringPlay": 0, "staleCues": 0,
     ]
@@ -150,12 +150,12 @@ enum ClarityTiming {
         let start: Double
         let cpuStart: UInt64?
 
-        func end() {
+        func end(cue: String? = nil) {
             if let cpuStart, Thread.isMainThread, let frame = ClarityTiming.openFrame {
                 frame.add(name.description, from: cpuStart, to: ClarityTiming.cpuNow())
             }
             os_signpost(.end, log: ClarityTiming.log, name: name, signpostID: id)
-            if ClarityTiming.enabled { ClarityTiming.record(name.description, since: start) }
+            if ClarityTiming.enabled { ClarityTiming.record(name.description, since: start, cue: cue) }
         }
     }
 
@@ -207,7 +207,7 @@ enum ClarityTiming {
         return Span(name: name, id: id, start: start, cpuStart: measure ? cpuNow() : nil)
     }
 
-    static func record(_ name: String, since start: Double, thread: String? = nil) {
+    static func record(_ name: String, since start: Double, thread: String? = nil, cue: String? = nil) {
         guard enabled else { return }
         let end = CACurrentMediaTime()
         let ms = (end - start) * 1000
@@ -217,20 +217,29 @@ enum ClarityTiming {
         // still counts for the frame budget, including its own preparation.
         let key = !enteredPlay && name == "list" ? "Entry list" : name
         observations[key, default: []].append(ms)
-        if ms > 2 {
-            slow.append([
-                "name": key, "start": start, "end": end, "ms": ms, "tick": tick,
-                "thread": thread ?? (Thread.isMainThread ? "main" : Thread.current.name ?? "worker"),
-            ])
+        let worker = thread ?? (Thread.isMainThread ? "main" : Thread.current.name ?? "worker")
+        if ms > 2 || cue != nil || worker == "Seat Swarm Audio" {
+            var row: [String: Any] = [
+                "name": key, "start": start, "end": end, "ms": ms, "tick": tick, "thread": worker,
+            ]
+            row["cue"] = cue
+            timeline.append(row)
         }
     }
 
     static func export(to documents: URL, file: String = "ClarityTiming.json", stages: [Int] = []) throws {
         lock.lock()
         let samplesByName = observations
-        let longSpans = slow
+        let events = timeline
         let totals = counters
         lock.unlock()
+        // All records use the same media clock. Include sub-2 ms work on
+        // the audio loop so a cue can be matched to its preceding work.
+        let longSpans = events.filter { ($0["ms"] as? Double ?? 0) > 2 }
+        let cueTrace = events.filter { $0["name"] as? String == "audioWait" }
+        let audioWork = events.filter {
+            $0["thread"] as? String == "Seat Swarm Audio" && $0["name"] as? String != "audioWait"
+        }
         let groups = samplesByName.mapValues { samples -> [String: Double] in
             let sorted = samples.sorted()
             return [
@@ -246,6 +255,7 @@ enum ClarityTiming {
             withJSONObject: [
                 "peakRSSBytes": peakRSS,
                 "tasks": groups, "over2ms": longSpans, "counters": totals, "stages": stages,
+                "cueTrace": cueTrace, "audioWork": audioWork,
                 "audioWait": samplesByName["audioWait"] ?? [], "clock": "SKScene.update",
             ], options: [.sortedKeys])
         try data.write(to: documents.appendingPathComponent(file), options: .atomic)

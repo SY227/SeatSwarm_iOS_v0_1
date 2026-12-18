@@ -266,3 +266,9 @@ A minimized runtime changes by retaining Boolean access flags. Its [preflight](e
 - **D96.** Use the proposed 0.9.0 (11) for this candidate. Keep the product, bundle and price unchanged. Simon makes the release decision.
 
 **D95 transition study.** Keep A. In the [seven-route PCM comparison](evidence/ost-v2-install/swarm/study.log) the largest change between adjacent 50 ms windows was 8.563 dB for A and C. B raised the lowest window by 1.165 dB, but its largest jump reached 10.802 dB. C improved the mean call margin by 2.831 dB and the frown margin by 2.120 dB without improving hand-offs. A wins that tie and preserves the verified playback code. B and C exist only as controls for disposable builds. The listening pass should pay particular attention to frowns under busy passages.
+
+## Build 12 · December 18, 2026 · Release fixes
+
+- **D97.** When a landing makes the room happy, send the frame’s queued audio commands together. Keep the original request times and admit them in order. Resolve same-frame preemption before asking a decoder to play. Keep the two-voice policy, deadlines, music preset A, v2 assets and v1 rollback files. [Timing evidence](evidence/build12/README.md) covers the 95.368 ms Rush failure.
+- **D98.** Require an active, verified entitlement and a matching published unfinished purchase before an update can claim a new finish. Apply revocations immediately. Recheck the shared owner after the asynchronous queue scan. Keep the checkout and teardown observers independent of acknowledgement.
+- **D99.** Prepare a newly attached game scene through its first presentation before advancing the simulation. The first render is timed in entry, and a restart on the same scene retains its continuous clock. Ship this candidate as 0.9.0 (12) with unchanged store identity. Simon retains D36 and the submission decision.

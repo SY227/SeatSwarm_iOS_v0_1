@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""INV-172. Require a green control and two precise hosted XCTest counterexamples."""
+"""INV-172. Require a green control and three precise hosted XCTest counterexamples."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -21,6 +21,7 @@ STUDY = ROOT/'docs/evidence/build10/swarm/passstore'
 CASES = {
     'launch': 'testUnfinishedAtLaunchIsSettled',
     'refresh': 'testRefreshFinishesVerifiedEntitlement',
+    'approval': 'testPendingThenApproved',
 }
 VERSION = '26.2'
 
@@ -39,6 +40,10 @@ def mutant(clean, name):
     elif name == 'refresh':
         pattern = r'(observed = true\s+)await settle\(result\)'
         replacement = r'\1apply(transaction)'
+    elif name == 'approval':
+        # N2 runs only the real Ask to Buy case with the app acknowledgement removed.
+        pattern = r'await receipt\.finish\(\)'
+        replacement = 'print("N2 omitted approval finish", receipt.id, receipt.purchaseDate.timeIntervalSince1970)'
     else:
         raise ValueError(name)
     changed, n = re.subn(pattern, replacement, clean)
@@ -83,6 +88,17 @@ def variants(source, tests):
                 (trial/name).parent.mkdir(parents=True, exist_ok=True)
                 (trial/name).write_text(text)
             patch = str(STUDY/(variant+'.patch'))
+            if variant == 'B':
+                # Retain the archived patch. Account for the added delivery guard
+                # and sale flag, preserving each original mutation.
+                old = Path(patch).read_text()
+                update = '                     guard let self, !Task.isCancelled else { break }'
+                new = old.replace('@@ -110,5 +110,5 @@', '@@ -110,6 +110,6 @@')
+                new = new.replace(update, update+'\n                     guard await self.published(event) else { continue }')
+                new = new.replace('result: VerificationResult<Transaction>',
+                                  'result: VerificationResult<Transaction>, sale: Bool = false')
+                patch = str(trial/'B.patch')
+                Path(patch).write_text(new)
             subprocess.run(['git', 'apply', '--whitespace=error-all', patch], cwd=trial, check=True)
             reasons = summarize(variant, (trial/STORE).read_text(), (trial/TEST).read_text())
             cause = 'synchronization' if variant == 'B' else 'observer writes'
@@ -115,7 +131,16 @@ def detected(raw, rc, name):
                                f'-[SeatSwarmStoreTests.PassStoreTests {case}]' in line
                                for line in failures):
         return False
-    expected = f'INV-171 {name} did not settle the unfinished transaction'
+    if name == 'approval':
+        omitted = re.findall(r'(?m)^N2 omitted approval finish (\d+ [\d.]+)$', log)
+        remaining = re.findall(r'(?m)^Unfinished at teardown (\d+ [\d.]+)$', log)
+        if (len(omitted) != 1 or omitted != remaining
+                or 'Ask to Buy before approval unfinished' not in log
+                or 'Ask to Buy after approval unfinished' not in log):
+            return False
+        expected = 'Full Journey still has an unfinished transaction'
+    else:
+        expected = f'INV-171 {name} did not settle the unfinished transaction'
     if len(failures) != 1 or not failures[0].rstrip().endswith(expected):
         return False
     return bool(re.search(rf'Executed 1 tests?, with {len(failures)} failures? \(0 unexpected\)', log))
@@ -128,9 +153,17 @@ def transcript_controls():
                 f"INV-166 storefront active\nPassStoreTests.swift:999: error: {title} : "
                 f"failed - INV-171 {name} did not settle the unfinished transaction\nTest Case '{title}' failed (1 second).\n"
                 "Executed 1 test, with 1 failure (0 unexpected)\n** TEST FAILED **\n")
+        if name == 'approval':
+            text = text.replace('PassStoreTests.swift:999:',
+                                'Ask to Buy before approval unfinished []\nAsk to Buy after approval unfinished [0]\n'
+                                'N2 omitted approval finish 0 1234.567\nPassStoreTests.swift:999:')
+            text = text.replace('INV-171 approval did not settle the unfinished transaction',
+                                'Full Journey still has an unfinished transaction\nUnfinished at teardown 0 1234.567')
+            for bad in ('before approval', 'after approval', 'omitted approval', 'Unfinished at teardown 0'):
+                require(not detected(text.replace(bad, 'incorrect'), 65, name), 'invalid approval evidence')
         require(detected(text, 65, name), 'expected mutation transcript rejected')
-        for invalid in [text.replace('INV-171 '+name, 'fixture setup'),
-                        text.replace('did not settle', 'did settle'),
+        for invalid in [text.replace('INV-171 '+name, 'fixture setup').replace('Full Journey still has', 'Fixture has'),
+                        text.replace('did not settle', 'did settle').replace('still has', 'never had'),
                         text.replace(case, 'testUnrelated'), text.replace('failed (1', 'passed (1'),
                         text.replace('INV-166 storefront active', 'SKInternalErrorDomain Code=3'),
                         text.replace('Executed 1 test', 'Executed 2 tests'),
@@ -187,17 +220,18 @@ def hosted(sources):
             if name == 'control':
                 log = clarity_store.xctest_transcript(text)
                 ok = (rc == 0 and clarity_store.complete_success(log, set(cases)) and
-                      'Executed 2 tests, with 0 failures' in log and
+                      f'Executed {len(cases)} tests, with 0 failures' in log and
                       bool(re.search(r'(?m)^\*\* TEST (?:EXECUTE )?SUCCEEDED \*\*\s*$', log)) and
                       'Error finishing transaction' not in log and
-                      log.count('INV-158 writable catalog verified on iOS '+VERSION) == 2)
+                      'Unfinished at teardown' not in log and
+                      log.count('INV-158 writable catalog verified on iOS '+VERSION) == len(cases))
             else:
                 ok = detected(text, rc, name)
             record['tests'][name] = dict(cases=cases, exit=rc, expectedOutcome=ok,
                                          sourceSHA256=hashlib.sha256(source.encode()).hexdigest())
             (out/'verdict.json').write_text(json.dumps(record, indent=2)+'\n')
             require(ok, f'{name} did not produce the expected hosted verdict. See {out}/{name}.log')
-    print('INV-172 PASS both clean controls and both specific mutation failures observed.')
+    print('INV-172 and N2 PASS three clean controls and three specific mutation failures observed.')
     return 0
 
 
@@ -210,10 +244,11 @@ def main():
     sources = {'control': clean, **{name: mutant(clean, name) for name in CASES}}
     test = (ROOT/TEST).read_text()
     for name, case in CASES.items():
-        require('func '+case+'(' in test and 'INV-171 '+name in test, 'missing assertion for '+case)
+        assertion = ('Full Journey still has an unfinished transaction' if name == 'approval' else 'INV-171 '+name)
+        require('func '+case+'(' in test and assertion in test, 'missing assertion for '+case)
     variants(clean, test)
     if args.portable:
-        print('PASS two unique source edits and synthetic transcript controls.')
+        print('PASS three unique source edits and synthetic transcript controls including N2.')
         print('INV-172 SKIPPED hosted execution requires Xcode and an iOS simulator.')
         return 0
     if sys.platform != 'darwin':

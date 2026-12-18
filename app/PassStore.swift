@@ -23,6 +23,12 @@ import Foundation
         private struct PurchaseKey: Hashable {
             let id: UInt64
             let purchased: Date
+
+            @MainActor func matches(_ transaction: Transaction) -> Bool {
+                transaction.id == id && transaction.purchaseDate == purchased
+                    && transaction.productID == PassStore.productID
+                    && transaction.productType == .nonConsumable
+            }
         }
         private static var finishes: [PurchaseKey: Task<Void, Never>] = [:]
         private var listener: Task<Void, Never>?
@@ -109,6 +115,7 @@ import Foundation
             listener = Task { [weak self] in
                 for await event in Transaction.updates {
                     guard let self, !Task.isCancelled else { break }
+                    guard await self.published(event) else { continue }
                     await self.settle(event)
                 }
             }
@@ -122,7 +129,7 @@ import Foundation
         /// Every source applies its own verified state, including revocations.
         /// Publish the task on the main actor before suspension so an overlapping
         /// update, checkout or restore joins the same acknowledgement.
-        private func settle(_ result: VerificationResult<Transaction>) async {
+        private func settle(_ result: VerificationResult<Transaction>, sale: Bool = false) async {
             guard case .verified(let receipt) = result, receipt.productID == Self.productID,
                 receipt.productType == .nonConsumable
             else { return }
@@ -138,22 +145,16 @@ import Foundation
                 await existing.value
                 return
             }
-            let owner = Task { [verified = receipt] in
-                // The verified purchase and update can arrive together. Resolve
-                // the queue entry once, before acknowledgement, so delivery is
-                // ordered after StoreKit has published its local history.
-                var receipt = verified
-                for await item in Transaction.unfinished {
-                    if case .verified(let queued) = item, queued.productID == Self.productID,
-                        queued.productType == .nonConsumable, queued.id == receipt.id,
-                        queued.purchaseDate == receipt.purchaseDate
-                    {
-                        receipt = queued
-                        break
-                    }
-                }
-                await receipt.finish()
+            // An entitlement can already be finished. A queue miss must never
+            // reserve its key or acknowledge an update that precedes approval.
+            let item = await Self.queued(key, sale: sale)
+            // A second scene or update may have acquired the key during the scan.
+            if let existing = Self.finishes[key] {
+                await existing.value
+                return
             }
+            guard let receipt = item else { return }
+            let owner = Task { await receipt.finish() }
             Self.finishes[key] = owner
             await owner.value
             #if DEBUG
@@ -179,6 +180,50 @@ import Foundation
                 entitlement = entitlement.applying(.verified)
             }
             if before != entitlement { change?() }
+        }
+
+        private static var publicationDelays: [UInt64] { [0, 16, 32, 64, 128, 256, 512] }
+
+        private static func queued(_ key: PurchaseKey, sale: Bool = false) async -> Transaction? {
+            // A successful same-device purchase need not also arrive on updates.
+            // Allow publication of that sale without delaying ordinary restores.
+            for delay in publicationDelays {
+                if delay > 0 {
+                    guard sale, finishes[key] == nil else { break }
+                    try? await Task.sleep(nanoseconds: delay * 1_000_000)
+                }
+                guard !Task.isCancelled else { return nil }
+                for await item in Transaction.unfinished {
+                    if case .verified(let transaction) = item, key.matches(transaction) { return transaction }
+                }
+            }
+            return nil
+        }
+
+        // During Ask to Buy an update can arrive before the purchase is
+        // approved. Only the verified owner and the matching published queue
+        // item can authorize that delivery. Revocations must relock immediately.
+        private func published(_ event: VerificationResult<Transaction>) async -> Bool {
+            guard case .verified(let receipt) = event, receipt.productID == Self.productID,
+                receipt.productType == .nonConsumable
+            else { return false }
+            if receipt.revocationDate != nil { return true }
+            let key = PurchaseKey(id: receipt.id, purchased: receipt.purchaseDate)
+            // Local StoreKit views need not publish in the same actor turn.
+            // Probe immediately, allow bounded propagation, then leave a
+            // pending request for the actual approval update.
+            for delay in Self.publicationDelays {
+                if delay > 0 { try? await Task.sleep(nanoseconds: delay * 1_000_000) }
+                guard !Task.isCancelled else { return false }
+                for await item in Transaction.currentEntitlements {
+                    guard case .verified(let current) = item, current.revocationDate == nil,
+                        key.matches(current)
+                    else { continue }
+                    if Self.finishes[key] != nil { return true }
+                    if await Self.queued(key) != nil { return true }
+                }
+            }
+            return false
         }
 
         /// An empty or unverifiable scan cannot revoke a previously verified purchase.
@@ -245,7 +290,7 @@ import Foundation
                         guard case .verified(let receipt) = result, receipt.productID == Self.productID,
                             receipt.productType == .nonConsumable
                         else { throw StoreError.unverified }
-                        await settle(result)
+                        await settle(result, sale: true)
                         guard entitlement.grantsAccess else { throw StoreError.unverified }
                     case .pending: message?("Waiting for purchase approval.")
                     case .userCancelled: break

@@ -32,7 +32,9 @@ def check(code):
     assert 'Self.mailbox.post(action)' in code
     assert 'if let base, clock.due(now)' in code
     assert code.count('clock.arm(') == 2
-    assert code.count('ClarityTiming.record("audioWait", since: requestedAt)') == 2
+    assert code.count('ClarityTiming.record("audioWait", since: requestedAt, cue:') == 2
+    assert 'ClarityTiming.record("audioWait", since: requestedAt, cue: name)' in code
+    assert 'ClarityTiming.record("audioWait", since: requestedAt, cue: "resolve")' in code
     assert 'CueDeadline.stale(name, requestedAt: requestedAt, now: arrival)' in code
     for name in ('Room mix', 'Score clock', 'Stem mix'):
         assert f'ClarityTiming.begin("{name}")' in code

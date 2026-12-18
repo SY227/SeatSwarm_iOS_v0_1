@@ -1,4 +1,4 @@
-"""Project reviewed D77–D96 source and CI edits onto the pinned Build 9 tree."""
+"""Project reviewed D77–D99 source and CI edits onto the pinned Build 9 tree."""
 import hashlib
 import json
 import subprocess
@@ -68,6 +68,23 @@ def baseline():
     return {name: value for value, name in (line.split('  ', 1) for line in index.read_text().splitlines())}
 
 
+# Only the five D97–99 production files below may differ from 295a69e.
+FIXES = {
+    'app/Audio/BusAudio.swift': '7dc212b2a1eeb53889caa9f7ddf60e4ab7d3e7ea3723bee48796d0251d7af6e1',
+    'app/Debug/ClarityTiming.swift': 'c2c178ca5b57c0713d87f86f2eaf738503250555321b322daec781da36ea2d42',
+    'app/PassStore.swift': '6fe2dd0ca55070bec83f3be772c9332b3588e62006bb55c92058e45aa0249c3c',
+    'app/Render/Gameplay/Prewarm.swift': '5c630a241e2611de8bf2b2dacab8d9f39b4ad580e2b4ff63ce6b271c896ba1d7',
+    'app/Render/Gameplay/RideScene.swift': '2979286738f1c46899206aa9cd0792331a69fdba3375eb29d45945f97e51545f',
+}
+
+
+def build11():
+    path = ROOT/'docs/evidence/build12/build11.sha256'
+    if digest(path) != '954da6e71c6e910f3ed963df29abade1d7f5d409fc5569e302abd77b89ad1ecf':
+        raise ValueError('Untrusted 295a69e manifest')
+    return {n:v for v,n in (line.split('  ',1) for line in path.read_text().splitlines())}
+
+
 def check(live=None):
     prior = baseline()
     checks = PROOF/'7049424/checks.json'
@@ -91,12 +108,18 @@ def check(live=None):
     for name, value in music.items():
         if delta.pop(name, None) != value or name not in prior:
             raise ValueError('D93 unapproved sound change ' + name)
-    # Project only the four D96 build numbers back to Build 10 for the old receipt.
+    # Check each new digest before reconstructing the exact old review.
+    parent = build11()
+    for name, approved in FIXES.items():
+        if delta.get(name) != approved or parent[name] == approved:
+            raise ValueError('Unreviewed Build 12 source change ' + name)
+        delta[name] = parent[name]
+    # Project only the four Build 12 numbers back to Build 10 for the old receipt.
     project = 'SeatSwarm.xcodeproj/project.pbxproj'
     data = (ROOT/project).read_bytes()
-    current = b'CURRENT_PROJECT_VERSION = "11";'
+    current = b'CURRENT_PROJECT_VERSION = "12";'
     if data.count(current) != 4 or delta.get(project) != hashlib.sha256(data).hexdigest():
-        raise ValueError('D96 expected four Build 11 configurations')
+        raise ValueError('D99 expected four Build 12 configurations')
     delta[project] = hashlib.sha256(data.replace(current, b'CURRENT_PROJECT_VERSION = "10";')).hexdigest()
     if digest(PROOF/'approved.json') != '9c64520e2712b1deb1264ad2312b3f4c2b37009d61f0a5212e7618d6b4f13aa5':
         raise ValueError('Build 10 review changed')
@@ -120,7 +143,7 @@ def check(live=None):
             # The generator adds only reviewed sources to the app target.
             subprocess.run([sys.executable,'-B','tools/make_project.py','--check'],cwd=ROOT,check=True)
             settings = lambda text: [line.strip() for line in text.splitlines() if 'buildSettings =' in line]
-            expected = old.read_text().replace('CURRENT_PROJECT_VERSION = "9";','CURRENT_PROJECT_VERSION = "11";')
+            expected = old.read_text().replace('CURRENT_PROJECT_VERSION = "9";','CURRENT_PROJECT_VERSION = "12";')
             if not settings(expected) or settings(expected) != settings((ROOT/n).read_text()):
                 raise ValueError('D82 project configuration drift')
         if n=='tuning/default.json':

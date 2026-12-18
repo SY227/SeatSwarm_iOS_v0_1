@@ -22,6 +22,22 @@ docs/ost/integration/listening.csv docs/Captures/manifest.json
 """.split()) | {'docs/Captures/' + n for n in evidence.REQUIRED}
 
 
+# Build 11 already passed the original Build 10 checks. Preserve both
+# comparisons and admit only the targeted D97–99 delta on top.
+RELEASE_FIXES = set("""
+CHANGELOG.md README.md SeatSwarm.xcodeproj/project.pbxproj
+tools/make_project.py tools/package.py ci/release_identity.py ci/check-package.py
+ci/build10_scope.py ci/release_lint.py ci/ost_scope.py ci/ost_install.py
+ci/ost_runtime.py ci/settlement_mutations.py ci/upgrade_check.py ci/unlock_acceptance.py
+SeatSwarmStoreTests/PassStoreTests.swift tests/regressions/CueDispatch.py
+tests/regressions/Build12Traces.py tests/regressions/Build12Traces.json
+tests/regressions/PendingApproval.py tests/regressions/StagePresentation.py
+tests/regressions/WinningLanding.py docs/decisions.md docs/invariants.md
+docs/evidence/build12/build11.sha256 docs/evidence/build12/README.md
+docs/Captures/manifest.json
+""".split()) | set(scope.FIXES) | {'docs/Captures/' + n for n in evidence.REQUIRED}
+
+
 def index(path):
     rows = {}
     for line in path.read_text().splitlines():
@@ -62,7 +78,11 @@ def check():
     extra = actual - current.keys()
     if missing or extra:
         raise ValueError('Missing or unindexed ' + str(sorted(missing | extra)))
-    allowed = REVIEW | scope.approval()['reviewed_sha256'].keys()
+    base = scope.build11()
+    unexpected = (base.keys() - actual) | {n for n in actual - RELEASE_FIXES if base.get(n) != current[n]}
+    if unexpected:
+        raise ValueError('Outside Build 12 scope ' + str(sorted(unexpected)))
+    allowed = REVIEW | RELEASE_FIXES | scope.approval()['reviewed_sha256'].keys()
     changed = {n for n in actual if old.get(n) != current[n]}
     for name in sorted(changed - allowed):
         if not name.startswith('docs/evidence/ost-v2-install/'):

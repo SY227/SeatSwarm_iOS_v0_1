@@ -1,4 +1,4 @@
-"""Build 11 policy, including negative controls for the release-only checks."""
+"""Build 12 policy, including negative controls for the release-only checks."""
 import ast
 from pathlib import Path
 import re
@@ -309,7 +309,7 @@ def approved_audio(source=None):
 
 def playback_unchanged():
     for file, expected in {
-        'BusAudio.swift': '766b8807690bf8bfd18ee4ab4f60b1cbf6cf147fc665e883868bc969ecbe6a13',
+        'BusAudio.swift': '7dc212b2a1eeb53889caa9f7ddf60e4ab7d3e7ea3723bee48796d0251d7af6e1',
         'AudioPolicy.swift': '577ad002eaf5ba1b46e3cd430931aa5feea42a3ed0a79b6ac4a20423351c506c',
     }.items():
         expect(build10_scope.digest(ROOT/'app/Audio'/file) == expected, 'D95 playback drift ' + file)
@@ -321,6 +321,32 @@ def playback_unchanged():
            and "run('loudness', PY + ['ci/clarity_audio.py']" in upgrade
            and 'art or mix or loud or feel' in upgrade,
            'INV-163 or INV-110 disconnected from upgrade-check')
+
+
+def winning_cues(player=None):
+    code = cl.SWIFT['app/Audio/BusAudio.swift'] if player is None else player
+    runtime = (ROOT/'ci/ost_runtime.py').read_text()
+    timing = cl.SWIFT['app/Debug/ClarityTiming.swift']
+    expect(code.count('ClarityTiming.record("audioWait", since: requestedAt, cue:') == 2
+           and 'for action in actions { action(self) }' in code and 'landing?.preempt(old)' in code
+           and 'CueDeadline.stale(name, requestedAt: requestedAt, now: arrival)' in code
+           and 'defer { sound.finishFrame() }' in scene, 'Missing timed winning delivery')
+    expect('"cueTrace": cueTrace' in timing and '"audioWork": audioWork' in timing
+           and 'report_cues(timing)' in runtime, 'Missing live per-cue evidence')
+
+
+def pending_ownership(source=None):
+    code = cl.CODE['app/PassStore.swift'] if source is None else source
+    listener = function(code, 'observeUpdates')
+    owner = function(code, 'settle')
+    expect('guard await self.published(event) else { continue }' in listener and
+           listener.index('self.published(event)') < listener.index('self.settle(event)'),
+           'Approval must precede delivery')
+    expect('Transaction.currentEntitlements' in function(code, 'published') and
+           'Transaction.unfinished' in function(code, 'queued') and
+           owner.count('if let existing = Self.finishes[key]') == 2 and
+           'guard let receipt = item else { return }' in owner,
+           'Missing verified unfinished receipt or ownership recheck')
 
 
 def negative_controls():
@@ -335,6 +361,8 @@ def negative_controls():
         (typed_haptics,dict(cl.CODE,**{GAME+'RideScene.swift':'UIImpactFeedbackGenerator()'})),
         (typed_haptics,dict(cl.CODE,**{'flow/Haptics.swift':cl.CODE['flow/Haptics.swift'].replace('enabled, !replay','enabled')})),
         (approved_audio,(ROOT/'tests/regressions/ClaritySpans.py').read_text().replace('p99 > 50','p99 > 90')),
+        (winning_cues,cl.SWIFT['app/Audio/BusAudio.swift'].replace('landing?.preempt(old)', 'false')),
+        (pending_ownership,cl.CODE['app/PassStore.swift'].replace('self.published(event)', 'true')),
         (concurrency,workflow.replace('cancel-in-progress:','cancel-disabled:')),
         (settlement,cl.CODE['app/PassStore.swift'].replace('.verified(let receipt)', '.unverified(let receipt)')),
         (unchanged_tests,(ROOT/'SeatSwarmStoreTests/PassStoreTests.swift').read_text().replace('0..<100','0..<200')),
@@ -358,7 +386,8 @@ if __name__=='__main__':
                            settlement,unchanged_tests,measured_work],1))
     checks.update({13:typed_haptics,14:generated_boards,15:play_boundaries,16:approved_audio})
     checks.update({17:ost_approval.identity, 18:ost_approval.bundle_hygiene,
-                   19:ost_approval.metadata_hygiene, 20:playback_unchanged})
+                   19:ost_approval.metadata_hygiene, 20:playback_unchanged,
+                   21:winning_cues, 22:pending_ownership})
     for i,fn in sorted(checks.items()):
         try:
             fn()

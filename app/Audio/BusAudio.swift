@@ -120,6 +120,8 @@ private final class AudioTask: NSObject {
 final class BusAudio {
     private let playback: AudioPlayback
     private let latest = LatestSnapshot<State>()
+    private var inFrame = false
+    private var landing: [(AudioPlayback) -> Void]?
     private var signaled: WorldCue?
     private var lastWarning: Change?
     var outputIsZero: Bool { AVAudioSession.sharedInstance().outputVolume == 0 }
@@ -130,8 +132,27 @@ final class BusAudio {
 
     private func send(_ action: @escaping (AudioPlayback) -> Void) {
         let span = ClarityTiming.begin("audio")
-        AudioTask { [playback] in action(playback) }.submit()
+        post(action)
         span.end()
+    }
+
+    private func post(_ action: @escaping (AudioPlayback) -> Void) {
+        if landing != nil {
+            landing?.append(action)
+        } else {
+            AudioTask { [playback] in action(playback) }.submit()
+        }
+    }
+
+    // One landing can trigger a call, rule, swell, cadence, door and ticket
+    // stamp in the same update. Retain every request and its original time.
+    func beginFrame() { inFrame = true }
+
+    func finishFrame() {
+        inFrame = false
+        guard let actions = landing else { return }
+        landing = nil
+        send { $0.renderLanding(actions) }
     }
 
     func afterPreparation(_ action: @escaping @MainActor () -> Void) {
@@ -200,13 +221,14 @@ final class BusAudio {
         let handoff = ClarityTiming.begin("Snapshot handoff")
         defer { handoff.end() }
         guard let token = latest.offer(room) else { return }
-        AudioTask { [latest, playback] in
+        post { [latest] playback in
             if let current = latest.take(token) { playback.observe(current) }
-        }.submit()
+        }
     }
 
-    func land(since landing: Double) {
-        ClarityTiming.record("landRequest", since: landing)
+    func land(since landedAt: Double, winning: Bool) {
+        ClarityTiming.record("landRequest", since: landedAt)
+        if winning && inFrame && landing == nil { landing = [] }
         cue("land")
     }
 
@@ -228,6 +250,27 @@ final class BusAudio {
     }
 }
 
+/// The allocator still makes each admission in FIFO order. A voice that
+/// loses its slot in this same update never has to start and immediately
+/// pause its decoder. Nil denotes the independent score cadence.
+private struct LandingOutput {
+    private var starts: [(name: String?, play: () -> Void)] = []
+
+    mutating func stage(_ name: String?, _ action: @escaping () -> Void) {
+        starts.append((name, action))
+    }
+
+    mutating func preempt(_ name: String) -> Bool {
+        guard let index = starts.firstIndex(where: { $0.name == name }) else { return false }
+        starts.remove(at: index)
+        return true
+    }
+
+    func play() {
+        for start in starts { start.play() }
+    }
+}
+
 /// All stems start on one hardware clock. Audio only observes the simulation.
 /// In particular a relaxed ride or fast forward does not change musical tempo.
 private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
@@ -239,6 +282,7 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
     private static let folder = "Assets/Sound/Drive"
     private static let leadLevels: [Float] = [0.42, 0.61, 0.28]
     private var mixer: VoiceAllocator
+    private var landing: LandingOutput?
     private let session = AVAudioSession.sharedInstance()
     private var venue: Venue?
     private var theme = "opening"
@@ -603,8 +647,18 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
     /// Resolve the four-bar theme with the tail of its own crossing motif.
     /// No I/O, fades or animations have to finish before another move.
     func resolve(requestedAt: Double) {
-        ClarityTiming.record("audioWait", since: requestedAt)
+        ClarityTiming.record("audioWait", since: requestedAt, cue: "resolve")
         guard audible, musicEnabled, let cadence else { return }
+        if landing != nil {
+            landing?.stage(nil) { [self] in playCadence(cadence) }
+        } else {
+            playCadence(cadence)
+        }
+    }
+
+    private func playCadence(_ cadence: AVAudioPlayer) {
+        let span = ClarityTiming.begin("Venue cadence")
+        defer { span.end() }
         os_signpost(.begin, log: Self.trace, name: "Venue cadence")
         defer { os_signpost(.end, log: Self.trace, name: "Venue cadence") }
         accent(.finale)
@@ -700,7 +754,7 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
         accent: AudioMood? = nil
     ) {
         let arrival = CACurrentMediaTime()
-        ClarityTiming.record("audioWait", since: requestedAt)
+        ClarityTiming.record("audioWait", since: requestedAt, cue: name)
         if CueDeadline.stale(name, requestedAt: requestedAt, now: arrival) {
             ClarityTiming.count("staleCues")
             return
@@ -728,8 +782,35 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
         }
         // A preempted take keeps its prepared buffers. fillVoices rewinds
         // it on reuse. Stopping it here forces a new decoder start in play.
-        if let old = mixer.enqueue(request) { voices[old]?.pause() }
+        if let old = mixer.enqueue(request) {
+            if landing?.preempt(old) != true {
+                let span = ClarityTiming.begin("Cue preemption")
+                voices[old]?.pause()
+                span.end(cue: old)
+            } else {
+                ClarityTiming.count("preemptedBeforeStart")
+            }
+        }
         fillVoices(swell: swell)
+    }
+
+    func renderLanding(_ actions: [(AudioPlayback) -> Void]) {
+        let span = ClarityTiming.begin("Landing audio")
+        defer { span.end() }
+        landing = LandingOutput()
+        for action in actions { action(self) }
+        guard let output = landing else { return }
+        landing = nil
+        output.play()
+        // A failed player start frees its slot immediately.
+        if mixer.active.count < mixer.capacity { fillVoices() }
+    }
+
+    private func startVoice(_ name: String, _ sound: AVAudioPlayer) {
+        let span = ClarityTiming.begin("Cue start")
+        if sound.currentTime != 0 { sound.currentTime = 0 }
+        if !sound.play() { mixer.finish(name) }
+        span.end(cue: name)
     }
 
     private func fillVoices(swell: Bool = false) {
@@ -758,9 +839,12 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
                 sound.volume = 0.82 * pow(Float(10), Float(mixer.attenuation) / 20)
             }
             // A freshly prepared player is already at the first sample.
-            let span = ClarityTiming.begin("Cue start")
-            if sound.currentTime != 0 { sound.currentTime = 0 }
-            if !sound.play() { mixer.finish(name) }
+            let span = ClarityTiming.begin("Cue admission")
+            if landing != nil {
+                landing?.stage(name) { [self] in startVoice(name, sound) }
+            } else {
+                startVoice(name, sound)
+            }
             span.end()
         }
         let pressing = mixer.attenuation < 0
