@@ -12,7 +12,8 @@ APPROVED = OST | {
     'app/PassStore.swift', 'SeatSwarm.xcodeproj/project.pbxproj',
     'app/Debug/ClarityTiming.swift', 'app/Render/Gameplay/RideScene.swift',
     'app/Debug/StressRoom.swift', 'app/Debug/Tour.swift',
-    'app/Render/Story/RideNote.swift', 'app/Audio/BusAudio.swift', 'app/RideSession.swift',
+    'app/Render/Story/RideNote.swift', 'app/Render/Story/CompletionTicket.swift',
+    'app/Audio/BusAudio.swift', 'app/RideSession.swift',
 }
 PREFIXES = ('app/', 'core/', 'flow/', 'stageio/', 'SeatSwarm.xcodeproj/', 'tuning/', 'content/')
 

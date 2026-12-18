@@ -1,0 +1,155 @@
+{
+  "source": {
+    "commit": "3d2f3fd129473473ae46fadca1ab667b806d5dfa",
+    "inputs": "241ab237ef69a1b85a9f886417fe070d77e86edcc3cd88dfab19ea6588e34f33"
+  },
+  "job": 154887731938,
+  "stamps": [
+    {
+      "frame": 826.9000000000002,
+      "tick": 5070
+    },
+    {
+      "frame": 826.9111005000002,
+      "tick": 5070
+    },
+    {
+      "frame": 826.9733320416668,
+      "tick": 5074
+    }
+  ],
+  "pair": {
+    "before": 169,
+    "phase": 169,
+    "after": 170,
+    "selection": 170,
+    "sample": 4938
+  },
+  "work": {
+    "clock": "SKScene.update",
+    "frames": [
+      {
+        "index": 4938,
+        "wallMS": 11.100499999997737,
+        "tick": 5070,
+        "spans": [
+          {
+            "thread": "main",
+            "tick": 5070,
+            "endMS": 5.414417,
+            "name": "Note layout",
+            "startMS": 2.975875
+          },
+          {
+            "thread": "main",
+            "tick": 5070,
+            "endMS": 5.440584,
+            "name": "Rule note",
+            "startMS": 0.027459
+          },
+          {
+            "thread": "main",
+            "tick": 5070,
+            "endMS": 5.454542,
+            "name": "Ticket",
+            "startMS": 5.44525
+          },
+          {
+            "thread": "main",
+            "tick": 5070,
+            "endMS": 5.61425,
+            "name": "Stress layout",
+            "startMS": 5.46675
+          },
+          {
+            "thread": "main",
+            "tick": 5070,
+            "endMS": 5.793084,
+            "name": "Frame update",
+            "startMS": 0
+          },
+          {
+            "thread": "main",
+            "tick": 5070,
+            "endMS": 5.805,
+            "name": "Evaluate actions",
+            "startMS": 5.793084
+          },
+          {
+            "thread": "main",
+            "tick": 5070,
+            "endMS": 5.811125,
+            "name": "Physics and constraints",
+            "startMS": 5.805
+          },
+          {
+            "thread": "main",
+            "tick": 5070,
+            "endMS": 5.811125,
+            "name": "SKView render preparation",
+            "startMS": 5.793084
+          },
+          {
+            "thread": "main",
+            "tick": 5070,
+            "endMS": 6.975834,
+            "name": "Main between callbacks",
+            "startMS": 5.811125
+          }
+        ],
+        "appMS": 6.975834
+      },
+      {
+        "index": 4939,
+        "wallMS": 62.231541666619705,
+        "tick": 5070,
+        "spans": [
+          {
+            "thread": "main",
+            "tick": 5070,
+            "endMS": 0.015875,
+            "name": "Stress layout",
+            "startMS": 0.011041
+          },
+          {
+            "name": "Frame update",
+            "startMS": 0,
+            "endMS": 0.197208,
+            "thread": "main",
+            "tick": 5070
+          },
+          {
+            "name": "Evaluate actions",
+            "startMS": 0.197208,
+            "endMS": 0.206041,
+            "thread": "main",
+            "tick": 5070
+          },
+          {
+            "name": "Physics and constraints",
+            "startMS": 0.206041,
+            "endMS": 0.212583,
+            "thread": "main",
+            "tick": 5070
+          },
+          {
+            "name": "SKView render preparation",
+            "startMS": 0.197208,
+            "endMS": 0.212583,
+            "thread": "main",
+            "tick": 5070
+          },
+          {
+            "name": "Main between callbacks",
+            "startMS": 0.212583,
+            "endMS": 41.3,
+            "thread": "main",
+            "tick": 5070
+          }
+        ],
+        "appMS": 41.3
+      }
+    ],
+    "workClock": "CLOCK_THREAD_CPUTIME_ID"
+  }
+}

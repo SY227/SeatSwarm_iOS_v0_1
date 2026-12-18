@@ -71,6 +71,8 @@ private final class WishCheck: UIView {
 
     override func draw(_ rect: CGRect) {
         guard let line else { return }
+        let span = ClarityTiming.begin("Wish mark")
+        defer { span.end() }
         let box = UIBezierPath(roundedRect: bounds.insetBy(dx: 1, dy: 1), cornerRadius: 3.1)
         let positive = line.status == .satisfied
         let showMark = positive || (line.status == .violated && line.need)
@@ -341,6 +343,55 @@ private final class PeekButton: UIButton {
     }
 }
 
+/// One reusable scroll view per species. Each keeps its own label layout,
+/// glyphs and marks. Only the active page is visible and included in speech.
+private final class DetailSheet: UIScrollView {
+    struct Layout: Equatable {
+        let lane: CGRect
+        let width, size: CGFloat
+        let category: UIContentSizeCategory
+        let hints, undo: Bool
+    }
+
+    let header = UIView()
+    let portrait = UIImageView()
+    let name = UILabel()
+    let role = UILabel()
+    let verb = UILabel()
+    let cue = UILabel()
+    var rows: [WishRow] = []
+    var bound: RuleReadout?
+    var layoutKey: Layout?
+    var pageFrame = CGRect.zero
+
+    init() {
+        super.init(frame: .zero)
+        header.backgroundColor = Stationery.teal
+        header.layer.cornerRadius = 5
+        portrait.contentMode = .scaleAspectFit
+        portrait.backgroundColor = Stationery.paper
+        portrait.layer.borderWidth = 1
+        portrait.layer.borderColor = Art.gold.cgColor
+        portrait.layer.masksToBounds = true
+        name.textColor = Stationery.paper
+        role.textAlignment = .center
+        role.layer.masksToBounds = true
+        role.layer.cornerRadius = 5
+        role.backgroundColor = Art.gold
+        role.textColor = Stationery.ink
+        verb.textColor = Stationery.teal
+        verb.textAlignment = .center
+        verb.accessibilityIdentifier = "ride.verb"
+        cue.textColor = Stationery.teal
+        for text in [name, role, cue, verb] { text.numberOfLines = 0 }
+        contentInsetAdjustmentBehavior = .never
+        showsHorizontalScrollIndicator = false
+        indicatorStyle = .black
+        for item in [header, portrait, name, role, verb, cue] { addSubview(item) }
+    }
+    required init?(coder: NSCoder) { nil }
+}
+
 final class RideNote: UIView {
     private var peek = PeekList()
     private var narrow = false
@@ -374,12 +425,18 @@ final class RideNote: UIView {
         let category = traitCollection.preferredContentSizeCategory
         guard lane.width > 0, lane.height > 0 else { return }
         if preparedDetails == room.stage.fingerprint && preparedWidth == lane.width
-            && preparedCategory == category
+            && preparedCategory == category && paperScale == contentScaleFactor
+            && paperLaneHeight == lane.height
         {
             return
         }
         let span = ClarityTiming.begin("Entry details")
         defer { span.end() }
+        paperPages.removeAll(keepingCapacity: true)
+        paperPixels = 0
+        paperScale = contentScaleFactor
+        paperLaneHeight = lane.height
+        preparePaper()
         let original = RuleReadout(room)
         let offset = sheet.contentOffset
         UIView.performWithoutAnimation {
@@ -398,11 +455,14 @@ final class RideNote: UIView {
             tools(paired, width: w, y: 0, size: pointSize)
             for button in paired { button.layoutIfNeeded() }
             tools(initial, width: w, y: 0, size: pointSize)
+            preparePaper()
             for rider in room.stage.cast {
                 update(RuleReadout(room, selected: rider), reduced: true, room: room)
                 sheet.layoutIfNeeded()
+                preparePaper()
             }
             update(original, reduced: true, room: room)
+            preparePaper()
             sheet.contentOffset = offset
         }
         preparedDetails = room.stage.fingerprint
@@ -411,14 +471,15 @@ final class RideNote: UIView {
     }
 
     private var lane = CGRect.zero
-    private let header = UIView()
-    private let portrait = UIImageView()
-    private let name = UILabel()
-    private let role = UILabel()
-    private let sheet = UIScrollView()
-    private let verb = UILabel()
-    private let cue = UILabel()
-    private var rows: [WishRow] = []
+    private var pages: [Species: DetailSheet] = [:]
+    private var sheet = DetailSheet()
+    private var header: UIView { sheet.header }
+    private var portrait: UIImageView { sheet.portrait }
+    private var name: UILabel { sheet.name }
+    private var role: UILabel { sheet.role }
+    private var verb: UILabel { sheet.verb }
+    private var cue: UILabel { sheet.cue }
+    private var rows: [WishRow] { sheet.rows }
     private lazy var narration = UIAccessibilityElement(accessibilityContainer: self)
     private var auditCategory: UIContentSizeCategory?
     var verbVisible: Bool {
@@ -436,28 +497,6 @@ final class RideNote: UIView {
         isAccessibilityElement = false
         accessibilityContainerType = .semanticGroup
         narration.accessibilityTraits = .staticText
-        header.backgroundColor = Stationery.teal
-        header.layer.cornerRadius = 5
-        portrait.contentMode = .scaleAspectFit
-        portrait.backgroundColor = Stationery.paper
-        portrait.layer.borderWidth = 1
-        portrait.layer.borderColor = Art.gold.cgColor
-        portrait.layer.masksToBounds = true
-        name.textColor = Stationery.paper
-        role.textAlignment = .center
-        role.layer.masksToBounds = true
-        role.layer.cornerRadius = 5
-        role.backgroundColor = Art.gold
-        role.textColor = Stationery.ink
-        verb.textColor = Stationery.teal
-        verb.textAlignment = .center
-        verb.accessibilityIdentifier = "ride.verb"
-        cue.textColor = Stationery.teal
-        for text in [name, role, cue, verb] { text.numberOfLines = 0 }
-        sheet.contentInsetAdjustmentBehavior = .never
-        sheet.showsHorizontalScrollIndicator = false
-        sheet.indicatorStyle = .black
-        for item in [header, portrait, name, role, verb, cue] { sheet.addSubview(item) }
         addSubview(sheet)
         peekTitle.text = "Make everyone happy"
         peekTitle.numberOfLines = 2
@@ -505,13 +544,16 @@ final class RideNote: UIView {
     func showWorse() {
         highlight += 1
         let key = highlight
-        rows.forEach { $0.showLoss(true) }
+        let marked = rows
+        marked.forEach { $0.showLoss(true) }
         if !UIAccessibility.isReduceMotionEnabled {
             Stationery.squash(undoButton, beat: 0.12, follow: true)
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
-            guard let self, self.highlight == key else { return }
-            self.rows.forEach { $0.showLoss(false) }
+            guard let self else { return }
+            if self.highlight == key || marked.first !== self.rows.first {
+                marked.forEach { $0.showLoss(false) }
+            }
         }
     }
 
@@ -679,31 +721,53 @@ final class RideNote: UIView {
         {
             return
         }
-        let changed = reading?.selected != next.selected || reading?.name != next.name
+        guard let rider = next.selected else { return }
+        let span = ClarityTiming.begin("Detail binding")
+        defer { span.end() }
+        let changed = reading?.selected != rider
         if changed {
+            let page: DetailSheet
+            if let prepared = pages[rider] {
+                page = prepared
+            } else {
+                page = pages.isEmpty ? sheet : DetailSheet()
+                pages[rider] = page
+                page.portrait.image = RuleArt.preparedPortrait(rider)
+                if page.superview == nil { insertSubview(page, at: 0) }
+            }
+            if sheet !== page {
+                sheet.isHidden = true
+                sheet = page
+            }
+            sheet.isHidden = false
             sheet.contentOffset = .zero
-            portrait.image = next.selected.map { RuleArt.preparedPortrait($0) }
         }
-        name.text = next.name
-        role.text = next.role
-        cue.text = next.cue
-        verb.text = next.instruction
         narration.accessibilityLabel = (next.instruction.map { $0 + ". " } ?? "") + next.spoken
-        while rows.count > next.lines.count { rows.removeLast().removeFromSuperview() }
-        while rows.count < next.lines.count {
-            let row = WishRow()
-            sheet.addSubview(row)
-            rows.append(row)
+        if sheet.bound != next {
+            if name.text != next.name { name.text = next.name }
+            if role.text != next.role { role.text = next.role }
+            if cue.text != next.cue { cue.text = next.cue }
+            if verb.text != next.instruction { verb.text = next.instruction }
+            while rows.count > next.lines.count { sheet.rows.removeLast().removeFromSuperview() }
+            while rows.count < next.lines.count {
+                let row = WishRow()
+                sheet.addSubview(row)
+                sheet.rows.append(row)
+            }
+            for (row, line) in zip(rows, next.lines) {
+                row.configure(line, animated: !changed && !reduced)
+            }
+            let old = sheet.bound
+            if old?.name != next.name || old?.cue != next.cue || old?.role != next.role
+                || old?.instruction != next.instruction
+                || old?.lines.map(\.displayText) != next.lines.map(\.displayText)
+            {
+                sheet.layoutKey = nil
+            }
+            sheet.bound = next
         }
-        for (row, line) in zip(rows, next.lines) {
-            row.configure(line, animated: !changed && !reduced)
-        }
-        let needsLayout =
-            changed || reading?.cue != next.cue || reading?.role != next.role
-            || reading?.instruction != next.instruction
-            || reading?.lines.map(\.displayText) != next.lines.map(\.displayText)
         reading = next
-        if needsLayout { reflow() }
+        if changed || sheet.layoutKey == nil { reflow() }
     }
 
     // Unhandled paper touches never reach SpriteKit as empty-seat taps.
@@ -815,6 +879,17 @@ final class RideNote: UIView {
             arrangePeek(reading, width: w, size: size)
             return
         }
+        let key = DetailSheet.Layout(
+            lane: lane, width: w, size: size, category: traits.preferredContentSizeCategory,
+            hints: !hintButton.isHidden, undo: !undoButton.isHidden)
+        let buttons = [undoButton, hintButton].filter { !$0.isHidden }
+        if sheet.layoutKey == key {
+            if frame != sheet.pageFrame { frame = sheet.pageFrame }
+            tools(buttons, width: body, y: sheet.frame.maxY + 3, size: size)
+            narration.accessibilityFrameInContainerSpace = sheet.frame
+            accessibilityElements = [narration as Any] + buttons.map { $0 as Any }
+            return
+        }
         let face: CGFloat = w >= 120 ? 34 : 28
         let today = reading.selected == nil
         name.font = Stationery.font(size + (w >= 120 ? 2 : 0), .heavy)
@@ -854,7 +929,6 @@ final class RideNote: UIView {
             length += height + 4
         }
         for row in rows { length += row.arrange(y: length, width: body, size: size) }
-        let buttons = [undoButton, hintButton].filter { !$0.isHidden }
         let footer: CGFloat = buttons.isEmpty ? 0 : 47
         let h = min(lane.height, length + footer + 19)
         frame = CGRect(x: lane.minX, y: lane.maxY - h, width: w, height: h)
@@ -864,11 +938,45 @@ final class RideNote: UIView {
         tools(buttons, width: body, y: sheet.frame.maxY + 3, size: size)
         narration.accessibilityFrameInContainerSpace = sheet.frame
         accessibilityElements = [narration as Any] + buttons.map { $0 as Any }
-        setNeedsDisplay()
+        sheet.layoutKey = key
+        sheet.pageFrame = frame
     }
 
-    override func draw(_ rect: CGRect) {
-        guard let g = UIGraphicsGetCurrentContext(), bounds.height > 24 else { return }
+    // Only the paper, shadow and pin depend solely on the surface size.
+    // Labels, tools and rule marks stay live in their own accessible views.
+    private struct PaperSize: Hashable {
+        let width, height, scale: CGFloat
+    }
+
+    private var paperPages = [PaperSize: UIImage]()
+    private var paperPixels: CGFloat = 0
+    private var paperScale: CGFloat = 0
+    private var paperLaneHeight: CGFloat = 0
+    private var paperSize: PaperSize {
+        PaperSize(width: bounds.width, height: bounds.height, scale: contentScaleFactor)
+    }
+
+    private func preparePaper() {
+        let key = paperSize
+        guard !Art.playing, key.width > 0, key.height > 24, key.scale > 0,
+            paperPages.count < 12, paperPages[key] == nil
+        else { return }
+        let pixels = ceil(key.width * key.scale) * ceil(key.height * key.scale)
+        guard paperPixels + pixels <= 4194304 else { return }
+        let span = ClarityTiming.begin("Entry paper")
+        defer { span.end() }
+        Art.rendering()
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = key.scale
+        format.opaque = false
+        format.preferredRange = .standard
+        let renderer = UIGraphicsImageRenderer(size: bounds.size, format: format)
+        let image = renderer.image { context in paintPaper(context.cgContext) }
+        paperPages[key] = image
+        paperPixels += pixels
+    }
+
+    private func paintPaper(_ g: CGContext) {
         let w = bounds.width
         let bottom = bounds.height - 5
         let page = UIBezierPath()
@@ -889,5 +997,20 @@ final class RideNote: UIView {
         Stationery.fill(UIBezierPath(ovalIn: pin), Art.coral, rim: Stationery.red)
         let glint = CGRect(x: pin.minX + 2, y: pin.minY + 2, width: 4, height: 3)
         Stationery.fill(UIBezierPath(ovalIn: glint), Art.ivory)
+    }
+
+    override func draw(_ rect: CGRect) {
+        guard let g = UIGraphicsGetCurrentContext(), bounds.height > 24 else { return }
+        let span = ClarityTiming.begin("Note paper draw")
+        defer { span.end() }
+        if let image = paperPages[paperSize] {
+            image.draw(in: bounds)
+        } else {
+            // Rotation or changed Dynamic Type can introduce another size.
+            // Draw into UIKit's supplied context without allocating a new bitmap.
+            let fallback = ClarityTiming.begin("Note paper fallback")
+            defer { fallback.end() }
+            paintPaper(g)
+        }
     }
 }

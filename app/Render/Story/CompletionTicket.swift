@@ -3,6 +3,30 @@ import UIKit
 
 /// The digits and lanterns describe the same committed riders. A hover only appends a forecast.
 final class CompletionTicket: UIView, AXCustomContentProvider {
+    /// UIKit retains the paper in the parent backing store. Only the
+    /// lanterns, punches and stamp need fresh ink during a move.
+    private final class Ink: UIView {
+        weak var ticket: CompletionTicket?
+
+        override func draw(_ rect: CGRect) {
+            guard let g = UIGraphicsGetCurrentContext() else { return }
+            ticket?.drawInk(in: g)
+        }
+    }
+
+    private struct CountKey: Hashable {
+        let happy, total: Int
+        let projection: String?
+        let width: CGFloat
+    }
+
+    private let ink = Ink(frame: .zero)
+    private let regular = Stationery.font(27, .heavy)
+    private let condensed = UIFont(name: "AvenirNextCondensed-Bold", size: 22) ?? Stationery.font(22, .heavy)
+    private let arrow = NSAttributedString(
+        string: " → ", attributes: [.font: Stationery.font(14, .black), .foregroundColor: Stationery.teal])
+    private var counts = [CountKey: NSAttributedString]()
+    private var displayed: CountKey?
     var onStamp: (() -> Void)?
     private let heading = UILabel()
     private let count = UILabel()
@@ -25,6 +49,12 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         clipsToBounds = true
         isOpaque = false
         contentMode = .redraw
+        ink.ticket = self
+        ink.contentMode = .redraw
+        ink.isOpaque = false
+        ink.isUserInteractionEnabled = false
+        ink.isAccessibilityElement = false
+        addSubview(ink)
         heading.text = "Happy now"
         heading.font = Stationery.font(11.5, .bold)
         heading.textColor = Stationery.toast
@@ -51,15 +81,16 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         moves.font = Stationery.font(tablet ? 14 : 11.5, .bold)
         heading.font = Stationery.font(tablet ? 14 : 11.5, .bold)
         frame = CGRect(x: lane.maxX - w, y: lane.maxY - h, width: w, height: h)
+        if !Art.playing && w > 0 && h > 0 { layer.displayIfNeeded() }
     }
 
     func update(_ reading: RuleReadout, reduced: Bool, room: State) {
         let standing = MoveReceipt(room)
         let changedMoves = receipt != standing
-        guard
-            changedMoves || lights != reading.pips || preview != reading.preview
-                || count.attributedText == nil
-        else { return }
+        let changedLights = lights != reading.pips
+        let changedPreview = preview != reading.preview
+        let changedCount = current != reading.happy || lights.count != reading.pips.count || displayed == nil
+        guard changedMoves || changedLights || changedPreview || changedCount else { return }
         if changedMoves {
             receipt = standing
             let entry = AXCustomContent(label: "Moves", value: standing.spoken)
@@ -68,7 +99,8 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
             accessibilityHint = "Dotted outlines show par. Lanterns reward time to all happy."
         }
         let changed = !lights.isEmpty && current != reading.happy
-        let started = !lights.isEmpty && !stamped
+        let wasStamped = stamped
+        let started = !lights.isEmpty && !wasStamped
         current = reading.happy
         preview = reading.preview
         lights = reading.pips
@@ -78,30 +110,33 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         case .exact(let number): accessibilityValue = "Preview. \(number) of \(lights.count) riders happy"
         case .uncertain(let reason): accessibilityValue = "Preview uncertain. " + reason.spoken
         }
-        typeset()
-        setNeedsLayout()
-        setNeedsDisplay()
+        if changedCount || changedPreview { typeset() }
+        if wasStamped != stamped { setNeedsLayout() }
+        if changedMoves || changedLights { ink.setNeedsDisplay() }
         if changed && !reduced { Stationery.squash(count, beat: 0.09, follow: false) }
         if started && stamped && superview != nil { onStamp?() }
     }
 
     private func typeset() {
         textWidth = bounds.width
-        let condensed = UIFont(name: "AvenirNextCondensed-Bold", size: 22) ?? Stationery.font(22, .heavy)
         let projection: String?
         switch preview {
         case .none: projection = nil
         case .exact(let number): projection = "\(number)/\(lights.count)"
         case .uncertain: projection = "~"
         }
-        let face = projection == nil ? Stationery.font(27, .heavy) : condensed
+        let key = CountKey(happy: current, total: lights.count, projection: projection, width: bounds.width)
+        if key == displayed { return }
+        displayed = key
+        if let hit = counts[key] {
+            count.attributedText = hit
+            return
+        }
+        let face = projection == nil ? regular : condensed
         let digits = NSMutableAttributedString(
             string: "\(current)/\(lights.count)", attributes: [.font: face, .foregroundColor: Stationery.ink])
         if let projection {
-            digits.append(
-                NSAttributedString(
-                    string: " → ",
-                    attributes: [.font: Stationery.font(14, .black), .foregroundColor: Stationery.teal]))
+            digits.append(arrow)
             digits.append(
                 NSAttributedString(
                     string: projection,
@@ -116,13 +151,18 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
                     range: NSRange(location: 0, length: digits.length))
             }
         }
-        count.attributedText = digits
+        let formatted = NSAttributedString(attributedString: digits)
+        // Eight riders have nine committed counts and eleven possible forecasts.
+        if counts.count >= 100 { counts.removeAll(keepingCapacity: true) }
+        counts[key] = formatted
+        count.attributedText = formatted
     }
 
     override func layoutSubviews() {
         let span = ClarityTiming.begin("Ticket layout")
         defer { span.end() }
         super.layoutSubviews()
+        if ink.frame != bounds { ink.frame = bounds }
         let compact = bounds.height < 99 || bounds.width < 96
         heading.isHidden = compact
         moves.isHidden = bounds.height < 85
@@ -133,6 +173,8 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
     }
 
     override func draw(_ rect: CGRect) {
+        let span = ClarityTiming.begin("Ticket paper")
+        defer { span.end() }
         guard let g = UIGraphicsGetCurrentContext() else { return }
         let w = bounds.width
         let h = bounds.height
@@ -158,6 +200,13 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         seam.setLineDash([2.5, 2.5], count: 2, phase: 0)
         Stationery.toast.withAlphaComponent(0.55).setStroke()
         seam.stroke()
+    }
+
+    private func drawInk(in g: CGContext) {
+        let span = ClarityTiming.begin("Ticket ink")
+        defer { span.end() }
+        let w = bounds.width
+        let h = bounds.height
         if stamped { stamp(at: CGPoint(x: w - 12, y: 13)) }
         guard !lights.isEmpty else { return }
         let pitch = min(13, (w - 17) / CGFloat(lights.count))

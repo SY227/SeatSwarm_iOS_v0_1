@@ -10,7 +10,8 @@
     "app/Debug/Tour.swift": "b28df25349f4c35cbbf30bf2e5e0bb04050544e9fa334249b749933dc3b8edc8",
     "app/PassStore.swift": "c4973185852c342877c0497b46f35ff13fa8a510dc86356724f498f6a31c3d67",
     "app/Render/Gameplay/RideScene.swift": "ddb262c58d45f196b15810f82e56db0d42f28cd622e9219e5b720db857167141",
-    "app/Render/Story/RideNote.swift": "681f7676fa91981645a78f5e73a8d42f227e88d82a6274d363ba055c5fb81c60",
+    "app/Render/Story/CompletionTicket.swift": "ac65cdaac5efcb596925da7984c672e06e4e8713ecc0929e2994249de2e14f73",
+    "app/Render/Story/RideNote.swift": "b9ddd40653f2d8f4cc7e77d1114619655678fa93692cfa67d7fce42113495cd3",
     "app/RideSession.swift": "0cb02967abe31a1d0b9224364ea8c9e39d6c9f5369b00849adf51bff3f6d7e22"
   }
 }
