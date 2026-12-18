@@ -1,0 +1,55 @@
+e616526ab004d7894cf654a4e027395d3a637952
+https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50254378875/job/154997209428
+INV-137 (667.0, 375.0) archive, five album sections and both Settings actions.
+INV-137 (874.0, 402.0) archive, five album sections and both Settings actions.
+INV-137 (1376.0, 1032.0) archive, five album sections and both Settings actions.
+Test Case '-[SeatSwarmStoreTests.EntryTests testAlbumAndFreeSettingsLayout]' passed (0.886 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testFreeAlbumAndArchiveHaveNoStoreDependency]' passed (0.001 seconds).
+Test Case '-[SeatSwarmStoreTests.EntryTests testTicketDoesNotStartOrOverwriteThePendingRoom]' passed (0.574 seconds).
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned]' passed (4.152 seconds).
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' passed (0.564 seconds).
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew]' passed (1.901 seconds).
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved]' passed (1.718 seconds).
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure]' passed (0.468 seconds).
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine]' passed (1.275 seconds).
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefreshFinishesVerifiedEntitlement]' passed (1.707 seconds).
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' passed (2.951 seconds).
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreEmpty]' passed (0.540 seconds).
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreFailurePreservesOwnership]' passed (7.779 seconds).
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' passed (8.231 seconds).
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testTicketTapStartsThePaidRoom]' passed (8.799 seconds).
+INV-158 writable catalog verified on iOS 26.2
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testUnfinishedAtLaunchIsSettled]' passed (7.914 seconds).
+Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' passed (1.410 seconds).
+Executed 17 tests, with 0 failures (0 unexpected) in 50.871 (50.908) seconds
+Executed 17 tests, with 0 failures (0 unexpected) in 50.871 (50.926) seconds
+** TEST SUCCEEDED **
+StoreKit test command exited 0
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testAlreadyOwned]' passed (4.152 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testCancelIsSilent]' passed (0.564 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testOfflineKnownAndNew]' passed (1.901 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPendingThenApproved]' passed (1.718 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseFailure]' passed (0.468 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testPurchaseOpensStopNine]' passed (1.275 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefreshFinishesVerifiedEntitlement]' passed (1.707 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRefundRelocks]' passed (2.951 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreEmpty]' passed (0.540 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreFailurePreservesOwnership]' passed (7.779 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testRestoreOwned]' passed (8.231 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testTicketTapStartsThePaidRoom]' passed (8.799 seconds).
+Test Case '-[SeatSwarmStoreTests.PassStoreTests testUnfinishedAtLaunchIsSettled]' passed (7.914 seconds).
+Test Case '-[SeatSwarmStoreTests.TicketLayoutTests testTicketFrames]' passed (1.410 seconds).
+** TEST SUCCEEDED **
+INV-142/143: six ticket frames, 18 reachable button labels.

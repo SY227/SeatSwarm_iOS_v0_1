@@ -23,11 +23,27 @@
             crowd.read = game.onReading
             crowd.call = { [weak self] in self?.game.sound.cue($0) }
             crowd.finished = { [weak self] in self?.game.sound.pause() }
-            afterProfileEntry { [weak canvas] in
-                canvas?.presentScene(crowd)
-                entry.end()
-                ClarityTiming.isPlaying = true
-                Art.playing = true
+            // This replaces an existing Concert scene. Let its first visible
+            // frame and UIKit layers commit before attaching the crowd.
+            // Stress sampling still starts on its very first SKScene update.
+            afterProfileEntry(rendered: true) { [weak self, weak canvas] in
+                guard let self, let canvas else { return }
+                let display = ClarityTiming.begin("Concert handoff")
+                CATransaction.begin()
+                CATransaction.setDisableActions(true)
+                CATransaction.setCompletionBlock {
+                    DispatchQueue.main.async {
+                        display.end()
+                        canvas.presentScene(crowd)
+                        entry.end()
+                        ClarityTiming.isPlaying = true
+                        Art.playing = true
+                    }
+                }
+                self.note.layoutIfNeeded()
+                self.note.layer.displayIfNeeded()
+                self.completionTicket.layer.displayIfNeeded()
+                CATransaction.commit()
             }
         }
     }

@@ -1,0 +1,285 @@
+{
+  "source": {
+    "commit": "913a71c26c5024d1ec68248b11a4a083fc410af7",
+    "inputs": "3c9a0d9d729e32b90e1a4b8c0cd3c62007f788c533a87466295217e0338860d7"
+  },
+  "pair": {
+    "phase": 0,
+    "selection": 1,
+    "after": 1,
+    "sample": 0,
+    "before": 0
+  },
+  "stamps": [
+    {
+      "frame": 729.7191618750002,
+      "tick": 0
+    },
+    {
+      "frame": 729.7261682916668,
+      "tick": 0
+    },
+    {
+      "frame": 729.7833330000002,
+      "tick": 3
+    },
+    {
+      "frame": 729.8816795416668,
+      "tick": 9
+    }
+  ],
+  "work": {
+    "workClock": "CLOCK_THREAD_CPUTIME_ID",
+    "frames": [
+      {
+        "spans": [
+          {
+            "name": "Note layout",
+            "thread": "main",
+            "tick": 0,
+            "startMS": 1.542666,
+            "endMS": 2.203583
+          },
+          {
+            "endMS": 2.276708,
+            "tick": 0,
+            "name": "Detail binding",
+            "thread": "main",
+            "startMS": 1.328125
+          },
+          {
+            "endMS": 2.29,
+            "tick": 0,
+            "name": "Rule note",
+            "thread": "main",
+            "startMS": 0.114208
+          },
+          {
+            "endMS": 2.313291,
+            "tick": 0,
+            "name": "Ticket",
+            "thread": "main",
+            "startMS": 2.302291
+          },
+          {
+            "tick": 0,
+            "startMS": 2.32175,
+            "endMS": 2.39025,
+            "name": "audio",
+            "thread": "main"
+          },
+          {
+            "tick": 0,
+            "startMS": 2.395125,
+            "endMS": 2.397333,
+            "name": "audio",
+            "thread": "main"
+          },
+          {
+            "tick": 0,
+            "startMS": 2.399291,
+            "endMS": 2.40025,
+            "name": "audio",
+            "thread": "main"
+          },
+          {
+            "tick": 0,
+            "startMS": 2.40175,
+            "endMS": 2.402541,
+            "name": "audio",
+            "thread": "main"
+          },
+          {
+            "tick": 0,
+            "startMS": 2.403958,
+            "endMS": 2.404875,
+            "name": "audio",
+            "thread": "main"
+          },
+          {
+            "tick": 0,
+            "startMS": 2.408541,
+            "endMS": 2.409416,
+            "name": "audio",
+            "thread": "main"
+          },
+          {
+            "tick": 0,
+            "startMS": 2.410791,
+            "endMS": 2.411541,
+            "name": "audio",
+            "thread": "main"
+          },
+          {
+            "tick": 0,
+            "thread": "main",
+            "name": "audio",
+            "startMS": 2.412916,
+            "endMS": 2.413666
+          },
+          {
+            "tick": 0,
+            "thread": "main",
+            "name": "audio",
+            "startMS": 2.415041,
+            "endMS": 2.417541
+          },
+          {
+            "name": "Stress layout",
+            "tick": 0,
+            "startMS": 2.419416,
+            "endMS": 2.794333,
+            "thread": "main"
+          },
+          {
+            "name": "Frame update",
+            "tick": 0,
+            "startMS": 0,
+            "endMS": 3.629458,
+            "thread": "main"
+          },
+          {
+            "startMS": 3.629458,
+            "thread": "main",
+            "name": "Evaluate actions",
+            "tick": 0,
+            "endMS": 3.644458
+          },
+          {
+            "startMS": 3.644458,
+            "thread": "main",
+            "name": "Physics and constraints",
+            "tick": 0,
+            "endMS": 3.65575
+          },
+          {
+            "startMS": 3.629458,
+            "thread": "main",
+            "name": "SKView render preparation",
+            "tick": 0,
+            "endMS": 3.65575
+          },
+          {
+            "startMS": 3.65575,
+            "thread": "main",
+            "name": "Main between callbacks",
+            "tick": 0,
+            "endMS": 7.472958
+          }
+        ],
+        "wallMS": 7.006416666627047,
+        "index": 0,
+        "tick": 0,
+        "appMS": 7.472958
+      },
+      {
+        "index": 1,
+        "spans": [
+          {
+            "tick": 0,
+            "thread": "main",
+            "endMS": 0.059375,
+            "startMS": 0.043708,
+            "name": "Stress layout"
+          },
+          {
+            "tick": 0,
+            "thread": "main",
+            "endMS": 0.294292,
+            "startMS": 0,
+            "name": "Frame update"
+          },
+          {
+            "tick": 0,
+            "thread": "main",
+            "endMS": 0.309167,
+            "startMS": 0.294292,
+            "name": "Evaluate actions"
+          },
+          {
+            "tick": 0,
+            "thread": "main",
+            "endMS": 0.318917,
+            "startMS": 0.309167,
+            "name": "Physics and constraints"
+          },
+          {
+            "tick": 0,
+            "thread": "main",
+            "endMS": 0.318917,
+            "startMS": 0.294292,
+            "name": "SKView render preparation"
+          },
+          {
+            "tick": 0,
+            "thread": "main",
+            "endMS": 22.304083,
+            "startMS": 22.09075,
+            "name": "Note paper draw"
+          },
+          {
+            "tick": 0,
+            "thread": "main",
+            "endMS": 72.600042,
+            "startMS": 0.318917,
+            "name": "Main between callbacks"
+          }
+        ],
+        "appMS": 72.600042,
+        "tick": 0,
+        "wallMS": 57.164708333402814
+      },
+      {
+        "index": 2,
+        "spans": [
+          {
+            "startMS": 0.020083,
+            "tick": 3,
+            "name": "Stress layout",
+            "thread": "main",
+            "endMS": 0.052583
+          },
+          {
+            "startMS": 0,
+            "tick": 3,
+            "name": "Frame update",
+            "thread": "main",
+            "endMS": 0.306833
+          },
+          {
+            "startMS": 0.306833,
+            "tick": 3,
+            "name": "Evaluate actions",
+            "thread": "main",
+            "endMS": 0.319333
+          },
+          {
+            "startMS": 0.319333,
+            "tick": 3,
+            "name": "Physics and constraints",
+            "thread": "main",
+            "endMS": 0.328708
+          },
+          {
+            "startMS": 0.306833,
+            "tick": 3,
+            "name": "SKView render preparation",
+            "thread": "main",
+            "endMS": 0.328708
+          },
+          {
+            "startMS": 0.328708,
+            "tick": 3,
+            "name": "Main between callbacks",
+            "thread": "main",
+            "endMS": 3.705916
+          }
+        ],
+        "appMS": 3.705916,
+        "tick": 3,
+        "wallMS": 98.34654166661494
+      }
+    ],
+    "clock": "SKScene.update"
+  }
+}

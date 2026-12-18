@@ -112,11 +112,13 @@ extension RideController {
 
     // Wait for the actual upload and the audio barrier. Keep this cost in
     // the entry span, then measure two warm-up seconds plus five full minutes.
-    func afterProfileEntry(_ action: @escaping () -> Void) {
+    func afterProfileEntry(rendered: Bool = false, _ action: @escaping () -> Void) {
         game.sound.afterPreparation { [weak self] in
             Task { @MainActor in
                 guard let self else { return }
-                while !self.game.prewarm.ready || !self.game.audioReady {
+                while !self.game.prewarm.ready || !self.game.audioReady
+                    || (rendered && (self.game.bus.tick == 0 || self.game.frameSamples.count < 2))
+                {
                     try await Task.sleep(nanoseconds: 10_000_000)
                 }
                 action()

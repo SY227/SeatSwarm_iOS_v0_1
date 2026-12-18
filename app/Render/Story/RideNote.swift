@@ -136,6 +136,11 @@ private final class WishRow: UIView {
         if animated && changed { Stationery.squash(check, beat: 0.08, follow: line.status == .satisfied) }
     }
 
+    func prepareInk() {
+        check.layer.displayIfNeeded()
+        copy.layer.displayIfNeeded()
+    }
+
     func showLoss(_ on: Bool) {
         guard !on || check.line?.status == .violated else { return }
         copy.textColor = on ? Stationery.red : Stationery.ink
@@ -364,6 +369,18 @@ private final class DetailSheet: UIScrollView {
     var layoutKey: Layout?
     var pageFrame = CGRect.zero
 
+    // Layout sizes labels but leaves their first backing store deferred.
+    // Prepare only the live text and marks, preserving scroll and VoiceOver.
+    func prepareInk() {
+        guard !Art.playing else { return }
+        let span = ClarityTiming.begin("Entry detail ink")
+        defer { span.end() }
+        for label in [name, role, verb, cue] where !label.isHidden {
+            label.layer.displayIfNeeded()
+        }
+        for row in rows { row.prepareInk() }
+    }
+
     init() {
         super.init(frame: .zero)
         header.backgroundColor = Stationery.teal
@@ -459,6 +476,7 @@ final class RideNote: UIView {
             for rider in room.stage.cast {
                 update(RuleReadout(room, selected: rider), reduced: true, room: room)
                 sheet.layoutIfNeeded()
+                sheet.prepareInk()
                 preparePaper()
             }
             update(original, reduced: true, room: room)
