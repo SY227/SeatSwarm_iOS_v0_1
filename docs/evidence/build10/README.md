@@ -1,4 +1,21 @@
-# Build 10 · Phase 1 presentation update
+# Build 10 · Verification history
+
+[Simulator source](https://github.com/SY227/SeatSwarm_iOS_v0_1/commit/8a0bcef2f01c47ee1feb1eff127d9f4e70c0b823) · [Latest branch runs](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions?query=branch%3Arelease-ready) · [Play worksheet](device-pass.csv) · [Purchase worksheet](purchase-pass.csv)
+
+The CI transcript fix changes no build input. The gallery, bundle, local purchase configuration and game files match the simulator source exactly. A passing run still requires all branch workflows on one revision.
+
+| Check on [7850481](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50230272819) | Result |
+| --- | --- |
+| [Three Concert and three stress runs](7850481/frame-report.md) | PASS. Worst main-thread CPU p95 2.348 ms, peak 23.828 ms. No app stalls, play-time art misses or dropped cues. The longest host pause was 1,543.948 ms. The iPhone still needs the strict trace. |
+| [Frame and restart details](7850481/7850481.csv) | Each Concert restart presented once. The three stress runs preserved the rider and sign workload. |
+| [Replays](7850481/replays.tsv) | PASS. 20 per configuration. Maximum dispatch 6.20 ms in Debug and 1.84 ms in Release. |
+| [Settlement controls](7850481/mutant-verdict.json) | PASS. Both deliberate defects failed at the expected assertion. |
+| [Original 27.2 verdict](7850481/store-27.2-original.csv) | FAIL. The [third XCTest log](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50230272819/job/154918394774) had exit 0, 17 passing tests and 13 settlement checks. An [audio diagnostic](7850481/carc.log) split one case name. The parser reported 16/17. |
+| [Re-parsed evidence](7850481/transcripts.log) | 9/9 and cold passed on both [26.2](7850481/reparsed-store-26.2.csv) and [27.2](7850481/reparsed-store-27.2.csv). [26.5](7850481/reparsed-store-26.5.csv) matched FB22237318 exactly. Raw results remain available, including the [original log digest](7850481/raw-log.sha256). |
+
+The [CI repair](https://github.com/SY227/SeatSwarm_iOS_v0_1/commit/46aaa86c8fcff9df4d83d9d3d863a3ec86455a6d) only recognizes the complete observed audio rate-limit diagnostic. It never supplies a missing XCTest case or changes a test result. Twelve negative controls include failed, skipped, missing and duplicate cases, an unrelated failure, a late transaction and a nonzero XCTest exit. The acceptance run is independent of these earlier results.
+
+# Phase 1 presentation update
 
 [Source](https://github.com/SY227/SeatSwarm_iOS_v0_1/commit/8a0bcef2f01c47ee1feb1eff127d9f4e70c0b823) · [G3 capture run](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50226337254) · [13-image manifest](../../Captures/manifest.json) · [Source evidence](8a0bcef/)
 

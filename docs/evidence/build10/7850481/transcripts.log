@@ -1,0 +1,16 @@
+iOS 26.2 Xcode 26.2
+iOS-26.2-1-full.log PASS 17 cases, 13 settlements, 0 finish errors
+iOS-26.2-2-full.log PASS 17 cases, 13 settlements, 0 finish errors
+iOS-26.2-3-full.log PASS 17 cases, 13 settlements, 0 finish errors
+Cold PASS | Matrix 9 / 9 | Sentinel 0
+iOS 26.5 Xcode 26.6
+iOS-26.5-1-full.log FB22237318 4 cases, 0 settlements, 0 finish errors
+iOS-26.5-2-full.log FB22237318 4 cases, 0 settlements, 0 finish errors
+iOS-26.5-3-full.log FB22237318 4 cases, 0 settlements, 0 finish errors
+Cold FB22237318 | Matrix 0 / 9 | Sentinel 10
+iOS 27.2 Xcode 27.2
+iOS-27.2-1-full.log PASS 17 cases, 13 settlements, 0 finish errors
+iOS-27.2-2-full.log PASS 17 cases, 13 settlements, 0 finish errors
+Original FAIL at iOS-27.2-3-full.log missing testUnfinishedAtLaunchIsSettled / exact case count or execution status mismatch
+iOS-27.2-3-full.log PASS 17 cases, 13 settlements, 0 finish errors
+Cold PASS | Matrix 9 / 9 | Sentinel 0
