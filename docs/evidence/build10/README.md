@@ -1,4 +1,16 @@
-# Build 10 · Phase 1 simulator evidence
+# Build 10 · Phase 1 presentation update
+
+[Source](https://github.com/SY227/SeatSwarm_iOS_v0_1/commit/8a0bcef2f01c47ee1feb1eff127d9f4e70c0b823) · [G3 capture run](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50226337254) · [13-image manifest](../../Captures/manifest.json) · [Source evidence](8a0bcef/)
+
+Source SHA-256 · `c8fe653030dcc2e94da8c3839784100ddd3178d777434cd446e263b303dfa1c5`
+
+The simulator built both configurations from the archive. All three layout reports contain 78 rows with at least 8 points of clearance and no overlap. Both replays ended at tick 18,600 with hash 20ec41eedc13b23c. The ticket, paper and rider-detail checks passed together with the 186 Swift tests. Check the [gallery revision on the release branch](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions?query=branch%3Arelease-ready) for the independent acceptance run.
+
+## Evidence before this change
+
+[All six profiles on 3d2f3fd](3d2f3fd/frame-report.md) passed the artwork, audio and selection checks. Every Concert run passed. [The three restart frames](3d2f3fd/3d2f3fd.csv) each presented one state. Stress 3 still failed the CPU budget in the frame after selection 170. [That interval](3d2f3fd/selection.json) is a permanent negative control. The fix prepares the background and retains the detail pages so a repeated selection can reuse its existing layout. The full workload and CPU limits remain in force.
+
+# Earlier restart and audio verification
 
 [Source](https://github.com/SY227/SeatSwarm_iOS_v0_1/commit/0ccaccfd28d48a43e03cf5e10e969c6e24183eff) · [G3 gallery](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50217795534) · [Manifest](../../Captures/manifest.json) · [Current branch runs](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions?query=branch%3Arelease-ready)
 
