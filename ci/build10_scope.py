@@ -1,4 +1,4 @@
-"""Project reviewed D77–D90 source and CI edits onto the pinned Build 9 tree."""
+"""Project reviewed D77–D96 source and CI edits onto the pinned Build 9 tree."""
 import hashlib
 import json
 import subprocess
@@ -36,6 +36,23 @@ UPGRADE = {
 }
 APPROVED |= UPGRADE
 PREFIXES = ('app/', 'core/', 'flow/', 'stageio/', 'SeatSwarm.xcodeproj/', 'tuning/', 'content/')
+INSTALL = ROOT / 'docs/evidence/ost-v2-install'
+DRIVE = 'app/Assets/Sound/Drive/'
+MANIFEST = DRIVE + 'manifest.json'
+MUSIC = {DRIVE + name + '.m4a' for name in ('opening', 'joy', 'lanternNight', 'quietRideHome')}
+MUSIC |= {f'{DRIVE}{part}-{venue}.m4a' for part in ('base', 'color', 'sting')
+          for venue in ('bus', 'cafe', 'theater', 'wedding', 'ferry', 'concert')}
+
+
+def approval():
+    path = INSTALL / 'approval.json'
+    if digest(path) != 'b3ccbeb72a65ba0b5eac6fe4b1669ee13874ec06a74cf0731aa3b29dc324b0f3':
+        raise ValueError('Untrusted D93 installation record')
+    record = json.loads(path.read_bytes())
+    if (record['parent'] != 'b2d4f18d8e9f9d3fe485121400b85bf8bc5e7dea'
+            or set(record['reviewed_sha256']) != MUSIC | {MANIFEST}):
+        raise ValueError('Expected exactly 22 music edits and the Drive manifest')
+    return record
 
 
 def digest(path):
@@ -68,8 +85,21 @@ def check(live=None):
         return n.startswith(PREFIXES) or n in OST
     missing = {n for n in prior if watched(n)} - live.keys()
     delta = {n:v for n,v in live.items() if watched(n) and prior.get(n)!=v}
-    if missing or not delta.keys() <= APPROVED:
-        raise ValueError('D35 production freeze '+str(missing | (delta.keys()-APPROVED)))
+    music = approval()['reviewed_sha256']
+    if missing or not delta.keys() <= APPROVED | music.keys():
+        raise ValueError('D35 production freeze '+str(missing | (delta.keys()-APPROVED-music.keys())))
+    for name, value in music.items():
+        if delta.pop(name, None) != value or name not in prior:
+            raise ValueError('D93 unapproved sound change ' + name)
+    # Project only the four D96 build numbers back to Build 10 for the old receipt.
+    project = 'SeatSwarm.xcodeproj/project.pbxproj'
+    data = (ROOT/project).read_bytes()
+    current = b'CURRENT_PROJECT_VERSION = "11";'
+    if data.count(current) != 4 or delta.get(project) != hashlib.sha256(data).hexdigest():
+        raise ValueError('D96 expected four Build 11 configurations')
+    delta[project] = hashlib.sha256(data.replace(current, b'CURRENT_PROJECT_VERSION = "10";')).hexdigest()
+    if digest(PROOF/'approved.json') != '9c64520e2712b1deb1264ad2312b3f4c2b37009d61f0a5212e7618d6b4f13aa5':
+        raise ValueError('Build 10 review changed')
     review = json.loads((PROOF/'approved.json').read_bytes())
     if review != dict(parent=PARENT,reviewed_sha256=delta):
         raise ValueError('Unreviewed Build 10 source change')
@@ -90,7 +120,7 @@ def check(live=None):
             # The generator adds only reviewed sources to the app target.
             subprocess.run([sys.executable,'-B','tools/make_project.py','--check'],cwd=ROOT,check=True)
             settings = lambda text: [line.strip() for line in text.splitlines() if 'buildSettings =' in line]
-            expected = old.read_text().replace('CURRENT_PROJECT_VERSION = "9";','CURRENT_PROJECT_VERSION = "10";')
+            expected = old.read_text().replace('CURRENT_PROJECT_VERSION = "9";','CURRENT_PROJECT_VERSION = "11";')
             if not settings(expected) or settings(expected) != settings((ROOT/n).read_text()):
                 raise ValueError('D82 project configuration drift')
         if n=='tuning/default.json':
@@ -102,4 +132,5 @@ def check(live=None):
             if json.loads((ROOT/n).read_bytes()) != expected:
                 raise ValueError('D84/D85/D89 tuning drift')
             subprocess.run([sys.executable,'-B','tools/bake.py','--check'],cwd=ROOT,check=True)
-    return {n:prior.get(n) for n in delta}
+    from unlock_scope import historical_changes
+    return {**{n:prior.get(n) for n in delta.keys() | music.keys()}, **historical_changes(prior)}

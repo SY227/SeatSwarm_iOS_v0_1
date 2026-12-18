@@ -1,0 +1,61 @@
+SeatSwarm.xcodeproj is in sync.
+SeatSwarm.xcodeproj is in sync.
+RL-1 PASS clock
+RL-2 PASS artwork
+RL-3 PASS audio
+RL-4 PASS matrix
+RL-5 PASS lanterns
+RL-6 PASS words
+CL-6 compared 376 protected files. 47 stages changed only approved lantern fields.
+Seat Swarm 0.9.0 (11) · ai.foxforgestudio.SeatSwarmPrototype · ai.foxforgestudio.SeatSwarm.fullJourney · US $5.99 · non-consumable · family sharing off
+RL-7 PASS freeze
+RL-8 PASS ethics
+RL-9 PASS concurrency
+RL-10 PASS settlement
+RL-11 PASS unchanged_tests
+RL-12 PASS measured_work
+RL-13 PASS typed_haptics
+RL-14 PASS generated_boards
+RL-15 PASS play_boundaries
+RL-16 PASS approved_audio
+RL-17 PASS identity
+RL-18 PASS bundle_hygiene
+RL-19 PASS metadata_hygiene
+RL-20 PASS playback_unchanged
+SeatSwarm.xcodeproj is in sync.
+CL-1 PASS adjacency
+CL-2 PASS numerals
+CL-3 PASS switches
+CL-4 PASS guidance
+CL-5 PASS copy_limits
+CL-6 compared 376 protected files. 47 stages changed only approved lantern fields.
+CL-6 PASS freeze
+CL-7 PASS ethics
+python3 -B ci/unlock_lint.py
+Checked 91 app sources, 48 stage files, 6 venues, 22 PNGs, 15 JPEGs, 26 PCM files and 37 AAC tracks.
+Checked the product, isolated test fixture and 3 hosted test sources.
+SeatSwarm.xcodeproj is in sync.
+UL-1/3 PASS · purchase API isolation, INV-74 input boundary and no notification requests
+UL-2/4 PASS · localized price, buy/restore/back, neutral fallback, no countdown or pressure
+UL-5/6/7 PASS · Seat Swarm, Arcade source, unchanged non-consumable and Family Sharing
+D77–96 reviewed Build 10 and OST v2 changes 74
+D75 verified Build 9 delta 35
+D67 Build 8 approved input changes 76
+D54 / INV-145 PASS · 445 pinned parent files, 72 installed sound files including manifest. 7 reviewed unlock files.
+PASS ffprobe 22/22 AAC stereo 32 kHz, encoder only
+INV-189 PASS 22/22 v2 files, 39 manifest entries, 49 other sound files unchanged
+INV-194 PASS trial restore of 22/22 v1 files and original manifest, then exact v2 reinstall
+PASS INV-189 rejected one v1 leftover (opening.m4a)
+PASS RL-18 rejected FLAC master (opening.flac)
+PASS RL-17 rejected unreferenced music (stray.m4a)
+PASS RL-17 rejected missing music (opening.m4a)
+sting-ferry                  4.00s  -22.9 LUFS  -13.8 dBTP PASS
+sting-ferry                  4.00s  -19.1 LUFS   -9.9 dBTP FAIL
+INV-190 PASS · rejected +4 dB on sting-ferry.m4a (-19.1 LUFS)
+INV-191 PASS · rejected hard cut on opening.m4a (-15.774 dBFS last 3 ms)
+hmm gain 1.000 peak -9.325 RMS -15.727 dBFS
+hmm gain 0.120 peak -27.741 RMS -34.143 dBFS
+chain3 gain 0.800 peak -15.222 RMS -27.233 dBFS
+chain3 gain 0.380 peak -21.688 RMS -33.699 dBFS
+INV-110 PASS · output sample peak and RMS for both mix states
+Seat Swarm 0.9.0 (11) · ai.foxforgestudio.SeatSwarmPrototype · ai.foxforgestudio.SeatSwarm.fullJourney · US $5.99 · non-consumable · family sharing off

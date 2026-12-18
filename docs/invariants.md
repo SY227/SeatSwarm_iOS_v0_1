@@ -193,3 +193,18 @@ D78 changes the **simulator** verdict for INV-160/161. The simulator preserves w
 | INV-186 | Preserve old saved stories, prewarm all three keepsakes, keep signs clear and cap copy at 12 words. | [Ledger](../tests/properties/KeepsakeTests.swift) and [geometry](../tests/regressions/KeepsakeArt.py) |
 | INV-187 | Prove the three stem moods, bounded gains and duck recovery with no changes to the cue or CPU deadlines. | [Mix](../tests/regressions/AudioMood.swift) and [native captures](../ci/release_metrics.py) |
 | INV-188 | Verify the 13-image gallery matches production inputs. Accept only the capture commit as parent of the release evidence. | [Release check](../ci/upgrade_gallery.py) |
+
+## Soundtrack installation · 0.9.0 (11)
+
+| ID | Requirement | Check |
+| --- | --- | --- |
+| INV-189 | All 22 AAC edits match the approved source and installed manifest. The other 49 sound payloads and 17 nonmusic manifest entries stay fixed. | [Inventory](../ci/ost_approval.py) and RL-16–19 |
+| INV-190 | All music, firstBus and 36 mixes meet the original duration, −24 to −22 LUFS, ≤ −6 dBTP and zero-clipping limits. | [Levels](../ci/ost_levels.py) |
+| INV-191 | All 16 loops pass both channel and edge checks. All six stings exceed 0.6 correlation with their lead. | [Seams and quotes](../ci/ost_levels.py) |
+| INV-192 | Three concert, three stress and one Rush run stay within INV-163 and INV-173, with no new players, art misses, renders, stale cues or new Core Audio rate-limit diagnostics. | [Native profiles](../ci/ost_runtime.py) |
+| INV-193 | Observe calm, ripple, finale, duck attack and recovery with bounded gains and zero unsafe mixes. | [Mix telemetry](../ci/ost_runtime.py) and AudioMood |
+| INV-194 | Restoring all 22 v1 tracks reproduces the exact original manifest. | `make ost-revert-check` |
+| INV-195 | Compare the entire distribution to the pinned Build 10 inventory. Permit only the decision, version, soundtrack, verification and gallery changes. | [Scope](../ci/ost_scope.py) |
+| INV-196 | All three release workflows must succeed on the same delivery commit. | GitHub Actions on release-ready |
+| INV-197 | The 13 Release images must come from the immediately preceding source commit. | [Gallery](../ci/upgrade_gallery.py) |
+| INV-198 | Require 0.9.0 (11) across the app and test target with the same bundle, Full Journey product and price. | [Identity](../ci/release_identity.py) |

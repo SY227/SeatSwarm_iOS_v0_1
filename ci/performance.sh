@@ -10,7 +10,7 @@ seat_install Release
 data="$(seat_limit 60 xcrun simctl get_app_container "$SIM_ID" "$BUNDLE_ID" data)"
 documents="$data/Documents"
 rm -f "$documents/FrameWork.json" "$documents/ClarityTiming.json" "$documents/Performance.json" "$documents/TourReady.txt"
-seat_launch -qaTour -qaPerformance
+seat_launch -qaTour -qaPerformance | tee "$LOGS/launch.log"
 deadline=$((SECONDS + 420))
 while (( SECONDS < deadline )); do
     if [[ -s "$documents/Performance.json" ]]; then
@@ -18,6 +18,7 @@ while (( SECONDS < deadline )); do
         python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["tasks"])' "$LOGS/ClarityTiming.json"
         cp "$documents/Performance.json" "$LOGS/"
         rc=0
+        python3 -B "$ROOT/ci/ost_runtime.py" diagnostics --profiles "$LOGS" --simulator "$SIM_ID" || rc=1
         python3 "$ROOT/tests/regressions/ClaritySpans.py" "$LOGS/ClarityTiming.json" || rc=1
         python3 "$ROOT/ci/performance.py" "$LOGS/Performance.json" | tee "$LOGS/performance.txt" || rc=1
         # A cold, independent inventory walk must not prime the concert profile.

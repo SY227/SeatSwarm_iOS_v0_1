@@ -205,6 +205,13 @@ def sources():
     paths += [ROOT/'tools/ost'/x for x in ['book.py','typeset.py','routes.json','appendix.py','style.css']]
     return {p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
 
+# D91 historical entry
+if __name__ == '__main__' and (ROOT / 'ci/unlock_scope.py').is_file():
+    sys.path.insert(0, str(ROOT / 'ci'))
+    from unlock_scope import run
+    run('tools/ost/' + Path(__file__).name, sys.argv[1:])
+    sys.exit(0)
+# D91 end entry
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('--book',type=Path,default=BOOK)

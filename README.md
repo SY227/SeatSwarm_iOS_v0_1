@@ -1,6 +1,8 @@
 # Seat Swarm
 
-**Release verification** · iOS 0.9.0 · Build 10
+**OST v2 candidate** · iOS 0.9.0 · Build 11
+
+All 22 edits are installed. [Review the measurements and rollback procedure](docs/Verification-OST-v2-install.md) and use the [blank listening sheet](docs/ost/integration/listening.csv) for the iPhone pass. Older audition and integration reports describe the pre-installation build.
 
 ![The countryside bus in the iPhone simulator](docs/Captures/Release-bus.jpg)
 
@@ -12,12 +14,12 @@ The first eight journey stops are free. Full Journey is one non-consumable purch
 
 ## Start on a Mac
 
-Install full Xcode and open it once to finish setup, including an iOS Simulator runtime. This project supports iOS 16 and later. Download `SeatSwarm_build10.zip` to Downloads. Paste this block into Terminal at a normal shell prompt. Press Control-C first if zsh is waiting at `dquote>`.
+Install full Xcode and open it once to finish setup, including an iOS Simulator runtime. This project supports iOS 16 and later. Download `SeatSwarm_ost_v2_install.zip` to Downloads. Paste this block into Terminal at a normal shell prompt. Press Control-C first if zsh is waiting at `dquote>`.
 
 ```bash
-dest="$(mktemp -d "$HOME/Desktop/SeatSwarm-Build10.XXXXXX")" &&
-ditto -x -k "$HOME/Downloads/SeatSwarm_build10.zip" "$dest" &&
-cd "$dest/SeatSwarm_build10" &&
+dest="$(mktemp -d "$HOME/Desktop/SeatSwarm-Build11.XXXXXX")" &&
+ditto -x -k "$HOME/Downloads/SeatSwarm_ost_v2_install.zip" "$dest" &&
+cd "$dest/SeatSwarm_ost_v2_install" &&
 shasum -a 256 --quiet -c SHA256SUMS &&
 make run-store
 ```
@@ -38,7 +40,11 @@ phone="$(xcrun simctl list devices booted | sed -nE 's/.*iPhone.*\(([A-F0-9-]{36
 test -n "$phone" && open "devices://device/open?id=$phone"
 ```
 
-## Build 10 verification
+## Build 11 verification
+
+Run `make ost-install-check` with Python 3, NumPy, FFmpeg and ffprobe. The command checks the installed music, the rest of the sound inventory, rollback, release identity and gallery. Native profiles require Xcode. Use `make upgrade-check` for the complete suite.
+
+### Build 10 features and hardware review
 
 Use **Rush & Remix** on the menu to try a faster ride or a venue puzzle. Clear stop 8 to open both Bus modes for free. Full Journey includes all six venues. A three-rider sweep adds two seconds once per Rush wave. In the campaign and Daily Seat, look for Ripple and Par stamps. A new Daily theme rotates each week.
 
@@ -48,7 +54,7 @@ Run `make upgrade-check` from a clean checkout. Review the [Build 10 verificatio
 
 Simulator profiles keep the wall-clock intervals and measure main-thread work, including render preparation. On a physical iPhone, record the actual frame intervals and attach the five-minute Instruments trace and hitch ratio. The hardware checks remain mandatory for release.
 
-Keep results outside the source tree until review. The two blank worksheets cover the final release scope. Leave checks for features unavailable in the tested build unsigned. Use a sandbox account and keep credentials out of the worksheets.
+Keep results outside the source tree until review. The two earlier worksheets cover the final release scope. Leave checks for features unavailable in the tested build unsigned. Use a sandbox account and keep credentials out of the worksheets.
 
 ## First ride
 
@@ -150,7 +156,7 @@ From the project directory use Make, Python 3.9 or later and Swift 6.0.3 for the
 | `make run-sim` | Build and start the game in the iOS Simulator. |
 | `make ios-qa` | Build Debug and Release, check the live scene and replay, capture 27 screens per build, and sample concert frame intervals and measure clearances on iPhone and an SE-sized viewport. For the tablet matrix run `SEAT_FRAMES_ONLY=1 SIMULATOR_DEVICE="iPad Pro 13-inch" make ios-qa`. See `.ios-build/qa-*/`. |
 | `make store-captures` | Record an isolated tutorial exchange and a venue tour at native resolution. Select a device with `SIMULATOR_DEVICE`. Captures go in `.ios-build/showcase-*/`. |
-| `make zip` | Write and recheck `dist/SeatSwarm_build10.zip` and `.zip.sha256`. Git checkouts include tracked paths. Extracted copies use the embedded file list. |
+| `make zip` | Write and recheck `dist/SeatSwarm_ost_v2_install.zip` and `.zip.sha256`. Git checkouts include tracked paths. Extracted copies use the embedded file list. |
 
 Direct portable equivalents follow. Adding `--strict` makes the swarm return a failure status for an unmet acceptance threshold.
 

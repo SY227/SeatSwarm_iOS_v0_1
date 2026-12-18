@@ -24,6 +24,7 @@ while (( SECONDS < deadline )); do
         python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["tasks"])' "$LOGS/ClarityTiming.json"
         cp "$documents/StressProfile.json" "$LOGS/StressProfile.json"
         rc=0
+        python3 -B "$ROOT/ci/ost_runtime.py" diagnostics --profiles "$LOGS" --simulator "$SIM_ID" || rc=1
         python3 "$ROOT/ci/stress.py" "$LOGS/StressProfile.json" "$duration" | tee "$LOGS/metrics.txt" || rc=1
         python3 "$ROOT/tests/regressions/ClaritySpans.py" "$LOGS/ClarityTiming.json" || rc=1
         exit "$rc"

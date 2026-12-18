@@ -1,0 +1,53 @@
+{
+  "decision": "D93",
+  "ffprobe_all_22": {
+    "format": {
+      "tags": {
+        "compatible_brands": "M4A isomiso2",
+        "encoder": "Lavf61.7.103",
+        "major_brand": "M4A ",
+        "minor_version": "512"
+      }
+    },
+    "streams": [
+      {
+        "channel_layout": "stereo",
+        "channels": 2,
+        "codec_name": "aac",
+        "sample_rate": "32000",
+        "tags": {
+          "handler_name": "SoundHandler",
+          "language": "und",
+          "vendor_id": "[0][0][0][0]"
+        }
+      }
+    ]
+  },
+  "parent": "b2d4f18d8e9f9d3fe485121400b85bf8bc5e7dea",
+  "purpose": "2026-12-18 install only. Listening and D36 remain open.",
+  "reviewed_sha256": {
+    "app/Assets/Sound/Drive/base-bus.m4a": "d8b314d4a83b329773e2134eb95bc9da3b0234ac15415ff8ea697fc721b794b7",
+    "app/Assets/Sound/Drive/base-cafe.m4a": "c1e38f1237e35969bc68e37d41b999d03fea02fb0ea3f8e5a574ce0e15cd721a",
+    "app/Assets/Sound/Drive/base-concert.m4a": "6578083585264bcdb274e5ad8fbb8c11ca47ee89118db61be2c90d0f0451274c",
+    "app/Assets/Sound/Drive/base-ferry.m4a": "b4bf2b513937537cfe39d89d10f66bd7091966a952d2fa724bc8b2dc5dae574f",
+    "app/Assets/Sound/Drive/base-theater.m4a": "36a7b2648dc0daa06f788313d4159564bdaccf52ccdbe59e347584385e2584ca",
+    "app/Assets/Sound/Drive/base-wedding.m4a": "ae3777fc3592e4023327db901672edbec3fb97d9c17eb39770dd406d35a3657f",
+    "app/Assets/Sound/Drive/color-bus.m4a": "1de7fbd1709e40691f29cc2fb7b90722309c545af39b0a1a87564d34fb3cc216",
+    "app/Assets/Sound/Drive/color-cafe.m4a": "e01914a596e21b8438f380744acb34f318930f7a7de623a5bcbc4eceb33b2a35",
+    "app/Assets/Sound/Drive/color-concert.m4a": "45d402666bc36b06c2e56fad2e2d6427b7f3c0eb1140cb9158c9b43b17b2f1e0",
+    "app/Assets/Sound/Drive/color-ferry.m4a": "d557e2228d060180ac0e262cb918966f9b5c49b8614017b4709e8023228006c2",
+    "app/Assets/Sound/Drive/color-theater.m4a": "99dc0bfa333574164864929ad9a5ea40931fa24587d25c948c1506d51df6c2c9",
+    "app/Assets/Sound/Drive/color-wedding.m4a": "bc8fd400e7b56f97504debf3c62287795d5e131f8e270f0b01f660cefc2d7384",
+    "app/Assets/Sound/Drive/joy.m4a": "bc1a705e9ec94606cf32fd22f7a8e1c888ab4825f2fe97946361046a81e9afaf",
+    "app/Assets/Sound/Drive/lanternNight.m4a": "9b88864ed0498b306ef52360bcbe0470d608fa938a14cffa01de44cdbf10fdd7",
+    "app/Assets/Sound/Drive/manifest.json": "4de648cca7bd279860aa0e4dbdf716f930e27c04aee64f9d8a513faba093abd6",
+    "app/Assets/Sound/Drive/opening.m4a": "1117709ee6c565a01229be2aecb8265eaaa4d02d07165bda95c9040ff4f7425b",
+    "app/Assets/Sound/Drive/quietRideHome.m4a": "27663fa2af9f9679adc4ccd17a15abae1ab14a542cf7cc4486bc7372b7c2901e",
+    "app/Assets/Sound/Drive/sting-bus.m4a": "6f016f9a3806734dc90418cd0339f169a53620c69d2aaad716d8788b05ab3492",
+    "app/Assets/Sound/Drive/sting-cafe.m4a": "f06b4ae5773b05580e67382be0aa648ebcd5d7c0b7d37dcf7ec0ee1fcf86871b",
+    "app/Assets/Sound/Drive/sting-concert.m4a": "1e4393edad7d5a4f0bc4ba0510c7c74be820057c6d559fe83d5e214dcda95eab",
+    "app/Assets/Sound/Drive/sting-ferry.m4a": "a2a40fa362b68f3afbfb999520c5b01f3fff1d10368067fad3ed96390e7a7a69",
+    "app/Assets/Sound/Drive/sting-theater.m4a": "1c320f762da1e3a9283cd2ce95713065776f5e313d79c77b22bc8d61ae4a24e1",
+    "app/Assets/Sound/Drive/sting-wedding.m4a": "35c49b9e24feb27c93a15c701ca1915f60398059f5f99156d463bd66fe2831b6"
+  }
+}

@@ -1,4 +1,4 @@
-"""Build 10 policy, including negative controls for the release-only checks."""
+"""Build 11 policy, including negative controls for the release-only checks."""
 import ast
 from pathlib import Path
 import re
@@ -8,6 +8,7 @@ import clarity_lint as cl
 import release_store as store
 import evidence
 import build10_scope
+import ost_approval
 import release_identity
 from hashlib import sha256
 
@@ -287,11 +288,7 @@ def typed_haptics(code=None):
 
 def approved_audio(source=None):
     baseline=build10_scope.baseline()
-    prefix='app/Assets/Sound/'
-    expected={name:d for name,d in baseline.items() if name.startswith(prefix)}
-    current={p.relative_to(ROOT).as_posix():build10_scope.digest(p) for p in (ROOT/prefix).rglob('*')
-             if p.is_file() and p.name!='.DS_Store'}
-    expect(len(expected)==72 and current==expected, 'Unapproved sound inventory')
+    ost_approval.verify_inventory()
     original=build10_scope.PROOF/'frozen/app/Audio/AudioPolicy.swift'
     expect(build10_scope.digest(original)==baseline['app/Audio/AudioPolicy.swift'] and
            (ROOT/'app/Audio/AudioPolicy.swift').read_bytes().startswith(original.read_bytes()),
@@ -308,6 +305,22 @@ def approved_audio(source=None):
     expect('ci/clarity_audio.py' in (ROOT/'ci/upgrade_check.py').read_text() and
            'if a[0]>b[0] or a[1]>b[1]' in (ROOT/'ci/clarity_audio.py').read_text(),
            'Frown loudness guard missing')
+
+
+def playback_unchanged():
+    for file, expected in {
+        'BusAudio.swift': '766b8807690bf8bfd18ee4ab4f60b1cbf6cf147fc665e883868bc969ecbe6a13',
+        'AudioPolicy.swift': '577ad002eaf5ba1b46e3cd430931aa5feea42a3ed0a79b6ac4a20423351c506c',
+    }.items():
+        expect(build10_scope.digest(ROOT/'app/Audio'/file) == expected, 'D95 playback drift ' + file)
+    approved_audio()
+    upgrade = ast.unparse(ast.parse((ROOT/'ci/upgrade_check.py').read_text()))
+    release = ast.unparse(ast.parse((ROOT/'ci/release_check.py').read_text()))
+    expect("run('release', ['make', 'release-check']" in upgrade
+           and "'ci/release_metrics.py'" in release
+           and "run('loudness', PY + ['ci/clarity_audio.py']" in upgrade
+           and 'art or mix or loud or feel' in upgrade,
+           'INV-163 or INV-110 disconnected from upgrade-check')
 
 
 def negative_controls():
@@ -344,6 +357,8 @@ if __name__=='__main__':
     checks=dict(enumerate([clock,artwork,audio,matrix,lanterns,words,freeze,ethics,concurrency,
                            settlement,unchanged_tests,measured_work],1))
     checks.update({13:typed_haptics,14:generated_boards,15:play_boundaries,16:approved_audio})
+    checks.update({17:ost_approval.identity, 18:ost_approval.bundle_hygiene,
+                   19:ost_approval.metadata_hygiene, 20:playback_unchanged})
     for i,fn in sorted(checks.items()):
         try:
             fn()

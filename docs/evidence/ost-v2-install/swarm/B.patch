@@ -1,0 +1,21 @@
+--- a/app/Audio/BusAudio.swift
++++ b/app/Audio/BusAudio.swift
+@@ -418,10 +418,10 @@
+             retiring = stems
+             for previous in retiring {
+-                previous.setVolume(0, fadeDuration: 0.38)
++                previous.setVolume(0, fadeDuration: 0.60)
+                 AudioTask { [weak self, weak previous] in
+                     guard let self, let previous else { return }
+                     previous.stop()
+                     self.retiring.removeAll { $0 === previous }
+-                }.afterFade()
++                }.afterFade(0.64)
+             }
+         }
+@@ -487,4 +487,4 @@
+         let downbeat = base.deviceCurrentTime + 0.06
+         for loop in stems { loop.play(atTime: downbeat) }
+-        mix(fade: 0.38)
++        mix(fade: 0.60)
+     }

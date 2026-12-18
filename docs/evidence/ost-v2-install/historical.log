@@ -1,0 +1,20 @@
+$ make ost-check
+Current Drive · 22/22 v2 installed by D93. Listening LT-7 through LT-11 and D36 OPEN.
+Loudness passed 210 of 210
+Historical score verified. OST v2 installed. LT-7 through LT-11 and D36 OPEN.
+exit=0
+$ make ost-integrate-check
+INV-122 PASS · 22/22 fallback store, 49/49 non-music. Drive SHA-256 b469b11b14dc473602df6f9f0ea9c89bd8122e239638a1b6f6d6ca064a829ea3
+OL-14/15 INV-132 PASS · Seat Swarm, 165 production files unchanged. SHA-256 a2ec397b9ac73d16d0341536159dc746b6db0b20be85f8381332a0473e820bc0
+INV-125 calibrated minimum D-major share 0.75754 over 16 matched v1 cues.
+INV-127/129/131 PASS · selected and all-v1 Drive trees built and compared. Reverted manifest b469b11b14dc473602df6f9f0ea9c89bd8122e239638a1b6f6d6ca064a829ea3
+PASS · 22 sources · 0 v2 installed. Listening status is separate from file checks.
+Current Drive · 22/22 v2 installed by D93. Listening LT-7 through LT-11 and D36 OPEN.
+exit=0
+$ make ost-revert-check
+INV-122 PASS · 22/22 fallback store, 49/49 non-music. Drive SHA-256 b469b11b14dc473602df6f9f0ea9c89bd8122e239638a1b6f6d6ca064a829ea3
+OL-14/15 INV-132 PASS · Seat Swarm, 165 production files unchanged. SHA-256 a2ec397b9ac73d16d0341536159dc746b6db0b20be85f8381332a0473e820bc0
+INV-127/129/131 PASS · selected and all-v1 Drive trees built and compared. Reverted manifest b469b11b14dc473602df6f9f0ea9c89bd8122e239638a1b6f6d6ca064a829ea3
+Current Drive · 22/22 v2 installed by D93. Listening LT-7 through LT-11 and D36 OPEN.
+INV-194 PASS trial restore of 22/22 v1 files and original manifest, then exact v2 reinstall
+exit=0

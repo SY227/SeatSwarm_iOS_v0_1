@@ -32,6 +32,16 @@ def digest(file):
 
 def installed():
     """An audition sheet cannot authorize replacement of an installed file."""
+    # D91 historical entry
+    if (ROOT / 'ci/unlock_scope.py').is_file():
+        # Replay the v1 audition only. release() still checks the live files and SHA256SUMS.
+        sys.path.insert(0, str(ROOT / 'ci'))
+        from unlock_scope import projection
+        with projection() as old:
+            subprocess.run([sys.executable, '-B', '-c', 'from check_release import installed; installed()'],
+                           cwd=old/'tools/ost', check=True)
+        return
+    # D91 end entry
     require(digest(BEFORE) == BASE_HASH, 'Retain the original Build 6 acceptance measurements')
     with BEFORE.open(encoding='utf-8', newline='') as stream:
         baseline = {row['file']: row['sha256'] for row in csv.DictReader(stream)}

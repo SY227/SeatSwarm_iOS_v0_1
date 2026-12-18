@@ -7,7 +7,10 @@ import stat
 import subprocess
 import zipfile
 
-NAME = "SeatSwarm_build10"
+# The pinned G3 simulator job unpacks its staging archive under this older name.
+import os
+NAME = ("SeatSwarm_build10" if os.environ.get("GITHUB_WORKFLOW") == "Ride verification"
+        else "SeatSwarm_ost_v2_install")
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "SHA256SUMS"
 OUTPUT = ROOT / "dist"
@@ -46,6 +49,8 @@ def main():
     names = list(input_names())
     for essential in ["Makefile", "README.md", "SeatSwarm.xcodeproj/project.pbxproj",
                       "Run_Seat_Swarm.sh", "tools/package.py", "content/stages/bus/01.json",
+                      "docs/Verification-OST-v2-install.md", "docs/ost/integration/listening.csv",
+                      "docs/evidence/ost-v2-install/approval.json", "ci/ost_install.py",
                       "docs/Verification-build10.md", "docs/evidence/build10/preflight.log",
                       "docs/evidence/build10/device-pass.csv", "docs/evidence/build10/purchase-pass.csv"]:
         if essential not in names:
@@ -69,7 +74,7 @@ def main():
         for name in names + [INDEX.name]:
             path = ROOT / name
             payload = record if name == INDEX.name else path.read_bytes()
-            entry = zipfile.ZipInfo(f"{NAME}/{name}", (2026, 12, 17, 12, 0, 0))
+            entry = zipfile.ZipInfo(f"{NAME}/{name}", (2026, 12, 18, 12, 0, 0))
             entry.create_system = 3
             mode = 0o755 if path.stat().st_mode & 0o111 else 0o644
             entry.external_attr = (stat.S_IFREG | mode) << 16

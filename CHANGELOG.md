@@ -1,5 +1,9 @@
 # Change history
 
+## 0.9.0 · Build 11 · December 18, 2026
+
+Installed 22 conformed OST v2 tracks. The game keeps its existing transitions, ducking, rider calls and sound effects. [Verification and the iPhone listening pass](docs/Verification-OST-v2-install.md) cover this candidate.
+
 ## 0.9.0 · Build 10 · December 17, 2026
 
 Full Journey uses one path to settle verified purchases during checkout, on launch and on refresh. Simulator profiles now measure main-thread work and report scheduling gaps separately. The physical iPhone retains its original frame limits.

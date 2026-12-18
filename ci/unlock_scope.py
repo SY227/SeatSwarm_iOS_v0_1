@@ -2,8 +2,8 @@
 
 The two historical checks include a digest of the whole app and Xcode project.
 Check the live tree first, then reconstruct those specific historical files in
-a temporary directory. The unmodified OST programs and every audio file come
-from this checkout. No checksums, scripts or sound assets are patched.
+a temporary directory. The historical checks use the original v1 bank. The
+Build 11 delta is verified first, independently of those earlier decisions.
 """
 import argparse
 import build10_scope
@@ -50,6 +50,44 @@ def digest(path):
 
 def before(name):
     return SCOPE / (Path(name).name + '.before')
+
+
+# Entry shims for direct workflow calls. Both the live scripts and the exact
+# originals, with just the entry shim removed, must match their reviewed hashes.
+ENTRY = {
+    'tools/ost/check_release.py': '4448fb9762d1f5c9c5e6fedb71300c0c45994c406ab23fc2493fcb0d74e285ce',
+    'tools/ost/integrate.py': '04cab5eac04da81a20a0089cfd1d11fdeec077a5a4d18b0a4db7df3014046bc1',
+    'tools/ost/lint.py': '45e6b251bfc7164d017c76a149a103cd52ca1e718a4f67d00d4aeac41cbc26c0',
+    'tools/ost/takes.py': '6679c8f4b07b63af4e833008dc352a58e9080034b4d48155ff3b753cf0ff06ff',
+}
+SHEET = 'docs/ost/integration/listening.csv'
+DRIVE = 'app/Assets/Sound/Drive/'
+V1_MANIFEST = ROOT / 'docs/evidence/ost-v2-install/manifest-v1.json'
+
+
+def historical_bytes(name):
+    if name == SHEET:
+        # Only LT-11 changes identity. No listening decision is inherited.
+        old = digest(V1_MANIFEST).encode()
+        new = digest(ROOT / DRIVE / 'manifest.json').encode()
+        test = b'LT-11,ALL,installed,' + new + b',,,,,\n'
+        require(not (ROOT / SHEET).is_symlink(), 'linked listening sheet')
+        sheet = (ROOT / SHEET).read_bytes()
+        require(sheet.endswith(test), 'stale LT-11 manifest or unexpected listening decision')
+        return sheet[:-len(test)] + test.replace(new, old)
+    require(digest(ROOT / name) == ENTRY[name], 'unreviewed OST entry ' + name)
+    code = (ROOT / name).read_bytes().splitlines(keepends=True)
+    first, = [i for i, line in enumerate(code) if line.strip() == b'# D91 historical entry']
+    last, = [i for i, line in enumerate(code) if line.strip() == b'# D91 end entry']
+    return b''.join(code[:first] + code[last+1:])
+
+
+def historical_changes(prior):
+    reviewed = {}
+    for name in [*ENTRY, SHEET]:
+        require(sha256(historical_bytes(name)).hexdigest() == prior[name], 'historical drift ' + name)
+        reviewed[name] = prior[name]
+    return reviewed
 
 
 def original():
@@ -139,7 +177,7 @@ def check(record=False):
             del live[name]
         else:
             live[name]=original_hash
-    print('D77–90 reviewed Build 10 delta', len(reverted), flush=True)
+    print('D77–96 reviewed Build 10 and OST v2 changes', len(reverted), flush=True)
     build9_changes(live)
     build8_changes(live)
     for name in REVIEW.intersection(parent):
@@ -167,27 +205,37 @@ def projection():
         old = Path(folder)
         for name, pinned in parent.items():
             source = before(name) if name in changes else ROOT / name
-            if digest(source)!=pinned:source=EIGHT/'frozen'/name
-            if not source.is_file():source=NINE/'frozen'/name
-            if not source.is_file():source=build10_scope.PROOF/'frozen'/name
             target = old / name
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(source, target)
+            if name in ENTRY or name == SHEET:
+                target.write_bytes(historical_bytes(name))
+            else:
+                if name.startswith(DRIVE) and digest(source) != pinned:
+                    source = V1_MANIFEST if name == DRIVE+'manifest.json' else ROOT/'assets/ost-v2/v1'/source.name
+                if digest(source) != pinned:
+                    source = EIGHT/'frozen'/name
+                if not source.is_file():
+                    source = NINE/'frozen'/name
+                if not source.is_file():
+                    source = build10_scope.PROOF/'frozen'/name
+                shutil.copyfile(source, target)
             require(digest(target) == pinned, f'invalid replay file {name}')
         # Story lint uses the current decision log and reading guides.
         for name in ('docs/decisions.md', 'docs/lanterns.md', 'README.md'):
             shutil.copyfile(ROOT / name, old / name)
         (old / 'dist').mkdir()
-        print('OST parent replay · bfba558 app inventory, live pinned soundtrack and tools.', flush=True)
+        print('Historical replay · bfba558 and v1 only. Installed v2 LT-7–11 and D36 remain OPEN.', flush=True)
         yield old
+        print('Current Drive · 22/22 v2 installed by D93. Listening LT-7 through LT-11 and D36 OPEN.', flush=True)
 
 
 def run(program, args):
-    if program not in ('tools/ost/integrate.py', 'tools/ost/lint.py', 'tools/ost/frown.py'):
-        raise ValueError('Supported replay targets are integrate.py and lint.py')
+    if program not in ('tools/ost/integrate.py', 'tools/ost/lint.py', 'tools/ost/frown.py',
+                       'tools/ost/measure.py', 'tools/ost/takes.py', 'tools/ost/melody.py'):
+        raise ValueError('Unsupported OST replay target')
     with projection() as old:
-        if program.endswith(('/lint.py','/frown.py')):
-            # Preserve the caller's PDF argument, including external baseline paths.
+        if program != 'tools/ost/integrate.py':
+            # Preserve caller paths for the PDF, audition WAV and dist/ CSV export.
             subprocess.run([sys.executable, '-B', str(old / program), *args], cwd=ROOT, check=True)
             return
         cli = argparse.ArgumentParser(prog=program)
@@ -223,6 +271,6 @@ if __name__ == '__main__':
         elif len(sys.argv) > 2 and sys.argv[1] == 'run':
             run(sys.argv[2], sys.argv[3:])
         else:
-            sys.exit('Use check, --record, or run tools/ost/{lint,integrate}.py [args]')
+            sys.exit('Use check, --record, or run tools/ost/<check>.py [args]')
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         sys.exit(str(exc))

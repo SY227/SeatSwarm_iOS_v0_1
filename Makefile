@@ -80,7 +80,14 @@ golden:
 	swift run -c release SeatReplay --check
 
 smoke:
+ifdef SMOKE_DIR
+	# Keep generated replay seeds and machine-specific timings out of the source inventory.
+	swift build -c release --product SeatSwarm
+	mkdir -p "$(SMOKE_DIR)"
+	bin="$$(swift build -c release --show-bin-path)" && cd "$(SMOKE_DIR)" && "$$bin/SeatSwarm" --seed "$(SEED)" --sessions 100 --ticks 7200 --guard on --report smoke.md
+else
 	$(MAKE) swarm STAGES= SESSIONS=100 TICKS=7200 GUARD=on REPORT=swarm/reports/smoke.md
+endif
 
 stages:
 	swift run -c release SeatReplay --check-stages all
@@ -176,7 +183,7 @@ personas:
 trace:
 	python3 ci/device_trace.py --device "$(DEVICE)" --frames "$(FRAMES)" --signposts "$(SIGNPOSTS)" --out hitches.csv
 
-# The reviewed set is Build 6 with one separate, non-installed audition WAV.
+# Replay the historical audition in isolation. Run the Drive meter on the installed mix.
 OST_PDF ?= docs/ost/SeatSwarm_Suno_Prompt_Book.pdf
 OST_SOUND = --frown docs/ost/audition/hmm.wav --output docs/ost/acceptance.csv --check
 OST_PY = python3 -B tools/ost
@@ -184,8 +191,8 @@ OST_PY = python3 -B tools/ost
 ost-check:
 	@python3 -B ci/unlock_scope.py run tools/ost/lint.py --book "$(OST_PDF)"
 	@python3 -B tools/audio/drive_check.py --loudness
-	@$(OST_PY)/measure.py $(OST_SOUND)
-	@$(OST_PY)/melody.py --check
+	@python3 -B ci/unlock_scope.py run tools/ost/measure.py $(OST_SOUND)
+	@python3 -B ci/unlock_scope.py run tools/ost/melody.py --check
 	@python3 -B ci/unlock_scope.py run tools/ost/frown.py
 	@$(OST_PY)/takes.py
 	@$(OST_PY)/routing.py
@@ -193,13 +200,13 @@ ost-check:
 	@python3 -B tests/regressions/test_ost.py
 	@$(OST_PY)/plaintext.py --check
 	@python3 -B ci/frames.py docs/evidence/v0.6/iPhone.json docs/evidence/v0.6/SE.json docs/evidence/v0.6/iPad.json
-	@echo "OST review set verified. Candidate A is staged only. No listening sign-off."
+	@echo "Historical score verified. OST v2 installed. LT-7 through LT-11 and D36 OPEN."
 
 ost-current:
 	@$(OST_PY)/measure.py --baseline --check
 
 ost-fresh:
-	@$(OST_PY)/measure.py $(OST_SOUND) --check
+	@python3 -B ci/unlock_scope.py run tools/ost/measure.py $(OST_SOUND) --check
 	@$(OST_PY)/layout.py --verify
 	@$(OST_PY)/reader.py --linked --check
 
@@ -235,6 +242,7 @@ ost-integrate-mutate:
 
 ost-revert-check:
 	@python3 -B ci/unlock_scope.py run tools/ost/integrate.py revert
+	@python3 -B ci/ost_approval.py rollback
 
 ost-drive:
 	@python3 -B ci/unlock_scope.py run tools/ost/integrate.py build
@@ -275,3 +283,7 @@ release-check:
 .PHONY: upgrade-check
 upgrade-check:
 	python3 -B ci/upgrade_check.py
+
+.PHONY: ost-install-check
+ost-install-check:
+	@python3 -B ci/ost_install.py

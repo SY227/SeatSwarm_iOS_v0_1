@@ -255,3 +255,14 @@ A minimized runtime changes by retaining Boolean access flags. Its [preflight](e
 **Swarm 3 decision.** Keep A. The [three-control study](evidence/build10/swarm/feel/study.log) ran 336 releases per implementation. The first motion sample followed the command by one tick and all commits occurred at +24. All four trace digests matched in A, B and C. A stayed clear of neighbouring ring envelopes at every modeled landing. B compressed the silhouettes too far and introduced possible intersections. C left the lift static and delivered only one feedback type. [The study](evidence/build10/swarm/feel/README.md) separates these modeled outcomes from real touch and listening quality.
 
 **Album compatibility.** The first hosted check on 913a71c rejected two extra section headers on all three widths. Keep one chronological collection of awards, personal bests in venue order and weekly stamps newest first within the existing Journey stickers section. No StoreKit tests or purchase conditions changed.
+
+## Build 11 · December 18, 2026 · soundtrack installation
+
+- **D91.** Install the 22 conformed AAC edits from `assets/ost-v2/v2/` under their original Drive names. Copy the exact bytes and change only their SHA-256 entries in the manifest.
+- **D92.** Keep the byte-identical v1 bank outside the application. A temporary restore must reproduce all 22 original hashes and the original manifest. See [rollback](Verification-OST-v2-install.md#rollback).
+- **D93.** Simon Yam’s December 18 request authorizes installing these [specific edits](evidence/ost-v2-install/approval.json), superseding D90’s hold for this set. Simon retains LT-7 through LT-11 and every D36 decision. The automatic key check left 21 edits for review.
+- **D94.** Keep the music band of −24 to −22 LUFS, peak ceiling of −6 dBTP and duration error below 45 ms. Each channel must meet its wrap limit and the final 3 ms must be at or below −45 dBFS. Each transition must correlate above 0.6 with the venue lead.
+- **D95.** Retain Build 10’s playback policy unless a measured alternative clears every gate and improves the transition. Preserve cue deadlines, the frown guard and the existing player pool.
+- **D96.** Use the proposed 0.9.0 (11) for this candidate. Keep the product, bundle and price unchanged. Simon makes the release decision.
+
+**D95 transition study.** Keep A. In the [seven-route PCM comparison](evidence/ost-v2-install/swarm/study.log) the largest change between adjacent 50 ms windows was 8.563 dB for A and C. B raised the lowest window by 1.165 dB, but its largest jump reached 10.802 dB. C improved the mean call margin by 2.831 dB and the frown margin by 2.120 dB without improving hand-offs. A wins that tie and preserves the verified playback code. B and C exist only as controls for disposable builds. The listening pass should pay particular attention to frowns under busy passages.

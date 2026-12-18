@@ -18,7 +18,7 @@ project = root / "SeatSwarm.xcodeproj"
 pbx = (project / "project.pbxproj").read_text()
 scheme = xml.parse(project / "xcshareddata/xcschemes/SeatSwarm.xcscheme")
 assert all(r.get("BlueprintIdentifier") in pbx for r in scheme.iter("BuildableReference"))
-assert pbx.count('CURRENT_PROJECT_VERSION = "10";') == 4
+assert pbx.count('CURRENT_PROJECT_VERSION = "11";') == 4
 assert pbx.count('MARKETING_VERSION = "0.9.0";') == 4
 
 
@@ -124,6 +124,8 @@ if bundle is not None:
         if source.is_file() and not source.name.startswith("."):
             copied = bundle / source.relative_to(app)
             assert copied.is_file() and copied.stat().st_size, f"Missing bundled media: {source}"
+            if source.is_relative_to(assets / "Sound"):
+                assert copied.read_bytes() == source.read_bytes(), f"Changed bundled sound: {source}"
 print(f"Checked {len(sources)} app sources, {len(stages)} stage files, {len(venues)} venues, "
       f"{len(images)+1} PNGs, {len(paintings)} JPEGs, {len(clips)} PCM files and {len(audio)} AAC tracks.")
 

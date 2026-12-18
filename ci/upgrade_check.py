@@ -40,9 +40,14 @@ def main():
     args=parser.parse_args()
     OUT.mkdir(exist_ok=True,parents=True)
     statuses={}
-    print('Build 10 upgrade',os.environ.get('GITHUB_SHA','local tree'),flush=True)
+    print('Build 11 upgrade',os.environ.get('GITHUB_SHA','local tree'),flush=True)
     failed=False
     if not args.source:
+        # Run the portable inventory before the Swift tools emit reports and replay seeds.
+        if sys.platform != 'darwin':
+            ost,_ = run('ost-install', ['make','ost-install-check'], True)
+            failed |= bool(ost)
+        os.environ['SMOKE_DIR'] = str(OUT/'smoke')
         foundation,log=run('release',['make','release-check'],True)
         if foundation:
             print('BLOCKED release-check must pass')
@@ -99,6 +104,16 @@ def main():
     else:
         gallery,_=run('gallery',PY+['ci/upgrade_gallery.py'],True)
         verdict(188,not gallery)
+        # Reuse this run's release traces on macOS. Standalone checks collect their own.
+        if sys.platform == 'darwin':
+            target = ['make', 'ost-install-check']
+            logs = re.search(r'^Logs (.+)$', log, re.M)
+            if not logs:
+                print('BLOCKED missing Release profile directory')
+                return 2
+            target.append('OST_PROFILES=' + str(Path(logs[1])/'profiles'))
+            ost,_ = run('ost-install', target, True)
+            failed |= bool(ost)
     if sys.platform=='darwin' and not args.source:
         rc,_=run('viewports',PY+['ci/frames.py','--clarity','.ios-build/clarity-after'])
         verdict(183,not (rc or lint))

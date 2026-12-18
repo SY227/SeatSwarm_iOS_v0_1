@@ -1,0 +1,14 @@
+$ python3 -B ci/ost_runtime.py controls
+INV-163 1 cues, wait p99 1.000 ms, max 1.000 ms, dropped 0
+INV-163 1 land requests, maximum 1.000 ms
+OST runtime controls · rejected wrong clock, route, diagnostics, counters and missing moods
+$ python3 -B tests/regressions/FrameWork.py
+INV-174 (a) PASS · CI rejected 40 ms of Frame update in a 40 ms interval
+INV-174 (b) PASS · CI rejected 40 ms of SKView render preparation in a 40 ms interval
+INV-174 (d) PASS · CI rejected 45 ms of Frame update in a 300 ms interval
+INV-174 (c) PASS · CI reported a 300 ms host pause with 3 ms of app work
+iPhone synthetic fixture · 17983 intervals · p95 16.667 ms · peak 300.000 ms · >33 ms [1, 0, 0, 0, 0] · unattributed 0
+INV-174 (e) PASS · INV-85 rejected the same host-pause fixture on the device path
+INV-174 controls PASS · corrupt and omitted records rejected, nested work counted once
+INV-187 mix controls PASS · missing telemetry, unsafe gains, drops, deadlines and late art rejected
+INV-174 integration PASS · concert, stress and aggregate accept only in-budget CPU traces

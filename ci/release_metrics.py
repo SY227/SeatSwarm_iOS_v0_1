@@ -7,6 +7,7 @@ from hashlib import sha256
 import io
 import json
 import math
+import re
 from pathlib import Path
 import sys
 
@@ -27,22 +28,56 @@ LABELS = {
     173: 'Main-thread p95 ≤ 16.7 ms, peak ≤ 33 ms',
     175: 'Per-frame phase, tick and main-thread coverage',
     187: 'Mood, stem levels, ducking telemetry, deadlines and app budget',
+    'Core Audio': 'All six process logs checked for new rate-limit diagnostics',
     'UI': 'List, ring and dispatch spans',
     'Data': 'Entry duration and peak RSS',
 }
 ERRORS = (ValueError, KeyError, TypeError, IndexError, AttributeError, ArithmeticError, OSError)
 
 
-def validate_mix(timing, concert, summary):
+# The unified log splits the category from the message. Keep the exact
+# exception already covered by clarity_store.AUDIO_RATE, including its rate.
+KNOWN_RATE = 'Message send exceeds rate-limit threshold and will be dropped. { reporterID=0, rateLimit=32hz }'
+
+
+def launch_pid(folder):
+    pid, = re.findall(r'(?m)^ai\.foxforgestudio\.SeatSwarmPrototype: ([1-9][0-9]*)\s*$',
+                      (folder/'launch.log').read_text())
+    return int(pid)
+
+
+def rate_check(folder):
+    pid = launch_pid(folder)
+    record = json.loads((folder/'coreaudio.json').read_bytes())
+    if record['pid'] != pid or not isinstance(record['entries'], list):
+        raise ValueError('Unbound Core Audio log')
+    for entry in record['entries']:
+        if entry['processID'] != pid or Path(entry['processImagePath']).name != 'SeatSwarm':
+            raise ValueError('Unexpected log sender')
+        message = entry['eventMessage']
+        if re.search(r'rate[- ]?limit|exceeds .*threshold|will be dropped',message,re.I):
+            if entry.get('category') != 'carc' or message != KNOWN_RATE:
+                raise ValueError('Unrecognized Core Audio diagnostic ' + str(message))
+    return sum(row['eventMessage'] == KNOWN_RATE for row in record['entries'])
+
+
+def validate_mix(timing, concert, summary, all_moods=False):
     totals = timing['counters']
     required = ['mixCalm', 'duckAttack', 'duckRelease', 'mixDucked']
-    if any(type(totals.get(k)) != int or totals[k] < 1 for k in required) or totals.get('mixUnsafe', 0):
+    if all_moods:
+        required.extend(('mixRipple', 'mixFinale'))
+    zero = ('playersDuringPlay','missesDuringPlay','rendersDuringPlay','staleCues')
+    if (any(type(totals.get(k)) != int or totals[k] < 1 for k in required)
+            or any(type(totals.get(k)) != int or totals[k] != 0 for k in zero)
+            or totals.get('mixUnsafe', 0) != 0 or totals['duckRelease'] > totals['duckAttack']
+            or totals['mixDucked'] < totals['duckAttack']):
         raise ValueError('Missing or unsafe stem/ducking telemetry '+str(totals))
+    spans.inventory(timing)
+    spans.audio(timing, concert)
+
     if not summary:
         raise ValueError('Missing frame budget')
     summary.require_budget()
-    spans.audio(timing, concert)
-    spans.inventory(timing)
 
 
 def percentile(values, rank):
@@ -213,6 +248,7 @@ class Report:
                         records[key].append(f'{name} {len(captures)}/3 captures')
             rows = []
             for path in captures:
+                self.check('Core Audio', str(path.parent.relative_to(self.root)), rate_check, path.parent)
                 values = self.inspect(path, name == 'Concert')
                 table_row(name, path.parent.relative_to(self.root), *values)
                 rows.append(values)

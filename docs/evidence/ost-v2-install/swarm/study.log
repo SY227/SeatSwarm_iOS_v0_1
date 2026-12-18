@@ -1,0 +1,37 @@
+OFFLINE EBU R128, stereo 32000 Hz
+ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers
+hmm gain 1.000 peak -9.325 RMS -15.727 dBFS
+hmm gain 0.120 peak -27.741 RMS -34.143 dBFS
+chain3 gain 0.800 peak -15.222 RMS -27.233 dBFS
+chain3 gain 0.380 peak -21.688 RMS -33.699 dBFS
+INV-110 PASS · output sample peak and RMS for both mix states
+fade seconds, duck dB, rider and frown duck dB {'A': (0.38, -6, -6), 'B': (0.6, -6, -6), 'C': (0.38, -6, -9)}
+preset route crossingMin_dBFS crossingJump_dB stageMin_dBFS stageJump_dB wrapStep tail_dBFS stem_LUFS stem_dBTP dynamic_LUFS dynamic_dBTP cat_dB frown_dB chain3_dB
+A bus -30.893 3.694 -31.689 3.071 0.0003270 -99.530 -23.200 -9.800 -24.900 -10.100 8.131 -2.709 2.743
+B bus -31.256 2.732 -31.555 4.541 0.0003270 -99.530 -23.200 -9.800 -24.900 -10.100 8.131 -2.709 2.743
+C bus -30.893 3.694 -31.689 3.071 0.0003270 -99.530 -23.200 -9.800 -25.000 -10.100 11.097 -0.514 2.743
+A cafe -31.127 2.293 -36.330 8.563 0.0004914 -120.000 -23.100 -9.200 -24.600 -10.900 9.669 -3.798 4.838
+B cafe -30.759 1.880 -34.246 10.802 0.0004914 -120.000 -23.100 -9.200 -24.600 -10.900 9.669 -3.798 4.838
+C cafe -31.127 2.293 -36.330 8.563 0.0004914 -120.000 -23.100 -9.200 -24.600 -10.900 12.514 -1.586 4.838
+A theater -28.026 2.949 -30.761 2.792 0.0002215 -120.000 -23.200 -9.800 -23.300 -10.800 6.910 -4.363 1.319
+B theater -27.615 2.192 -30.571 2.767 0.0002215 -120.000 -23.200 -9.800 -23.300 -10.800 6.910 -4.363 1.319
+C theater -28.026 2.949 -30.761 2.792 0.0002215 -120.000 -23.200 -9.800 -23.200 -10.800 9.478 -2.464 1.319
+A wedding -31.685 6.748 -31.080 6.073 0.0004700 -120.000 -23.200 -9.400 -22.600 -10.800 6.266 -5.181 0.967
+B wedding -32.126 7.558 -29.874 5.464 0.0004700 -120.000 -23.200 -9.400 -22.600 -10.800 6.266 -5.181 0.967
+C wedding -31.685 6.748 -31.080 6.073 0.0004700 -120.000 -23.200 -9.400 -22.700 -10.800 9.067 -3.041 0.967
+A ferry -31.686 6.739 -32.309 4.342 0.0003081 -120.000 -23.000 -10.000 -24.600 -12.200 5.964 -4.129 5.383
+B ferry -33.363 7.062 -31.018 5.869 0.0003081 -120.000 -23.000 -10.000 -24.600 -12.200 5.964 -4.129 5.383
+C ferry -31.686 6.739 -32.309 4.342 0.0003081 -120.000 -23.000 -10.000 -24.800 -12.200 8.746 -2.059 5.383
+A concert -32.565 5.342 -33.336 4.282 0.0080356 -120.000 -23.100 -8.700 -23.800 -10.200 5.643 -5.342 2.929
+B concert -35.165 5.216 -32.691 6.039 0.0080356 -120.000 -23.100 -8.700 -23.800 -10.200 5.643 -5.342 2.929
+C concert -32.565 5.342 -33.336 4.282 0.0080356 -120.000 -23.100 -8.700 -24.000 -10.200 8.530 -3.209 2.929
+A rush -30.893 3.694 -31.689 3.071 0.0003270 -99.530 -23.200 -9.800 -24.800 -10.600 8.131 -2.709 2.743
+B rush -31.256 2.732 -31.555 4.541 0.0003270 -99.530 -23.200 -9.800 -24.800 -10.600 8.131 -2.709 2.743
+C rush -30.893 3.694 -31.689 3.071 0.0003270 -99.530 -23.200 -9.800 -24.900 -10.600 11.097 -0.514 2.743
+A 58 isolated landing frowns, median margin -4.757 dB, minimum -9.510 dB
+A worst handoff floor -36.330 dBFS, maximum 50 ms change 8.563 dB, mean call margin 7.245 dB, mean frown margin -4.033 dB
+B 58 isolated landing frowns, median margin -4.757 dB, minimum -9.510 dB
+B worst handoff floor -35.165 dBFS, maximum 50 ms change 10.802 dB, mean call margin 7.245 dB, mean frown margin -4.033 dB
+C 58 isolated landing frowns, median margin -2.612 dB, minimum -7.419 dB
+C worst handoff floor -36.330 dBFS, maximum 50 ms change 8.563 dB, mean call margin 10.076 dB, mean frown margin -1.913 dB
+SKIPPED native timing, drops, restoration and frame budget in this PCM probe. See live.sh.

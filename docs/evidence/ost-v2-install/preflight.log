@@ -1,0 +1,717 @@
+Seat Swarm release-ready b2d4f18d8e9f9d3fe485121400b85bf8bc5e7dea
+GitHub SHA256SUMS blob e65366663c82af3c266adfacf15c5bee506e4bb7 matches the verified 1649-file archive.
+Linux preflight (Swift unavailable on the local host). Paths relative to the checkout.
+$ make upgrade-check
+python3 -B ci/upgrade_check.py
+Build 10 upgrade local tree
+Running make release-check
+make[1]: Entering directory '.'
+python3 -B ci/release_check.py
+Logs ./.ios-build/release-xwmi0xza
+Verified repository SHA256SUMS before running tests.
+Running python3 -B ci/release_lint.py
+RL-1 PASS clock
+RL-2 PASS artwork
+RL-3 PASS audio
+RL-4 PASS matrix
+RL-5 PASS lanterns
+RL-6 PASS words
+CL-6 compared 376 protected files. 47 stages changed only approved lantern fields.
+Seat Swarm 0.9.0 (10) · ai.foxforgestudio.SeatSwarmPrototype · ai.foxforgestudio.SeatSwarm.fullJourney · US $5.99 · non-consumable · family sharing off
+RL-7 PASS freeze
+RL-8 PASS ethics
+RL-9 PASS concurrency
+RL-10 PASS settlement
+RL-11 PASS unchanged_tests
+RL-12 PASS measured_work
+RL-13 PASS typed_haptics
+RL-14 PASS generated_boards
+RL-15 PASS play_boundaries
+RL-16 PASS approved_audio
+Running python3 -B ci/clarity_lint.py
+CL-1 PASS adjacency
+CL-2 PASS numerals
+CL-3 PASS switches
+CL-4 PASS guidance
+CL-5 PASS copy_limits
+CL-6 compared 376 protected files. 47 stages changed only approved lantern fields.
+CL-6 PASS freeze
+CL-7 PASS ethics
+Running make unlock-lint
+UL-1/3 PASS · purchase API isolation, INV-74 input boundary and no notification requests
+UL-2/4 PASS · localized price, buy/restore/back, neutral fallback, no countdown or pressure
+UL-5/6/7 PASS · Seat Swarm, Arcade source, unchanged non-consumable and Family Sharing
+Running make lint
+Running python3 -B ci/release_identity.py
+Seat Swarm 0.9.0 (10) · ai.foxforgestudio.SeatSwarmPrototype · ai.foxforgestudio.SeatSwarm.fullJourney · US $5.99 · non-consumable · family sharing off
+Running python3 -B ci/evidence.py
+INV-75 13 Release captures, build SHA-256 d83f9327e2a9f95e4339248992946ef37975cc535d854b3d851103cd7247d45f
+Running python3 -B tests/regressions/FrameWork.py
+INV-174 (a) PASS · CI rejected 40 ms of Frame update in a 40 ms interval
+INV-174 (b) PASS · CI rejected 40 ms of SKView render preparation in a 40 ms interval
+INV-174 (d) PASS · CI rejected 45 ms of Frame update in a 300 ms interval
+INV-174 (c) PASS · CI reported a 300 ms host pause with 3 ms of app work
+INV-174 (e) PASS · INV-85 rejected the same host-pause fixture on the device path
+INV-174 controls PASS · corrupt and omitted records rejected, nested work counted once
+INV-174 integration PASS · concert, stress and aggregate accept only in-budget CPU traces
+Running python3 -B ci/settlement_mutations.py --portable
+INV-172 SKIPPED hosted execution requires Xcode and an iOS simulator.
+Running python3 -B tests/regressions/ClaritySpans.py --self-test
+Running python3 -B ci/test_release_replays.py
+Running python3 -B ci/test_release_trace.py
+Running python3 -B ci/test_clarity_store.py c6
+Running python3 -B tools/lanterns_holdout.py
+Stop 9: gold 75.15%, silver+ 96.35%, event 1200, 1151/2000 first happy on 1201.
+BLOCKED Swift 6.0.3 toolchain unavailable. No XCTest or new simulator evidence.
+SKIPPED macOS simulator, StoreKit, UIKit and binary checks. RG-2 to RG-4 run on hosted Macs.
+INV-160 SKIPPED
+INV-161 SKIPPED
+INV-162 SKIPPED
+INV-163 SKIPPED
+INV-164 SKIPPED
+INV-165 SKIPPED
+INV-166 SKIPPED
+INV-167 BLOCKED
+INV-168 BLOCKED
+INV-169 BLOCKED
+INV-170 PASS
+INV-171 SKIPPED
+INV-172 SKIPPED
+INV-173 SKIPPED
+INV-174 PASS
+INV-175 SKIPPED
+INV-176 PASS
+INV-177 PASS
+INV-178 PASS
+INV-187 SKIPPED
+Failed or unavailable: swift
+make[1]: *** [Makefile:273: release-check] Error 1
+make[1]: Leaving directory '.'
+release FAIL
+BLOCKED release-check must pass
+make: *** [Makefile:277: upgrade-check] Error 2
+exit=2
+$ make ost-check
+SeatSwarm.xcodeproj is in sync.
+D77–90 reviewed Build 10 delta 46
+D75 verified Build 9 delta 35
+D67 Build 8 approved input changes 76
+D54 / INV-145 PASS · 445 pinned parent files, 72 installed sound files including manifest. 7 reviewed unlock files.
+OST parent replay · bfba558 app inventory, live pinned soundtrack and tools.
+PASS  OL-1 INV-100  complete index and page fields 22/22 including bars, seconds, level
+PASS  OL-2 INV-102  30 index destinations, 44 outline entries, return links
+PASS  OL-3 INV-106  22/22 paired prompts and ordered pitch tokens
+PASS  OL-4 INV-113  22/22 terminology checks including p.8 六隻茶杯
+PASS  OL-5 INV-112  p.26 Chinese sentence begins 在 plus tempo, p.8 measure word. Pixel and collision audit runs at the render gate.
+PASS  OL-6 INV-101  22/22 footer files and durations within 0.05 s
+PASS  OL-7 INV-119  public game title
+PASS  OL-8  musical specificity, numeric register and provenance
+PASS  OL-9 INV-105  48-bar chart, D37 target and performed orders. Target mismatches = []
+PASS  OL-10 INV-118  no pressure or promotional sound triggers
+PASS  INV-103  6 venues and 48 stop numbers checked
+PASS  INV-104  6 first visits checked against entryBar and master positions
+PASS  INV-110  mix, ducking, arbitration and staged frown. Audio thresholds checked independently.
+PASS  INV-111  story source anchors and ≤12 words, maximum 10
+PASS  INV-114  routing appendix. File-by-file audit follows.
+PASS  INV-115  per-file acceptance appendix present
+PASS  INV-116  take log and listening page
+PASS  INV-117  22 energies calculated from assigned parts and rhythm
+PASS  INV-118/119  conductor, album, Daily Seat. Game source, art, controls and content unchanged
+19/19 book checks. Source TUNE differs from played quotes in cafe, wedding, concert.
+Drive score: 22 music tracks, 9 world sounds, 128 unique calls.
+Quote bus      bars  1– 4, lead correlation 0.829
+Quote cafe     bars  5– 8, lead correlation 0.953
+Quote theater  bars 17–20, lead correlation 0.970
+Quote wedding  bars 25–28, lead correlation 0.973
+Quote ferry    bars 33–36, lead correlation 0.976
+Quote concert  bars 13–16, lead correlation 0.945
+opening                     30.01s  -23.1 LUFS  -13.9 dBTP PASS
+quietRideHome               45.02s  -23.0 LUFS   -8.7 dBTP PASS
+lanternNight                60.00s  -23.0 LUFS  -13.4 dBTP PASS
+joy                         96.00s  -23.1 LUFS  -15.2 dBTP PASS
+sting-bus                    4.00s  -22.7 LUFS   -9.4 dBTP PASS
+base-bus                    96.00s  -23.1 LUFS   -8.9 dBTP PASS
+color-bus                   96.00s  -23.0 LUFS   -9.3 dBTP PASS
+sting-cafe                   4.00s  -23.1 LUFS  -13.3 dBTP PASS
+base-cafe                   96.00s  -23.1 LUFS  -13.2 dBTP PASS
+color-cafe                  96.00s  -23.0 LUFS  -13.9 dBTP PASS
+sting-theater                4.00s  -23.0 LUFS  -16.5 dBTP PASS
+base-theater                96.00s  -23.1 LUFS  -10.8 dBTP PASS
+color-theater               96.00s  -23.0 LUFS  -15.5 dBTP PASS
+sting-wedding                4.00s  -23.1 LUFS  -16.4 dBTP PASS
+base-wedding                96.00s  -23.1 LUFS   -9.3 dBTP PASS
+color-wedding               96.00s  -23.0 LUFS  -14.6 dBTP PASS
+sting-ferry                  4.00s  -23.0 LUFS  -17.0 dBTP PASS
+base-ferry                  96.00s  -23.1 LUFS  -10.7 dBTP PASS
+color-ferry                 96.00s  -23.1 LUFS  -17.8 dBTP PASS
+sting-concert                4.00s  -23.1 LUFS   -9.6 dBTP PASS
+base-concert                96.00s  -23.1 LUFS  -12.3 dBTP PASS
+color-concert               96.00s  -23.0 LUFS  -11.0 dBTP PASS
+firstBus                    30.01s  -23.2 LUFS  -14.0 dBTP PASS
+landmark                     2.01s  -28.1 LUFS  -19.8 dBTP PASS
+tunnel                       2.01s  -28.0 LUFS  -19.3 dBTP PASS
+glare                        2.01s  -28.2 LUFS  -22.9 dBTP PASS
+construction                 2.01s  -28.1 LUFS  -19.1 dBTP PASS
+band                         2.01s  -28.0 LUFS  -21.2 dBTP PASS
+fishmarket                   2.01s  -28.1 LUFS  -20.7 dBTP PASS
+bakery                       2.01s  -28.0 LUFS  -19.6 dBTP PASS
+horn                         2.01s  -28.0 LUFS  -21.1 dBTP PASS
+flowers                      2.01s  -28.0 LUFS  -22.6 dBTP PASS
+door                         1.52s  -24.9 LUFS  -12.1 dBTP PASS
+breeze                       1.96s  -30.3 LUFS  -18.1 dBTP PASS
+lift                         0.35s  -70.0 LUFS  -15.3 dBTP PASS
+land                         0.53s  -27.6 LUFS  -12.3 dBTP PASS
+happy                        2.52s  -22.8 LUFS  -13.3 dBTP PASS
+ruleTick                     0.15s  -70.0 LUFS  -15.9 dBTP PASS
+ruleChord                    0.24s  -70.0 LUFS  -18.9 dBTP PASS
+stamp                        0.17s  -70.0 LUFS  -14.0 dBTP PASS
+cat0                         0.98s  -21.0 LUFS  -13.4 dBTP PASS
+cat1                         0.93s  -21.0 LUFS  -12.5 dBTP PASS
+cat2                         0.85s  -20.7 LUFS  -12.2 dBTP PASS
+cat3                         0.93s  -20.8 LUFS  -12.1 dBTP PASS
+cat4                         0.85s  -20.8 LUFS  -13.4 dBTP PASS
+cat5                         0.81s  -20.7 LUFS  -12.6 dBTP PASS
+cat6                         0.76s  -20.3 LUFS  -12.1 dBTP PASS
+cat7                         0.85s  -20.6 LUFS  -12.2 dBTP PASS
+cat9                         0.81s  -20.8 LUFS  -12.6 dBTP PASS
+cat8                         0.85s  -20.8 LUFS  -13.4 dBTP PASS
+cat10                        0.76s  -20.4 LUFS  -12.1 dBTP PASS
+cat12                        1.10s  -22.9 LUFS  -13.3 dBTP PASS
+cat11                        0.81s  -20.8 LUFS  -12.1 dBTP PASS
+cat13                        1.02s  -22.6 LUFS  -12.8 dBTP PASS
+cat14                        0.98s  -22.0 LUFS  -12.3 dBTP PASS
+cat15                        1.06s  -22.4 LUFS  -11.9 dBTP PASS
+owl0                         1.45s  -21.6 LUFS  -14.0 dBTP PASS
+owl1                         1.32s  -21.3 LUFS  -13.4 dBTP PASS
+owl2                         1.28s  -21.4 LUFS  -13.9 dBTP PASS
+owl3                         1.40s  -21.8 LUFS  -13.1 dBTP PASS
+owl4                         1.28s  -21.4 LUFS  -13.8 dBTP PASS
+owl5                         1.19s  -21.2 LUFS  -13.4 dBTP PASS
+owl6                         1.10s  -21.6 LUFS  -14.2 dBTP PASS
+owl7                         1.19s  -21.6 LUFS  -13.1 dBTP PASS
+owl8                         1.28s  -21.5 LUFS  -14.3 dBTP PASS
+owl9                         1.19s  -21.0 LUFS  -13.2 dBTP PASS
+owl10                        1.10s  -21.5 LUFS  -13.6 dBTP PASS
+owl12                        1.57s  -23.4 LUFS  -14.4 dBTP PASS
+owl11                        1.19s  -21.5 LUFS  -14.0 dBTP PASS
+owl14                        1.40s  -23.0 LUFS  -13.1 dBTP PASS
+owl13                        1.49s  -23.0 LUFS  -13.7 dBTP PASS
+owl15                        1.53s  -23.6 LUFS  -15.0 dBTP PASS
+parrot1                      0.93s  -24.5 LUFS  -16.5 dBTP PASS
+parrot0                      1.02s  -24.9 LUFS  -16.7 dBTP PASS
+parrot2                      0.89s  -24.4 LUFS  -16.8 dBTP PASS
+parrot3                      0.98s  -23.8 LUFS  -15.6 dBTP PASS
+parrot4                      0.89s  -24.2 LUFS  -16.3 dBTP PASS
+parrot5                      0.81s  -24.1 LUFS  -16.4 dBTP PASS
+parrot8                      0.89s  -24.2 LUFS  -16.1 dBTP PASS
+parrot6                      0.76s  -23.6 LUFS  -16.6 dBTP PASS
+parrot7                      0.85s  -23.6 LUFS  -15.6 dBTP PASS
+parrot9                      0.81s  -24.0 LUFS  -16.1 dBTP PASS
+parrot11                     0.85s  -23.6 LUFS  -15.6 dBTP PASS
+parrot10                     0.76s  -23.8 LUFS  -15.8 dBTP PASS
+parrot14                     1.02s  -25.3 LUFS  -16.3 dBTP PASS
+parrot13                     1.06s  -25.2 LUFS  -16.2 dBTP PASS
+parrot12                     1.10s  -25.7 LUFS  -16.5 dBTP PASS
+parrot15                     1.06s  -25.2 LUFS  -15.7 dBTP PASS
+skunk1                       0.76s  -26.6 LUFS  -10.7 dBTP PASS
+skunk0                       0.85s  -26.1 LUFS  -10.5 dBTP PASS
+skunk3                       0.81s  -26.4 LUFS  -11.4 dBTP PASS
+skunk2                       0.72s  -27.0 LUFS  -10.8 dBTP PASS
+skunk4                       0.72s  -25.9 LUFS   -9.7 dBTP PASS
+skunk5                       0.68s  -25.3 LUFS  -10.6 dBTP PASS
+skunk6                       0.68s  -25.6 LUFS  -11.4 dBTP PASS
+skunk7                       0.72s  -26.4 LUFS  -12.5 dBTP PASS
+skunk8                       0.72s  -26.4 LUFS  -10.7 dBTP PASS
+skunk10                      0.64s  -26.0 LUFS  -10.9 dBTP PASS
+skunk9                       0.68s  -25.6 LUFS  -11.3 dBTP PASS
+skunk11                      0.72s  -26.8 LUFS  -12.5 dBTP PASS
+skunk12                      0.93s  -27.4 LUFS  -10.7 dBTP PASS
+skunk13                      0.89s  -27.3 LUFS  -11.5 dBTP PASS
+skunk14                      0.85s  -27.5 LUFS   -9.3 dBTP PASS
+skunk15                      0.89s  -27.4 LUFS  -11.2 dBTP PASS
+bunny0                       0.85s  -27.8 LUFS  -12.7 dBTP PASS
+bunny1                       0.76s  -28.2 LUFS  -12.8 dBTP PASS
+bunny2                       0.72s  -26.9 LUFS  -13.3 dBTP PASS
+bunny3                       0.81s  -27.4 LUFS  -12.4 dBTP PASS
+bunny4                       0.72s  -27.6 LUFS  -13.6 dBTP PASS
+bunny5                       0.68s  -27.1 LUFS  -13.4 dBTP PASS
+bunny6                       0.64s  -26.8 LUFS  -12.4 dBTP PASS
+bunny7                       0.68s  -26.4 LUFS  -10.9 dBTP PASS
+bunny8                       0.72s  -28.1 LUFS  -12.5 dBTP PASS
+bunny9                       0.68s  -27.3 LUFS  -12.5 dBTP PASS
+bunny11                      0.68s  -25.8 LUFS  -11.2 dBTP PASS
+bunny10                      0.64s  -27.1 LUFS  -12.2 dBTP PASS
+bunny12                      0.93s  -29.3 LUFS  -12.5 dBTP PASS
+bunny13                      0.89s  -29.2 LUFS  -12.1 dBTP PASS
+bunny14                      0.85s  -29.0 LUFS  -12.4 dBTP PASS
+bunny15                      0.89s  -28.4 LUFS  -12.1 dBTP PASS
+duckling1                    0.85s  -24.3 LUFS  -17.5 dBTP PASS
+duckling0                    0.89s  -24.6 LUFS  -17.7 dBTP PASS
+duckling2                    0.81s  -24.6 LUFS  -17.0 dBTP PASS
+duckling3                    0.85s  -25.0 LUFS  -18.9 dBTP PASS
+duckling4                    0.81s  -24.5 LUFS  -17.9 dBTP PASS
+duckling5                    0.72s  -23.6 LUFS  -17.4 dBTP PASS
+duckling6                    0.72s  -23.8 LUFS  -17.2 dBTP PASS
+duckling7                    0.76s  -24.5 LUFS  -19.0 dBTP PASS
+duckling8                    0.81s  -24.6 LUFS  -17.8 dBTP PASS
+duckling10                   0.68s  -23.1 LUFS  -17.0 dBTP PASS
+duckling9                    0.72s  -23.7 LUFS  -17.6 dBTP PASS
+duckling11                   0.76s  -24.5 LUFS  -18.8 dBTP PASS
+duckling12                   1.02s  -25.7 LUFS  -17.8 dBTP PASS
+duckling13                   0.93s  -25.2 LUFS  -17.8 dBTP PASS
+duckling14                   0.89s  -24.4 LUFS  -16.8 dBTP PASS
+parentDuck0                  0.98s  -23.9 LUFS  -12.0 dBTP PASS
+duckling15                   0.98s  -25.5 LUFS  -14.8 dBTP PASS
+parentDuck1                  0.93s  -24.2 LUFS  -12.2 dBTP PASS
+parentDuck2                  0.85s  -24.1 LUFS  -12.5 dBTP PASS
+parentDuck3                  0.93s  -24.1 LUFS  -12.9 dBTP PASS
+parentDuck4                  0.85s  -23.6 LUFS  -12.3 dBTP PASS
+parentDuck6                  0.76s  -23.8 LUFS  -12.7 dBTP PASS
+parentDuck5                  0.81s  -23.6 LUFS  -12.3 dBTP PASS
+parentDuck9                  0.81s  -23.7 LUFS  -12.1 dBTP PASS
+parentDuck7                  0.85s  -23.8 LUFS  -12.5 dBTP PASS
+parentDuck8                  0.85s  -23.7 LUFS  -12.0 dBTP PASS
+parentDuck11                 0.81s  -24.1 LUFS  -12.8 dBTP PASS
+parentDuck10                 0.76s  -23.7 LUFS  -12.9 dBTP PASS
+parentDuck12                 1.10s  -25.4 LUFS  -12.3 dBTP PASS
+parentDuck13                 1.02s  -24.9 LUFS  -12.2 dBTP PASS
+parentDuck15                 1.06s  -25.6 LUFS  -13.2 dBTP PASS
+parentDuck14                 0.98s  -24.7 LUFS  -12.1 dBTP PASS
+dog1                         0.93s  -22.5 LUFS  -14.7 dBTP PASS
+dog2                         0.89s  -22.3 LUFS  -14.5 dBTP PASS
+dog0                         1.02s  -23.0 LUFS  -15.4 dBTP PASS
+dog5                         0.85s  -22.4 LUFS  -15.0 dBTP PASS
+dog4                         0.89s  -22.6 LUFS  -15.4 dBTP PASS
+dog3                         0.98s  -22.5 LUFS  -14.7 dBTP PASS
+dog7                         0.85s  -22.2 LUFS  -14.3 dBTP PASS
+dog6                         0.81s  -22.4 LUFS  -14.2 dBTP PASS
+dog8                         0.89s  -22.6 LUFS  -15.5 dBTP PASS
+dog10                        0.81s  -22.6 LUFS  -14.3 dBTP PASS
+dog9                         0.85s  -22.4 LUFS  -14.6 dBTP PASS
+dog11                        0.85s  -22.4 LUFS  -14.5 dBTP PASS
+dog12                        1.15s  -24.7 LUFS  -15.4 dBTP PASS
+dog13                        1.06s  -24.3 LUFS  -15.2 dBTP PASS
+dog14                        1.02s  -24.2 LUFS  -14.3 dBTP PASS
+dog15                        1.10s  -24.6 LUFS  -14.0 dBTP PASS
+air-bus                     20.00s  -36.0 LUFS  -22.0 dBTP PASS
+bus c0.42 j0                96.00s  -23.2 LUFS   -9.7 dBTP PASS
+bus c0.61 j0                96.00s  -23.4 LUFS   -9.3 dBTP PASS
+bus c0.42 j0.48             96.00s  -23.2 LUFS  -10.5 dBTP PASS
+bus c0.61 j0.48             96.00s  -23.4 LUFS  -10.2 dBTP PASS
+bus c0.28 j0.48             96.00s  -23.1 LUFS  -10.5 dBTP PASS
+bus c0.28 j0                96.00s  -23.1 LUFS   -9.4 dBTP PASS
+air-cafe                    20.00s  -35.3 LUFS  -20.5 dBTP PASS
+cafe c0.42 j0               96.00s  -23.2 LUFS  -11.9 dBTP PASS
+cafe c0.42 j0.48            96.00s  -23.1 LUFS  -11.6 dBTP PASS
+cafe c0.61 j0               96.00s  -23.3 LUFS  -11.5 dBTP PASS
+cafe c0.61 j0.48            96.00s  -23.2 LUFS  -11.9 dBTP PASS
+cafe c0.28 j0               96.00s  -23.2 LUFS  -12.3 dBTP PASS
+cafe c0.28 j0.48            96.00s  -23.1 LUFS  -11.6 dBTP PASS
+air-theater                 20.00s  -35.0 LUFS  -20.6 dBTP PASS
+theater c0.42 j0            96.00s  -23.1 LUFS   -9.8 dBTP PASS
+theater c0.42 j0.48         96.00s  -22.9 LUFS   -9.8 dBTP PASS
+theater c0.61 j0            96.00s  -23.1 LUFS  -10.0 dBTP PASS
+theater c0.61 j0.48         96.00s  -23.0 LUFS  -10.1 dBTP PASS
+theater c0.28 j0.48         96.00s  -22.9 LUFS   -9.9 dBTP PASS
+theater c0.28 j0            96.00s  -23.1 LUFS  -10.0 dBTP PASS
+air-wedding                 20.00s  -34.9 LUFS  -21.9 dBTP PASS
+wedding c0.42 j0            96.00s  -23.1 LUFS  -10.1 dBTP PASS
+wedding c0.42 j0.48         96.00s  -23.1 LUFS  -11.4 dBTP PASS
+wedding c0.61 j0            96.00s  -23.1 LUFS  -11.2 dBTP PASS
+wedding c0.61 j0.48         96.00s  -23.0 LUFS  -12.8 dBTP PASS
+wedding c0.28 j0            96.00s  -23.1 LUFS   -9.6 dBTP PASS
+air-ferry                   20.00s  -35.6 LUFS  -22.3 dBTP PASS
+wedding c0.28 j0.48         96.00s  -23.1 LUFS  -10.8 dBTP PASS
+ferry c0.42 j0              96.00s  -23.1 LUFS  -10.9 dBTP PASS
+ferry c0.42 j0.48           96.00s  -22.8 LUFS  -11.6 dBTP PASS
+ferry c0.61 j0              96.00s  -23.1 LUFS  -11.5 dBTP PASS
+ferry c0.61 j0.48           96.00s  -22.9 LUFS  -11.9 dBTP PASS
+ferry c0.28 j0              96.00s  -23.1 LUFS  -10.8 dBTP PASS
+ferry c0.28 j0.48           96.00s  -22.8 LUFS  -11.5 dBTP PASS
+air-concert                 20.00s  -35.6 LUFS  -21.7 dBTP PASS
+concert c0.42 j0            96.00s  -23.1 LUFS  -11.3 dBTP PASS
+concert c0.42 j0.48         96.00s  -22.9 LUFS  -11.8 dBTP PASS
+concert c0.61 j0            96.00s  -23.1 LUFS  -11.3 dBTP PASS
+concert c0.61 j0.48         96.00s  -23.0 LUFS  -11.9 dBTP PASS
+concert c0.28 j0            96.00s  -23.0 LUFS  -11.4 dBTP PASS
+concert c0.28 j0.48         96.00s  -22.9 LUFS  -12.1 dBTP PASS
+Loudness passed 210 of 210
+Panel: audition overlay only. The app still loads its installed frown.
+Sheet matches decoded assets.
+INV-101,107: 22/22 music, 71 files, 8 call banks.
+INV-108: 16 loop probes. Highest final 3 ms RMS -49.3 dBFS. Minimum onset contrast 12.0 dB.
+INV-109: 6 quotes 0.829 to 0.976.
+INV-110: frown -28.123 dBFS, chain3 -25.294 dBFS.
+INV-115: 71/71 rows PASS.
+D37 performed order differs from TUNE in entry quotes for cafe, concert, wedding
+INV-105 | 48 voicings, six lead and six sting excerpts, 56 decoded pitch checks matched the performed order.
+SeatSwarm.xcodeproj is in sync.
+D77–90 reviewed Build 10 delta 46
+D75 verified Build 9 delta 35
+D67 Build 8 approved input changes 76
+D54 / INV-145 PASS · 445 pinned parent files, 72 installed sound files including manifest. 7 reviewed unlock files.
+OST parent replay · bfba558 app inventory, live pinned soundtrack and tools.
+D38 replay verified. Chain 3 -25.294 and stamp -31.527 dBFS RMS.
+Isolated A -28.123 dBFS RMS. LT-2 requires device listening before release.
+INV-116 PASS | 22 cues | 66 slots | 0 generated | 0 kept | 0 deleted | 0 music replacements
+INV-114 PASS · 71 unique audio paths, 28 grouped routes including Daily Seat, album and overlays.
+OL-5 / INV-112 rendered 35 pages at 150 dpi. 40357 glyphs, 0 collisions, 0 findings.
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+OK
+UTF-8 · 44/44 verbatim single-line prompts · 22/22 bilingual moments and listening notes
+PASS S-F=B S-K=B commits=2 own=1 outside=1 worse=1 chains=1 size=3 dispatchCPUus=1038.21,1029.46 stampDispatchMS=9.47,2.33
+INV-81 556 seat sprites across 48 stops
+iPhone: 874×402pt. INV-57 54/54 frames. Minimum gap 8.00pt. INV-59 18/18 entry releases. Note sizes [13, 19, 23, 44]pt. VoiceOver action and undo verified.
+PASS S-F=B S-K=B commits=2 own=1 outside=1 worse=1 chains=1 size=3 dispatchCPUus=773.71,351.71 stampDispatchMS=4.35,0.51
+INV-81 556 seat sprites across 48 stops
+SE: 667×375pt. INV-57 54/54 frames. Minimum gap 8.00pt. INV-59 18/18 entry releases. Note sizes [13, 19, 23, 44]pt. VoiceOver action and undo verified.
+PASS S-F=B S-K=B commits=2 own=1 outside=1 worse=1 chains=1 size=3 dispatchCPUus=855.29,549.00 stampDispatchMS=3.20,0.87
+INV-87 three iPad UIKit widths, 24 clipped target controls
+INV-81 556 seat sprites across 48 stops
+iPad: 1376×1032pt. INV-57 54/54 frames. Minimum gap 8.00pt. INV-59 18/18 entry releases. Note sizes [13, 19, 23, 44]pt. VoiceOver action and undo verified.
+OST review set verified. Candidate A is staged only. No listening sign-off.
+exit=0
+$ make ost-integrate-check
+SeatSwarm.xcodeproj is in sync.
+D77–90 reviewed Build 10 delta 46
+D75 verified Build 9 delta 35
+D67 Build 8 approved input changes 76
+D54 / INV-145 PASS · 445 pinned parent files, 72 installed sound files including manifest. 7 reviewed unlock files.
+OST parent replay · bfba558 app inventory, live pinned soundtrack and tools.
+ZIP OK SeatSwarm_OST_v2_1_game-ready.zip b19a3fe1596f398c345d9f16ba75f4efdd5b1bab621a1aa0e966478d1a78020c
+ZIP OK SeatSwarm_OST_v2_2_originals_part1.zip 8f5b2ce3fcce59cfdfcfba74380795cf63cc0578c234eb0d6c767b43c4d89459
+ZIP OK SeatSwarm_OST_v2_3_originals_part2.zip b7bd34471f1dfa7de8b3ee8b2526f06ae94fae83fc4eded448bf027e5d3c209e
+AC-15 | 3/3 SHA-256, 16 MP3s, 16 game-ready AACs, 4 records. CRC and staging bytes checked.
+OL-11/12/13 INV-120/121 PASS · 22 enum selections, 16 originals, 64 take URLs, 22 master and edit hashes, 6 lead lineages.
+INV-122 PASS · 22/22 fallback store, 49/49 non-music. Drive SHA-256 b469b11b14dc473602df6f9f0ea9c89bd8122e239638a1b6f6d6ca064a829ea3
+INV-130 PASS · unchanged −6 dB, cap 2, 46 ms, frown -15.727, chain3 -25.294 dBFS RMS. Installed INV-110 remains open.
+OL-14/15 INV-132 PASS · Seat Swarm, 165 production files unchanged. SHA-256 a2ec397b9ac73d16d0341536159dc746b6db0b20be85f8381332a0473e820bc0
+INV-125 calibrated minimum D-major share 0.75754 over 16 matched v1 cues.
+v1 22 files INV-123 22/22, INV-124 22/22, INV-125 0/0, INV-126 22/22, INV-127 13/13, INV-128 16/16, INV-129 6/6
+v1 04 over 01 {'lufs': -23.2, 'true_peak_dbtp': -14.0, 'pass': True}
+input 16 files INV-123 16/16, INV-124 16/16, INV-125 1/16, INV-126 0/16, INV-127 0/13, INV-128 12/16, INV-129 0/0
+edit 22 files INV-123 22/22, INV-124 22/22, INV-125 1/22, INV-126 22/22, INV-127 13/13, INV-128 16/16, INV-129 6/6
+edit 04 over 01 {'lufs': -23.2, 'true_peak_dbtp': -8.7, 'pass': True}
+All 60 measured rows agree with their digests and the independent meter limits.
+04 from 03 +0s · selected corr 0.828692
+07 from 06 +8s · selected corr 0.952895
+10 from 09 +32s · selected corr 0.969867
+13 from 12 +48s · selected corr 0.972570
+16 from 15 +64s · selected corr 0.976114
+19 from 18 +24s · selected corr 0.944715
+INV-127/129/131 PASS · selected and all-v1 Drive trees built and compared. Reverted manifest b469b11b14dc473602df6f9f0ea9c89bd8122e239638a1b6f6d6ca064a829ea3
+STUDY A · installed 0/22 · edits 0 · runtime changes 0
+PASS · 22 sources · 0 v2 installed. Listening status is separate from file checks.
+D21 verified the 48 stops, six venues, preference set and exhaustive forecast switches.
+PASS S-F=B S-K=B commits=2 own=1 outside=1 worse=1 chains=1 size=3 dispatchCPUus=1038.21,1029.46 stampDispatchMS=9.47,2.33
+INV-81 556 seat sprites across 48 stops
+iPhone: 874×402pt. INV-57 54/54 frames. Minimum gap 8.00pt. INV-59 18/18 entry releases. Note sizes [13, 19, 23, 44]pt. VoiceOver action and undo verified.
+PASS S-F=B S-K=B commits=2 own=1 outside=1 worse=1 chains=1 size=3 dispatchCPUus=773.71,351.71 stampDispatchMS=4.35,0.51
+INV-81 556 seat sprites across 48 stops
+SE: 667×375pt. INV-57 54/54 frames. Minimum gap 8.00pt. INV-59 18/18 entry releases. Note sizes [13, 19, 23, 44]pt. VoiceOver action and undo verified.
+PASS S-F=B S-K=B commits=2 own=1 outside=1 worse=1 chains=1 size=3 dispatchCPUus=855.29,549.00 stampDispatchMS=3.20,0.87
+INV-87 three iPad UIKit widths, 24 clipped target controls
+INV-81 556 seat sprites across 48 stops
+iPad: 1376×1032pt. INV-57 54/54 frames. Minimum gap 8.00pt. INV-59 18/18 entry releases. Note sizes [13, 19, 23, 44]pt. VoiceOver action and undo verified.
+exit=0
+$ make verify
+make format-check
+make[1]: Entering directory '.'
+python3 ci/format.py
+Traceback (most recent call last):
+  File "./ci/format.py", line 29, in <module>
+    subprocess.run([*formatter, *files], cwd=target, check=True)
+  File "python-lib/python3.12/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "python-lib/python3.12/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "python-lib/python3.12/subprocess.py", line 1955, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'swift'
+make[1]: *** [Makefile:28: format-check] Error 1
+make[1]: Leaving directory '.'
+make: *** [Makefile:14: verify] Error 2
+exit=2
+GitHub Actions · same SHA · RG-1 on Ubuntu with Swift · completed successfully
+https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50291589072/job/155122818921
+2026-12-18T12:06:18.2033446Z Build 10 upgrade b2d4f18d8e9f9d3fe485121400b85bf8bc5e7dea
+2026-12-18T12:06:18.2033974Z Running make release-check
+2026-12-18T12:06:18.2053547Z make[1]: Entering directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+2026-12-18T12:06:18.2054400Z python3 -B ci/release_check.py
+2026-12-18T12:06:18.2407054Z Logs /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/release-gcj5um4j
+2026-12-18T12:06:18.5720394Z Commit b2d4f18d8e9f9d3fe485121400b85bf8bc5e7dea
+2026-12-18T12:06:18.5720854Z Verified repository SHA256SUMS before running tests.
+2026-12-18T12:06:18.5721482Z Running /usr/bin/python3 -B ci/release_lint.py
+2026-12-18T12:06:20.3950816Z RL-1 PASS clock
+2026-12-18T12:06:20.3951248Z RL-2 PASS artwork
+2026-12-18T12:06:20.3951616Z RL-3 PASS audio
+2026-12-18T12:06:20.3951953Z RL-4 PASS matrix
+2026-12-18T12:06:20.3952260Z RL-5 PASS lanterns
+2026-12-18T12:06:20.3952581Z RL-6 PASS words
+2026-12-18T12:06:20.3953003Z CL-6 compared 376 protected files. 47 stages changed only approved lantern fields.
+2026-12-18T12:06:20.3954250Z Seat Swarm 0.9.0 (10) · ai.foxforgestudio.SeatSwarmPrototype · ai.foxforgestudio.SeatSwarm.fullJourney · US $5.99 · non-consumable · family sharing off
+2026-12-18T12:06:20.3954957Z RL-7 PASS freeze
+2026-12-18T12:06:20.3955178Z RL-8 PASS ethics
+2026-12-18T12:06:20.3955403Z RL-9 PASS concurrency
+2026-12-18T12:06:20.3955776Z RL-10 PASS settlement
+2026-12-18T12:06:20.3956128Z RL-11 PASS unchanged_tests
+2026-12-18T12:06:20.3956412Z RL-12 PASS measured_work
+2026-12-18T12:06:20.3956673Z RL-13 PASS typed_haptics
+2026-12-18T12:06:20.3956923Z RL-14 PASS generated_boards
+2026-12-18T12:06:20.3957433Z RL-15 PASS play_boundaries
+2026-12-18T12:06:20.3957713Z RL-16 PASS approved_audio
+2026-12-18T12:06:20.3958033Z Running /usr/bin/python3 -B ci/clarity_lint.py
+2026-12-18T12:06:21.1249084Z CL-1 PASS adjacency
+2026-12-18T12:06:21.1249539Z CL-2 PASS numerals
+2026-12-18T12:06:21.1249897Z CL-3 PASS switches
+2026-12-18T12:06:21.1250237Z CL-4 PASS guidance
+2026-12-18T12:06:21.1250547Z CL-5 PASS copy_limits
+2026-12-18T12:06:21.1251158Z CL-6 compared 376 protected files. 47 stages changed only approved lantern fields.
+2026-12-18T12:06:21.1251764Z CL-6 PASS freeze
+2026-12-18T12:06:21.1252038Z CL-7 PASS ethics
+2026-12-18T12:06:21.1252301Z Running make unlock-lint
+2026-12-18T12:06:21.8115265Z UL-1/3 PASS · purchase API isolation, INV-74 input boundary and no notification requests
+2026-12-18T12:06:21.8116309Z UL-2/4 PASS · localized price, buy/restore/back, neutral fallback, no countdown or pressure
+2026-12-18T12:06:21.8117424Z UL-5/6/7 PASS · Seat Swarm, Arcade source, unchanged non-consumable and Family Sharing
+2026-12-18T12:06:21.8118085Z Running make lint
+2026-12-18T12:06:22.0333629Z Running /usr/bin/python3 -B ci/release_identity.py
+2026-12-18T12:06:22.0800499Z Seat Swarm 0.9.0 (10) · ai.foxforgestudio.SeatSwarmPrototype · ai.foxforgestudio.SeatSwarm.fullJourney · US $5.99 · non-consumable · family sharing off
+2026-12-18T12:06:22.0801289Z Running /usr/bin/python3 -B ci/evidence.py
+2026-12-18T12:06:22.3234024Z INV-75 13 Release captures, build SHA-256 d83f9327e2a9f95e4339248992946ef37975cc535d854b3d851103cd7247d45f
+2026-12-18T12:06:22.3234972Z Running /usr/bin/python3 -B tests/regressions/FrameWork.py
+2026-12-18T12:06:22.8120917Z INV-174 (a) PASS · CI rejected 40 ms of Frame update in a 40 ms interval
+2026-12-18T12:06:22.8121729Z INV-174 (b) PASS · CI rejected 40 ms of SKView render preparation in a 40 ms interval
+2026-12-18T12:06:22.8122435Z INV-174 (d) PASS · CI rejected 45 ms of Frame update in a 300 ms interval
+2026-12-18T12:06:22.8123207Z INV-174 (c) PASS · CI reported a 300 ms host pause with 3 ms of app work
+2026-12-18T12:06:22.8124554Z INV-174 (e) PASS · INV-85 rejected the same host-pause fixture on the device path
+2026-12-18T12:06:22.8125520Z INV-174 controls PASS · corrupt and omitted records rejected, nested work counted once
+2026-12-18T12:06:22.8126514Z INV-174 integration PASS · concert, stress and aggregate accept only in-budget CPU traces
+2026-12-18T12:06:22.8127367Z Running /usr/bin/python3 -B ci/settlement_mutations.py --portable
+2026-12-18T12:06:22.8784468Z INV-172 SKIPPED hosted execution requires Xcode and an iOS simulator.
+2026-12-18T12:06:22.8785074Z Running /usr/bin/python3 -B tests/regressions/ClaritySpans.py --self-test
+2026-12-18T12:06:22.9260745Z Running /usr/bin/python3 -B ci/test_release_replays.py
+2026-12-18T12:06:22.9669400Z Running /usr/bin/python3 -B ci/test_release_trace.py
+2026-12-18T12:06:23.0139013Z Running /usr/bin/python3 -B ci/test_clarity_store.py c6
+2026-12-18T12:06:23.1325342Z Running /usr/bin/python3 -B tools/lanterns_holdout.py
+2026-12-18T12:06:24.4208779Z Stop 9: gold 75.15%, silver+ 96.35%, event 1200, 1151/2000 first happy on 1201.
+2026-12-18T12:06:24.4209272Z Running make verify
+2026-12-18T12:13:05.1703377Z Audio mailbox delivered 2,003 commands in order per producer. Detected all three score loops.
+2026-12-18T12:13:05.1703987Z Cue dispatch source checks and seven negative controls passed.
+2026-12-18T12:13:05.1704519Z Concert 48 tick 1680 binding, speech, order and four negative controls passed.
+2026-12-18T12:13:05.1705405Z Concert replay PASS · rejected both historical failures on the original budgets.
+2026-12-18T12:13:05.1705993Z 	 Executed 217 tests, with 0 failures (0 unexpected) in 131.087 (131.087) seconds
+2026-12-18T12:13:05.1706477Z 	 Executed 217 tests, with 0 failures (0 unexpected) in 131.087 (131.087) seconds
+2026-12-18T12:13:05.1707681Z Running swiftc -D AUDIO_POLICY_TESTS app/Audio/AudioPolicy.swift tests/regressions/INV-163.swift -o /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/release-gcj5um4j/audio-policy
+2026-12-18T12:13:05.8110246Z Running /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/release-gcj5um4j/audio-policy
+2026-12-18T12:13:05.8305646Z Running make clarity-check
+2026-12-18T12:15:46.5808947Z CL-1 PASS adjacency
+2026-12-18T12:15:46.5809379Z CL-2 PASS numerals
+2026-12-18T12:15:46.5809628Z CL-3 PASS switches
+2026-12-18T12:15:46.5809855Z CL-4 PASS guidance
+2026-12-18T12:15:46.5810090Z CL-5 PASS copy_limits
+2026-12-18T12:15:46.5810487Z CL-6 compared 376 protected files. 47 stages changed only approved lantern fields.
+2026-12-18T12:15:46.5810911Z CL-6 PASS freeze
+2026-12-18T12:15:46.5811124Z CL-7 PASS ethics
+2026-12-18T12:15:46.5811450Z 	 Executed 15 tests, with 0 failures (0 unexpected) in 106.335 (106.335) seconds
+2026-12-18T12:15:46.5811897Z Running swift test -c release --filter INV1(6[0-9]|70)
+2026-12-18T12:15:49.1303586Z Running /usr/bin/python3 -B tools/lanterns_holdout.py --compare /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/clarity-check/holdout.csv
+2026-12-18T12:15:50.4265298Z Stop 9: gold 75.15%, silver+ 96.35%, event 1200, 1151/2000 first happy on 1201.
+2026-12-18T12:15:50.4266863Z SKIPPED macOS simulator, StoreKit, UIKit and binary checks. RG-2 to RG-4 run on hosted Macs.
+2026-12-18T12:15:50.4267751Z INV-160 SKIPPED
+2026-12-18T12:15:50.4268055Z INV-161 SKIPPED
+2026-12-18T12:15:50.4268332Z INV-162 SKIPPED
+2026-12-18T12:15:50.4268610Z INV-163 SKIPPED
+2026-12-18T12:15:50.4268883Z INV-164 SKIPPED
+2026-12-18T12:15:50.4269171Z INV-165 SKIPPED
+2026-12-18T12:15:50.4269621Z INV-166 SKIPPED
+2026-12-18T12:15:50.4269978Z INV-167 PASS
+2026-12-18T12:15:50.4270251Z INV-168 PASS
+2026-12-18T12:15:50.4270519Z INV-169 PASS
+2026-12-18T12:15:50.4270796Z INV-170 PASS
+2026-12-18T12:15:50.4271063Z INV-171 SKIPPED
+2026-12-18T12:15:50.4271356Z INV-172 SKIPPED
+2026-12-18T12:15:50.4271621Z INV-173 SKIPPED
+2026-12-18T12:15:50.4271889Z INV-174 PASS
+2026-12-18T12:15:50.4272156Z INV-175 SKIPPED
+2026-12-18T12:15:50.4272441Z INV-176 PASS
+2026-12-18T12:15:50.4272714Z INV-177 PASS
+2026-12-18T12:15:50.4272992Z INV-178 PASS
+2026-12-18T12:15:50.4273743Z INV-187 SKIPPED
+2026-12-18T12:15:50.4345012Z make[1]: Leaving directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+2026-12-18T12:15:50.4348652Z release PASS
+2026-12-18T12:15:50.4349125Z Running /usr/bin/python3 -B ci/release_lint.py
+2026-12-18T12:15:50.6828036Z SeatSwarm.xcodeproj is in sync.
+2026-12-18T12:15:51.0811168Z SeatSwarm.xcodeproj is in sync.
+2026-12-18T12:15:52.2518960Z RL-1 PASS clock
+2026-12-18T12:15:52.2519340Z RL-2 PASS artwork
+2026-12-18T12:15:52.2519638Z RL-3 PASS audio
+2026-12-18T12:15:52.2519929Z RL-4 PASS matrix
+2026-12-18T12:15:52.2520217Z RL-5 PASS lanterns
+2026-12-18T12:15:52.2520525Z RL-6 PASS words
+2026-12-18T12:15:52.2520977Z CL-6 compared 376 protected files. 47 stages changed only approved lantern fields.
+2026-12-18T12:15:52.2522180Z Seat Swarm 0.9.0 (10) · ai.foxforgestudio.SeatSwarmPrototype · ai.foxforgestudio.SeatSwarm.fullJourney · US $5.99 · non-consumable · family sharing off
+2026-12-18T12:15:52.2522866Z RL-7 PASS freeze
+2026-12-18T12:15:52.2523241Z RL-8 PASS ethics
+2026-12-18T12:15:52.2523572Z RL-9 PASS concurrency
+2026-12-18T12:15:52.2523889Z RL-10 PASS settlement
+2026-12-18T12:15:52.2524232Z RL-11 PASS unchanged_tests
+2026-12-18T12:15:52.2524595Z RL-12 PASS measured_work
+2026-12-18T12:15:52.2524950Z RL-13 PASS typed_haptics
+2026-12-18T12:15:52.2525306Z RL-14 PASS generated_boards
+2026-12-18T12:15:52.2525671Z RL-15 PASS play_boundaries
+2026-12-18T12:15:52.2526038Z RL-16 PASS approved_audio
+2026-12-18T12:15:52.2617347Z rules PASS
+2026-12-18T12:15:52.2617710Z Running make unlock-lint
+2026-12-18T12:15:52.2637668Z make[1]: Entering directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+2026-12-18T12:15:52.2638370Z python3 -B ci/unlock_lint.py
+2026-12-18T12:15:52.5465373Z Checked 91 app sources, 48 stage files, 6 venues, 22 PNGs, 15 JPEGs, 26 PCM files and 37 AAC tracks.
+2026-12-18T12:15:52.5466255Z Checked the product, isolated test fixture and 3 hosted test sources.
+2026-12-18T12:15:52.8853012Z SeatSwarm.xcodeproj is in sync.
+2026-12-18T12:15:52.9225397Z UL-1/3 PASS · purchase API isolation, INV-74 input boundary and no notification requests
+2026-12-18T12:15:52.9226643Z UL-2/4 PASS · localized price, buy/restore/back, neutral fallback, no countdown or pressure
+2026-12-18T12:15:52.9227914Z UL-5/6/7 PASS · Seat Swarm, Arcade source, unchanged non-consumable and Family Sharing
+2026-12-18T12:15:52.9229212Z D77–90 reviewed Build 10 delta 46
+2026-12-18T12:15:52.9239080Z D75 verified Build 9 delta 35
+2026-12-18T12:15:52.9356812Z D67 Build 8 approved input changes 76
+2026-12-18T12:15:52.9363850Z D54 / INV-145 PASS · 445 pinned parent files, 72 installed sound files including manifest. 7 reviewed unlock files.
+2026-12-18T12:15:52.9452493Z make[1]: Leaving directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+2026-12-18T12:15:52.9455654Z free PASS
+2026-12-18T12:15:52.9456140Z Running swift test -c debug --filter RushProofTests
+2026-12-18T12:17:00.1513335Z RushProof waves=1008 digest=11758942111780959368
+2026-12-18T12:17:00.1554759Z rush-debug PASS
+2026-12-18T12:17:00.1556124Z Running swift test -c release --filter RushProofTests|PacingTests|MasteryTests|RemixTests|WeeklyTests|CommuterRouteTests|HapticTests|KeepsakeTests|MotionTests
+2026-12-18T12:17:01.9929353Z INV-185 dispatched 6/6 events. No replay or muted preparation or impacts.
+2026-12-18T12:17:01.9929998Z INV-186 verified 18 postcards, 48 partial ledgers and all three keepsakes.
+2026-12-18T12:17:01.9930550Z INV-180 reproduced one committed sweep on 20/20 traces, with unchanged wishes and awards.
+2026-12-18T12:17:01.9931134Z INV-181 verified Par Stamp and undo exclusion on all 48 timed campaign witnesses.
+2026-12-18T12:17:04.8111993Z INV-165 sampled 48 opening drops, no extra simulation ticks.
+2026-12-18T12:17:04.8113188Z PACING cohort 192 venues 6 seeds [227, 228, 229, 230] think [90, 120, 150, 180, 210, 240, 270, 300]
+2026-12-18T12:17:04.8114341Z PACING wave ticks aliveA aliveB aliveC choicesA choicesC saves forks chains replays digest
+2026-12-18T12:17:04.8115636Z PACING 1 1080 192 192 192 10 10 0 0 19 34 6576564932687572330
+2026-12-18T12:17:04.8116461Z PACING 2 1020 192 192 192 16 16 0 0 23 40 7829469096651639593
+2026-12-18T12:17:04.8117485Z PACING 3 960 192 192 192 11 11 0 0 16 35 6037422121097809883
+2026-12-18T12:17:04.8118110Z PACING 4 900 192 192 192 10 2 0 0 42 34 2494899014343795682
+2026-12-18T12:17:04.8118666Z PACING 5 840 192 192 192 13 0 0 0 47 37 17830791722484771902
+2026-12-18T12:17:04.8119215Z PACING 6 780 192 192 192 11 6 0 0 39 35 18121012097702026471
+2026-12-18T12:17:04.8119752Z PACING 7 720 192 192 192 9 2 0 0 38 33 51336805852979976
+2026-12-18T12:17:04.8120287Z PACING 8 660 192 192 192 11 4 0 0 44 35 6184937516076923435
+2026-12-18T12:17:04.8120820Z PACING 9 600 176 171 192 7 3 5 4 34 36 10121242283907490124
+2026-12-18T12:17:04.8121380Z PACING 10 540 165 144 192 12 0 28 24 48 64 11293991679416488012
+2026-12-18T12:17:04.8121948Z PACING 11 480 130 124 192 5 4 2 2 29 31 5568948895469008626
+2026-12-18T12:17:04.8122519Z PACING 12 420 114 98 192 15 2 26 26 53 65 2877023210457163910
+2026-12-18T12:17:04.8123081Z PACING 13 360 97 72 192 15 0 30 30 50 69 7942941569352266577
+2026-12-18T12:17:04.8123629Z PACING 14 360 79 72 192 10 2 14 14 40 48 10337259983146085799
+2026-12-18T12:17:04.8124161Z PACING 15 360 76 72 192 9 2 16 14 40 49 18236858915537293195
+2026-12-18T12:17:04.8124695Z PACING 16 360 76 72 192 5 2 6 6 23 35 9026610314031123119
+2026-12-18T12:17:04.8125235Z INV-181 Remix bus 20/20 solved 0 soft-locks digest 1249495693800068380
+2026-12-18T12:17:04.8125884Z INV-181 Remix cafe 20/20 solved 0 soft-locks digest 13920224949388487406
+2026-12-18T12:17:04.8126613Z INV-181 Remix theater 20/20 solved 0 soft-locks digest 5808622668110461884
+2026-12-18T12:17:16.3529043Z INV-181 Remix wedding 20/20 solved 0 soft-locks digest 10886339540703777019
+2026-12-18T12:17:16.3530068Z INV-181 Remix ferry 20/20 solved 0 soft-locks digest 9958168238895352346
+2026-12-18T12:17:16.3531057Z INV-181 Remix concert 20/20 solved 0 soft-locks digest 18274094009810585466
+2026-12-18T12:17:16.3531895Z RushProof waves=1008 digest=11758942111780959368
+2026-12-18T12:17:16.3532728Z INV-182 replayed every card under each weekly rule and checked free access.
+2026-12-18T12:17:16.3574048Z modes PASS
+2026-12-18T12:17:16.3595203Z Running /usr/bin/python3 -B ci/pacing.py --compare /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/upgrade/modes.log
+2026-12-18T12:17:16.5068393Z A escalating tempo, typed grace, INV-56 pass
+2026-12-18T12:17:16.5069105Z B rejected by INV-56. SpriteKit text in app/Render/Gameplay/RideScene.swift
+2026-12-18T12:17:16.5069781Z B removed. All trial sources match A byte for byte.
+2026-12-18T12:17:16.5070288Z C fixed opening interval with cosmetic chains
+2026-12-18T12:17:16.5070764Z C removed. All trial sources match A byte for byte.
+2026-12-18T12:17:16.5071386Z Choices per wave A 169/384, C 66/384. 127 saves, 120 same-length forks, 680 replays.
+2026-12-18T12:17:16.5233644Z pacing PASS
+2026-12-18T12:17:16.5234997Z Running /usr/bin/python3 -B ci/feel.py
+2026-12-18T12:17:32.4671081Z FEEL A 336 releases tick 1 commit +24 first travel +1 lift poses 3 arc split 92 pulses 6
+2026-12-18T12:17:32.4673642Z FEEL A iPhone-1 minHeightPt 47.04 ringGapPt 4.45 atRiskPoses 0 arcSplitPt 22.76 uiGapPt 8.00
+2026-12-18T12:17:32.4674298Z FEEL A SE-1 minHeightPt 45.26 ringGapPt 4.28 atRiskPoses 0 arcSplitPt 21.90 uiGapPt 8.00
+2026-12-18T12:17:32.4674864Z FEEL A iPad-1 minHeightPt 93.37 ringGapPt 8.83 atRiskPoses 0 arcSplitPt 45.19 uiGapPt 8.00
+2026-12-18T12:17:32.4675469Z FEEL A narrow-1 minHeightPt 31.15 ringGapPt 2.95 atRiskPoses 0 arcSplitPt 15.08 uiGapPt 21.52
+2026-12-18T12:17:32.4676058Z FEEL A iPhone-9 minHeightPt 47.04 ringGapPt 3.87 atRiskPoses 0 arcSplitPt 22.76 uiGapPt 8.00
+2026-12-18T12:17:32.4676648Z FEEL A SE-9 minHeightPt 45.26 ringGapPt 3.73 atRiskPoses 0 arcSplitPt 21.90 uiGapPt 8.00
+2026-12-18T12:17:32.4677475Z FEEL A iPad-9 minHeightPt 93.37 ringGapPt 7.69 atRiskPoses 0 arcSplitPt 45.19 uiGapPt 8.00
+2026-12-18T12:17:32.4678490Z FEEL A narrow-9 minHeightPt 31.15 ringGapPt 2.56 atRiskPoses 0 arcSplitPt 15.08 uiGapPt 21.52
+2026-12-18T12:17:32.4679092Z FEEL A iPhone-25 minHeightPt 47.04 ringGapPt 3.87 atRiskPoses 0 arcSplitPt 22.76 uiGapPt 8.00
+2026-12-18T12:17:32.4679651Z FEEL A SE-25 minHeightPt 45.26 ringGapPt 3.73 atRiskPoses 0 arcSplitPt 21.90 uiGapPt 8.00
+2026-12-18T12:17:32.4680205Z FEEL A iPad-25 minHeightPt 93.37 ringGapPt 7.69 atRiskPoses 0 arcSplitPt 45.19 uiGapPt 8.00
+2026-12-18T12:17:32.4680788Z FEEL A narrow-25 minHeightPt 31.15 ringGapPt 2.56 atRiskPoses 0 arcSplitPt 15.08 uiGapPt 21.52
+2026-12-18T12:17:32.4681361Z FEEL A iPhone-41 minHeightPt 47.04 ringGapPt 4.86 atRiskPoses 0 arcSplitPt 22.76 uiGapPt 8.00
+2026-12-18T12:17:32.4681904Z FEEL A SE-41 minHeightPt 45.26 ringGapPt 4.68 atRiskPoses 0 arcSplitPt 21.90 uiGapPt 8.00
+2026-12-18T12:17:32.4682440Z FEEL A iPad-41 minHeightPt 93.37 ringGapPt 9.65 atRiskPoses 0 arcSplitPt 45.19 uiGapPt 8.00
+2026-12-18T12:17:32.4683001Z FEEL A narrow-41 minHeightPt 31.15 ringGapPt 3.22 atRiskPoses 0 arcSplitPt 15.08 uiGapPt 21.52
+2026-12-18T12:17:32.4683604Z FEEL B 336 releases tick 1 commit +24 first travel +1 lift poses 3 arc split 92 pulses 6
+2026-12-18T12:17:32.4684202Z FEEL B iPhone-1 minHeightPt 32.81 ringGapPt -28.67 atRiskPoses 76 arcSplitPt 22.76 uiGapPt 8.00
+2026-12-18T12:17:32.4684796Z FEEL B SE-1 minHeightPt 31.57 ringGapPt -27.58 atRiskPoses 76 arcSplitPt 21.90 uiGapPt 8.00
+2026-12-18T12:17:32.4685348Z FEEL B iPad-1 minHeightPt 65.12 ringGapPt -56.90 atRiskPoses 76 arcSplitPt 45.19 uiGapPt 8.00
+2026-12-18T12:17:32.4685936Z FEEL B narrow-1 minHeightPt 21.73 ringGapPt -18.98 atRiskPoses 76 arcSplitPt 15.08 uiGapPt 21.52
+2026-12-18T12:17:32.4686541Z FEEL B iPhone-9 minHeightPt 32.81 ringGapPt -8.83 atRiskPoses 3 arcSplitPt 22.76 uiGapPt 8.00
+2026-12-18T12:17:32.4687325Z FEEL B SE-9 minHeightPt 31.57 ringGapPt -8.50 atRiskPoses 3 arcSplitPt 21.90 uiGapPt 8.00
+2026-12-18T12:17:32.4687947Z FEEL B iPad-9 minHeightPt 65.12 ringGapPt -17.53 atRiskPoses 3 arcSplitPt 45.19 uiGapPt 8.00
+2026-12-18T12:17:32.4688549Z FEEL B narrow-9 minHeightPt 21.73 ringGapPt -5.85 atRiskPoses 3 arcSplitPt 15.08 uiGapPt 21.52
+2026-12-18T12:17:32.4689161Z FEEL B iPhone-25 minHeightPt 32.81 ringGapPt -21.74 atRiskPoses 53 arcSplitPt 22.76 uiGapPt 8.00
+2026-12-18T12:17:32.4689736Z FEEL B SE-25 minHeightPt 31.57 ringGapPt -20.92 atRiskPoses 53 arcSplitPt 21.90 uiGapPt 8.00
+2026-12-18T12:17:32.4690307Z FEEL B iPad-25 minHeightPt 65.12 ringGapPt -43.15 atRiskPoses 53 arcSplitPt 45.19 uiGapPt 8.00
+2026-12-18T12:17:32.4690895Z FEEL B narrow-25 minHeightPt 21.73 ringGapPt -14.40 atRiskPoses 53 arcSplitPt 15.08 uiGapPt 21.52
+2026-12-18T12:17:32.4691476Z FEEL B iPhone-41 minHeightPt 32.81 ringGapPt -7.84 atRiskPoses 2 arcSplitPt 22.76 uiGapPt 8.00
+2026-12-18T12:17:32.4692040Z FEEL B SE-41 minHeightPt 31.57 ringGapPt -7.55 atRiskPoses 2 arcSplitPt 21.90 uiGapPt 8.00
+2026-12-18T12:17:32.4692604Z FEEL B iPad-41 minHeightPt 65.12 ringGapPt -15.57 atRiskPoses 2 arcSplitPt 45.19 uiGapPt 8.00
+2026-12-18T12:17:32.4693193Z FEEL B narrow-41 minHeightPt 21.73 ringGapPt -5.19 atRiskPoses 2 arcSplitPt 15.08 uiGapPt 21.52
+2026-12-18T12:17:32.4693947Z FEEL C 336 releases tick 1 commit +24 first travel +1 lift poses 1 arc split 0 pulses 1
+2026-12-18T12:17:32.4694507Z FEEL C iPhone-1 minHeightPt 47.04 ringGapPt 4.81 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 8.00
+2026-12-18T12:17:32.4695056Z FEEL C SE-1 minHeightPt 45.27 ringGapPt 4.63 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 8.00
+2026-12-18T12:17:32.4695596Z FEEL C iPad-1 minHeightPt 93.38 ringGapPt 9.56 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 8.00
+2026-12-18T12:17:32.4696154Z FEEL C narrow-1 minHeightPt 31.16 ringGapPt 3.19 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 21.52
+2026-12-18T12:17:32.4696718Z FEEL C iPhone-9 minHeightPt 47.04 ringGapPt 4.77 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 8.00
+2026-12-18T12:17:32.4697374Z FEEL C SE-9 minHeightPt 45.27 ringGapPt 4.59 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 8.00
+2026-12-18T12:17:32.4697913Z FEEL C iPad-9 minHeightPt 93.38 ringGapPt 9.46 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 8.00
+2026-12-18T12:17:32.4698616Z FEEL C narrow-9 minHeightPt 31.16 ringGapPt 3.16 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 21.52
+2026-12-18T12:17:32.4699190Z FEEL C iPhone-25 minHeightPt 47.04 ringGapPt 4.77 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 8.00
+2026-12-18T12:17:32.4699737Z FEEL C SE-25 minHeightPt 45.27 ringGapPt 4.59 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 8.00
+2026-12-18T12:17:32.4700276Z FEEL C iPad-25 minHeightPt 93.38 ringGapPt 9.46 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 8.00
+2026-12-18T12:17:32.4700838Z FEEL C narrow-25 minHeightPt 31.16 ringGapPt 3.16 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 21.52
+2026-12-18T12:17:32.4701399Z FEEL C iPhone-41 minHeightPt 47.04 ringGapPt 5.76 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 8.00
+2026-12-18T12:17:32.4701941Z FEEL C SE-41 minHeightPt 45.27 ringGapPt 5.54 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 8.00
+2026-12-18T12:17:32.4702473Z FEEL C iPad-41 minHeightPt 93.38 ringGapPt 11.43 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 8.00
+2026-12-18T12:17:32.4703034Z FEEL C narrow-41 minHeightPt 31.16 ringGapPt 3.81 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 21.52
+2026-12-18T12:17:32.4703507Z FEEL stop 1 drops 88 A=B=C digest 15912130935263912065
+2026-12-18T12:17:32.4703849Z FEEL stop 9 drops 88 A=B=C digest 16010781948621013761
+2026-12-18T12:17:32.4704175Z FEEL stop 25 drops 72 A=B=C digest 7856104584667340031
+2026-12-18T12:17:32.4704500Z FEEL stop 41 drops 88 A=B=C digest 6672600693200550381
+2026-12-18T12:17:32.4704891Z PASS Swarm 3 release timing, motion silhouettes and discarded controls
+2026-12-18T12:17:32.4790336Z feel PASS
+2026-12-18T12:17:32.4791612Z Running /usr/bin/python3 -B tests/regressions/KeepsakeArt.py
+2026-12-18T12:17:32.5299581Z INV-186 PASS · 1344 placements, 48 rooms × 4 apertures × 7 sets. Minimum padded-seat clearance 8.87 pt. Five controls rejected.
+2026-12-18T12:17:32.5352514Z art PASS
+2026-12-18T12:17:32.5352941Z Running /usr/bin/python3 -B ci/clarity_audio.py
+2026-12-18T12:17:32.5638534Z hmm gain 1.000 peak -9.325 RMS -15.727 dBFS
+2026-12-18T12:17:32.5639107Z hmm gain 0.120 peak -27.741 RMS -34.143 dBFS
+2026-12-18T12:17:32.5639648Z chain3 gain 0.800 peak -15.222 RMS -27.233 dBFS
+2026-12-18T12:17:32.5640162Z chain3 gain 0.380 peak -21.688 RMS -33.699 dBFS
+2026-12-18T12:17:32.5641171Z INV-110 PASS · output sample peak and RMS for both mix states
+2026-12-18T12:17:32.5683351Z loudness PASS
+2026-12-18T12:17:32.5684788Z Running swiftc -D AUDIO_MOOD_TESTS app/Audio/AudioPolicy.swift flow/VoiceAllocator.swift tests/regressions/AudioMood.swift -o /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/upgrade/mood
+2026-12-18T12:17:33.4507425Z compile-mix PASS
+2026-12-18T12:17:33.4507949Z Running /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/upgrade/mood
+2026-12-18T12:17:33.4593087Z INV-187 PASS · 450 stem mixes, phrase priority, silence and duck release.
+2026-12-18T12:17:33.4601578Z audio-mix PASS
+2026-12-18T12:17:33.4601975Z Running /usr/bin/python3 -B ci/upgrade_gallery.py
+2026-12-18T12:17:33.6352100Z Gallery source beb687c64fab3af6bea7739721646768ea6a7b85 buildSHA256 d83f9327e2a9f95e4339248992946ef37975cc535d854b3d851103cd7247d45f
+2026-12-18T12:17:33.6430269Z gallery PASS
+2026-12-18T12:17:33.6448639Z SKIPPED simulator layout here. RG-2 checks UIKit and RG-4 checks all six native traces.
+2026-12-18T12:17:33.6449243Z INV-179 PASS
+2026-12-18T12:17:33.6449457Z INV-180 PASS
+2026-12-18T12:17:33.6449656Z INV-181 PASS
+2026-12-18T12:17:33.6449849Z INV-182 PASS
+2026-12-18T12:17:33.6450045Z INV-183 SKIPPED
+2026-12-18T12:17:33.6450247Z INV-184 PASS
+2026-12-18T12:17:33.6450435Z INV-185 PASS
+2026-12-18T12:17:33.6450658Z INV-186 SKIPPED
+2026-12-18T12:17:33.6450870Z INV-187 SKIPPED
+2026-12-18T12:17:33.6451082Z INV-188 PASS
+Before copying any music, with the new INV-189 guard and Build 10 Drive.
+$ python3 -B ci/ost_approval.py assets
+FAIL Unapproved sound inventory app/Assets/Sound/Drive/base-bus.m4a, app/Assets/Sound/Drive/base-cafe.m4a, app/Assets/Sound/Drive/base-concert.m4a, app/Assets/Sound/Drive/base-ferry.m4a, app/Assets/Sound/Drive/base-theater.m4a, app/Assets/Sound/Drive/base-wedding.m4a, app/Assets/Sound/Drive/color-bus.m4a, app/Assets/Sound/Drive/color-cafe.m4a, app/Assets/Sound/Drive/color-concert.m4a, app/Assets/Sound/Drive/color-ferry.m4a, app/Assets/Sound/Drive/color-theater.m4a, app/Assets/Sound/Drive/color-wedding.m4a, app/Assets/Sound/Drive/joy.m4a, app/Assets/Sound/Drive/lanternNight.m4a, app/Assets/Sound/Drive/manifest.json, app/Assets/Sound/Drive/opening.m4a, app/Assets/Sound/Drive/quietRideHome.m4a, app/Assets/Sound/Drive/sting-bus.m4a, app/Assets/Sound/Drive/sting-cafe.m4a, app/Assets/Sound/Drive/sting-concert.m4a, app/Assets/Sound/Drive/sting-ferry.m4a, app/Assets/Sound/Drive/sting-theater.m4a, app/Assets/Sound/Drive/sting-wedding.m4a
+exit=1

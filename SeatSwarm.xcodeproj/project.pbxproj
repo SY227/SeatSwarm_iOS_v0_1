@@ -277,7 +277,7 @@
 		702A057C813F700DC90695F1 = {isa = XCBuildConfiguration; buildSettings = {
 			ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
 			CODE_SIGN_STYLE = "Automatic";
-			CURRENT_PROJECT_VERSION = "10";
+			CURRENT_PROJECT_VERSION = "11";
 			GENERATE_INFOPLIST_FILE = "NO";
 			INFOPLIST_FILE = "app/Info.plist";
 			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
@@ -292,7 +292,7 @@
 		466D20FBCECD50304EB1AEB7 = {isa = XCBuildConfiguration; buildSettings = {
 			ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
 			CODE_SIGN_STYLE = "Automatic";
-			CURRENT_PROJECT_VERSION = "10";
+			CURRENT_PROJECT_VERSION = "11";
 			GENERATE_INFOPLIST_FILE = "NO";
 			INFOPLIST_FILE = "app/Info.plist";
 			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
@@ -335,7 +335,7 @@
 		3A2D7EF78FAC0AB917310819 = {isa = XCBuildConfiguration; buildSettings = {
 			BUNDLE_LOADER = "$(TEST_HOST)";
 			CODE_SIGN_STYLE = "Automatic";
-			CURRENT_PROJECT_VERSION = "10";
+			CURRENT_PROJECT_VERSION = "11";
 			ENABLE_TESTING_SEARCH_PATHS = "YES";
 			GENERATE_INFOPLIST_FILE = "YES";
 			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
@@ -352,7 +352,7 @@
 		756A5B942F0175901329817A = {isa = XCBuildConfiguration; buildSettings = {
 			BUNDLE_LOADER = "$(TEST_HOST)";
 			CODE_SIGN_STYLE = "Automatic";
-			CURRENT_PROJECT_VERSION = "10";
+			CURRENT_PROJECT_VERSION = "11";
 			ENABLE_TESTING_SEARCH_PATHS = "YES";
 			GENERATE_INFOPLIST_FILE = "YES";
 			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";

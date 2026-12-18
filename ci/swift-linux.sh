@@ -3,6 +3,14 @@
 # throttles anonymous pulls from shared runner IPs before checkout.
 set -euo pipefail
 command -v make python3 clang sha256sum
+# Only the hosted RG-1 job runs the installation meters on this Ubuntu image.
+if [[ "${GITHUB_ACTIONS:-}" == true && "${GITHUB_JOB:-}" == props ]]; then
+    if ! (command -v ffmpeg && command -v ffprobe && python3 -c 'import numpy'); then
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends python3-numpy ffmpeg
+        /usr/bin/python3 -c 'import numpy'
+    fi
+fi
 version="$(cat .swift-version)"
 test "$version" = 6.0.3
 if swift --version | grep -Fq "Swift version $version "; then exit 0; fi

@@ -1,0 +1,3 @@
+gate,file,change,observed,unit,result
+INV-190,sting-ferry.m4a,+4 dB,-19.1,LUFS,REJECTED
+INV-191,opening.m4a,hard cut,-15.774,dBFS last 3 ms,REJECTED

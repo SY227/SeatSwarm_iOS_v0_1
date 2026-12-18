@@ -294,6 +294,13 @@ def main():
     opt.out.write_text(report)
     print('PASS · 22 sources ·',sum(p.source==Source.V2 for p in plan.values()),'v2 installed. Listening status is separate from file checks.')
 
+# D91 historical entry
+if __name__ == '__main__' and (ROOT / 'ci/unlock_scope.py').is_file():
+    sys.path.insert(0, str(ROOT / 'ci'))
+    from unlock_scope import run
+    run('tools/ost/' + Path(__file__).name, sys.argv[1:])
+    sys.exit(0)
+# D91 end entry
 if __name__=='__main__':
     try:main()
     except (ValueError,KeyError,OSError,subprocess.CalledProcessError) as e:

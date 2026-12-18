@@ -1,0 +1,80 @@
+"""INV-195. Verify a checkout or an extracted delivery against the Build 10 distribution."""
+import os
+from pathlib import Path
+import re
+import sys
+
+import build10_scope as scope
+import evidence
+
+ROOT = scope.ROOT
+PIN = '0da547dc8932d26d43db26de132913a47d8d4bf9a0b880c8e1c23fa08c947f5d'
+REVIEW = set("""
+CHANGELOG.md README.md Makefile SeatSwarm.xcodeproj/project.pbxproj
+tools/make_project.py tools/package.py ci/release_identity.py ci/check-package.py
+ci/build10_scope.py ci/clarity-shots.sh ci/performance.sh ci/stress.sh ci/release_metrics.py
+ci/release_lint.py ci/swift-linux.sh ci/unlock_acceptance.py ci/unlock_scope.py ci/upgrade_check.py
+ci/ost_approval.py ci/ost_levels.py ci/ost_runtime.py ci/ost_rush.sh ci/OSTRush.swift
+ci/ost_scope.py ci/ost_install.py docs/decisions.md docs/invariants.md docs/Verification-OST-v2-install.md
+tools/ost/lint.py tools/ost/takes.py tools/ost/check_release.py tools/ost/integrate.py
+docs/ost/integration/listening.csv docs/Captures/manifest.json
+""".split()) | {'docs/Captures/' + n for n in evidence.REQUIRED}
+
+
+def index(path):
+    rows = {}
+    for line in path.read_text().splitlines():
+        digest, name = line.split('  ', 1)
+        p = Path(name)
+        if (not re.fullmatch('[0-9a-f]{64}', digest) or name in rows or not name
+                or p.is_absolute() or '..' in p.parts or name != p.as_posix()):
+            raise ValueError('Invalid checksum entry ' + name)
+        rows[name] = digest
+    return rows
+
+
+def files():
+    for folder, subdirs, names in os.walk(ROOT):
+        path = Path(folder)
+        if path == ROOT:
+            subdirs[:] = [d for d in subdirs if d not in (
+                '.git', '.ios-build', '.swiftpm', '.build', 'DerivedData', 'dist')]
+        subdirs[:] = [d for d in subdirs if d not in ('__pycache__', 'xcuserdata', 'project.xcworkspace')]
+        if any((path/d).is_symlink() for d in subdirs):
+            raise ValueError('Unexpected symlink in ' + str(path))
+        for name in names:
+            rel = (path/name).relative_to(ROOT).as_posix()
+            if (rel in ('SHA256SUMS', 'release-check.log', 'upgrade-check.log', '.git')
+                    or name == '.DS_Store' or name.endswith('.xcuserstate')):
+                continue
+            yield rel
+
+
+def check():
+    baseline = scope.INSTALL/'build10.sha256'
+    if scope.digest(baseline) != PIN:
+        raise ValueError('Build 10 inventory changed')
+    old = index(baseline)
+    current = index(ROOT/'SHA256SUMS')
+    actual = set(files())
+    missing = (old.keys() | current.keys()) - actual
+    extra = actual - current.keys()
+    if missing or extra:
+        raise ValueError('Missing or unindexed ' + str(sorted(missing | extra)))
+    allowed = REVIEW | scope.approval()['reviewed_sha256'].keys()
+    changed = {n for n in actual if old.get(n) != current[n]}
+    for name in sorted(changed - allowed):
+        if not name.startswith('docs/evidence/ost-v2-install/'):
+            raise ValueError('Outside D91–D96 ' + name)
+    for name in sorted(actual):
+        if scope.digest(ROOT/name) != current[name]:
+            raise ValueError('Checksum mismatch ' + name)
+    scope.check()
+    print(f'INV-195 PASS · {len(old)} original files · {len(actual)} checked · {len(changed)} changed or added')
+
+
+if __name__ == '__main__':
+    try:
+        check()
+    except (OSError, KeyError, ValueError) as exc:
+        sys.exit('INV-195 FAIL ' + str(exc))
