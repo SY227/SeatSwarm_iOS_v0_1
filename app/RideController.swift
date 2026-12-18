@@ -421,6 +421,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             note.prepareDetails(game.bus)
             note.layoutIfNeeded()
             completionTicket.layoutIfNeeded()
+            completionTicket.prepareCounts()
             canvas.addSubview(ticket)
             canvas.addSubview(hurry)
             if frameAudit.enabled && route.isTutorial { canvas.addSubview(radio) }

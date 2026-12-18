@@ -102,3 +102,15 @@ The stress driver now detaches the outgoing Concert graph in its own transaction
 [Concert 1 on db0fef7](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50270654563/job/155051883380) exposed a separate [62.936 ms frame](evidence/build10/db0fef7/controls.json). At 14,399 → 14,400 the rider list took 0.033 ms. The note layout took 38.710 ms, of which reconfiguring Hint occupied 23.557 ms when Undo disappeared. Restart occurred 19 callbacks later. That sample blocks the [earlier candidate](evidence/build10/db0fef7/README.md).
 
 The note now keeps separate single and paired native buttons, prepared at entry. When a nonempty footer replaces another of the same height, only the active controls and their speech order change. The rider list keeps its dimensions and scroll offset. The compact tutorial, empty control bar, rider detail, viewport and font changes still use normal layout. The [trace test](../tests/regressions/EndControls.py) rejects the measured stall. The simulator also exercises six transitions per viewport and checks hit routing, hidden controls, reuse of Hint and VoiceOver order. All full-run timers and limits are unchanged.
+
+### Returning from a rider note
+
+[Concert 2 on db0fef7](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50270654563/job/155051883149) recorded [three consecutive intervals](evidence/build10/db0fef7/list-return.json) covering a selection, the return to the list and a delayed 33.924 ms frame. Of the 32.413 ms between callbacks, 1.753 ms went to copying the prepared paper into a UIKit drawing context. Other pending display work shares the interval. The trace does not identify every contributor.
+
+The note now binds the matching background image directly to its Core Animation layer. If either size or scale differs, UIKit draws the background as before. No live controls or text are flattened. Selecting a rider publishes the rule note once during the immediate redraw. [The regression](../tests/regressions/PaperReturn.py) regrades the three original intervals, including the delayed frame. The same selection, signs, audio, launch and restart remain in the five-minute profile.
+
+### First ticket count after a music change
+
+[The controls preflight](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50280957339/job/155086864266) reduced the end-of-ride interval to 3.779 ms. It also recorded a [37.174 ms interval](evidence/build10/1077aed/ticket.json) at tick 3,359. The ticket update used 16.168 ms and the ink draw used a further 2.404 ms. Previously, the first appearance of a new count could still create and typeset its label during a scenery change.
+
+The entry pass now prepares zero through the current seated total after the ticket is laid out. Forecasts remain separate. A changed cast can still rebind the same labels. The live ticket and its spoken value remain authoritative. [The source regression](../tests/regressions/TicketEntry.py) rejects the historical frame. UIKit checks the real label inventory and the single visible count on all 16 campaign views.

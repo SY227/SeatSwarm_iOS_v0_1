@@ -819,7 +819,12 @@ final class RideScene: SKScene {
             if !reduced { cabin.wave([rider]) }
             cabin.signs.accent(rider, worse: false, delay: 0, duration: 0.45, reduced: reduced)
         }
-        if chosen != rider { inspectRider(rider) }
+        // redraw synchronously publishes the full reading and the seat
+        // markers. Avoid sending a second copy of the same selection.
+        if chosen != rider {
+            chosen = rider
+            nextSpokenTick = 0
+        }
         redraw()
     }
 

@@ -99,6 +99,17 @@ extension RideController {
                     let name = key + "-" + String(id)
                     try await next(name)
                     #if CLARITY_AFTER
+                        let state = RuleReadout(room)
+                        let labels = completionTicket.subviews.compactMap { $0 as? UILabel }
+                        let counts = Set(labels.compactMap { $0.attributedText?.string })
+                        let liveCounts = labels.filter { $0.accessibilityIdentifier == "ride.count" }
+                        let total = state.pips.count
+                        guard liveCounts.count == 1, let activeCount = liveCounts.first, !activeCount.isHidden,
+                            activeCount.attributedText?.string == "\(state.happy)/\(total)",
+                            (0...total).allSatisfy({ counts.contains("\($0)/\(total)") }) else {
+                            throw NSError(domain: "Missing prepared ticket count", code: id)
+                        }
+                        data["preparedCounts"] = total + 1
                         // With the real SKView paused, exercise all footer arrangements.
                         // Return to the live controller's values before continuing the tour.
                         if id == 41 {

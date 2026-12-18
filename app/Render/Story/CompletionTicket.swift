@@ -170,9 +170,40 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         accessibilityCustomContent = entries
     }
 
-    /// Keep one UILabel per committed happy count (zero through eight).
-    /// Alternating sides can reuse UIKit's existing typesetting and backing
-    /// store. Forecasts still share a single width-sensitive label.
+    private func digits(_ value: Int, of total: Int, font: UIFont) -> NSMutableAttributedString {
+        NSMutableAttributedString(
+            string: "\(value)/\(total)", attributes: [.font: font, .foregroundColor: Stationery.ink])
+    }
+
+    /// Prepare every committed label for this cast, including zero. The
+    /// visible count, its spoken value and any forecast remain untouched.
+    func prepareCounts() {
+        let total = lights.count
+        guard !Art.playing, total > 0, !count.bounds.isEmpty else { return }
+        let span = ClarityTiming.begin("Entry ticket counts")
+        defer { span.end() }
+        for number in 0...total {
+            let previous = committed[number]
+            let label = previous?.label ?? UILabel()
+            guard label !== count else { continue }
+            label.isHidden = true
+            if label.superview == nil {
+                label.textAlignment = .center
+                label.isAccessibilityElement = false
+                addSubview(label)
+            }
+            if previous?.total != total {
+                label.attributedText = digits(number, of: total, font: regular)
+                committed[number] = (total, label)
+            }
+            label.frame = count.frame
+            label.layoutIfNeeded()
+            label.layer.displayIfNeeded()
+        }
+    }
+
+    /// Forecasts share a single width-sensitive label. A change of cast
+    /// during play can still use the same bounded set of committed labels.
     private func showCount(_ next: UILabel) {
         guard count !== next else { return }
         if next.superview == nil {
@@ -211,8 +242,7 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
             return
         }
         let face = projection == nil ? regular : condensed
-        let digits = NSMutableAttributedString(
-            string: "\(current)/\(lights.count)", attributes: [.font: face, .foregroundColor: Stationery.ink])
+        let digits = self.digits(current, of: lights.count, font: face)
         if let projection {
             digits.append(arrow)
             digits.append(

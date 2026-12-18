@@ -22,3 +22,7 @@ Times in milliseconds. CPU includes the interval between callbacks. The simulato
 The [Phase 2 matrix](../913a71c/checks.json) blocked on the seven-section album, the stress scene handoff and the Concert switches. The [album recheck](../913a71c/album-recheck.log) passed the original tests with both recovery tests on 26.2. The [remaining stress sample](../a24446c/handoff.json) still failed after preparing the text. The corrected driver separates removal of the old graph from the first render of the new one. [Verification notes](../../../Verification-build10.md) describe each regression and the unchanged limits.
 
 The final QA archive contains the subsequent full workflow results. Physical performance, checkout, headphone and haptic judgments remain with Simon.
+
+## Full run on db0fef7
+
+The [full matrix](checks.json) passed 26 of 29 jobs. Two Concert profiles failed and therefore blocked the aggregate. The [six measured runs](profiles.csv) preserve both the 62.936 ms control switch and the [33.924 ms return to the list](list-return.json). No stress profile exceeded the CPU limit. [26.2](store-26.2.csv) and [27.2](store-27.2.csv) each passed nine scheduled runs and the cold launch. [26.5](store-26.5.csv) reported ten pre-purchase FB22237318 setup failures. Only the two blocking runtimes count as evidence of settlement.

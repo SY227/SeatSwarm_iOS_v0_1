@@ -494,7 +494,25 @@ private final class DetailSheet: UIScrollView {
     required init?(coder: NSCoder) { nil }
 }
 
+/// Only the stationary background uses this layer. UIKit continues to
+/// display and hit-test every label, mark, button and scroll view.
+private final class NoteSurface: CALayer {
+    var page: (image: CGImage, size: CGSize, scale: CGFloat)?
+
+    override func display() {
+        guard let page, page.size == bounds.size, page.scale == contentsScale else {
+            super.display()
+            return
+        }
+        let span = ClarityTiming.begin("Note contents")
+        defer { span.end() }
+        contents = page.image
+    }
+}
+
 final class RideNote: UIView {
+    override class var layerClass: AnyClass { NoteSurface.self }
+
     private var peek = PeekList()
     private var narrow = false
     private var listedStage: UInt64?
@@ -543,6 +561,7 @@ final class RideNote: UIView {
         let span = ClarityTiming.begin("Entry details")
         defer { span.end() }
         paperPages.removeAll(keepingCapacity: true)
+        bindPaper()
         paperPixels = 0
         paperScale = contentScaleFactor
         paperLaneHeight = lane.height
@@ -1014,6 +1033,7 @@ final class RideNote: UIView {
     /// The footer never scrolls. Even the title and role join the vertical
     /// scroll region so AX5 cannot squeeze the requests out of the column.
     private func reflow() {
+        defer { bindPaper() }
         peekBar = nil
         toolsChanged = false
         let span = ClarityTiming.begin("Note layout")
@@ -1107,6 +1127,19 @@ final class RideNote: UIView {
         PaperSize(width: bounds.width, height: bounds.height, scale: contentScaleFactor)
     }
 
+    // A return to the list can follow selection on the very next turn.
+    // Give Core Animation the exact prepared pixels without copying them
+    // into a fresh backing context. An unfamiliar size uses draw(_:) below.
+    private func bindPaper() {
+        guard let surface = layer as? NoteSurface else { return }
+        let key = paperSize
+        guard let image = paperPages[key]?.cgImage else {
+            surface.page = nil
+            return
+        }
+        surface.page = (image, bounds.size, key.scale)
+    }
+
     private func preparePaper() {
         let key = paperSize
         guard !Art.playing, key.width > 0, key.height > 24, key.scale > 0,
@@ -1124,6 +1157,7 @@ final class RideNote: UIView {
         let renderer = UIGraphicsImageRenderer(size: bounds.size, format: format)
         let image = renderer.image { context in paintPaper(context.cgContext) }
         paperPages[key] = image
+        bindPaper()
         paperPixels += pixels
     }
 

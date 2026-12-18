@@ -1,0 +1,412 @@
+{
+  "source": {
+    "commit": "db0fef7f31e21f3c16988d99528f6aa0ae8b5f64",
+    "inputs": "f88a36ffb03f389b11b3a86cf462d3df7e2913db22d01d08fd1c30195d5f7277"
+  },
+  "job": 155051883149,
+  "stamps": [
+    {
+      "frame": 711.5000000000001,
+      "tick": 190
+    },
+    {
+      "frame": 711.5166666666669,
+      "tick": 191
+    },
+    {
+      "frame": 711.5335869583334,
+      "tick": 193
+    },
+    {
+      "frame": 711.5852637083335,
+      "tick": 194
+    }
+  ],
+  "work": {
+    "clock": "SKScene.update",
+    "frames": [
+      {
+        "appMS": 14.613667,
+        "spans": [
+          {
+            "startMS": 0.010292,
+            "endMS": 0.018417,
+            "name": "Session dispatch",
+            "thread": "main",
+            "tick": 190
+          },
+          {
+            "startMS": 0.025,
+            "endMS": 0.026125,
+            "name": "audio",
+            "thread": "main",
+            "tick": 190
+          },
+          {
+            "startMS": 0.066875,
+            "endMS": 0.08775,
+            "name": "list",
+            "thread": "main",
+            "tick": 190
+          },
+          {
+            "startMS": 0.061209,
+            "endMS": 0.090959,
+            "name": "Rule note",
+            "thread": "main",
+            "tick": 190
+          },
+          {
+            "tick": 190,
+            "thread": "main",
+            "startMS": 0.091959,
+            "endMS": 0.094959,
+            "name": "Ticket"
+          },
+          {
+            "tick": 190,
+            "thread": "main",
+            "startMS": 0.100209,
+            "endMS": 0.101375,
+            "name": "hint"
+          },
+          {
+            "tick": 190,
+            "thread": "main",
+            "startMS": 0.209917,
+            "endMS": 0.223334,
+            "name": "sign"
+          },
+          {
+            "tick": 190,
+            "thread": "main",
+            "startMS": 0,
+            "endMS": 0.2275,
+            "name": "Frame update"
+          },
+          {
+            "tick": 190,
+            "thread": "main",
+            "startMS": 0.2275,
+            "endMS": 0.233542,
+            "name": "Evaluate actions"
+          },
+          {
+            "tick": 190,
+            "thread": "main",
+            "startMS": 0.233542,
+            "endMS": 0.236917,
+            "name": "Physics and constraints"
+          },
+          {
+            "tick": 190,
+            "thread": "main",
+            "startMS": 0.2275,
+            "endMS": 0.236917,
+            "name": "SKView render preparation"
+          },
+          {
+            "tick": 190,
+            "thread": "main",
+            "startMS": 12.958917,
+            "endMS": 13.884792,
+            "name": "Note layout"
+          },
+          {
+            "tick": 190,
+            "thread": "main",
+            "startMS": 12.634167,
+            "endMS": 13.898584,
+            "name": "Detail binding"
+          },
+          {
+            "tick": 190,
+            "thread": "main",
+            "startMS": 3.909125,
+            "endMS": 13.907292,
+            "name": "Rule note"
+          },
+          {
+            "tick": 190,
+            "thread": "main",
+            "startMS": 13.915042,
+            "endMS": 13.922042,
+            "name": "Ticket"
+          },
+          {
+            "tick": 190,
+            "thread": "main",
+            "startMS": 13.977667,
+            "endMS": 13.983917,
+            "name": "Rule note"
+          },
+          {
+            "tick": 190,
+            "thread": "main",
+            "startMS": 13.985834,
+            "endMS": 13.988,
+            "name": "Ticket"
+          },
+          {
+            "tick": 190,
+            "thread": "main",
+            "startMS": 13.99725,
+            "endMS": 14.000125,
+            "name": "hint"
+          },
+          {
+            "tick": 190,
+            "thread": "main",
+            "startMS": 14.091667,
+            "endMS": 14.131084,
+            "name": "ring"
+          },
+          {
+            "tick": 190,
+            "thread": "main",
+            "startMS": 14.27725,
+            "endMS": 14.419084,
+            "name": "sign"
+          },
+          {
+            "tick": 190,
+            "thread": "main",
+            "startMS": 0.236917,
+            "endMS": 14.613667,
+            "name": "Main between callbacks"
+          }
+        ],
+        "wallMS": 16.666666666765195,
+        "index": 186,
+        "tick": 190
+      },
+      {
+        "wallMS": 16.92029166656539,
+        "appMS": 6.197208,
+        "spans": [
+          {
+            "name": "Session dispatch",
+            "tick": 191,
+            "startMS": 0.022333,
+            "thread": "main",
+            "endMS": 0.056458
+          },
+          {
+            "name": "Snapshot handoff",
+            "tick": 191,
+            "startMS": 0.063583,
+            "thread": "main",
+            "endMS": 0.091917
+          },
+          {
+            "name": "audio",
+            "tick": 191,
+            "startMS": 0.062125,
+            "thread": "main",
+            "endMS": 0.095042
+          },
+          {
+            "name": "Session dispatch",
+            "tick": 191,
+            "startMS": 0.100542,
+            "thread": "main",
+            "endMS": 0.103792
+          },
+          {
+            "name": "audio",
+            "tick": 191,
+            "startMS": 0.106,
+            "thread": "main",
+            "endMS": 0.106458
+          },
+          {
+            "name": "Note layout",
+            "tick": 191,
+            "startMS": 0.47125,
+            "thread": "main",
+            "endMS": 1.041375
+          },
+          {
+            "name": "list",
+            "tick": 191,
+            "startMS": 0.15075,
+            "thread": "main",
+            "endMS": 1.055292
+          },
+          {
+            "name": "Rule note",
+            "tick": 191,
+            "startMS": 0.145625,
+            "thread": "main",
+            "endMS": 1.063875
+          },
+          {
+            "name": "Ticket",
+            "tick": 191,
+            "startMS": 1.067792,
+            "thread": "main",
+            "endMS": 1.074417
+          },
+          {
+            "name": "hint",
+            "tick": 191,
+            "startMS": 1.088958,
+            "thread": "main",
+            "endMS": 1.091458
+          },
+          {
+            "name": "ring",
+            "tick": 191,
+            "startMS": 1.200375,
+            "thread": "main",
+            "endMS": 1.201958
+          },
+          {
+            "name": "sign",
+            "tick": 191,
+            "startMS": 1.499792,
+            "thread": "main",
+            "endMS": 1.666667
+          },
+          {
+            "name": "Frame update",
+            "tick": 191,
+            "startMS": 0,
+            "thread": "main",
+            "endMS": 1.683417
+          },
+          {
+            "name": "Evaluate actions",
+            "tick": 191,
+            "startMS": 1.683417,
+            "thread": "main",
+            "endMS": 1.702875
+          },
+          {
+            "name": "Physics and constraints",
+            "tick": 191,
+            "startMS": 1.702875,
+            "thread": "main",
+            "endMS": 1.708667
+          },
+          {
+            "name": "SKView render preparation",
+            "tick": 191,
+            "startMS": 1.683417,
+            "thread": "main",
+            "endMS": 1.708667
+          },
+          {
+            "startMS": 1.708667,
+            "endMS": 6.197208,
+            "name": "Main between callbacks",
+            "thread": "main",
+            "tick": 191
+          }
+        ],
+        "index": 187,
+        "tick": 191
+      },
+      {
+        "appMS": 33.924084,
+        "tick": 193,
+        "spans": [
+          {
+            "tick": 193,
+            "name": "Session dispatch",
+            "startMS": 0.048209,
+            "endMS": 0.056375,
+            "thread": "main"
+          },
+          {
+            "tick": 193,
+            "name": "audio",
+            "startMS": 0.063125,
+            "endMS": 0.064584,
+            "thread": "main"
+          },
+          {
+            "tick": 193,
+            "name": "list",
+            "startMS": 0.188709,
+            "endMS": 0.192292,
+            "thread": "main"
+          },
+          {
+            "tick": 193,
+            "name": "Rule note",
+            "startMS": 0.102667,
+            "endMS": 0.196917,
+            "thread": "main"
+          },
+          {
+            "tick": 193,
+            "name": "Ticket",
+            "startMS": 0.198459,
+            "endMS": 0.2045,
+            "thread": "main"
+          },
+          {
+            "tick": 193,
+            "name": "hint",
+            "startMS": 0.211667,
+            "endMS": 0.215292,
+            "thread": "main"
+          },
+          {
+            "tick": 193,
+            "name": "sign",
+            "startMS": 0.387084,
+            "endMS": 1.357709,
+            "thread": "main"
+          },
+          {
+            "tick": 193,
+            "name": "Frame update",
+            "startMS": 0,
+            "endMS": 1.372334,
+            "thread": "main"
+          },
+          {
+            "tick": 193,
+            "name": "Evaluate actions",
+            "startMS": 1.372334,
+            "endMS": 1.391875,
+            "thread": "main"
+          },
+          {
+            "tick": 193,
+            "name": "Physics and constraints",
+            "startMS": 1.391875,
+            "endMS": 1.511584,
+            "thread": "main"
+          },
+          {
+            "tick": 193,
+            "name": "SKView render preparation",
+            "startMS": 1.372334,
+            "endMS": 1.511584,
+            "thread": "main"
+          },
+          {
+            "tick": 193,
+            "name": "Note paper draw",
+            "startMS": 16.284292,
+            "endMS": 18.037625,
+            "thread": "main"
+          },
+          {
+            "tick": 193,
+            "name": "Main between callbacks",
+            "startMS": 1.511584,
+            "endMS": 33.924084,
+            "thread": "main"
+          }
+        ],
+        "wallMS": 51.67675000006966,
+        "index": 188
+      }
+    ],
+    "workClock": "CLOCK_THREAD_CPUTIME_ID"
+  }
+}
