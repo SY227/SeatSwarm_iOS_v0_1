@@ -1,0 +1,1522 @@
+python3 -B ci/release_check.py
+Logs /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/release-pkv0zqci
+Commit 2e8015c1554cf064f631b06dcc34a5cd4190c0cd
+Verified repository SHA256SUMS before running tests.
+Running /usr/bin/python3 -B ci/release_lint.py
+RL-1 PASS clock
+RL-2 PASS artwork
+RL-3 PASS audio
+RL-4 PASS matrix
+RL-5 PASS lanterns
+RL-6 PASS words
+CL-6 compared 376 protected files. 47 stages changed only approved lantern fields.
+Seat Swarm 0.9.0 (10) · ai.foxforgestudio.SeatSwarmPrototype · ai.foxforgestudio.SeatSwarm.fullJourney · US $5.99 · non-consumable · family sharing off
+RL-7 PASS freeze
+RL-8 PASS ethics
+RL-9 PASS concurrency
+RL-10 PASS settlement
+RL-11 PASS unchanged_tests
+RL-12 PASS measured_work
+Running /usr/bin/python3 -B ci/clarity_lint.py
+CL-1 PASS adjacency
+CL-2 PASS numerals
+CL-3 PASS switches
+CL-4 PASS guidance
+CL-5 PASS copy_limits
+CL-6 compared 376 protected files. 47 stages changed only approved lantern fields.
+CL-6 PASS freeze
+CL-7 PASS ethics
+Running make unlock-lint
+make[1]: Entering directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+python3 -B ci/unlock_lint.py
+Checked 80 app sources, 48 stage files, 6 venues, 22 PNGs, 15 JPEGs, 26 PCM files and 37 AAC tracks.
+Checked the product, isolated test fixture and 3 hosted test sources.
+UL-1/3 PASS · purchase API isolation, INV-74 input boundary and no notification requests
+UL-2/4 PASS · localized price, buy/restore/back, neutral fallback, no countdown or pressure
+UL-5/6/7 PASS · Seat Swarm, Arcade source, unchanged non-consumable and Family Sharing
+D77–82 reviewed Phase 1 delta 11
+D75 verified Build 9 delta 35
+D67 Build 8 approved input changes 76
+D54 / INV-145 PASS · 445 pinned parent files, 72 installed sound files including manifest. 7 reviewed unlock files.
+make[1]: Leaving directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+Running make lint
+make[1]: Entering directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+bash lint/check-boundaries.sh
+G2 passed 59 boundary controls.
+G2 inspected 185 files.
+make[1]: Leaving directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+Running /usr/bin/python3 -B ci/release_identity.py
+Seat Swarm 0.9.0 (10) · ai.foxforgestudio.SeatSwarmPrototype · ai.foxforgestudio.SeatSwarm.fullJourney · US $5.99 · non-consumable · family sharing off
+Running /usr/bin/python3 -B ci/evidence.py
+INV-74/75 engagement and CHANGELOG checks passed for 0.9.0 build 10.
+INV-75 stale capture manifest. Re-run the Release simulator tour.
+Running /usr/bin/python3 -B tests/regressions/FrameWork.py
+INV-174 (a) PASS · CI rejected 40 ms of Frame update in a 40 ms interval
+INV-174 (b) PASS · CI rejected 40 ms of SKView render preparation in a 40 ms interval
+INV-174 (d) PASS · CI rejected 45 ms of Frame update in a 300 ms interval
+INV-174 (c) PASS · CI reported a 300 ms host pause with 3 ms of app work
+iPhone synthetic fixture · 17983 intervals · p95 16.667 ms · peak 300.000 ms · >33 ms [1, 0, 0, 0, 0] · unattributed 0
+INV-174 (e) PASS · INV-85 rejected the same host-pause fixture on the device path
+INV-174 controls PASS · corrupt and omitted records rejected, nested work counted once
+INV-174 integration PASS · concert, stress and aggregate accept only in-budget CPU traces
+Running /usr/bin/python3 -B ci/settlement_mutations.py --portable
+A app finish sites=1, test finish sites=0, launch sync=False, launch settlement=True, refresh settlement=True
+A retained for hosted validation
+B app finish sites=1, test finish sites=0, launch sync=True, launch settlement=False, refresh settlement=False
+B REJECT launch requires a store synchronization attempt, no launch drain, no finish during refresh
+B patch applied and removed. Both files match A byte for byte.
+C app finish sites=1, test finish sites=1, launch sync=False, launch settlement=False, refresh settlement=False
+C REJECT observer writes to the measured transaction history, no launch drain, no finish during refresh
+C patch applied and removed. Both files match A byte for byte.
+PASS two unique source edits and synthetic transcript controls.
+INV-172 SKIPPED hosted execution requires Xcode and an iOS simulator.
+Running /usr/bin/python3 -B tests/regressions/ClaritySpans.py --self-test
+2.000000  40.000 ms  Landing effects  75.0%
+Wall diagnostic · 0 of 1 long frames lacked 50% wall overlap
+Wall diagnostic · 1 of 1 long frames lacked 50% wall overlap
+Wall diagnostic · 1 of 1 long frames lacked 50% wall overlap
+2.000000  40.000 ms  Landing effects  75.0%
+Wall diagnostic · 0 of 1 long frames lacked 50% wall overlap
+INV-163 100 cues, wait p99 50.000 ms, max 150.000 ms, dropped 0
+INV-163 1 land requests, maximum 1.000 ms
+INV-163 100 cues, wait p99 51.000 ms, max 51.000 ms, dropped 0
+INV-163 100 cues, wait p99 1.000 ms, max 151.000 ms, dropped 0
+INV-164 reuse at selection 2, sample 2, gap 530.000 ms
+INV-164 matched 2 selections, 1 explained reuses.
+INV-160…164 validator fixtures complete. Simulator measurements remain separate.
+Running /usr/bin/python3 -B ci/test_release_replays.py
+G3 validator rejects dropped rows, duplicates, the old slow stamp, hash drift and absent probes.
+Running /usr/bin/python3 -B ci/test_release_trace.py
+RG-6 trace fixtures passed. Device results require the signed sheets.
+Running /usr/bin/python3 -B ci/test_clarity_store.py c6
+Build 8 archive iOS-26.2-0-testCancelIsSilent.log PASS 1 cases 0 settled verified
+Build 8 archive iOS-26.2-1-testRefundRelocks.log PASS 1 cases 2 settled verified
+Build 8 archive iOS-26.2-1-testRestoreOwned.log PASS 1 cases 1 settled verified
+Build 8 archive iOS-26.2-1-full.log PASS 15 cases 11 settled verified
+Build 8 archive iOS-26.2-2-testRefundRelocks.log PASS 1 cases 2 settled verified
+Build 8 archive iOS-26.2-2-testRestoreOwned.log PASS 1 cases 1 settled verified
+Build 8 archive iOS-26.2-2-full.log PASS 15 cases 11 settled verified
+Build 8 archive iOS-26.2-3-testRefundRelocks.log PASS 1 cases 2 settled verified
+Build 8 archive iOS-26.2-3-testRestoreOwned.log PASS 1 cases 1 settled verified
+Build 8 archive iOS-26.2-3-full.log PASS 15 cases 11 settled verified
+Archived Build 8 fixtures accepted for cold-start and all nine iOS 26.2 runs. Rejected false success, failed case, nonzero exit, Code 3 and wrong runtime.
+INV-166 and INV-171 parser fixtures passed with 17 cases and 13 settlement observations. No live StoreKit result inferred.
+TicketFrame regression passed for interrupted logs, corruption and duplicate/missing rows.
+Running /usr/bin/python3 -B tools/lanterns_holdout.py
+L7 checked 48 native lantern bands. Lantern Night in 159/200 first attempts.
+Initial 200 pairs per stop. Stop 9 crossed the upper target at 77.0%.
+gold_pct_B 42.00% to 75.15%
+silver_or_better_pct_B 92.40% to 97.80%
+novice_gold_pct_B 99.05% to 100.00%
+48 stops, 2000 held-out pairs each. Outside the proposed band [9].
+Stop 9: gold 75.15%, silver+ 96.35%, event 1200, 1151/2000 first happy on 1201.
+Verified event evidence and all 48 schedules. Daily cards checked by Swift.
+Running make verify
+make[1]: Entering directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+make format-check
+make[2]: Entering directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+python3 ci/format.py
+G0 checked 190 Swift files. Updated 0.
+make[2]: Leaving directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+make build
+make[2]: Entering directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+python3 tools/bake.py --check
+python3 tools/make_project.py --check
+SeatSwarm.xcodeproj is in sync.
+python3 ci/baseline.py
+SeatSwarm.xcodeproj is in sync.
+Baseline regressions checked: reproducible project, CI prerequisites and unique cancellation edit
+Device-only inventory and SDK preference passed, no macOS tools required.
+Hosted simulator install retries once on timeout and propagates other errors.
+Verified Xcode 27 Device Hub and legacy Simulator launch selection.
+python3 ci/check-package.py
+Checked 80 app sources, 48 stage files, 6 venues, 22 PNGs, 15 JPEGs, 26 PCM files and 37 AAC tracks.
+Checked the product, isolated test fixture and 3 hosted test sources.
+python3 ci/readability.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 1.715s
+
+OK
+ReadabilityTests: 96 px, RGBA on 128 gray. Lower IoU and higher delta are better.
+cat          IoU 0.751   mean grayscale delta 21.74   SE model 44.69 pt
+owl          IoU 0.717   mean grayscale delta 26.98   SE model 44.69 pt
+parrot       IoU 0.684   mean grayscale delta 22.17   SE model 44.65 pt
+skunk        IoU 0.735   mean grayscale delta 32.53   SE model 44.52 pt
+bunny        IoU 0.589   mean grayscale delta 27.70   SE model 44.69 pt
+duckling     IoU 0.704   mean grayscale delta 21.78   SE model 44.53 pt
+parentDuck   IoU 0.657   mean grayscale delta 21.18   SE model 44.48 pt
+dog          IoU 0.789   mean grayscale delta 26.02   SE model 44.42 pt
+python3 ci/readout.py
+Verified shared readout, input bounds, 3 accents and mandatory signs for all 48 stops.
+python3 ci/build6.py
+INV-74/75 engagement and CHANGELOG checks passed for 0.9.0 build 10.
+L7 checked 48 native lantern bands. Lantern Night in 159/200 first attempts.
+Build 6 L1–L7, flags, restart and result checks passed.
+python3 ci/scope.py
+D21 verified the 48 stops, six venues, preference set and exhaustive forecast switches.
+python3 tools/mutate.py --preflight
+Preflight matched 115 source edits. No tests run.
+python3 ci/frames.py --self-test
+Frame harness rejected clipped controls, missing markers, wrong hints, undersized signs and late banners.
+python3 ci/islands.py --self-test
+INV-76 negative controls rejected detached hull and glass pixels.
+python3 ci/device_trace.py --self-test
+iPhone synthetic test · 17999 intervals · p95 16.667 ms · peak 33.333 ms · >33 ms [1, 0, 0, 0, 0] · unattributed 0
+iPhone synthetic test · 17999 intervals · p95 16.667 ms · peak 33.333 ms · >33 ms [1, 0, 0, 0, 0] · unattributed 1
+iPhone synthetic test · 17994 intervals · p95 16.667 ms · peak 100.000 ms · >33 ms [2, 0, 0, 0, 0] · unattributed 0
+python3 tests/regressions/test_calm.py
+INV-51 quiet saturation ratio 0.123 Sobel density ratio 0.000
+INV-51 counterexample saturation ratio 1.244 Sobel density ratio 0.000
+INV-51 counterexample saturation ratio 0.000 Sobel density ratio 1.000
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.142s
+
+OK
+INV-74/75 rejected purchase, notification, engagement, version, source and capture mutations.
+python3 ci/diorama.py
+INV-87 6,720 compact tablet arrangements with independent top and bottom controls.
+SE painted-pad hit model 480,000/480,000, worst stage 100.00%.
+INV-81 288 compact prop centers excluded from extra touch padding.
+INV-50 556 seat and rider boxes, clear paths. Smallest target 56.19 pt.
+INV-57 6 profiles, 1152 camera transforms. Minimum gutter 8 pt.
+INV-67 aperture widths {'SE': 66.12, '12': 61.07, '15': 61.04, 'Max': 61.06, 'iPad': 66.02, 'iPad 11': 66.08}
+Native frame dumps and the live transform probe are separate simulator checks.
+python3 tools/check_curve.py
+48 lesson sequences and lantern targets checked. 47/48 in pacing range. 9 cue bindings. Bot timing projected from replay routes.
+python3 tools/audio/drive_check.py
+Drive score: 22 music tracks, 9 world sounds, 128 unique calls.
+swift build -c release --target SeatCore -Xswiftc -warnings-as-errors
+Building for production...
+[0/2] Write sources
+[1/2] Write swift-version--16B9040AA478947F.txt
+[3/3] Compiling SeatCore Adjacency.swift
+Build of target: 'SeatCore' complete! (7.61s)
+swift build -c release
+warning: 'seatswarm_ios_v0_1': found 2 file(s) which are unhandled; explicitly declare them as resources or exclude from the target
+    /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/tests/regressions/FrameWork.py
+    /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/tests/regressions/build10_preflight.py
+[0/1] Planning build
+Building for production...
+[0/12] Write sources
+[6/13] Write swift-version--16B9040AA478947F.txt
+[8/14] Compiling SeatCore Adjacency.swift
+[9/16] Compiling StageIO DailyDeck.swift
+[10/17] Compiling SeatFlow ExperienceFlags.swift
+[11/19] Compiling SeatReplay StageWitness.swift
+[11/19] Write Objects.LinkFileList
+[12/19] Linking SeatReplay
+[14/19] Compiling SeatPersonas LanternPersona.swift
+[15/20] Compiling SeatCampaign StageRun.swift
+[15/20] Write Objects.LinkFileList
+[16/20] Linking SeatCampaign
+[18/20] Compiling SeatSwarm Plans.swift
+[18/20] Write Objects.LinkFileList
+[19/20] Linking SeatSwarm
+Build complete! (17.04s)
+swiftc app/Audio/CallRotation.swift tools/audio/CallTests.swift -o .build/seat-calls
+.build/seat-calls
+INV-40 passed room and rider cooldowns and all four rotations.
+find app core stageio flow -name '*.swift' -print0 | xargs -0 swiftc -frontend -parse
+make[2]: Leaving directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+make lint evals
+make[2]: Entering directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+bash lint/check-boundaries.sh
+G2 passed 59 boundary controls.
+G2 inspected 185 files.
+python3 ci/evals.py
+E1 passed 10 contributor guide reference checks.
+make[2]: Leaving directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+make test
+make[2]: Entering directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+swift test -c release
+warning: 'seatswarm_ios_v0_1': found 2 file(s) which are unhandled; explicitly declare them as resources or exclude from the target
+    /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/tests/regressions/build10_preflight.py
+    /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/tests/regressions/FrameWork.py
+[0/1] Planning build
+Building for production...
+[0/9] Write sources
+[1/11] Write swift-version--16B9040AA478947F.txt
+[3/12] Compiling SeatCore Adjacency.swift
+[4/14] Compiling StageIO DailyDeck.swift
+[5/15] Compiling SeatFlow ExperienceFlags.swift
+[6/18] Compiling SeatReplay StageWitness.swift
+[6/19] Write Objects.LinkFileList
+[7/19] Linking SeatReplay
+[9/19] Compiling SeatCampaign StageRun.swift
+[9/20] Write Objects.LinkFileList
+[11/20] Compiling SeatPersonas LanternPersona.swift
+[11/22] Linking SeatCampaign
+[13/22] Compiling SeatSwarm Plans.swift
+[13/22] Write Objects.LinkFileList
+[14/22] Linking SeatSwarm
+[16/22] Compiling SeatCoreTests CampaignFixtures.swift
+[16/22] /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.build/x86_64-unknown-linux-gnu/release/SeatSwarmKitPackageDiscoveredTests.derived/all-discovered-tests.swift
+[17/22] Write sources
+[19/23] Compiling SeatSwarmKitPackageDiscoveredTests SeatCoreTests.swift
+[19/23] /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.build/x86_64-unknown-linux-gnu/release/SeatSwarmKitPackageTests.derived/runner.swift
+[20/23] Write sources
+[22/24] Compiling SeatSwarmKitPackageTests runner.swift
+[22/24] Write Objects.LinkFileList
+[23/24] Linking SeatSwarmKitPackageTests.xctest
+Build complete! (37.60s)
+Test Suite 'All tests' started at 2026-12-18 00:36:45.054
+Test Suite 'release.xctest' started at 2026-12-18 00:36:45.055
+Test Suite 'AccessibleRideTests' started at 2026-12-18 00:36:45.055
+Test Case 'AccessibleRideTests.testInstructionIsOnPaperAndToolsAreAccessible' started at 2026-12-18 00:36:45.055
+Test Case 'AccessibleRideTests.testInstructionIsOnPaperAndToolsAreAccessible' passed (0.002 seconds)
+Test Case 'AccessibleRideTests.testOneTapAdvancesOneRungFromTheVisibleHint' started at 2026-12-18 00:36:45.057
+Test Case 'AccessibleRideTests.testOneTapAdvancesOneRungFromTheVisibleHint' passed (0.117 seconds)
+Test Suite 'AccessibleRideTests' passed at 2026-12-18 00:36:45.174
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.119 (0.119) seconds
+Test Suite 'AdjacencyTests' started at 2026-12-18 00:36:45.174
+Test Case 'AdjacencyTests.testINV146CampaignRingMatchesEverySeat' started at 2026-12-18 00:36:45.174
+INV-146 checked 48 campaign rooms, 556 seats and 420 distinct pairs
+INV-146 309 bench, 79 facing, 32 row pairs. Facing takes priority at shared tables.
+Test Case 'AdjacencyTests.testINV146CampaignRingMatchesEverySeat' passed (0.016 seconds)
+Test Case 'AdjacencyTests.testINV146DailyRingCoversEverySupportedDate' started at 2026-12-18 00:36:45.190
+INV-146 checked 72 cards, 6 geometries and 1000001 date mappings
+Test Case 'AdjacencyTests.testINV146DailyRingCoversEverySupportedDate' passed (0.253 seconds)
+Test Suite 'AdjacencyTests' passed at 2026-12-18 00:36:45.443
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.269 (0.269) seconds
+Test Suite 'AlbumRouteTests' started at 2026-12-18 00:36:45.443
+Test Case 'AlbumRouteTests.testINV96HumanRoutes' started at 2026-12-18 00:36:45.443
+INV-96 human: 53 attempts, 48 gold, 12 sweeps, 18 stamps
+INV-96 human: 4/4 Daily families, missing wishes []
+Test Case 'AlbumRouteTests.testINV96HumanRoutes' passed (0.711 seconds)
+Test Suite 'AlbumRouteTests' passed at 2026-12-18 00:36:46.154
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.711 (0.711) seconds
+Test Suite 'BufferTests' started at 2026-12-18 00:36:46.154
+Test Case 'BufferTests.testBusyDropExpiresAndNeverResurrects' started at 2026-12-18 00:36:46.154
+Test Case 'BufferTests.testBusyDropExpiresAndNeverResurrects' passed (0.0 seconds)
+Test Case 'BufferTests.testBusyRetryWindowIncludesTheLastTick' started at 2026-12-18 00:36:46.154
+Test Case 'BufferTests.testBusyRetryWindowIncludesTheLastTick' passed (0.0 seconds)
+Test Case 'BufferTests.testFreshlyOccupiedAndFreedSeatGrace' started at 2026-12-18 00:36:46.154
+Test Case 'BufferTests.testFreshlyOccupiedAndFreedSeatGrace' passed (0.0 seconds)
+Test Case 'BufferTests.testRetryAfterBusySeatFrees' started at 2026-12-18 00:36:46.154
+Test Case 'BufferTests.testRetryAfterBusySeatFrees' passed (0.0 seconds)
+Test Suite 'BufferTests' passed at 2026-12-18 00:36:46.154
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'BufferedRingTests' started at 2026-12-18 00:36:46.154
+Test Case 'BufferedRingTests.testINV149PreviewTracksTheCurrentTargetWithoutLag' started at 2026-12-18 00:36:46.154
+Test Case 'BufferedRingTests.testINV149PreviewTracksTheCurrentTargetWithoutLag' passed (0.025 seconds)
+Test Case 'BufferedRingTests.testINV150EverySeatKeepsItsInputAndReleaseDisposition' started at 2026-12-18 00:36:46.180
+Test Case 'BufferedRingTests.testINV150EverySeatKeepsItsInputAndReleaseDisposition' passed (0.019 seconds)
+Test Suite 'BufferedRingTests' passed at 2026-12-18 00:36:46.199
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.045 (0.045) seconds
+Test Suite 'Build5Undo' started at 2026-12-18 00:36:46.199
+Test Case 'Build5Undo.testCancelledMoveCannotCreateHistory' started at 2026-12-18 00:36:46.199
+Test Case 'Build5Undo.testCancelledMoveCannotCreateHistory' passed (0.0 seconds)
+Test Case 'Build5Undo.testUndoRestoresExactPreGestureHashes' started at 2026-12-18 00:36:46.199
+Test Case 'Build5Undo.testUndoRestoresExactPreGestureHashes' passed (0.015 seconds)
+Test Suite 'Build5Undo' passed at 2026-12-18 00:36:46.214
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.015 (0.015) seconds
+Test Suite 'BuildSixTests' started at 2026-12-18 00:36:46.214
+Test Case 'BuildSixTests.testAllFeaturesOptOutSeparately' started at 2026-12-18 00:36:46.214
+Test Case 'BuildSixTests.testAllFeaturesOptOutSeparately' passed (0.0 seconds)
+Test Case 'BuildSixTests.testConfirmationIsOneShotAndDefaultsToKeep' started at 2026-12-18 00:36:46.214
+Test Case 'BuildSixTests.testConfirmationIsOneShotAndDefaultsToKeep' passed (0.0 seconds)
+Test Suite 'BuildSixTests' passed at 2026-12-18 00:36:46.214
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'CampaignParTests' started at 2026-12-18 00:36:46.214
+Test Case 'CampaignParTests.testINV156SolverReachesPar' started at 2026-12-18 00:36:46.214
+INV-156 solver replays reached par in 48 rooms with 504 drops.
+Test Case 'CampaignParTests.testINV156SolverReachesPar' passed (0.28 seconds)
+Test Suite 'CampaignParTests' passed at 2026-12-18 00:36:46.495
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.28 (0.28) seconds
+Test Suite 'CancellationTests' started at 2026-12-18 00:36:46.495
+Test Case 'CancellationTests.testCancelLeavesNoDelayedCommit' started at 2026-12-18 00:36:46.495
+Test Case 'CancellationTests.testCancelLeavesNoDelayedCommit' passed (0.0 seconds)
+Test Suite 'CancellationTests' passed at 2026-12-18 00:36:46.495
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'ConflictTests' started at 2026-12-18 00:36:46.495
+Test Case 'ConflictTests.testAppendQueuesRetouchWithoutStealingReservation' started at 2026-12-18 00:36:46.495
+Test Case 'ConflictTests.testAppendQueuesRetouchWithoutStealingReservation' passed (0.0 seconds)
+Test Case 'ConflictTests.testIndependentDropsMayShareATick' started at 2026-12-18 00:36:46.495
+Test Case 'ConflictTests.testIndependentDropsMayShareATick' passed (0.1 seconds)
+Test Case 'ConflictTests.testLatestDropOwnsSource' started at 2026-12-18 00:36:46.595
+Test Case 'ConflictTests.testLatestDropOwnsSource' passed (0.0 seconds)
+Test Suite 'ConflictTests' passed at 2026-12-18 00:36:46.596
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.1 (0.1) seconds
+Test Suite 'CorruptSaveTests' started at 2026-12-18 00:36:46.596
+Test Case 'CorruptSaveTests.testDamagedSaveFallsBackToFreshProgress' started at 2026-12-18 00:36:46.596
+Rejected 395 truncated saves and 512 seeded save mutations
+Test Case 'CorruptSaveTests.testDamagedSaveFallsBackToFreshProgress' passed (0.032 seconds)
+Test Suite 'CorruptSaveTests' passed at 2026-12-18 00:36:46.628
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.032 (0.032) seconds
+Test Suite 'CoyoteTests' started at 2026-12-18 00:36:46.628
+Test Case 'CoyoteTests.testEdges' started at 2026-12-18 00:36:46.628
+Test Case 'CoyoteTests.testEdges' passed (0.101 seconds)
+Test Case 'CoyoteTests.testRejectInvalidWindows' started at 2026-12-18 00:36:46.729
+Test Case 'CoyoteTests.testRejectInvalidWindows' passed (0.0 seconds)
+Test Suite 'CoyoteTests' passed at 2026-12-18 00:36:46.729
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.101 (0.101) seconds
+Test Suite 'CutoutTests' started at 2026-12-18 00:36:46.729
+Test Case 'CutoutTests.testFrontSeatsClearTheSensorInEitherOrientation' started at 2026-12-18 00:36:46.729
+Test Case 'CutoutTests.testFrontSeatsClearTheSensorInEitherOrientation' passed (0.015 seconds)
+Test Suite 'CutoutTests' passed at 2026-12-18 00:36:46.744
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.015 (0.015) seconds
+Test Suite 'DailySeatTests' started at 2026-12-18 00:36:46.744
+Test Case 'DailySeatTests.testArchiveNeverExpires' started at 2026-12-18 00:36:46.744
+Test Case 'DailySeatTests.testArchiveNeverExpires' passed (0.001 seconds)
+Test Case 'DailySeatTests.testDailyValidity' started at 2026-12-18 00:36:46.745
+INV-73/86/91 checked 100 UTC dates twice. 4 families, pars [6, 7, 8, 9, 10, 11, 12].
+Test Case 'DailySeatTests.testDailyValidity' passed (0.637 seconds)
+Test Case 'DailySeatTests.testINV86FamiliesAndLessons' started at 2026-12-18 00:36:47.381
+S-H four solved 30/30 opening dates, 4 families.
+Test Case 'DailySeatTests.testINV86FamiliesAndLessons' passed (0.09 seconds)
+Test Case 'DailySeatTests.testNoPurchaseDuringPlay' started at 2026-12-18 00:36:47.471
+Test Case 'DailySeatTests.testNoPurchaseDuringPlay' passed (0.02 seconds)
+Test Suite 'DailySeatTests' passed at 2026-12-18 00:36:47.491
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.747 (0.747) seconds
+Test Suite 'DeferredHintTests' started at 2026-12-18 00:36:47.491
+Test Case 'DeferredHintTests.testDeferredHintUsesTheSameSnapshotAndExpiresAtLanding' started at 2026-12-18 00:36:47.491
+Test Case 'DeferredHintTests.testDeferredHintUsesTheSameSnapshotAndExpiresAtLanding' passed (0.016 seconds)
+Test Suite 'DeferredHintTests' passed at 2026-12-18 00:36:47.507
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.016 (0.016) seconds
+Test Suite 'DiegeticVenueTests' started at 2026-12-18 00:36:47.507
+Test Case 'DiegeticVenueTests.testAllVenuesKeepStoryTextAndMetersOutsidePlay' started at 2026-12-18 00:36:47.507
+INV-30 inspected 16 gameplay sources and 6 venue capture bindings
+Test Case 'DiegeticVenueTests.testAllVenuesKeepStoryTextAndMetersOutsidePlay' passed (0.02 seconds)
+Test Suite 'DiegeticVenueTests' passed at 2026-12-18 00:36:47.528
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.02 (0.02) seconds
+Test Suite 'DioramaJourneyTests' started at 2026-12-18 00:36:47.528
+Test Case 'DioramaJourneyTests.testLanternBandsAndPauseOptions' started at 2026-12-18 00:36:47.528
+Test Case 'DioramaJourneyTests.testLanternBandsAndPauseOptions' passed (0.016 seconds)
+Test Case 'DioramaJourneyTests.testLanternCutoffAndReplayEnding' started at 2026-12-18 00:36:47.544
+Test Case 'DioramaJourneyTests.testLanternCutoffAndReplayEnding' passed (0.017 seconds)
+Test Case 'DioramaJourneyTests.testLegacySaveKeepsUnlockedStages' started at 2026-12-18 00:36:47.561
+Test Case 'DioramaJourneyTests.testLegacySaveKeepsUnlockedStages' passed (0.116 seconds)
+Test Case 'DioramaJourneyTests.testPartialCataloguesRemainPlayable' started at 2026-12-18 00:36:47.677
+Test Case 'DioramaJourneyTests.testPartialCataloguesRemainPlayable' passed (0.018 seconds)
+Test Case 'DioramaJourneyTests.testReplaysReturnToMap' started at 2026-12-18 00:36:47.695
+Test Case 'DioramaJourneyTests.testReplaysReturnToMap' passed (0.021 seconds)
+Test Suite 'DioramaJourneyTests' passed at 2026-12-18 00:36:47.716
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.188 (0.188) seconds
+Test Suite 'EndingTests' started at 2026-12-18 00:36:47.716
+Test Case 'EndingTests.testEndingThreshold' started at 2026-12-18 00:36:47.716
+Test Case 'EndingTests.testEndingThreshold' passed (0.016 seconds)
+Test Suite 'EndingTests' passed at 2026-12-18 00:36:47.732
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.016 (0.016) seconds
+Test Suite 'EntitlementTests' started at 2026-12-18 00:36:47.732
+Test Case 'EntitlementTests.testINV133EveryEntryContext' started at 2026-12-18 00:36:47.732
+INV-133/134/135/138 checked 3072 entry contexts, 40 gated.
+Test Case 'EntitlementTests.testINV133EveryEntryContext' passed (0.0 seconds)
+Test Case 'EntitlementTests.testINV136EverySupportedArchiveDate' started at 2026-12-18 00:36:47.732
+INV-136 checked 1000001 dates for each entitlement.
+Test Case 'EntitlementTests.testINV136EverySupportedArchiveDate' passed (0.004 seconds)
+Test Case 'EntitlementTests.testINV137FreeDailyAlbum' started at 2026-12-18 00:36:47.737
+Test Case 'EntitlementTests.testINV137FreeDailyAlbum' passed (0.012 seconds)
+Test Case 'EntitlementTests.testINV141OnlyRevocationRemovesOwnership' started at 2026-12-18 00:36:47.749
+Test Case 'EntitlementTests.testINV141OnlyRevocationRemovesOwnership' passed (0.0 seconds)
+Test Suite 'EntitlementTests' passed at 2026-12-18 00:36:47.749
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.016 (0.016) seconds
+Test Suite 'EvaluationParityTests' started at 2026-12-18 00:36:47.749
+Test Case 'EvaluationParityTests.testINV147EveryPreferenceOnRandomSeatings' started at 2026-12-18 00:36:47.749
+INV-147 Build 7 parity across 480000 shuffled seatings and all sixteen preference kinds
+Test Case 'EvaluationParityTests.testINV147EveryPreferenceOnRandomSeatings' passed (64.468 seconds)
+Test Suite 'EvaluationParityTests' passed at 2026-12-18 00:37:52.216
+	 Executed 1 test, with 0 failures (0 unexpected) in 64.468 (64.468) seconds
+Test Suite 'EvaluationTests' started at 2026-12-18 00:37:52.216
+Test Case 'EvaluationTests.testAllStageRulesAgainstReference' started at 2026-12-18 00:37:52.216
+Cross-checked 52892 one-move projections independently
+Test Case 'EvaluationTests.testAllStageRulesAgainstReference' passed (0.618 seconds)
+Test Case 'EvaluationTests.testPureEvaluationAndProjection' started at 2026-12-18 00:37:52.835
+Test Case 'EvaluationTests.testPureEvaluationAndProjection' passed (0.021 seconds)
+Test Suite 'EvaluationTests' passed at 2026-12-18 00:37:52.855
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.639 (0.639) seconds
+Test Suite 'EventLanternTests' started at 2026-12-18 00:37:52.856
+Test Case 'EventLanternTests.testINV167StreetOpeningDoesNotRepriceTheLastGoldTick' started at 2026-12-18 00:37:52.856
+Test Case 'EventLanternTests.testINV167StreetOpeningDoesNotRepriceTheLastGoldTick' passed (0.018 seconds)
+Test Suite 'EventLanternTests' passed at 2026-12-18 00:37:52.873
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.018 (0.018) seconds
+Test Suite 'EverySeatTests' started at 2026-12-18 00:37:52.874
+Test Case 'EverySeatTests.testINV80ReleaseOnLastFrameBeforeDeparture' started at 2026-12-18 00:37:52.874
+Test Case 'EverySeatTests.testINV80ReleaseOnLastFrameBeforeDeparture' passed (0.117 seconds)
+Test Case 'EverySeatTests.testINV81DistinctSeatInventory' started at 2026-12-18 00:37:52.990
+Test Case 'EverySeatTests.testINV81DistinctSeatInventory' passed (0.015 seconds)
+Test Case 'EverySeatTests.testINV83ReturnChoosesClosestEmptySlot' started at 2026-12-18 00:37:53.006
+Test Case 'EverySeatTests.testINV83ReturnChoosesClosestEmptySlot' passed (0.016 seconds)
+Test Case 'EverySeatTests.testSW1EverySeat' started at 2026-12-18 00:37:53.022
+SW-1 stop 1 slots 12 trials 23232 refusals 0 silent 0
+SW-1 stop 2 slots 12 trials 10560 refusals 0 silent 0
+SW-1 stop 7 slots 12 trials 20548 refusals 0 silent 0
+SW-1 stop 8 slots 12 trials 25674 refusals 0 silent 0
+SW-1 stop 15 slots 11 trials 21200 refusals 0 silent 0
+SW-1 stop 23 slots 11 trials 25900 refusals 0 silent 0
+SW-1 stop 24 slots 10 trials 25416 refusals 0 silent 0
+SW-1 stop 48 slots 12 trials 42240 refusals 0 silent 0
+SW-1 8 stops, 194770 rider-slot checks, 69166 adverse, 0 refusals, 0 locks, 0 silent
+Test Case 'EverySeatTests.testSW1EverySeat' passed (3.151 seconds)
+Test Suite 'EverySeatTests' passed at 2026-12-18 00:37:56.173
+	 Executed 4 tests, with 0 failures (0 unexpected) in 3.299 (3.299) seconds
+Test Suite 'ExteriorTests' started at 2026-12-18 00:37:56.173
+Test Case 'ExteriorTests.testExteriorDeterminism' started at 2026-12-18 00:37:56.173
+Test Case 'ExteriorTests.testExteriorDeterminism' passed (1.173 seconds)
+Test Case 'ExteriorTests.testHashIncludesScenery' started at 2026-12-18 00:37:57.346
+Test Case 'ExteriorTests.testHashIncludesScenery' passed (0.104 seconds)
+Test Suite 'ExteriorTests' passed at 2026-12-18 00:37:57.450
+	 Executed 2 tests, with 0 failures (0 unexpected) in 1.277 (1.277) seconds
+Test Suite 'FinalSeatTests' started at 2026-12-18 00:37:57.450
+Test Case 'FinalSeatTests.testNoRestartOrExitDuringCampaignFinish' started at 2026-12-18 00:37:57.450
+Test Case 'FinalSeatTests.testNoRestartOrExitDuringCampaignFinish' passed (0.001 seconds)
+Test Suite 'FinalSeatTests' passed at 2026-12-18 00:37:57.451
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'FloorPlanTests' started at 2026-12-18 00:37:57.451
+Test Case 'FloorPlanTests.testINV49GeometryIsAuthoritative' started at 2026-12-18 00:37:57.451
+Test Case 'FloorPlanTests.testINV49GeometryIsAuthoritative' passed (0.21 seconds)
+Test Case 'FloorPlanTests.testINV50PathsAndTouchTargets' started at 2026-12-18 00:37:57.660
+Test Case 'FloorPlanTests.testINV50PathsAndTouchTargets' passed (0.123 seconds)
+Test Case 'FloorPlanTests.testMalformedDimensionsThrowWithoutBuildingAnInvertedRange' started at 2026-12-18 00:37:57.784
+Test Case 'FloorPlanTests.testMalformedDimensionsThrowWithoutBuildingAnInvertedRange' passed (0.007 seconds)
+Test Case 'FloorPlanTests.testTodaysAvoidanceIsLive' started at 2026-12-18 00:37:57.791
+Test Case 'FloorPlanTests.testTodaysAvoidanceIsLive' passed (0.017 seconds)
+Test Suite 'FloorPlanTests' passed at 2026-12-18 00:37:57.808
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.357 (0.357) seconds
+Test Suite 'FloorProjectionTests' started at 2026-12-18 00:37:57.808
+Test Case 'FloorProjectionTests.testINV50ProjectedSeatTargets' started at 2026-12-18 00:37:57.808
+Test Case 'FloorProjectionTests.testINV50ProjectedSeatTargets' passed (0.016 seconds)
+Test Case 'FloorProjectionTests.testINV57ViewportHasAPersistentMask' started at 2026-12-18 00:37:57.823
+Test Case 'FloorProjectionTests.testINV57ViewportHasAPersistentMask' passed (0.101 seconds)
+Test Suite 'FloorProjectionTests' passed at 2026-12-18 00:37:57.924
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.116 (0.116) seconds
+Test Suite 'GameplayBoundaryTests' started at 2026-12-18 00:37:57.924
+Test Case 'GameplayBoundaryTests.testNoTextOrMetersInGameplay' started at 2026-12-18 00:37:57.924
+Test Case 'GameplayBoundaryTests.testNoTextOrMetersInGameplay' passed (0.009 seconds)
+Test Suite 'GameplayBoundaryTests' passed at 2026-12-18 00:37:57.934
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.009 (0.009) seconds
+Test Suite 'GeneratedTests' started at 2026-12-18 00:37:57.934
+Test Case 'GeneratedTests.testSeededStreams' started at 2026-12-18 00:37:57.934
+Audited 18600 generated transitions per guard setting
+Test Case 'GeneratedTests.testSeededStreams' passed (0.207 seconds)
+Test Suite 'GeneratedTests' passed at 2026-12-18 00:37:58.140
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.207 (0.207) seconds
+Test Suite 'GraphTests' started at 2026-12-18 00:37:58.140
+Test Case 'GraphTests.testGraphCapacityAndAcrossContacts' started at 2026-12-18 00:37:58.140
+Test Case 'GraphTests.testGraphCapacityAndAcrossContacts' passed (0.003 seconds)
+Test Case 'GraphTests.testGraphTopology' started at 2026-12-18 00:37:58.143
+Test Case 'GraphTests.testGraphTopology' passed (0.017 seconds)
+Test Suite 'GraphTests' passed at 2026-12-18 00:37:58.160
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.02 (0.02) seconds
+Test Suite 'GuardTests' started at 2026-12-18 00:37:58.160
+Test Case 'GuardTests.testPreviewAndCommitAgreeWithBothPartsOfTheGuard' started at 2026-12-18 00:37:58.160
+Test Case 'GuardTests.testPreviewAndCommitAgreeWithBothPartsOfTheGuard' passed (0.003 seconds)
+Test Suite 'GuardTests' passed at 2026-12-18 00:37:58.164
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'HintFrameTests' started at 2026-12-18 00:37:58.164
+Test Case 'HintFrameTests.testINV68ConcertSearchIsDeferred' started at 2026-12-18 00:37:58.164
+INV-68 idle probe tick 960 syncUS 327.573 deferredUS 2.364
+Test Case 'HintFrameTests.testINV68ConcertSearchIsDeferred' passed (0.016 seconds)
+Test Suite 'HintFrameTests' passed at 2026-12-18 00:37:58.180
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.016 (0.016) seconds
+Test Suite 'InvalidInputTests' started at 2026-12-18 00:37:58.180
+Test Case 'InvalidInputTests.testRejectedWithoutReservation' started at 2026-12-18 00:37:58.180
+Test Case 'InvalidInputTests.testRejectedWithoutReservation' passed (0.1 seconds)
+Test Suite 'InvalidInputTests' passed at 2026-12-18 00:37:58.280
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.1 (0.1) seconds
+Test Suite 'LandingFeelTests' started at 2026-12-18 00:37:58.280
+Test Case 'LandingFeelTests.testINV82EveryReleaseHasOneResult' started at 2026-12-18 00:37:58.280
+Test Case 'LandingFeelTests.testINV82EveryReleaseHasOneResult' passed (0.117 seconds)
+Test Case 'LandingFeelTests.testINV90FirstAppearanceAndIdleBoundary' started at 2026-12-18 00:37:58.397
+Test Case 'LandingFeelTests.testINV90FirstAppearanceAndIdleBoundary' passed (0.018 seconds)
+Test Case 'LandingFeelTests.testINV92And93OnlyCommitsCanCascade' started at 2026-12-18 00:37:58.415
+Test Case 'LandingFeelTests.testINV92And93OnlyCommitsCanCascade' passed (0.025 seconds)
+Test Suite 'LandingFeelTests' passed at 2026-12-18 00:37:58.440
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.16 (0.16) seconds
+Test Suite 'Lantern6Tests' started at 2026-12-18 00:37:58.440
+Test Case 'Lantern6Tests.testFirstHappyIsStableThroughSaveAndUndo' started at 2026-12-18 00:37:58.440
+Test Case 'Lantern6Tests.testFirstHappyIsStableThroughSaveAndUndo' passed (0.017 seconds)
+Test Case 'Lantern6Tests.testHumanStopTwoReplay' started at 2026-12-18 00:37:58.457
+Test Case 'Lantern6Tests.testHumanStopTwoReplay' passed (0.017 seconds)
+Test Case 'Lantern6Tests.testINV84HumanTiming' started at 2026-12-18 00:37:58.474
+Test Case 'Lantern6Tests.testINV84HumanTiming' passed (0.016 seconds)
+Test Case 'Lantern6Tests.testINV89EveryScreenHasBack' started at 2026-12-18 00:37:58.490
+Test Case 'Lantern6Tests.testINV89EveryScreenHasBack' passed (0.123 seconds)
+Test Suite 'Lantern6Tests' passed at 2026-12-18 00:37:58.612
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.172 (0.172) seconds
+Test Suite 'LanternGateTests' started at 2026-12-18 00:37:58.612
+Test Case 'LanternGateTests.testINV168EditedSourceCannotInheritFrozenGate' started at 2026-12-18 00:37:58.612
+Test Case 'LanternGateTests.testINV168EditedSourceCannotInheritFrozenGate' passed (0.002 seconds)
+Test Case 'LanternGateTests.testINV168RejectMissingWrongOrUnrelatedGates' started at 2026-12-18 00:37:58.614
+Test Case 'LanternGateTests.testINV168RejectMissingWrongOrUnrelatedGates' passed (0.038 seconds)
+Test Suite 'LanternGateTests' passed at 2026-12-18 00:37:58.652
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.039 (0.039) seconds
+Test Suite 'LanternHoldoutTests' started at 2026-12-18 00:37:58.652
+Test Case 'LanternHoldoutTests.testINV157IndependentSeeds' started at 2026-12-18 00:37:58.652
+Test Case 'LanternHoldoutTests.testINV157IndependentSeeds' passed (0.207 seconds)
+Test Suite 'LanternHoldoutTests' passed at 2026-12-18 00:37:58.859
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.207 (0.207) seconds
+Test Suite 'LanternPersonaTests' started at 2026-12-18 00:37:58.859
+Test Case 'LanternPersonaTests.testINV84CalibratedRoute' started at 2026-12-18 00:37:58.859
+INV-84 stop 1 silver 2, gold 1, novice gold 2 / 2. Ticks 330 1200
+INV-84 stop 2 silver 2, gold 1, novice gold 2 / 2. Ticks 742 1200
+INV-84 stop 3 silver 2, gold 1, novice gold 2 / 2. Ticks 742 1200
+INV-84 stop 4 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 5 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 6 silver 2, gold 1, novice gold 2 / 2. Ticks 1908 2422
+INV-84 stop 7 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 8 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 9 silver 2, gold 2, novice gold 2 / 2. Ticks 1201 1202
+INV-84 stop 10 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 11 silver 2, gold 1, novice gold 2 / 2. Ticks 2057 3187
+INV-84 stop 12 silver 2, gold 1, novice gold 2 / 2. Ticks 1933 2057
+INV-84 stop 13 silver 2, gold 1, novice gold 2 / 2. Ticks 742 1200
+INV-84 stop 14 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 15 silver 2, gold 1, novice gold 2 / 2. Ticks 1908 2071
+INV-84 stop 16 silver 2, gold 1, novice gold 2 / 2. Ticks 1594 1615
+INV-84 stop 17 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 18 silver 2, gold 1, novice gold 2 / 2. Ticks 742 1200
+INV-84 stop 19 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 20 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 21 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 22 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 23 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 24 silver 2, gold 1, novice gold 2 / 2. Ticks 742 1200
+INV-84 stop 25 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 26 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 27 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 28 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 29 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 30 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 31 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 32 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 33 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 34 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 35 silver 2, gold 1, novice gold 2 / 2. Ticks 1198 1239
+INV-84 stop 36 silver 2, gold 1, novice gold 2 / 2. Ticks 1933 2057
+INV-84 stop 37 silver 2, gold 1, novice gold 2 / 2. Ticks 2422 2812
+INV-84 stop 38 silver 2, gold 1, novice gold 2 / 2. Ticks 1933 2057
+INV-84 stop 39 silver 2, gold 1, novice gold 2 / 2. Ticks 1933 2057
+INV-84 stop 40 silver 2, gold 1, novice gold 2 / 2. Ticks 2422 3584
+INV-84 stop 41 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 1908
+INV-84 stop 42 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 1908
+INV-84 stop 43 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 1908
+INV-84 stop 44 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 1908
+INV-84 stop 45 silver 2, gold 1, novice gold 2 / 2. Ticks 2057 3653
+INV-84 stop 46 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 4867
+INV-84 stop 47 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 1933
+INV-84 stop 48 silver 2, gold 1, novice gold 2 / 2. Ticks 1615 3187
+INV-84 Lantern Night 2/2. Human errors 31/359, undos 24.
+Test Case 'LanternPersonaTests.testINV84CalibratedRoute' passed (0.153 seconds)
+Test Case 'LanternPersonaTests.testNativeLanternVariants' started at 2026-12-18 00:37:59.012
+S-G stop 2, novice false. Bronze/silver/gold. A [200, 0, 0] B [0, 0, 200] C [10, 90, 100]
+S-G stop 2, novice true. Bronze/silver/gold. A [200, 0, 0] B [0, 0, 200] C [0, 0, 200]
+Test Case 'LanternPersonaTests.testNativeLanternVariants' passed (0.043 seconds)
+Test Suite 'LanternPersonaTests' passed at 2026-12-18 00:37:59.055
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.196 (0.196) seconds
+Test Suite 'LanternScheduleTests' started at 2026-12-18 00:37:59.055
+Test Case 'LanternScheduleTests.testINV168EveryThresholdAcrossCampaignAndDaily' started at 2026-12-18 00:37:59.055
+Test Case 'LanternScheduleTests.testINV168EveryThresholdAcrossCampaignAndDaily' passed (0.232 seconds)
+Test Suite 'LanternScheduleTests' passed at 2026-12-18 00:37:59.286
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.232 (0.232) seconds
+Test Suite 'LegacyCompatibilityTests' started at 2026-12-18 00:37:59.286
+Test Case 'LegacyCompatibilityTests.testLegacyGoldenCompatibility' started at 2026-12-18 00:37:59.286
+Test Case 'LegacyCompatibilityTests.testLegacyGoldenCompatibility' passed (0.123 seconds)
+Test Suite 'LegacyCompatibilityTests' passed at 2026-12-18 00:37:59.409
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.123 (0.123) seconds
+Test Suite 'LiveReadoutTests' started at 2026-12-18 00:37:59.410
+Test Case 'LiveReadoutTests.testSelectionStaysAndModalEntryBlocksAllInputs' started at 2026-12-18 00:37:59.410
+Test Case 'LiveReadoutTests.testSelectionStaysAndModalEntryBlocksAllInputs' passed (0.002 seconds)
+Test Suite 'LiveReadoutTests' passed at 2026-12-18 00:37:59.412
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'LocalityTests' started at 2026-12-18 00:37:59.412
+Test Case 'LocalityTests.testOutsideRadiusDoesNotAffectSatisfaction' started at 2026-12-18 00:37:59.412
+Test Case 'LocalityTests.testOutsideRadiusDoesNotAffectSatisfaction' passed (0.009 seconds)
+Test Suite 'LocalityTests' passed at 2026-12-18 00:37:59.421
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.009 (0.009) seconds
+Test Suite 'MoveReceiptTests' started at 2026-12-18 00:37:59.421
+Test Case 'MoveReceiptTests.testINV154RandomCommitUndoAndRedo' started at 2026-12-18 00:37:59.421
+INV-154 checked 1617 committed moves, 560 rewinds and 415 replays.
+Test Case 'MoveReceiptTests.testINV154RandomCommitUndoAndRedo' passed (0.109 seconds)
+Test Case 'MoveReceiptTests.testINV154RecordedUndoAndReplay' started at 2026-12-18 00:37:59.530
+Test Case 'MoveReceiptTests.testINV154RecordedUndoAndReplay' passed (0.016 seconds)
+Test Suite 'MoveReceiptTests' passed at 2026-12-18 00:37:59.546
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.125 (0.125) seconds
+Test Suite 'NavigationTests' started at 2026-12-18 00:37:59.546
+Test Case 'NavigationTests.testSkippedAndWatchedRoutesMatch' started at 2026-12-18 00:37:59.546
+Test Case 'NavigationTests.testSkippedAndWatchedRoutesMatch' passed (0.016 seconds)
+Test Case 'NavigationTests.testTransitionTable' started at 2026-12-18 00:37:59.562
+Test Case 'NavigationTests.testTransitionTable' passed (0.019 seconds)
+Test Suite 'NavigationTests' passed at 2026-12-18 00:37:59.580
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.034 (0.034) seconds
+Test Suite 'NoviceTests' started at 2026-12-18 00:37:59.580
+Test Case 'NoviceTests.testINV61NoviceReadsTheSigns' started at 2026-12-18 00:37:59.580
+INV-61 stop 1 reached all happy 200/200. Median first correct 169 ticks. Median win 169 ticks.
+INV-61 stop 2 reached all happy 200/200. Median first correct 165 ticks. Median win 341 ticks.
+INV-61 stop 3 reached all happy 199/200. Median first correct 166 ticks. Median win 341 ticks.
+INV-61 stop 4 reached all happy 200/200. Median first correct 166 ticks. Median win 516 ticks.
+INV-61 stop 5 reached all happy 200/200. Median first correct 166 ticks. Median win 523 ticks.
+INV-61 stop 6 reached all happy 200/200. Median first correct 167 ticks. Median win 884 ticks.
+INV-61 stop 7 reached all happy 200/200. Median first correct 166 ticks. Median win 569 ticks.
+INV-61 stop 8 reached all happy 200/200. Median first correct 164 ticks. Median win 528 ticks.
+INV-61 all eight 199/200, wrong seats 907/5594
+Test Case 'NoviceTests.testINV61NoviceReadsTheSigns' passed (3.617 seconds)
+Test Suite 'NoviceTests' passed at 2026-12-18 00:38:03.197
+	 Executed 1 test, with 0 failures (0 unexpected) in 3.617 (3.617) seconds
+Test Suite 'OffscreenTests' started at 2026-12-18 00:38:03.197
+Test Case 'OffscreenTests.testINV87EveryGutterAndClippedRider' started at 2026-12-18 00:38:03.197
+INV-87 22456 arrangements at 401 gutter widths.
+Test Case 'OffscreenTests.testINV87EveryGutterAndClippedRider' passed (0.023 seconds)
+Test Case 'OffscreenTests.testINV87NarrowRegressionSweep' started at 2026-12-18 00:38:03.220
+Test Case 'OffscreenTests.testINV87NarrowRegressionSweep' passed (0.002 seconds)
+Test Case 'OffscreenTests.testMarkerBoundsAndUnhappyOnly' started at 2026-12-18 00:38:03.222
+Test Case 'OffscreenTests.testMarkerBoundsAndUnhappyOnly' passed (0.0 seconds)
+Test Case 'OffscreenTests.testOffscreenSweeps' started at 2026-12-18 00:38:03.222
+INV-65 86400 camera positions. 236327 unhappy riders outside, one pip each.
+Test Case 'OffscreenTests.testOffscreenSweeps' passed (0.157 seconds)
+Test Case 'OffscreenTests.testSignScaleAndDirtyCache' started at 2026-12-18 00:38:03.379
+Test Case 'OffscreenTests.testSignScaleAndDirtyCache' passed (0.0 seconds)
+Test Suite 'OffscreenTests' passed at 2026-12-18 00:38:03.380
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.183 (0.183) seconds
+Test Suite 'PassProgressTests' started at 2026-12-18 00:38:03.380
+Test Case 'PassProgressTests.testDirectLaunchSettingsDoNotCreateProgress' started at 2026-12-18 00:38:03.380
+Test Case 'PassProgressTests.testDirectLaunchSettingsDoNotCreateProgress' passed (0.015 seconds)
+Test Case 'PassProgressTests.testINV137RevocationKeepsEarnedAlbumAndStoryStamps' started at 2026-12-18 00:38:03.395
+Test Case 'PassProgressTests.testINV137RevocationKeepsEarnedAlbumAndStoryStamps' passed (0.017 seconds)
+Test Case 'PassProgressTests.testINV139CancelledFailedAndDeclinedResumePreserveStopNine' started at 2026-12-18 00:38:03.413
+Test Case 'PassProgressTests.testINV139CancelledFailedAndDeclinedResumePreserveStopNine' passed (0.016 seconds)
+Test Case 'PassProgressTests.testINV140BuildSixFreeAccessAndPreferencesSurvive' started at 2026-12-18 00:38:03.429
+Test Case 'PassProgressTests.testINV140BuildSixFreeAccessAndPreferencesSurvive' passed (0.021 seconds)
+Test Case 'PassProgressTests.testLeavePassPromptWithoutLosingAnyProgress' started at 2026-12-18 00:38:03.450
+Test Case 'PassProgressTests.testLeavePassPromptWithoutLosingAnyProgress' passed (0.016 seconds)
+Test Suite 'PassProgressTests' passed at 2026-12-18 00:38:03.466
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.086 (0.086) seconds
+Test Suite 'PausedV5Tests' started at 2026-12-18 00:38:03.466
+Test Case 'PausedV5Tests.testBuild5GoldenCommandsAndChecksums' started at 2026-12-18 00:38:03.466
+Test Case 'PausedV5Tests.testBuild5GoldenCommandsAndChecksums' passed (0.139 seconds)
+Test Case 'PausedV5Tests.testINV99PhysicalSeatAndSecondResume' started at 2026-12-18 00:38:03.605
+Test Case 'PausedV5Tests.testINV99PhysicalSeatAndSecondResume' passed (0.148 seconds)
+Test Case 'PausedV5Tests.testINV99UndoOldSwapAfterCheckpointReload' started at 2026-12-18 00:38:03.753
+Test Case 'PausedV5Tests.testINV99UndoOldSwapAfterCheckpointReload' passed (0.074 seconds)
+Test Suite 'PausedV5Tests' passed at 2026-12-18 00:38:03.827
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.361 (0.361) seconds
+Test Suite 'PeekTests' started at 2026-12-18 00:38:03.827
+Test Case 'PeekTests.testINV151DepartingRidersRemainInTheList' started at 2026-12-18 00:38:03.827
+Test Case 'PeekTests.testINV151DepartingRidersRemainInTheList' passed (0.017 seconds)
+Test Case 'PeekTests.testINV151SettledOrderAndHeldFinger' started at 2026-12-18 00:38:03.844
+INV-151 checked 1152 settled casts and held-finger snapshots.
+Test Case 'PeekTests.testINV151SettledOrderAndHeldFinger' passed (0.096 seconds)
+Test Case 'PeekTests.testINV152RowCopyAndNoLiveNumbers' started at 2026-12-18 00:38:03.940
+Test Case 'PeekTests.testINV152RowCopyAndNoLiveNumbers' passed (0.018 seconds)
+Test Suite 'PeekTests' passed at 2026-12-18 00:38:03.958
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.131 (0.131) seconds
+Test Suite 'PlateauSeeds' started at 2026-12-18 00:38:03.958
+Test Case 'PlateauSeeds.testFreeChoiceAfterTableAndCabinExchanges' started at 2026-12-18 00:38:03.958
+Test Case 'PlateauSeeds.testFreeChoiceAfterTableAndCabinExchanges' passed (0.206 seconds)
+Test Suite 'PlateauSeeds' passed at 2026-12-18 00:38:04.164
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.206 (0.206) seconds
+Test Suite 'PrewarmTests' started at 2026-12-18 00:38:04.164
+Test Case 'PrewarmTests.testPostcardAndReturningRiderHaveArtBeforeTheyAppear' started at 2026-12-18 00:38:04.164
+Test Case 'PrewarmTests.testPostcardAndReturningRiderHaveArtBeforeTheyAppear' passed (0.017 seconds)
+Test Suite 'PrewarmTests' passed at 2026-12-18 00:38:04.181
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.017 (0.017) seconds
+Test Suite 'PriorityTests' started at 2026-12-18 00:38:04.181
+Test Case 'PriorityTests.testPlayerCannotPreemptACommit' started at 2026-12-18 00:38:04.181
+Test Case 'PriorityTests.testPlayerCannotPreemptACommit' passed (0.0 seconds)
+Test Case 'PriorityTests.testUndoAtFirstCommittingTickIsDeferred' started at 2026-12-18 00:38:04.181
+Test Case 'PriorityTests.testUndoAtFirstCommittingTickIsDeferred' passed (0.0 seconds)
+Test Suite 'PriorityTests' passed at 2026-12-18 00:38:04.181
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'ProgressionTests' started at 2026-12-18 00:38:04.181
+Test Case 'ProgressionTests.testLinearUnlocks' started at 2026-12-18 00:38:04.181
+Test Case 'ProgressionTests.testLinearUnlocks' passed (0.016 seconds)
+Test Case 'ProgressionTests.testMissingOrMisorderedStagesCannotFinish' started at 2026-12-18 00:38:04.197
+Test Case 'ProgressionTests.testMissingOrMisorderedStagesCannotFinish' passed (0.115 seconds)
+Test Suite 'ProgressionTests' passed at 2026-12-18 00:38:04.313
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.132 (0.132) seconds
+Test Suite 'QuietSpeechTests' started at 2026-12-18 00:38:04.313
+Test Case 'QuietSpeechTests.testINV169QuietAndNonDirectionalSpeech' started at 2026-12-18 00:38:04.313
+Test Case 'QuietSpeechTests.testINV169QuietAndNonDirectionalSpeech' passed (0.117 seconds)
+Test Suite 'QuietSpeechTests' passed at 2026-12-18 00:38:04.430
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.117 (0.117) seconds
+Test Suite 'RampTests' started at 2026-12-18 00:38:04.430
+Test Case 'RampTests.testINV60CurveLawAndOpening' started at 2026-12-18 00:38:04.430
+Test Case 'RampTests.testINV60CurveLawAndOpening' passed (0.016 seconds)
+Test Case 'RampTests.testINV62OneNewWishAtATime' started at 2026-12-18 00:38:04.446
+Test Case 'RampTests.testINV62OneNewWishAtATime' passed (0.037 seconds)
+Test Case 'RampTests.testRejectCrowdedTutorialExit' started at 2026-12-18 00:38:04.482
+Test Case 'RampTests.testRejectCrowdedTutorialExit' passed (0.018 seconds)
+Test Case 'RampTests.testRejectOldCliffAtLoadAndKeepOtherStops' started at 2026-12-18 00:38:04.500
+Test Case 'RampTests.testRejectOldCliffAtLoadAndKeepOtherStops' passed (0.022 seconds)
+Test Suite 'RampTests' passed at 2026-12-18 00:38:04.522
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.092 (0.092) seconds
+Test Suite 'RapidDragTests' started at 2026-12-18 00:38:04.522
+Test Case 'RapidDragTests.testIndependentRapidDragsCannotStealEachOthersPassenger' started at 2026-12-18 00:38:04.522
+Test Case 'RapidDragTests.testIndependentRapidDragsCannotStealEachOthersPassenger' passed (0.0 seconds)
+Test Suite 'RapidDragTests' passed at 2026-12-18 00:38:04.522
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'ReachTests' started at 2026-12-18 00:38:04.522
+Test Case 'ReachTests.testINV148EveryReachHasShapeAndWords' started at 2026-12-18 00:38:04.522
+Test Case 'ReachTests.testINV148EveryReachHasShapeAndWords' passed (0.023 seconds)
+Test Suite 'ReachTests' passed at 2026-12-18 00:38:04.545
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.023 (0.023) seconds
+Test Suite 'ReadingPreviewTests' started at 2026-12-18 00:38:04.545
+Test Case 'ReadingPreviewTests.testINV62NewBusWishesAppearOnTheChecklist' started at 2026-12-18 00:38:04.545
+Test Case 'ReadingPreviewTests.testINV62NewBusWishesAppearOnTheChecklist' passed (0.016 seconds)
+Test Case 'ReadingPreviewTests.testINV63EveryNumberSurvivesTheLanding' started at 2026-12-18 00:38:04.561
+INV-63 29607 exact previews (14793 guarded), 740 uncertain, 0 mismatches.
+Readout exercised 1 rounds of both guard settings on 48 stages.
+Test Case 'ReadingPreviewTests.testINV63EveryNumberSurvivesTheLanding' passed (1.216 seconds)
+Test Case 'ReadingPreviewTests.testINV64ForcedDriftHonoursTheActiveTuning' started at 2026-12-18 00:38:05.777
+Test Case 'ReadingPreviewTests.testINV64ForcedDriftHonoursTheActiveTuning' passed (0.014 seconds)
+Test Case 'ReadingPreviewTests.testINV64HorizonBoundaries' started at 2026-12-18 00:38:05.791
+Test Case 'ReadingPreviewTests.testINV64HorizonBoundaries' passed (0.016 seconds)
+Test Case 'ReadingPreviewTests.testINV70InstructionLivesUntilLanding' started at 2026-12-18 00:38:05.807
+Test Case 'ReadingPreviewTests.testINV70InstructionLivesUntilLanding' passed (0.015 seconds)
+Test Case 'ReadingPreviewTests.testRecreatedPreviewCounterexamples' started at 2026-12-18 00:38:05.822
+INV-63 recreated 145 incorrect projections. 123 endings, 22 exterior.
+Test Case 'ReadingPreviewTests.testRecreatedPreviewCounterexamples' passed (0.177 seconds)
+Test Case 'ReadingPreviewTests.testStopAndBusyPrompts' started at 2026-12-18 00:38:05.998
+Test Case 'ReadingPreviewTests.testStopAndBusyPrompts' passed (0.1 seconds)
+Test Suite 'ReadingPreviewTests' passed at 2026-12-18 00:38:06.099
+	 Executed 7 tests, with 0 failures (0 unexpected) in 1.554 (1.554) seconds
+Test Suite 'ReboardingRaces' started at 2026-12-18 00:38:06.099
+Test Case 'ReboardingRaces.testAllRecordedReturnRaces' started at 2026-12-18 00:38:06.099
+Test Case 'ReboardingRaces.testAllRecordedReturnRaces' passed (0.018 seconds)
+Test Suite 'ReboardingRaces' passed at 2026-12-18 00:38:06.117
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.018 (0.018) seconds
+Test Suite 'RecoveryTests' started at 2026-12-18 00:38:06.117
+Test Case 'RecoveryTests.testScriptedRecovery' started at 2026-12-18 00:38:06.117
+Test Case 'RecoveryTests.testScriptedRecovery' passed (0.017 seconds)
+Test Suite 'RecoveryTests' passed at 2026-12-18 00:38:06.133
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.017 (0.017) seconds
+Test Suite 'ReplayFileTests' started at 2026-12-18 00:38:06.133
+Test Case 'ReplayFileTests.testInvalidKeyBytesAreRejectedBeforeJSONDecoder' started at 2026-12-18 00:38:06.133
+Test Case 'ReplayFileTests.testInvalidKeyBytesAreRejectedBeforeJSONDecoder' passed (0.0 seconds)
+Test Case 'ReplayFileTests.testTruncationAndMalformedRecords' started at 2026-12-18 00:38:06.133
+Test Case 'ReplayFileTests.testTruncationAndMalformedRecords' passed (0.002 seconds)
+Test Suite 'ReplayFileTests' passed at 2026-12-18 00:38:06.135
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'ReplayTests' started at 2026-12-18 00:38:06.135
+Test Case 'ReplayTests.testReplayMatchesLiveEveryTick' started at 2026-12-18 00:38:06.135
+Test Case 'ReplayTests.testReplayMatchesLiveEveryTick' passed (0.142 seconds)
+Test Suite 'ReplayTests' passed at 2026-12-18 00:38:06.277
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.142 (0.142) seconds
+Test Suite 'RideRulesTests' started at 2026-12-18 00:38:06.277
+Test Case 'RideRulesTests.testHintLadderIsOptionalAndCannotDispatch' started at 2026-12-18 00:38:06.277
+Test Case 'RideRulesTests.testHintLadderIsOptionalAndCannotDispatch' passed (0.003 seconds)
+Test Case 'RideRulesTests.testSettleAfterFinalWaveAndFastForwardEquivalence' started at 2026-12-18 00:38:06.281
+Test Case 'RideRulesTests.testSettleAfterFinalWaveAndFastForwardEquivalence' passed (0.007 seconds)
+Test Case 'RideRulesTests.testTutorialPawAndFourSecondSettle' started at 2026-12-18 00:38:06.288
+Test Case 'RideRulesTests.testTutorialPawAndFourSecondSettle' passed (0.116 seconds)
+Test Suite 'RideRulesTests' passed at 2026-12-18 00:38:06.404
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.127 (0.127) seconds
+Test Suite 'RideSnapshotTests' started at 2026-12-18 00:38:06.404
+Test Case 'RideSnapshotTests.testPausedRideMatchesUninterruptedHash' started at 2026-12-18 00:38:06.404
+Test Case 'RideSnapshotTests.testPausedRideMatchesUninterruptedHash' passed (0.019 seconds)
+Test Case 'RideSnapshotTests.testResumeKeepsElapsedSettleTime' started at 2026-12-18 00:38:06.423
+Test Case 'RideSnapshotTests.testResumeKeepsElapsedSettleTime' passed (0.016 seconds)
+Test Suite 'RideSnapshotTests' passed at 2026-12-18 00:38:06.439
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.035 (0.035) seconds
+Test Suite 'RiderSignLayoutTests' started at 2026-12-18 00:38:06.439
+Test Case 'RiderSignLayoutTests.testINV46TwoHundredSeatingsPerStage' started at 2026-12-18 00:38:06.439
+Test Case 'RiderSignLayoutTests.testINV46TwoHundredSeatingsPerStage' passed (0.069 seconds)
+Test Suite 'RiderSignLayoutTests' passed at 2026-12-18 00:38:06.508
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.069 (0.069) seconds
+Test Suite 'RuleReadoutTests' started at 2026-12-18 00:38:06.509
+Test Case 'RuleReadoutTests.testINV44SignTruthAndINV54LivePips' started at 2026-12-18 00:38:06.509
+Test Case 'RuleReadoutTests.testINV44SignTruthAndINV54LivePips' passed (0.192 seconds)
+Test Case 'RuleReadoutTests.testINV45CompleteSymbolAndSpokenCoverage' started at 2026-12-18 00:38:06.701
+Test Case 'RuleReadoutTests.testINV45CompleteSymbolAndSpokenCoverage' passed (0.0 seconds)
+Test Case 'RuleReadoutTests.testINV47VisibilityAndProjectionNeverInfluenceReplay' started at 2026-12-18 00:38:06.701
+Test Case 'RuleReadoutTests.testINV47VisibilityAndProjectionNeverInfluenceReplay' passed (0.15 seconds)
+Test Case 'RuleReadoutTests.testINV48AndINV58HoverMatchesTheActualCommit' started at 2026-12-18 00:38:06.851
+Test Case 'RuleReadoutTests.testINV48AndINV58HoverMatchesTheActualCommit' passed (0.023 seconds)
+Test Case 'RuleReadoutTests.testINV53NotesMatchOrderedRulesAndToday' started at 2026-12-18 00:38:06.874
+Test Case 'RuleReadoutTests.testINV53NotesMatchOrderedRulesAndToday' passed (0.023 seconds)
+Test Suite 'RuleReadoutTests' passed at 2026-12-18 00:38:06.897
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.388 (0.388) seconds
+Test Suite 'SaveTests' started at 2026-12-18 00:38:06.897
+Test Case 'SaveTests.testRejectInvalidProgressEvenWithValidChecksum' started at 2026-12-18 00:38:06.897
+Test Case 'SaveTests.testRejectInvalidProgressEvenWithValidChecksum' passed (0.016 seconds)
+Test Case 'SaveTests.testSaveAtEachStageBoundary' started at 2026-12-18 00:38:06.913
+Test Case 'SaveTests.testSaveAtEachStageBoundary' passed (0.017 seconds)
+Test Case 'SaveTests.testSaveIntegrity' started at 2026-12-18 00:38:06.930
+Test Case 'SaveTests.testSaveIntegrity' passed (0.115 seconds)
+Test Suite 'SaveTests' passed at 2026-12-18 00:38:07.045
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.148 (0.148) seconds
+Test Suite 'SceneryTelegraphTests' started at 2026-12-18 00:38:07.045
+Test Case 'SceneryTelegraphTests.testSceneryTelegraphs' started at 2026-12-18 00:38:07.045
+Checked 267 scenery cues for 144 ticks each
+Test Case 'SceneryTelegraphTests.testSceneryTelegraphs' passed (0.122 seconds)
+Test Suite 'SceneryTelegraphTests' passed at 2026-12-18 00:38:07.168
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.122 (0.122) seconds
+Test Suite 'ScriptEdgeTests' started at 2026-12-18 00:38:07.168
+Test Case 'ScriptEdgeTests.testArrivalWaitsForDropIntoNearestEmptySeat' started at 2026-12-18 00:38:07.168
+Test Case 'ScriptEdgeTests.testArrivalWaitsForDropIntoNearestEmptySeat' passed (0.0 seconds)
+Test Case 'ScriptEdgeTests.testDepartureWinsAgainstCommitOnSameTick' started at 2026-12-18 00:38:07.168
+Test Case 'ScriptEdgeTests.testDepartureWinsAgainstCommitOnSameTick' passed (0.0 seconds)
+Test Case 'ScriptEdgeTests.testFreedSeatSurvivesArrivalPreviewAndUndo' started at 2026-12-18 00:38:07.168
+Test Case 'ScriptEdgeTests.testFreedSeatSurvivesArrivalPreviewAndUndo' passed (0.0 seconds)
+Test Case 'ScriptEdgeTests.testRetouchesCannotStarveTheRoute' started at 2026-12-18 00:38:07.168
+Test Case 'ScriptEdgeTests.testRetouchesCannotStarveTheRoute' passed (0.0 seconds)
+Test Case 'ScriptEdgeTests.testStopRelaxesWindowAndInterruptsCatBeforeCommit' started at 2026-12-18 00:38:07.168
+Test Case 'ScriptEdgeTests.testStopRelaxesWindowAndInterruptsCatBeforeCommit' passed (0.1 seconds)
+Test Suite 'ScriptEdgeTests' passed at 2026-12-18 00:38:07.269
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.101 (0.101) seconds
+Test Suite 'SignBudgetTests' started at 2026-12-18 00:38:07.269
+Test Case 'SignBudgetTests.testINV69LayoutBudget' started at 2026-12-18 00:38:07.269
+INV-69 SignLayout.place 2000 draws, up to twelve riders, p99 9725 ns
+Test Case 'SignBudgetTests.testINV69LayoutBudget' passed (0.005 seconds)
+Test Case 'SignBudgetTests.testStressRoomWithTwoHundredRiders' started at 2026-12-18 00:38:07.274
+S-D 200 riders, 48 signs, 300 frames, 1 placements in 143977 ns
+Test Case 'SignBudgetTests.testStressRoomWithTwoHundredRiders' passed (0.0 seconds)
+Test Suite 'SignBudgetTests' passed at 2026-12-18 00:38:07.274
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'SignContextTests' started at 2026-12-18 00:38:07.274
+Test Case 'SignContextTests.testDepartedRiderDropsOutOfTheTicketUntilReboarding' started at 2026-12-18 00:38:07.274
+Test Case 'SignContextTests.testDepartedRiderDropsOutOfTheTicketUntilReboarding' passed (0.016 seconds)
+Test Case 'SignContextTests.testINV45NewPreferencesCannotFallThroughTheIconSwitch' started at 2026-12-18 00:38:07.290
+Test Case 'SignContextTests.testINV45NewPreferencesCannotFallThroughTheIconSwitch' passed (0.0 seconds)
+Test Case 'SignContextTests.testRetargetingDuringTheConfirmWindowUsesTheNewForecast' started at 2026-12-18 00:38:07.290
+Test Case 'SignContextTests.testRetargetingDuringTheConfirmWindowUsesTheNewForecast' passed (0.0 seconds)
+Test Case 'SignContextTests.testTodayOnlyTracksRequestsThatExistForThisRoom' started at 2026-12-18 00:38:07.290
+Test Case 'SignContextTests.testTodayOnlyTracksRequestsThatExistForThisRoom' passed (0.016 seconds)
+Test Case 'SignContextTests.testTutorialDoesNotRepeatTheSameWishInItalic' started at 2026-12-18 00:38:07.306
+Test Case 'SignContextTests.testTutorialDoesNotRepeatTheSameWishInItalic' passed (0.016 seconds)
+Test Suite 'SignContextTests' passed at 2026-12-18 00:38:07.322
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.048 (0.048) seconds
+Test Suite 'SignPreferencesTests' started at 2026-12-18 00:38:07.322
+Test Case 'SignPreferencesTests.testSignChangesKeepThePriorSaveChecksumWhenRestoredToDefault' started at 2026-12-18 00:38:07.322
+Test Case 'SignPreferencesTests.testSignChangesKeepThePriorSaveChecksumWhenRestoredToDefault' passed (0.017 seconds)
+Test Suite 'SignPreferencesTests' passed at 2026-12-18 00:38:07.339
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.017 (0.017) seconds
+Test Suite 'StageGlyphTests' started at 2026-12-18 00:38:07.339
+Test Case 'StageGlyphTests.testINV162EveryReadoutUsesAnEntryGlyph' started at 2026-12-18 00:38:07.339
+Test Case 'StageGlyphTests.testINV162EveryReadoutUsesAnEntryGlyph' passed (0.32 seconds)
+Test Suite 'StageGlyphTests' passed at 2026-12-18 00:38:07.659
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.32 (0.32) seconds
+Test Suite 'StageIsolationTests' started at 2026-12-18 00:38:07.659
+Test Case 'StageIsolationTests.testINV36PoisonedStageLeavesOtherIDsIntact' started at 2026-12-18 00:38:07.659
+Test Case 'StageIsolationTests.testINV36PoisonedStageLeavesOtherIDsIntact' passed (0.019 seconds)
+Test Case 'StageIsolationTests.testUTF8StageProseKeepsStrictReplayWireFormat' started at 2026-12-18 00:38:07.678
+Test Case 'StageIsolationTests.testUTF8StageProseKeepsStrictReplayWireFormat' passed (0.003 seconds)
+Test Suite 'StageIsolationTests' passed at 2026-12-18 00:38:07.681
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.022 (0.022) seconds
+Test Suite 'StageProgressTests' started at 2026-12-18 00:38:07.681
+Test Case 'StageProgressTests.testSettledStageProgress' started at 2026-12-18 00:38:07.681
+Proved improving paths for 1878 sampled unhappy arrangements
+Test Case 'StageProgressTests.testSettledStageProgress' passed (0.169 seconds)
+Test Suite 'StageProgressTests' passed at 2026-12-18 00:38:07.850
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.169 (0.169) seconds
+Test Suite 'StageSolutionTests' started at 2026-12-18 00:38:07.850
+Test Case 'StageSolutionTests.testScriptedStageSolutions' started at 2026-12-18 00:38:07.850
+Completed 315 timed solution windows across 48 stages, guard=true
+Completed 315 timed solution windows across 48 stages, guard=false
+Test Case 'StageSolutionTests.testScriptedStageSolutions' passed (19.881 seconds)
+Test Suite 'StageSolutionTests' passed at 2026-12-18 00:38:27.731
+	 Executed 1 test, with 0 failures (0 unexpected) in 19.881 (19.881) seconds
+Test Suite 'StageStreamTests' started at 2026-12-18 00:38:27.731
+Test Case 'StageStreamTests.testPerStageTouchLogsAndCorruptions' started at 2026-12-18 00:38:27.731
+Audited 172800 campaign transitions with replay and independent scoring
+Test Case 'StageStreamTests.testPerStageTouchLogsAndCorruptions' passed (1.992 seconds)
+Test Suite 'StageStreamTests' passed at 2026-12-18 00:38:29.723
+	 Executed 1 test, with 0 failures (0 unexpected) in 1.992 (1.992) seconds
+Test Suite 'StageUniquenessTests' started at 2026-12-18 00:38:29.723
+Test Case 'StageUniquenessTests.testINV33DuplicateStageRegression' started at 2026-12-18 00:38:29.723
+Test Case 'StageUniquenessTests.testINV33DuplicateStageRegression' passed (0.02 seconds)
+Test Suite 'StageUniquenessTests' passed at 2026-12-18 00:38:29.743
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.02 (0.02) seconds
+Test Suite 'StageValidationTests' started at 2026-12-18 00:38:29.743
+Test Case 'StageValidationTests.testFuzzStageBytes' started at 2026-12-18 00:38:29.743
+Test Case 'StageValidationTests.testFuzzStageBytes' passed (0.03 seconds)
+Test Case 'StageValidationTests.testMalformedStageValidation' started at 2026-12-18 00:38:29.773
+Test Case 'StageValidationTests.testMalformedStageValidation' passed (2.426 seconds)
+Test Suite 'StageValidationTests' passed at 2026-12-18 00:38:32.199
+	 Executed 2 tests, with 0 failures (0 unexpected) in 2.456 (2.456) seconds
+Test Suite 'StickerAlbumTests' started at 2026-12-18 00:38:32.199
+Test Case 'StickerAlbumTests.testINV96PermanentAlbum' started at 2026-12-18 00:38:32.199
+Test Case 'StickerAlbumTests.testINV96PermanentAlbum' passed (0.021 seconds)
+Test Case 'StickerAlbumTests.testINV99PreviousAlbumSurvives' started at 2026-12-18 00:38:32.221
+Test Case 'StickerAlbumTests.testINV99PreviousAlbumSurvives' passed (0.001 seconds)
+Test Suite 'StickerAlbumTests' passed at 2026-12-18 00:38:32.221
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.022 (0.022) seconds
+Test Suite 'StopViewRegression' started at 2026-12-18 00:38:32.221
+Test Case 'StopViewRegression.testGuardCanImproveAfterSkunkDeparture' started at 2026-12-18 00:38:32.221
+Test Case 'StopViewRegression.testGuardCanImproveAfterSkunkDeparture' passed (0.004 seconds)
+Test Suite 'StopViewRegression' passed at 2026-12-18 00:38:32.225
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'StorefrontSetupTests' started at 2026-12-18 00:38:32.225
+Test Case 'StorefrontSetupTests.testINV166HostVerifiesSetupBeforeTransactions' started at 2026-12-18 00:38:32.225
+Test Case 'StorefrontSetupTests.testINV166HostVerifiesSetupBeforeTransactions' passed (0.001 seconds)
+Test Suite 'StorefrontSetupTests' passed at 2026-12-18 00:38:32.226
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'StoryTests' started at 2026-12-18 00:38:32.226
+Test Case 'StoryTests.testINV94OnlyCampaignSurprisesWithLeadAndAffordableSolution' started at 2026-12-18 00:38:32.226
+Test Case 'StoryTests.testINV94OnlyCampaignSurprisesWithLeadAndAffordableSolution' passed (0.045 seconds)
+Test Case 'StoryTests.testINV97PredicatesMatchActualSeating' started at 2026-12-18 00:38:32.271
+Test Case 'StoryTests.testINV97PredicatesMatchActualSeating' passed (0.137 seconds)
+Test Case 'StoryTests.testINV97StoryPersona' started at 2026-12-18 00:38:32.408
+INV-97 novice=true: 53/54 stamps over 3 trips. Missing: []
+INV-97 novice=false: 53/54 stamps over 3 trips. Missing: []
+Test Case 'StoryTests.testINV97StoryPersona' passed (0.467 seconds)
+Test Case 'StoryTests.testINV98SkippingCannotLoseAnAward' started at 2026-12-18 00:38:32.875
+Test Case 'StoryTests.testINV98SkippingCannotLoseAnAward' passed (0.117 seconds)
+Test Suite 'StoryTests' passed at 2026-12-18 00:38:32.992
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.766 (0.766) seconds
+Test Suite 'SwarmSeedBoundaryTests' started at 2026-12-18 00:38:32.992
+Test Case 'SwarmSeedBoundaryTests.testMaximumStageSeedIsCountedOnceAcrossGuards' started at 2026-12-18 00:38:32.992
+Test Case 'SwarmSeedBoundaryTests.testMaximumStageSeedIsCountedOnceAcrossGuards' passed (0.206 seconds)
+Test Suite 'SwarmSeedBoundaryTests' passed at 2026-12-18 00:38:33.199
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.206 (0.206) seconds
+Test Suite 'SweepMotionTests' started at 2026-12-18 00:38:33.199
+Test Case 'SweepMotionTests.testChainSparkPositionsAndPhaseDurations' started at 2026-12-18 00:38:33.199
+Test Case 'SweepMotionTests.testChainSparkPositionsAndPhaseDurations' passed (0.1 seconds)
+Test Suite 'SweepMotionTests' passed at 2026-12-18 00:38:33.299
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.1 (0.1) seconds
+Test Suite 'SystemicViewTests' started at 2026-12-18 00:38:33.299
+Test Case 'SystemicViewTests.testSceneryChangesOnlyWithSystemicView' started at 2026-12-18 00:38:33.299
+Test Case 'SystemicViewTests.testSceneryChangesOnlyWithSystemicView' passed (0.197 seconds)
+Test Case 'SystemicViewTests.testViewRuleFollowsVisibleSegment' started at 2026-12-18 00:38:33.497
+Observed 194 active VIEW changes at shipped segment boundaries
+Test Case 'SystemicViewTests.testViewRuleFollowsVisibleSegment' passed (0.126 seconds)
+Test Suite 'SystemicViewTests' passed at 2026-12-18 00:38:33.622
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.323 (0.323) seconds
+Test Suite 'TableWindowRegression' started at 2026-12-18 00:38:33.622
+Test Case 'TableWindowRegression.testFirstCafeExchangeStillAllowsRecovery' started at 2026-12-18 00:38:33.622
+Test Case 'TableWindowRegression.testFirstCafeExchangeStillAllowsRecovery' passed (0.016 seconds)
+Test Suite 'TableWindowRegression' passed at 2026-12-18 00:38:33.638
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.016 (0.016) seconds
+Test Suite 'TelegraphTests' started at 2026-12-18 00:38:33.638
+Test Case 'TelegraphTests.testChangesDoNotLeaveAffectedPassengerInFlight' started at 2026-12-18 00:38:33.638
+Test Case 'TelegraphTests.testChangesDoNotLeaveAffectedPassengerInFlight' passed (0.0 seconds)
+Test Case 'TelegraphTests.testEveryScriptedChangeAnnouncedAndRateLimited' started at 2026-12-18 00:38:33.638
+Test Case 'TelegraphTests.testEveryScriptedChangeAnnouncedAndRateLimited' passed (0.105 seconds)
+Test Suite 'TelegraphTests' passed at 2026-12-18 00:38:33.743
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.105 (0.105) seconds
+Test Suite 'TimedLanternTests' started at 2026-12-18 00:38:33.743
+Test Case 'TimedLanternTests.testINV155LanternsIgnoreMoveCount' started at 2026-12-18 00:38:33.743
+INV-155 checked 1680 award decisions with varied move counts.
+Test Case 'TimedLanternTests.testINV155LanternsIgnoreMoveCount' passed (0.119 seconds)
+Test Suite 'TimedLanternTests' passed at 2026-12-18 00:38:33.862
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.119 (0.119) seconds
+Test Suite 'TransactionTests' started at 2026-12-18 00:38:33.862
+Test Case 'TransactionTests.testCampaignTransactionBranches' started at 2026-12-18 00:38:33.862
+Test Case 'TransactionTests.testCampaignTransactionBranches' passed (0.098 seconds)
+Test Case 'TransactionTests.testTransactionsAtUpcomingChanges' started at 2026-12-18 00:38:33.960
+Checked 512 generated transaction scenarios per guard setting
+Test Case 'TransactionTests.testTransactionsAtUpcomingChanges' passed (0.216 seconds)
+Test Suite 'TransactionTests' passed at 2026-12-18 00:38:34.176
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.314 (0.314) seconds
+Test Suite 'UndoTests' started at 2026-12-18 00:38:34.176
+Test Case 'UndoTests.testUndoRestoresEveryLegalOpeningMove' started at 2026-12-18 00:38:34.176
+Test Case 'UndoTests.testUndoRestoresEveryLegalOpeningMove' passed (0.001 seconds)
+Test Suite 'UndoTests' passed at 2026-12-18 00:38:34.177
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'VignetteTests' started at 2026-12-18 00:38:34.177
+Test Case 'VignetteTests.testVignetteBindings' started at 2026-12-18 00:38:34.177
+Test Case 'VignetteTests.testVignetteBindings' passed (0.0 seconds)
+Test Suite 'VignetteTests' passed at 2026-12-18 00:38:34.178
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'VoiceAllocatorTests' started at 2026-12-18 00:38:34.178
+Test Case 'VoiceAllocatorTests.testINV72BurstRetainsEveryStamp' started at 2026-12-18 00:38:34.178
+Test Case 'VoiceAllocatorTests.testINV72BurstRetainsEveryStamp' passed (0.101 seconds)
+Test Case 'VoiceAllocatorTests.testINV72DuckingAndVoiceLimit' started at 2026-12-18 00:38:34.279
+Test Case 'VoiceAllocatorTests.testINV72DuckingAndVoiceLimit' passed (0.0 seconds)
+Test Case 'VoiceAllocatorTests.testINV72SwellOnlyOncePerSettle' started at 2026-12-18 00:38:34.279
+Test Case 'VoiceAllocatorTests.testINV72SwellOnlyOncePerSettle' passed (0.0 seconds)
+Test Suite 'VoiceAllocatorTests' passed at 2026-12-18 00:38:34.279
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.101 (0.101) seconds
+Test Suite 'release.xctest' passed at 2026-12-18 00:38:34.279
+	 Executed 186 tests, with 0 failures (0 unexpected) in 109.216 (109.216) seconds
+Test Suite 'All tests' passed at 2026-12-18 00:38:34.279
+	 Executed 186 tests, with 0 failures (0 unexpected) in 109.216 (109.216) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.0.3 (18c42c19cac3faf)
+✔ Test run with 0 tests passed after 0.001 seconds.
+make[2]: Leaving directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+make golden
+make[2]: Entering directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+swift run -c release SeatReplay --check
+warning: 'seatswarm_ios_v0_1': found 2 file(s) which are unhandled; explicitly declare them as resources or exclude from the target
+    /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/tests/regressions/FrameWork.py
+    /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/tests/regressions/build10_preflight.py
+[0/1] Planning build
+Building for production...
+[0/2] Write swift-version--16B9040AA478947F.txt
+[2/3] Compiling SeatCore Adjacency.swift
+[3/5] Compiling StageIO DailyDeck.swift
+[4/6] Compiling SeatReplay StageWitness.swift
+[4/6] Write Objects.LinkFileList
+[5/6] Linking SeatReplay
+Build of product 'SeatReplay' complete! (11.41s)
+ride • seed 227 • 18600 ticks • 14 inputs • hash 20ec41eedc13b23c
+free • seed 419 • 18600 ticks • 14 inputs • hash fc092e6be97fe3e3
+empty • seed 0 • 0 ticks • 0 inputs • hash 0
+swift run -c release SeatReplay --check
+Building for production...
+[0/2] Write swift-version--16B9040AA478947F.txt
+Build of product 'SeatReplay' complete! (0.17s)
+ride • seed 227 • 18600 ticks • 14 inputs • hash 20ec41eedc13b23c
+free • seed 419 • 18600 ticks • 14 inputs • hash fc092e6be97fe3e3
+empty • seed 0 • 0 ticks • 0 inputs • hash 0
+make[2]: Leaving directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+make stages
+make[2]: Entering directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+swift run -c release SeatReplay --check-stages all
+Building for production...
+[0/2] Write swift-version--16B9040AA478947F.txt
+Build of product 'SeatReplay' complete! (0.17s)
+Stage 1 • bus • swaps by interval [1, 0]
+stages/01 • seed 227 • 7920 ticks • 1 inputs • hash 347c878121cc9116
+Stage 2 • bus • swaps by interval [2]
+stages/02 • seed 227 • 3600 ticks • 2 inputs • hash 2238ac040c017ff9
+Stage 3 • bus • swaps by interval [2, 1]
+stages/03 • seed 227 • 2700 ticks • 3 inputs • hash 5b8a4d7a19c1d69
+Stage 4 • bus • swaps by interval [3, 1, 1]
+stages/04 • seed 227 • 4500 ticks • 5 inputs • hash 19f1c0c47d900d23
+Stage 5 • bus • swaps by interval [3, 1, 1, 1]
+stages/05 • seed 227 • 5400 ticks • 6 inputs • hash 41492f57f9ab715e
+Stage 6 • bus • swaps by interval [3, 2, 1, 1]
+stages/06 • seed 227 • 6300 ticks • 7 inputs • hash de8b560342039b68
+Stage 7 • bus • swaps by interval [3, 1, 2, 1, 1]
+stages/07 • seed 227 • 7200 ticks • 8 inputs • hash 28fbe031c1ead454
+Stage 8 • bus • swaps by interval [3, 2, 2, 2, 1]
+stages/08 • seed 227 • 9000 ticks • 10 inputs • hash d06788c309791453
+Stage 9 • cafe • swaps by interval [3, 1, 1, 1, 1, 1, 1]
+stages/09 • seed 227 • 8100 ticks • 9 inputs • hash 7f7867b18d453b41
+Stage 10 • cafe • swaps by interval [3, 1, 2, 1, 1, 1, 1]
+stages/10 • seed 227 • 9000 ticks • 10 inputs • hash b1b269b48186cb99
+Stage 11 • cafe • swaps by interval [4, 1, 1, 1, 1, 1, 1]
+stages/11 • seed 227 • 9000 ticks • 10 inputs • hash 9736ee1fee96721d
+Stage 12 • cafe • swaps by interval [4, 1, 1, 1, 1, 1, 1]
+stages/12 • seed 227 • 9000 ticks • 10 inputs • hash 8b6439efd7d15d13
+Stage 13 • cafe • swaps by interval [2, 1, 2, 1, 1, 2, 1]
+stages/13 • seed 227 • 9000 ticks • 10 inputs • hash e35700975cedb9c3
+Stage 14 • cafe • swaps by interval [3, 1, 2, 1, 1, 1, 1]
+stages/14 • seed 227 • 9000 ticks • 10 inputs • hash ae2e6e5c68bfe881
+Stage 15 • cafe • swaps by interval [3, 1, 1, 1, 1, 1, 1]
+stages/15 • seed 227 • 8100 ticks • 9 inputs • hash 516f404eb243cb79
+Stage 16 • cafe • swaps by interval [3, 2, 2, 0, 1, 2, 1]
+stages/16 • seed 227 • 9900 ticks • 11 inputs • hash 543aff2642c03031
+Stage 17 • theater • swaps by interval [3, 1, 1, 1, 2, 1, 1]
+stages/17 • seed 227 • 9000 ticks • 10 inputs • hash ee4eaa9dc794f184
+Stage 18 • theater • swaps by interval [2, 1, 1, 2, 2, 2]
+stages/18 • seed 227 • 9000 ticks • 10 inputs • hash 5c656189b805584e
+Stage 19 • theater • swaps by interval [3, 1, 2, 2, 1, 1, 1]
+stages/19 • seed 227 • 9900 ticks • 11 inputs • hash 97102352a3a75089
+Stage 20 • theater • swaps by interval [3, 2, 2, 1, 1, 1, 1]
+stages/20 • seed 227 • 9900 ticks • 11 inputs • hash 12dd98dff3858d95
+Stage 21 • theater • swaps by interval [3, 1, 2, 1, 1, 1, 2]
+stages/21 • seed 227 • 9900 ticks • 11 inputs • hash 499bd51d6375079d
+Stage 22 • theater • swaps by interval [3, 1, 2, 1, 1, 2, 1]
+stages/22 • seed 227 • 9900 ticks • 11 inputs • hash ef8a61feb40debd1
+Stage 23 • theater • swaps by interval [3, 2, 1, 1, 1, 2, 1]
+stages/23 • seed 227 • 9900 ticks • 11 inputs • hash 96fc89a0cc058fd9
+Stage 24 • theater • swaps by interval [2, 3, 2, 1, 1, 2, 1]
+stages/24 • seed 227 • 10800 ticks • 12 inputs • hash 1229e22739baff0e
+Stage 25 • wedding • swaps by interval [3, 1, 1, 1, 1, 2, 2]
+stages/25 • seed 227 • 9900 ticks • 11 inputs • hash 25ace81a266094f
+Stage 26 • wedding • swaps by interval [3, 1, 1, 2, 2, 1]
+stages/26 • seed 227 • 9000 ticks • 10 inputs • hash 52acb4362e58a9e5
+Stage 27 • wedding • swaps by interval [3, 2, 1, 1, 1, 1, 1]
+stages/27 • seed 227 • 9000 ticks • 10 inputs • hash 712c1d62e0945474
+Stage 28 • wedding • swaps by interval [3, 2, 1, 1, 1, 1, 1]
+stages/28 • seed 227 • 9000 ticks • 10 inputs • hash b5327a159dcbcb8c
+Stage 29 • wedding • swaps by interval [3, 1, 1, 1, 1, 2, 1, 1]
+stages/29 • seed 227 • 9900 ticks • 11 inputs • hash a9eeca15d9e7f4b3
+Stage 30 • wedding • swaps by interval [3, 2, 1, 2, 1, 1, 1, 1]
+stages/30 • seed 227 • 10800 ticks • 12 inputs • hash 1612123f68cd6c22
+Stage 31 • wedding • swaps by interval [3, 1, 2, 1, 1, 1, 1, 1]
+stages/31 • seed 227 • 9900 ticks • 11 inputs • hash dadd29e0adc130c3
+Stage 32 • wedding • swaps by interval [3, 1, 2, 2, 1, 1, 1, 1]
+stages/32 • seed 227 • 10800 ticks • 12 inputs • hash cc5e09bedfd0501e
+Stage 33 • ferry • swaps by interval [3, 2, 2, 1, 1, 2, 2]
+stages/33 • seed 227 • 11700 ticks • 13 inputs • hash 12e09b82b00411bb
+Stage 34 • ferry • swaps by interval [3, 2, 2, 2, 2, 2]
+stages/34 • seed 227 • 11700 ticks • 13 inputs • hash 50d1f86a6b5e25b3
+Stage 35 • ferry • swaps by interval [3, 2, 2, 1, 1, 1, 1]
+stages/35 • seed 227 • 9900 ticks • 11 inputs • hash faa3c9c804d5a57e
+Stage 36 • ferry • swaps by interval [4, 1, 2, 1, 1, 1, 1]
+stages/36 • seed 227 • 9900 ticks • 11 inputs • hash be4387d05f9ebb21
+Stage 37 • ferry • swaps by interval [4, 2, 1, 1, 1, 1, 1, 1]
+stages/37 • seed 227 • 10800 ticks • 12 inputs • hash 3799ab29e298f89c
+Stage 38 • ferry • swaps by interval [4, 1, 1, 2, 1, 1, 1, 1]
+stages/38 • seed 227 • 10800 ticks • 12 inputs • hash b77632c5ed8c8307
+Stage 39 • ferry • swaps by interval [4, 2, 1, 1, 1, 1, 1, 1]
+stages/39 • seed 227 • 10800 ticks • 12 inputs • hash 5c68ca6ca5f41825
+Stage 40 • ferry • swaps by interval [4, 2, 1, 1, 1, 1, 1, 1]
+stages/40 • seed 227 • 10800 ticks • 12 inputs • hash 3e40ef915c1e062f
+Stage 41 • concert • swaps by interval [4, 1, 2, 2, 2, 2]
+stages/41 • seed 227 • 11700 ticks • 13 inputs • hash 3802542fac7c4b65
+Stage 42 • concert • swaps by interval [4, 2, 1, 2, 2, 2]
+stages/42 • seed 227 • 11700 ticks • 13 inputs • hash 58390cd88f7909db
+Stage 43 • concert • swaps by interval [4, 1, 2, 2, 2, 2, 2]
+stages/43 • seed 227 • 13500 ticks • 15 inputs • hash 6c546dfd60f5ebb6
+Stage 44 • concert • swaps by interval [4, 1, 1, 3, 2, 1, 2]
+stages/44 • seed 227 • 12600 ticks • 14 inputs • hash ec4340e39aba6391
+Stage 45 • concert • swaps by interval [4, 1, 1, 1, 3, 1, 1, 1]
+stages/45 • seed 227 • 11700 ticks • 13 inputs • hash a5208d350dc5d517
+Stage 46 • concert • swaps by interval [4, 3, 2, 1, 1, 1, 1, 1]
+stages/46 • seed 227 • 12600 ticks • 14 inputs • hash cbed7c79591b2799
+Stage 47 • concert • swaps by interval [4, 1, 3, 1, 1, 1, 1, 1, 2]
+stages/47 • seed 227 • 13500 ticks • 15 inputs • hash 9908463eb23352f2
+Stage 48 • concert • swaps by interval [4, 1, 1, 2, 2, 2, 2, 1, 1]
+stages/48 • seed 227 • 14400 ticks • 16 inputs • hash cc69b2127c620ac2
+Stage replay count 48
+swift test -c release --filter 'StageSolutionTests|StageProgressTests|StageValidationTests|GraphTests'
+warning: 'seatswarm_ios_v0_1': found 2 file(s) which are unhandled; explicitly declare them as resources or exclude from the target
+    /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/tests/regressions/build10_preflight.py
+    /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/tests/regressions/FrameWork.py
+[0/1] Planning build
+Building for production...
+[0/5] Write swift-version--16B9040AA478947F.txt
+[2/6] Compiling SeatCore Adjacency.swift
+[3/10] Compiling StageIO DailyDeck.swift
+[4/11] Compiling SeatFlow ExperienceFlags.swift
+[5/13] Compiling SeatReplay StageWitness.swift
+[5/13] Write Objects.LinkFileList
+[6/13] Linking SeatReplay
+[8/13] Compiling SeatCampaign StageRun.swift
+[8/14] Write Objects.LinkFileList
+[10/14] Compiling SeatPersonas LanternPersona.swift
+[10/16] Linking SeatCampaign
+[12/16] Compiling SeatSwarm Plans.swift
+[12/16] Write Objects.LinkFileList
+[13/16] Linking SeatSwarm
+[15/16] Compiling SeatCoreTests CampaignFixtures.swift
+[15/19] /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.build/x86_64-unknown-linux-gnu/release/SeatSwarmKitPackageDiscoveredTests.derived/all-discovered-tests.swift
+[16/20] Write sources
+[18/21] Compiling SeatSwarmKitPackageDiscoveredTests SeatCoreTests.swift
+[18/20] Write Objects.LinkFileList
+[19/20] Linking SeatSwarmKitPackageTests.xctest
+Build complete! (34.23s)
+Test Suite 'Selected tests' started at 2026-12-18 00:39:23.784
+Test Suite 'GraphTests' started at 2026-12-18 00:39:23.785
+Test Case 'GraphTests.testGraphCapacityAndAcrossContacts' started at 2026-12-18 00:39:23.785
+Test Case 'GraphTests.testGraphCapacityAndAcrossContacts' passed (0.005 seconds)
+Test Case 'GraphTests.testGraphTopology' started at 2026-12-18 00:39:23.790
+Test Case 'GraphTests.testGraphTopology' passed (0.018 seconds)
+Test Suite 'GraphTests' passed at 2026-12-18 00:39:23.808
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.022 (0.022) seconds
+Test Suite 'StageProgressTests' started at 2026-12-18 00:39:23.808
+Test Case 'StageProgressTests.testSettledStageProgress' started at 2026-12-18 00:39:23.808
+Proved improving paths for 1878 sampled unhappy arrangements
+Test Case 'StageProgressTests.testSettledStageProgress' passed (0.166 seconds)
+Test Suite 'StageProgressTests' passed at 2026-12-18 00:39:23.974
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.166 (0.166) seconds
+Test Suite 'StageSolutionTests' started at 2026-12-18 00:39:23.974
+Test Case 'StageSolutionTests.testScriptedStageSolutions' started at 2026-12-18 00:39:23.974
+Completed 315 timed solution windows across 48 stages, guard=true
+Completed 315 timed solution windows across 48 stages, guard=false
+Test Case 'StageSolutionTests.testScriptedStageSolutions' passed (19.843 seconds)
+Test Suite 'StageSolutionTests' passed at 2026-12-18 00:39:43.817
+	 Executed 1 test, with 0 failures (0 unexpected) in 19.843 (19.843) seconds
+Test Suite 'StageValidationTests' started at 2026-12-18 00:39:43.818
+Test Case 'StageValidationTests.testFuzzStageBytes' started at 2026-12-18 00:39:43.818
+Test Case 'StageValidationTests.testFuzzStageBytes' passed (0.129 seconds)
+Test Case 'StageValidationTests.testMalformedStageValidation' started at 2026-12-18 00:39:43.946
+Test Case 'StageValidationTests.testMalformedStageValidation' passed (2.35 seconds)
+Test Suite 'StageValidationTests' passed at 2026-12-18 00:39:46.296
+	 Executed 2 tests, with 0 failures (0 unexpected) in 2.479 (2.479) seconds
+Test Suite 'Selected tests' passed at 2026-12-18 00:39:46.296
+	 Executed 6 tests, with 0 failures (0 unexpected) in 22.511 (22.511) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.0.3 (18c42c19cac3faf)
+✔ Test run with 0 tests passed after 0.001 seconds.
+make[2]: Leaving directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+make static-room
+make[2]: Entering directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+swift run -c release SeatSwarm --seed 227 --stages 2 --sessions 500 --strict --report .build/static-room.md
+warning: 'seatswarm_ios_v0_1': found 2 file(s) which are unhandled; explicitly declare them as resources or exclude from the target
+    /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/tests/regressions/build10_preflight.py
+    /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/tests/regressions/FrameWork.py
+[0/1] Planning build
+Building for production...
+[0/2] Write swift-version--16B9040AA478947F.txt
+[2/3] Compiling SeatCore Adjacency.swift
+[3/6] Compiling StageIO DailyDeck.swift
+[4/6] Compiling SeatFlow ExperienceFlags.swift
+[5/7] Compiling SeatPersonas LanternPersona.swift
+[6/8] Compiling SeatSwarm Plans.swift
+[6/8] Write Objects.LinkFileList
+[7/8] Linking SeatSwarm
+Build of product 'SeatSwarm' complete! (15.64s)
+# Stage swarm
+
+Stage count 1 × 500 complete sessions = 500 simulations. Each stage uses 2 guard configurations × 5 personas × 50 seeds (227–276).
+
+All runs use the systemic exterior and the default V1 coyote time and input buffering. Each row reports median happy time as a percentage. S2 requires no structural, latency, stall or solver findings, idle ≤30%, greedy ≥20 percentage points above random, at least 95% timely min-swap recoveries (first solve within 30 s for a static room), griefer at or below both informed medians, greedy cycles ≤1%
+
+| Stage | Guard | Seconds | Random | Greedy | Min-swap | Idle | Griefer | S2 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 2 · bus | On | 60 | 0.00 | 89.92 | 89.93 | 0.00 | 0.00 | Pass |
+| 2 · bus | Off | 60 | 0.00 | 89.92 | 89.93 | 0.00 | 0.00 | Pass |
+
+## Pacing
+
+G is greedy. M is min-swap. Recovery is the median wait for happiness among successful returns before the next change and within 30 seconds, including the start. A room that stays happy needs no time to recover. Rates are median commits per minute. Friction is cancellations, retargets and rejections per queued swap. A dash means no opportunities. The 4–12 swaps per minute pacing target guides play
+
+CPU is the largest persona p99 in microseconds sampled every 64 ticks on the simulation thread. This excludes bot planning, solver checks and drawing.
+
+| Stage | Guard | G recovery | G rate | G friction | M recovery | M rate | M friction | CPU µs |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 · bus | On | 6.07 s | 2.00 | 0.00% | 6.06 s | 2.00 | 0.00% | 8.61 |
+| 2 · bus | Off | 6.07 s | 2.00 | 0.00% | 6.06 s | 2.00 | 0.00% | 8.47 |
+
+## Solver certificates
+
+The first seed’s sequence counts committed swaps to happiness at the start and after each change. A zero means the room was already happy. The certificate counts successful intervals over all min-swap seeds. Every move uses the input queue and must complete before the next change or stage end.
+
+For all five personas the solver looks for an improvement within three legal exchanges at the first settled unhappy position after a change, commit or undo. These checks cover the positions visited in this run. Blocks include overdue work, no legal moves or no route to improvement. Faults count sessions with invariant or release latency violations. Reproduction logs for failures go to `replays/see
+
+| Stage | Guard | Swaps by interval | Certified | Probes | Blocks | Faults |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 2 · bus | On | 2 | 50/50 | 2761 | 0 | 0 |
+| 2 · bus | Off | 2 | 50/50 | 2761 | 0 | 0 |
+
+S2 result · All sampled stages met the checks.
+make[2]: Leaving directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+make campaign
+make[2]: Entering directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+swift run -c release SeatCampaign --check
+Building for production...
+[0/2] Write swift-version--16B9040AA478947F.txt
+[2/3] Compiling SeatCampaign StageRun.swift
+[2/4] Write Objects.LinkFileList
+[3/4] Linking SeatCampaign
+Build of product 'SeatCampaign' complete! (1.80s)
+solver • 48 stages • 5 transitions • 80 flow events • 424716/462420 happy ticks (91.85%) • lanternNight
+idle • 48 stages • 5 transitions • 80 flow events • 0/462420 happy ticks (0.00%) • quietRideHome
+Campaign golden matched both routes.
+make[2]: Leaving directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+make smoke
+make[2]: Entering directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+make swarm STAGES= SESSIONS=100 TICKS=7200 GUARD=on REPORT=swarm/reports/smoke.md
+make[3]: Entering directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+swift run -c release SeatSwarm --seed "227" --sessions "100" --ticks "7200" --guard "on" --report "swarm/reports/smoke.md"
+warning: 'seatswarm_ios_v0_1': found 2 file(s) which are unhandled; explicitly declare them as resources or exclude from the target
+    /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/tests/regressions/FrameWork.py
+    /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/tests/regressions/build10_preflight.py
+[0/1] Planning build
+Building for production...
+[0/2] Write swift-version--16B9040AA478947F.txt
+Build of product 'SeatSwarm' complete! (0.18s)
+# Bus simulation
+
+Each configuration uses 100 sessions of 7200 ticks (120.00 s) at 60 Hz. Every persona uses seeds 227 through 246.
+
+Happiness and swaps per minute are session medians. Recovery is the median wait among successes from the start or after a disruption. Timely returns count scripted disruptions resolved before the next one and within 30 s. A truncated final window with no return is excluded.
+
+Friction combines cancellations, retargets and guard rejections per queued move. Outside drops divide by all drops. Undo divides by commits. A dash means no opportunities. Timing samples the calling thread inside the simulation step every 64 ticks, with phase set by seed. It excludes bot planning, checks and rendering.
+
+The monitor checks structural violations, overdue requests and whether an unhappy room offers any action at the first settled tick after each disruption. Run with `--probe` to search each of those positions for an improvement within three moves.
+
+## V1-guard
+
+Confirm 12, cancel 15, animation 24, buffer 9 ticks. Replace on retouch.
+
+| Persona | Happy | Recovery | Timely returns | Swaps/min | Friction | Outside | Undo | Longest commit | CPU p50 / p99 (µs) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| random | 0.00% | 3.10 s | 2.50% | 6.00 | 0.00% | 0.00% | 0.00% | 24 ticks | 0.64 / 2.48 |
+| greedy | 82.51% | 2.03 s | 79.38% | 2.00 | 0.00% | 0.00% | 0.00% | 24 ticks | 0.65 / 2.58 |
+| min-swap | 90.44% | 1.90 s | 100.00% | 2.00 | 0.00% | 0.00% | 0.00% | 24 ticks | 0.65 / 2.56 |
+| idle | 0.00% | — | 0.00% | 0.00 | — | — | — | — | 0.64 / 2.45 |
+| griefer | 0.00% | 10.70 s | 6.25% | 57.75 | 19.44% | 23.04% | 16.81% | 24 ticks | 0.69 / 18.31 |
+
+### S2 observations
+
+- Pass · 0 sessions with invariant or latency failures, 0 stall or no-move findings, unmeasured unresolved searches
+- Pass · Idle happiness 0.00% (ceiling 30%)
+- Pass · Greedy advantage over random 82.51 percentage points (floor 20)
+- Pass · Minimum-swap timely returns 100/100 (floor 95%)
+- Pass · Griefer happiness 0.00% versus the lower informed median of 82.51%
+- Pass · Greedy sessions with a repeated pair 0.00% (ceiling 1%)
+- Pass · Worst persona p99 18.31 µs (ceiling 1,000 µs)
+
+5 sessions across all personas repeated a pair three times within 10 s. 63 shortened windows were excluded.
+
+Each run saves reduced traces in `replays/seeds/` by persona, seed, configuration and finding.
+
+make[3]: Leaving directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+make[2]: Leaving directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+make[1]: Leaving directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+Running swiftc -D AUDIO_POLICY_TESTS app/Audio/AudioPolicy.swift tests/regressions/INV-163.swift -o /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/release-pkv0zqci/audio-policy
+Running /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/release-pkv0zqci/audio-policy
+INV-163 policy verified for replacement, scene changes, concurrency and stale cues.
+Running make clarity-check
+make[1]: Entering directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+python3 -B ci/clarity_check.py
+Running bash lint/check-boundaries.sh
+Running make format-check
+Running /usr/bin/python3 -B ci/clarity_lint.py
+CL-1 PASS adjacency
+CL-2 PASS numerals
+CL-3 PASS switches
+CL-4 PASS guidance
+CL-5 PASS copy_limits
+CL-6 compared 376 protected files. 47 stages changed only approved lantern fields.
+CL-6 PASS freeze
+CL-7 PASS ethics
+Running make unlock-lint
+Running /usr/bin/python3 -B ci/test_clarity_store.py c5
+INV-166 and INV-171 parser fixtures passed with 17 cases and 13 settlement observations. No live StoreKit result inferred.
+Running /usr/bin/python3 -B ci/test_clarity_store.py c6
+INV-166 and INV-171 parser fixtures passed with 17 cases and 13 settlement observations. No live StoreKit result inferred.
+Running /usr/bin/python3 -B tests/regressions/ViewportCrop.py
+Running /usr/bin/python3 -B tools/make_project.py --check
+Running swift test -c release --filter INV1(4[6-9]|5[0-7])|INV68Concert
+INV-146 checked 48 campaign rooms, 556 seats and 420 distinct pairs
+INV-146 309 bench, 79 facing, 32 row pairs. Facing takes priority at shared tables.
+INV-146 checked 72 cards, 6 geometries and 1000001 date mappings
+INV-156 solver replays reached par in 48 rooms with 504 drops.
+INV-147 Build 7 parity across 480000 shuffled seatings and all sixteen preference kinds
+INV-68 idle probe tick 960 syncUS 323.927 deferredUS 2.574
+INV-157 stop 1 gold 1105 silver+ 1956 novice 1981 of 2000
+INV-157 stop 2 gold 891 silver+ 1927 novice 1994 of 2000
+INV-157 stop 3 gold 902 silver+ 1932 novice 1994 of 2000
+INV-157 stop 4 gold 1012 silver+ 1910 novice 2000 of 2000
+INV-157 stop 5 gold 983 silver+ 1892 novice 2000 of 2000
+INV-157 stop 6 gold 1086 silver+ 1876 novice 2000 of 2000
+INV-157 stop 7 gold 1031 silver+ 1908 novice 2000 of 2000
+INV-157 stop 8 gold 942 silver+ 1895 novice 2000 of 2000
+INV-157 stop 9 gold 1503 silver+ 1927 novice 2000 of 2000
+INV-157 stop 10 gold 1085 silver+ 1951 novice 2000 of 2000
+INV-157 stop 11 gold 869 silver+ 1898 novice 2000 of 2000
+INV-157 stop 12 gold 1015 silver+ 1928 novice 2000 of 2000
+INV-157 stop 13 gold 906 silver+ 1929 novice 1996 of 2000
+INV-157 stop 14 gold 1112 silver+ 1941 novice 2000 of 2000
+INV-157 stop 15 gold 1022 silver+ 1924 novice 2000 of 2000
+INV-157 stop 16 gold 961 silver+ 1887 novice 2000 of 2000
+INV-157 stop 17 gold 904 silver+ 1928 novice 2000 of 2000
+INV-157 stop 18 gold 908 silver+ 1917 novice 1994 of 2000
+INV-157 stop 19 gold 987 silver+ 1930 novice 2000 of 2000
+INV-157 stop 20 gold 1002 silver+ 1887 novice 2000 of 2000
+INV-157 stop 21 gold 1007 silver+ 1890 novice 2000 of 2000
+INV-157 stop 22 gold 983 silver+ 1926 novice 2000 of 2000
+INV-157 stop 23 gold 934 silver+ 1900 novice 2000 of 2000
+INV-157 stop 24 gold 840 silver+ 1907 novice 1997 of 2000
+INV-157 stop 25 gold 977 silver+ 1884 novice 2000 of 2000
+INV-157 stop 26 gold 985 silver+ 1892 novice 2000 of 2000
+INV-157 stop 27 gold 1111 silver+ 1933 novice 2000 of 2000
+INV-157 stop 28 gold 967 silver+ 1934 novice 2000 of 2000
+INV-157 stop 29 gold 984 silver+ 1934 novice 2000 of 2000
+INV-157 stop 30 gold 1022 silver+ 1940 novice 2000 of 2000
+INV-157 stop 31 gold 1053 silver+ 1937 novice 2000 of 2000
+INV-157 stop 32 gold 1054 silver+ 1916 novice 2000 of 2000
+INV-157 stop 33 gold 1022 silver+ 1908 novice 2000 of 2000
+INV-157 stop 34 gold 996 silver+ 1889 novice 2000 of 2000
+INV-157 stop 35 gold 1015 silver+ 1908 novice 2000 of 2000
+INV-157 stop 36 gold 945 silver+ 1925 novice 2000 of 2000
+INV-157 stop 37 gold 941 silver+ 1902 novice 2000 of 2000
+INV-157 stop 38 gold 1011 silver+ 1923 novice 2000 of 2000
+INV-157 stop 39 gold 1039 silver+ 1927 novice 2000 of 2000
+INV-157 stop 40 gold 943 silver+ 1867 novice 2000 of 2000
+INV-157 stop 41 gold 963 silver+ 1906 novice 2000 of 2000
+INV-157 stop 42 gold 979 silver+ 1894 novice 2000 of 2000
+INV-157 stop 43 gold 951 silver+ 1881 novice 2000 of 2000
+INV-157 stop 44 gold 969 silver+ 1937 novice 1999 of 2000
+INV-157 stop 45 gold 964 silver+ 1848 novice 2000 of 2000
+INV-157 stop 46 gold 1025 silver+ 1914 novice 2000 of 2000
+INV-157 stop 47 gold 1049 silver+ 1910 novice 2000 of 2000
+INV-157 stop 48 gold 951 silver+ 1855 novice 2000 of 2000
+INV-154 checked 1617 committed moves, 560 rewinds and 415 replays.
+INV-151 checked 1152 settled casts and held-finger snapshots.
+INV-155 checked 1680 award decisions with varied move counts.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 88.935 (88.935) seconds
+Running /usr/bin/python3 -B tools/lanterns_holdout.py --compare /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/clarity-check/holdout.csv
+gold_pct_B 42.00% to 75.15%
+silver_or_better_pct_B 92.40% to 97.80%
+novice_gold_pct_B 99.05% to 100.00%
+48 stops, 2000 held-out pairs each. Outside the proposed band [9].
+Running /usr/bin/python3 -B ci/clarity_audio.py
+INV-110 PASS · output sample peak and RMS for both mix states
+SKIPPED Mac-only live hit, list, viewport, concert, stress, speech and StoreKit checks.
+Build 8 evidence SHA256SUMS verified.
+INV-68 SKIPPED
+INV-85 SKIPPED
+INV-110 PASS
+INV-146 PASS
+INV-147 PASS
+INV-148 PASS
+INV-149 PASS
+INV-150 SKIPPED
+INV-151 PASS
+INV-152 SKIPPED
+INV-153 SKIPPED
+INV-154 PASS
+INV-155 PASS
+INV-156 PASS
+INV-157 PASS
+INV-158 SKIPPED
+INV-159 SKIPPED
+Completed applicable checks. Device approval is separate.
+make[1]: Leaving directory '/home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1'
+Running swift test -c release --filter INV1(6[0-9]|70)
+warning: 'seatswarm_ios_v0_1': found 2 file(s) which are unhandled; explicitly declare them as resources or exclude from the target
+    /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/tests/regressions/build10_preflight.py
+    /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/tests/regressions/FrameWork.py
+[0/1] Planning build
+Building for production...
+[0/5] Write swift-version--16B9040AA478947F.txt
+Build complete! (0.20s)
+Test Suite 'Selected tests' started at 2026-12-18 00:42:11.130
+Test Suite 'EventLanternTests' started at 2026-12-18 00:42:11.131
+Test Case 'EventLanternTests.testINV167StreetOpeningDoesNotRepriceTheLastGoldTick' started at 2026-12-18 00:42:11.131
+Test Case 'EventLanternTests.testINV167StreetOpeningDoesNotRepriceTheLastGoldTick' passed (0.019 seconds)
+Test Suite 'EventLanternTests' passed at 2026-12-18 00:42:11.150
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.019 (0.019) seconds
+Test Suite 'LanternGateTests' started at 2026-12-18 00:42:11.150
+Test Case 'LanternGateTests.testINV168EditedSourceCannotInheritFrozenGate' started at 2026-12-18 00:42:11.150
+Test Case 'LanternGateTests.testINV168EditedSourceCannotInheritFrozenGate' passed (0.102 seconds)
+Test Case 'LanternGateTests.testINV168RejectMissingWrongOrUnrelatedGates' started at 2026-12-18 00:42:11.252
+Test Case 'LanternGateTests.testINV168RejectMissingWrongOrUnrelatedGates' passed (0.038 seconds)
+Test Suite 'LanternGateTests' passed at 2026-12-18 00:42:11.289
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.139 (0.139) seconds
+Test Suite 'LanternScheduleTests' started at 2026-12-18 00:42:11.289
+Test Case 'LanternScheduleTests.testINV168EveryThresholdAcrossCampaignAndDaily' started at 2026-12-18 00:42:11.289
+Test Case 'LanternScheduleTests.testINV168EveryThresholdAcrossCampaignAndDaily' passed (0.234 seconds)
+Test Suite 'LanternScheduleTests' passed at 2026-12-18 00:42:11.523
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.234 (0.234) seconds
+Test Suite 'QuietSpeechTests' started at 2026-12-18 00:42:11.523
+Test Case 'QuietSpeechTests.testINV169QuietAndNonDirectionalSpeech' started at 2026-12-18 00:42:11.523
+Test Case 'QuietSpeechTests.testINV169QuietAndNonDirectionalSpeech' passed (0.017 seconds)
+Test Suite 'QuietSpeechTests' passed at 2026-12-18 00:42:11.540
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.017 (0.017) seconds
+Test Suite 'StageGlyphTests' started at 2026-12-18 00:42:11.540
+Test Case 'StageGlyphTests.testINV162EveryReadoutUsesAnEntryGlyph' started at 2026-12-18 00:42:11.540
+Test Case 'StageGlyphTests.testINV162EveryReadoutUsesAnEntryGlyph' passed (0.322 seconds)
+Test Suite 'StageGlyphTests' passed at 2026-12-18 00:42:11.863
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.322 (0.322) seconds
+Test Suite 'StorefrontSetupTests' started at 2026-12-18 00:42:11.863
+Test Case 'StorefrontSetupTests.testINV166HostVerifiesSetupBeforeTransactions' started at 2026-12-18 00:42:11.863
+Test Case 'StorefrontSetupTests.testINV166HostVerifiesSetupBeforeTransactions' passed (0.001 seconds)
+Test Suite 'StorefrontSetupTests' passed at 2026-12-18 00:42:11.864
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Selected tests' passed at 2026-12-18 00:42:11.864
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.733 (0.733) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.0.3 (18c42c19cac3faf)
+✔ Test run with 0 tests passed after 0.001 seconds.
+Running /usr/bin/python3 -B tools/lanterns_holdout.py --compare /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/clarity-check/holdout.csv
+L7 checked 48 native lantern bands. Lantern Night in 159/200 first attempts.
+Initial 200 pairs per stop. Stop 9 crossed the upper target at 77.0%.
+gold_pct_B 42.00% to 75.15%
+silver_or_better_pct_B 92.40% to 97.80%
+novice_gold_pct_B 99.05% to 100.00%
+48 stops, 2000 held-out pairs each. Outside the proposed band [9].
+Stop 9: gold 75.15%, silver+ 96.35%, event 1200, 1151/2000 first happy on 1201.
+Verified event evidence and all 48 schedules. Daily cards checked by Swift.
+SKIPPED macOS simulator, StoreKit, UIKit and binary checks. RG-2 to RG-4 run on hosted Macs.
+INV-160 SKIPPED
+INV-161 SKIPPED
+INV-162 SKIPPED
+INV-163 SKIPPED
+INV-164 SKIPPED
+INV-165 SKIPPED
+INV-166 SKIPPED
+INV-167 PASS
+INV-168 PASS
+INV-169 PASS
+INV-170 PASS
+INV-171 SKIPPED
+INV-172 SKIPPED
+INV-173 SKIPPED
+INV-174 PASS
+INV-175 SKIPPED
+INV-176 PASS
+INV-177 FAIL
+INV-178 PASS
+Failed or unavailable: gallery
+make: *** [Makefile:257: release-check] Error 1

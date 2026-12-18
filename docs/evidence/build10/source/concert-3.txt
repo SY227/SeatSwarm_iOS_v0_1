@@ -1,0 +1,4 @@
+17,769 wall intervals. p95 16.667 ms. Max 352.210 ms. >33 ms per minute [9, 19, 9, 2, 4].
+INV-175 17897 complete CPU timelines with render preparation
+INV-161 43 host pauses, longest 352.210 ms, 0 app stalls
+INV-173 app p95 1.924 ms, peak 27.923 ms

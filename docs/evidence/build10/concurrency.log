@@ -1,0 +1,16 @@
+INV-176 · live push observation · branch release-ready
+Preflight 717e40e2ff21a3bf0465f9132bf1ace5bc5d5580
+Concurrency 50e2f173b692f2ef4deeef48cfc2e1e4bcf78d8f
+Source 2e8015c1554cf064f631b06dcc34a5cd4190c0cd
+
+The four older push runs had no concurrency group. The migration isolated each by repository, push event, branch, workflow, SHA and run ID.
+Migration job https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50192231088/job/154792230453
+Superseded push IDs 50160941842, 50169560560, 50175412960, 50175412962
+The one-time job was removed in the source commit. All permanent workflows have read-only permissions.
+
+Observed after the next source push, via GitHub Actions commit run status:
+50192231088 Ride verification · cancelled
+50192231092 Seat Swarm release checks · cancelled
+50192231107 Day-one unlock · cancelled
+
+RL-9 validates all five workflow groups, preserving independent run IDs on manual and scheduled work.
