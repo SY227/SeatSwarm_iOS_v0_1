@@ -17,6 +17,23 @@ permissions:
   contents: read
 
 jobs:
+  venue-audit:
+    if: github.ref == 'refs/heads/ost-v2-build11-venue-audit'
+    name: Collect six missing A venue traces without repeating Rush
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: bash ci/ost_rush.sh .ios-build/venue-audit/A A venues
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: six-venue-audit
+          path: .ios-build/venue-audit/
+          include-hidden-files: true
+          if-no-files-found: error
   review:
     name: G1 · Scope, release gallery and archive
     runs-on: ubuntu-24.04

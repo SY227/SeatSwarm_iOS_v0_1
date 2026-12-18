@@ -9,6 +9,11 @@ variant="${2:-A}"
 [[ "$variant" =~ ^[ABC]$ ]]
 routes=(rush)
 if [[ "${3:-rush}" == all ]]; then routes=(rush bus cafe theater wedding ferry concert); fi
+# Collect only the six absent A traces. Do not rerun or replace Rush.
+if [[ ${3:-} == venues ]]; then
+    [[ $variant == A ]]
+    routes=(bus cafe theater wedding ferry concert)
+fi
 ROOT="$(mktemp -d "${TMPDIR:-/tmp}/ost-audit.XXXXXXXX")"
 trap 'rm -rf "$ROOT"' EXIT
 cd "$src"
@@ -73,6 +78,9 @@ PY
         codes=("${PIPESTATUS[@]}")
         if [[ $variant != A && ${codes[0]} == 42 && ${codes[1]} == 0 ]]; then
             failed=42
+        elif [[ ${3:-} == venues && ${codes[0]} == 1 && ${codes[1]} == 0 ]]; then
+            # Retain the nonzero exit while allowing the remaining routes to export.
+            failed=1
         else
             exit 1
         fi
