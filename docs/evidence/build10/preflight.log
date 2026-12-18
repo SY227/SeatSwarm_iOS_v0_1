@@ -1,0 +1,30 @@
+Build 10 Phase 1 preflight against release-ready 758f624250ea7982611acc2462cd3112189d06c8
+49ecdf29929841fc5ec968acf04c8b713cf733a7
+https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50175412960/job/154734122604
+INV-158 cold-start {"code_3": 0, "exit": 0, "finish_errors": 0, "iteration": 0, "log": "iOS-27.2-0-testCancelIsSilent.log", "passes": 1, "reason": "", "result": "PASS", "runtime": "27.2", "selection": "testCancelIsSilent", "settlements": 0, "writable_checks": 1}
+INV-158 row {"code_3": 0, "exit": 0, "finish_errors": 0, "iteration": 1, "log": "iOS-27.2-1-testRefundRelocks.log", "passes": 1, "reason": "", "result": "PASS", "runtime": "27.2", "selection": "testRefundRelocks", "settlements": 2, "writable_checks": 1}
+INV-158 row {"code_3": 0, "exit": 0, "finish_errors": 0, "iteration": 1, "log": "iOS-27.2-1-testRestoreOwned.log", "passes": 1, "reason": "", "result": "PASS", "runtime": "27.2", "selection": "testRestoreOwned", "settlements": 1, "writable_checks": 1}
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:127: error: -[SeatSwarmStoreTests.PassStoreTests testRestoreFailurePreservesOwnership] : failed - Full Journey still has an unfinished transaction
+INV-158 row {"code_3": 0, "exit": 65, "finish_errors": 0, "iteration": 1, "log": "iOS-27.2-1-full.log", "passes": 14, "reason": "XCTest did not succeed / missing testRestoreFailurePreservesOwnership / exact case count or execution status mismatch", "result": "FAIL", "runtime": "27.2", "selection": "full", "settlements": 10, "writable_checks": 11}
+INV-158 row {"code_3": 0, "exit": 0, "finish_errors": 0, "iteration": 2, "log": "iOS-27.2-2-testRefundRelocks.log", "passes": 1, "reason": "", "result": "PASS", "runtime": "27.2", "selection": "testRefundRelocks", "settlements": 2, "writable_checks": 1}
+INV-158 row {"code_3": 0, "exit": 0, "finish_errors": 0, "iteration": 2, "log": "iOS-27.2-2-testRestoreOwned.log", "passes": 1, "reason": "", "result": "PASS", "runtime": "27.2", "selection": "testRestoreOwned", "settlements": 1, "writable_checks": 1}
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:127: error: -[SeatSwarmStoreTests.PassStoreTests testRestoreFailurePreservesOwnership] : failed - Full Journey still has an unfinished transaction
+INV-158 row {"code_3": 0, "exit": 65, "finish_errors": 0, "iteration": 2, "log": "iOS-27.2-2-full.log", "passes": 14, "reason": "XCTest did not succeed / missing testRestoreFailurePreservesOwnership / exact case count or execution status mismatch", "result": "FAIL", "runtime": "27.2", "selection": "full", "settlements": 10, "writable_checks": 11}
+INV-158 row {"code_3": 0, "exit": 0, "finish_errors": 0, "iteration": 3, "log": "iOS-27.2-3-testRefundRelocks.log", "passes": 1, "reason": "", "result": "PASS", "runtime": "27.2", "selection": "testRefundRelocks", "settlements": 2, "writable_checks": 1}
+INV-158 row {"code_3": 0, "exit": 0, "finish_errors": 0, "iteration": 3, "log": "iOS-27.2-3-testRestoreOwned.log", "passes": 1, "reason": "", "result": "PASS", "runtime": "27.2", "selection": "testRestoreOwned", "settlements": 1, "writable_checks": 1}
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/PassStoreTests.swift:127: error: -[SeatSwarmStoreTests.PassStoreTests testTicketTapStartsThePaidRoom] : failed - Full Journey still has an unfinished transaction
+INV-158 row {"code_3": 0, "exit": 65, "finish_errors": 0, "iteration": 3, "log": "iOS-27.2-3-full.log", "passes": 14, "reason": "XCTest did not succeed / missing testTicketTapStartsThePaidRoom / exact case count or execution status mismatch", "result": "FAIL", "runtime": "27.2", "selection": "full", "settlements": 10, "writable_checks": 11}
+INV-166 iOS 27.2 FAIL · 6/9 runs (refund, owned restore, full suite x3)
+During baseline review iOS 26.2 was in progress. The 26.5 sentinel and RG-4 were queued.
+$ python3 -B tests/regressions/build10_preflight.py
+INV-74/75 engagement and CHANGELOG checks passed for 0.9.0 build 9.
+INV-75 stale capture manifest. Re-run the Release simulator tour.
+INV-171 verified settlement FAIL
+INV-172 settlement regression FAIL
+INV-173 per-frame work FAIL
+INV-174 dual clock fixtures FAIL
+INV-175 render preparation FAIL
+INV-176 cancellation FAIL
+INV-177 gallery FAIL
+INV-178 build identity FAIL
+exit=1
