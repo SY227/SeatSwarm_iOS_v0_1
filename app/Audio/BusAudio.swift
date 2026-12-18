@@ -8,6 +8,7 @@ import CoreFoundation
 /// drains each burst in FIFO order, outside the lock and on the owning loop.
 private final class AudioMailbox {
     private let lock = NSLock()
+    private let notifier = DispatchQueue(label: "Seat Swarm Audio Wake", qos: .userInteractive)
     private var owner: CFRunLoop?
     private var pending: [() -> Void] = []
     private var scheduled = false
@@ -25,12 +26,23 @@ private final class AudioMailbox {
     }
 
     private func scheduleAndUnlock() {
-        guard !scheduled, !pending.isEmpty, let loop = owner else {
+        guard !scheduled, !pending.isEmpty, owner != nil else {
             lock.unlock()
             return
         }
         scheduled = true
         lock.unlock()
+        // Installing a block may contend with the player's own run loop.
+        // Producers only append and signal. One asynchronous task per burst
+        // owns both Core Foundation calls, never a lock shared with play.
+        notifier.async { [self] in wakeOwner() }
+    }
+
+    private func wakeOwner() {
+        lock.lock()
+        let current = owner
+        lock.unlock()
+        guard let loop = current else { return }
         #if canImport(Darwin)
             let mode = RunLoop.Mode.default.rawValue as CFString
         #else
@@ -185,6 +197,8 @@ final class BusAudio {
             room.tick == 1 || room.tick.isMultiple(of: 12) || room.tick.isMultiple(of: 30)
                 || room.disruption || !room.lastCommits.isEmpty
         else { return }
+        let handoff = ClarityTiming.begin("Snapshot handoff")
+        defer { handoff.end() }
         guard let token = latest.offer(room) else { return }
         AudioTask { [latest, playback] in
             if let current = latest.take(token) { playback.observe(current) }

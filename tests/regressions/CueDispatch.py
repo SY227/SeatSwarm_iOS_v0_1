@@ -1,5 +1,7 @@
 """INV-163. Exercise the audio mailbox and loop-clock policy without an audio device."""
 from pathlib import Path
+import json
+import sys
 import shutil
 import subprocess
 import tempfile
@@ -8,7 +10,21 @@ root = Path(__file__).resolve().parents[2]
 source = (root/'app/Audio/BusAudio.swift').read_text()
 
 
+# Preserve the measured failure and require a nonblocking producer path.
+sys.path.insert(0, str(root/'ci'))
+from frame_work import grade, validate
+sample = json.loads((root/'docs/evidence/build10/8b913ae/handoff.json').read_text())
+frame, = sample['work']['frames']
+assert frame['index'] == 4991 and frame['tick'] == 5111
+frame['index'] = 0
+samples = validate(sample['interval'], sample['work'])
+assert samples[0].named['audio'] > 33 and grade(samples).stalls == 1
+
+
 def check(code):
+    signal = code.split('private func scheduleAndUnlock()')[1].split('private func wakeOwner()')[0]
+    assert 'notifier.async' in signal and 'CFRunLoop' not in signal, 'Producer still wakes the owner inline'
+    assert 'notifier.sync' not in code and 'owner' in code.split('private func wakeOwner()')[1]
     assert 'thread.qualityOfService = .userInteractive' in code
     assert 'CFRunLoopPerformBlock(loop, mode)' in code
     assert 'CFRunLoopWakeUp(loop)' in code and 'waitUntilDone:' not in code
@@ -24,13 +40,13 @@ def check(code):
 
 check(source)
 for removed in ('CFRunLoopWakeUp(loop)', 'clock.due(now)', 'mailbox.attach(CFRunLoopGetCurrent())',
-                '.userInteractive', 'clock.arm(', 'since: requestedAt'):
+                '.userInteractive', 'clock.arm(', 'since: requestedAt', 'notifier.async'):
     try:
         check(source.replace(removed, ''))
     except AssertionError:
         continue
     raise AssertionError(f'Undetected audio mutation {removed}')
-print('Cue dispatch source checks and six negative controls passed.')
+print('Cue dispatch source checks and seven negative controls passed.')
 
 # Compile the production scheduler and clock on the pinned Swift runner. The test
 # uses a live CFRunLoop, including a publication race, a wake from idle, a

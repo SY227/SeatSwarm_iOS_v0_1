@@ -46,3 +46,9 @@ Checkout now waits for the initial scan. Each owner inspects the verified queue 
 ### Finish and restart in one frame
 
 [Concert 1 on 8b913ae](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50209572031/job/154850458871) measured one 38.909 ms frame. [The captured interval](evidence/build10/8b913ae/reset.json) starts at tick 14,399 and ends at tick 0. It included both the last presentation and a second presentation during the immediate restart. On a running, fully prepared scene, a same-stage restart now resets the room and sound immediately. The next zero-delta scene update presents tick 0. A tool visibility change also waits for the matching note text before laying out the controls. The simulator still measures the full interval and the same restart. [The regression](../tests/regressions/RestartPresentation.py) checks that the historical sample still fails.
+
+### Checkout evidence and audio handoff
+
+On 8b913ae, [iOS 27.2](evidence/build10/8b913ae/store-27.2.csv) passed the cold probe and all nine runs including three 17/17 suites. Every full run logged all 13 settlements and no finish errors. [Both deliberate mutations](evidence/build10/8b913ae/mutant-verdict.json) produced their intended failures. [Forty replays](evidence/build10/8b913ae/replays.tsv) matched.
+
+[Concert 3](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50209572031/job/154850459023) found a separate [36.347 ms frame](evidence/build10/8b913ae/handoff.json) with 33.222 ms of audio dispatch on a room snapshot tick. Cue delivery met its deadline. The prior trace does not separate the cost of queueing from run-loop contention. The audio owner now receives one asynchronous wake per burst, so installing the run-loop block and waking it never run inside the producer. The queue still delivers discrete events in order and replaces only mix snapshots. No deadlines, timestamps or CPU limits have changed.

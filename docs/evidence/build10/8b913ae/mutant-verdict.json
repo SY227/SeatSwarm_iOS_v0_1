@@ -1,0 +1,32 @@
+{
+  "commit": "8b913ae662f9bbd1e57de53600ad769129d0cfc6",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-2",
+  "xcode": "/Applications/Xcode_26.2.app/Contents/Developer",
+  "tests": {
+    "control": {
+      "cases": [
+        "testUnfinishedAtLaunchIsSettled",
+        "testRefreshFinishesVerifiedEntitlement"
+      ],
+      "exit": 0,
+      "expectedOutcome": true,
+      "sourceSHA256": "c4973185852c342877c0497b46f35ff13fa8a510dc86356724f498f6a31c3d67"
+    },
+    "launch": {
+      "cases": [
+        "testUnfinishedAtLaunchIsSettled"
+      ],
+      "exit": 65,
+      "expectedOutcome": true,
+      "sourceSHA256": "85292174e2baedc71ca1e9531ce6d4065befc17710ea69c83005da8c084c371b"
+    },
+    "refresh": {
+      "cases": [
+        "testRefreshFinishesVerifiedEntitlement"
+      ],
+      "exit": 65,
+      "expectedOutcome": true,
+      "sourceSHA256": "5ea5b4d2aa0ae621e5d05b4215c091a1472080965af128bf5457afc14e88e4be"
+    }
+  }
+}

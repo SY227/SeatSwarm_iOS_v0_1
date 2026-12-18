@@ -1,0 +1,115 @@
+{
+  "source": {
+    "commit": "8b913ae662f9bbd1e57de53600ad769129d0cfc6",
+    "inputs": "3ff191d0da2319265bbfe48b778078af50617606a4a87c887bb5b29c9a0f65a5"
+  },
+  "job": 154850459023,
+  "interval": [
+    {
+      "tick": 5111,
+      "frame": 766.3833333333336
+    },
+    {
+      "tick": 5112,
+      "frame": 766.4297727083335
+    }
+  ],
+  "work": {
+    "clock": "SKScene.update",
+    "frames": [
+      {
+        "index": 4991,
+        "tick": 5111,
+        "appMS": 36.346917,
+        "wallMS": 46.43937499997719,
+        "spans": [
+          {
+            "name": "Session dispatch",
+            "thread": "main",
+            "startMS": 0.022458,
+            "tick": 5111,
+            "endMS": 0.035542
+          },
+          {
+            "name": "audio",
+            "thread": "main",
+            "startMS": 0.045417,
+            "tick": 5111,
+            "endMS": 33.267833
+          },
+          {
+            "name": "list",
+            "thread": "main",
+            "startMS": 33.353083,
+            "tick": 5111,
+            "endMS": 33.374042
+          },
+          {
+            "name": "Rule note",
+            "thread": "main",
+            "startMS": 33.346792,
+            "tick": 5111,
+            "endMS": 33.376292
+          },
+          {
+            "name": "Ticket",
+            "thread": "main",
+            "startMS": 33.377208,
+            "tick": 5111,
+            "endMS": 33.385792
+          },
+          {
+            "name": "hint",
+            "thread": "main",
+            "startMS": 33.390375,
+            "tick": 5111,
+            "endMS": 33.393917
+          },
+          {
+            "name": "sign",
+            "thread": "main",
+            "startMS": 33.484375,
+            "tick": 5111,
+            "endMS": 33.5005
+          },
+          {
+            "name": "Frame update",
+            "thread": "main",
+            "startMS": 0,
+            "tick": 5111,
+            "endMS": 33.5095
+          },
+          {
+            "name": "Evaluate actions",
+            "thread": "main",
+            "startMS": 33.5095,
+            "tick": 5111,
+            "endMS": 33.520042
+          },
+          {
+            "name": "Physics and constraints",
+            "thread": "main",
+            "startMS": 33.520042,
+            "tick": 5111,
+            "endMS": 33.524958
+          },
+          {
+            "name": "SKView render preparation",
+            "thread": "main",
+            "startMS": 33.5095,
+            "tick": 5111,
+            "endMS": 33.524958
+          },
+          {
+            "name": "Main between callbacks",
+            "thread": "main",
+            "startMS": 33.524958,
+            "tick": 5111,
+            "endMS": 36.346917
+          }
+        ]
+      }
+    ],
+    "workClock": "CLOCK_THREAD_CPUTIME_ID"
+  }
+}
