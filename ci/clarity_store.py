@@ -186,8 +186,17 @@ LOUDNESS = re.compile(
     r'1673  \[static\] IsHardwareSupported: no plist loaded, disallowing hardware)\r?\n')
 
 
+# Xcode 27.2 can also insert this exact standalone SeatSwarm audio
+# diagnostic in the middle of an XCTest name. Never match arbitrary
+# diagnostics, other senders, incomplete records or error suffixes.
+AUDIO_RATE = re.compile(
+    r'20\d\d-\d\d-\d\d \d\d:\d\d:\d\d\.\d{6}[+-]\d{4} SeatSwarm\[\d+:\d+\] '
+    r'\[carc\] Message send exceeds rate-limit threshold and will be dropped\. '
+    r'\{ reporterID=0, rateLimit=32hz \}\r?\n')
+
+
 def xctest_transcript(log):
-    log = LOUDNESS.sub('', log)
+    log = LOUDNESS.sub('', AUDIO_RATE.sub('', log))
     # Xcode merges unified logging and XCTest stdout. A timestamp may be
     # appended directly to a version, or a case event to an Apple log line.
     log = re.sub(r"(?<=\d)(?=20\d\d-\d\d-\d\d \d\d:\d\d:\d\d)", "\n", log)

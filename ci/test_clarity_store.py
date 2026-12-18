@@ -230,3 +230,23 @@ assert store.xctest_transcript(split)==full
 assert store.observe(split,"full","26.2",0)["result"]=="PASS"
 assert store.observe(split.replace("disallowing hardware","missing"),"full","26.2",0)["result"]=="FAIL"
 assert store.observe(split+"\nerror: product unavailable","full","26.2",65)["result"]=="FAIL"
+
+# Job 154918394774. A complete audio rate-limit message interrupted the
+# test class name. No case is inferred from the aggregate XCTest count.
+piece = (root.parent.parent/'build10/7850481/carc.log').read_text()
+launch_case = "Test Case '-[SeatSwarmStoreTests.PassStoreTests testUnfinishedAtLaunchIsSettled]'"
+event = launch_case + ' passed (1.051 seconds).\n'
+assert store.xctest_transcript(piece) == event, 'Lost the launch test in the live 27.2 transcript'
+prefix = launch_case + ' passed (0.010 seconds).\n'
+assert full.count(prefix) == 1
+mixed = full.replace(prefix, piece)
+assert store.observe(mixed,'full','26.2',0)['result']=='PASS'
+for replacement in ('', piece.replace('passed', 'failed'), piece.replace('passed', 'skipped'),
+                    piece.replace('rateLimit=32hz','rateLimit=31hz'),
+                    piece.replace('reporterID=0','reporterID=0 error: failed'),
+                    piece.replace('SeatSwarm[','AnotherApp['),piece.replace('[carc]', '[StoreKit]'),
+                    piece.replace('dropped.', 'dropped. extra'),piece + piece,
+                    piece + 'error: real failure\n', piece + 'Unfinished at teardown 1\n'):
+    assert store.observe(full.replace(prefix,replacement),'full','26.2',0)['result']=='FAIL'
+assert store.observe(mixed,'full','26.2',65)['result']=='FAIL'
+print('INV-166 preserved the exact split 27.2 launch result and rejected all twelve invalid transcripts.')

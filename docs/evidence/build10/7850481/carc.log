@@ -1,0 +1,2 @@
+Test Case '-[SeatSwarmStoreTests.PassStoreT2026-12-18 06:09:29.850344+0000 SeatSwarm[38029:134668] [carc] Message send exceeds rate-limit threshold and will be dropped. { reporterID=0, rateLimit=32hz }
+ests testUnfinishedAtLaunchIsSettled]' passed (1.051 seconds).
