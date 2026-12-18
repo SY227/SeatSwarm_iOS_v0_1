@@ -183,3 +183,9 @@ D78 changes the **simulator** verdict for INV-160/161. The simulator preserves w
 | INV-176 | Cancel superseded push and PR runs only within one workflow, event and ref. | [Workflow lint](../ci/release_lint.py) |
 | INV-177 | Require the captured Release gallery and the reconstructed source fingerprint to match. | [Gallery check](../ci/evidence.py) |
 | INV-178 | Require 0.9.0 (10) and the unchanged bundle and payment model. | [Identity check](../ci/release_identity.py) |
+| INV-179 | Match the full tick digest in Debug and Release across 1,008 seeded Rush waves, six venues and every legal seat. | [Rush proofs](../tests/properties/RushProofTests.swift) |
+| INV-180 | One committed sweep earns one Ripple. Keep ordinary lanterns and rider wishes unchanged on 20 replays. | [Mastery](../tests/properties/MasteryTests.swift) |
+| INV-181 | Require zero undos at or below verified par. Validate six timed Remixes with 120 bot runs. | [Remix swarm](../tests/properties/RemixTests.swift) |
+| INV-182 | Preserve old dates, replay a full themed cycle and decode old albums. | [Weekly](../tests/properties/WeeklyTests.swift) |
+| INV-183 | Preserve the eight-point gap, punch marks, copy and hit routing in 16 additional native mode views. | [UIKit probes](../ci/ClarityShots.swift) |
+| INV-184 | Keep Daily, the archive and album free. Check mode access before and after the asynchronous proof. | [Route tests](../tests/regressions/CommuterRouteTests.swift) |

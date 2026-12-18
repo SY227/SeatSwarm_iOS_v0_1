@@ -18,8 +18,7 @@ public struct LandingFeel {
     public let move: Move
     public let concern: Species?
     public let chain: [Species]
-    private static let sweepSize = 3
-    public var sweep: Bool { chain.count >= Self.sweepSize }
+    public var sweep: Bool { chain.count >= 3 }
     public var ripple: RippleBonus? { sweep ? .calming : nil }
     public let stampMS = 0
 
@@ -30,18 +29,16 @@ public struct LandingFeel {
             }
     }
 
-    private static func chain(from before: State, to after: State) -> [Species] {
-        guard after.stage.id > 4 else { return [] }
-        let joined = after.stage.cast.filter {
+    private static func gains(from before: State, to after: State) -> [Species] {
+        after.stage.cast.filter {
             !happy($0, in: before) && happy($0, in: after)
         }
-        return joined.count >= 2 ? joined : []
     }
 
     /// The pacing bots compare one candidate projection at a time. In play,
     /// only events from lastCommits can actually grant a bonus.
     public static func ripple(from before: State, to after: State) -> RippleBonus? {
-        chain(from: before, to: after).count >= sweepSize ? .calming : nil
+        after.stage.id > 4 && gains(from: before, to: after).count >= 3 ? .calming : nil
     }
 
     public static func events(from before: State, to after: State, chains: Bool) -> [LandingFeel] {
@@ -52,7 +49,8 @@ public struct LandingFeel {
             // Multiple independent exchanges may land on one tick. Reapply
             // each in order so two single gains cannot form a spurious chain.
             guard let next = start.projected(move.mover, to: move.to) else { continue }
-            let joined = chains ? chain(from: start, to: next) : []
+            let joined = gains(from: start, to: next)
+            let cascade = chains && next.stage.id > 4 && joined.count >= 2
             var loss: Species?
             if after.lastMoods.indices.contains(index), after.lastMoods[index] == .worse {
                 loss =
@@ -60,7 +58,7 @@ public struct LandingFeel {
                     ?? next.stage.cast.first { next.satisfaction($0) < start.satisfaction($0) }
                     ?? move.mover
             }
-            effects.append(LandingFeel(move: move, concern: loss, chain: joined))
+            effects.append(LandingFeel(move: move, concern: loss, chain: cascade ? joined : []))
             start = next
         }
         return effects

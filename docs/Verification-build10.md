@@ -1,6 +1,6 @@
 # Seat Swarm · Build 10 verification
 
-**Release held for verification.** This package contains the Phase 1 foundation for iOS 0.9.0 (10). Simon controls the merge, the release decision and App Store Connect. A version number alone conveys no approval.
+**iOS 0.9.0 (10).** Hardware sign-off remains with Simon. Simon controls the merge, the release decision and App Store Connect. A version number alone conveys no approval.
 
 [Release branch](https://github.com/SY227/SeatSwarm_iOS_v0_1/tree/release-ready) · [Starting revision](https://github.com/SY227/SeatSwarm_iOS_v0_1/commit/758f624250ea7982611acc2462cd3112189d06c8) · [Failing preflight](evidence/build10/preflight.log) · [Evidence index](evidence/build10/README.md)
 
@@ -15,13 +15,13 @@
 
 ## Reproduction
 
-Verify the archive with `shasum -a 256 -c SHA256SUMS` inside the extracted project. Use `make release-check` with the pinned Swift version. macOS adds the hosted suites, two mutation tests, native UI checks, 20 Debug and Release replay pairs and three captures in each scene. Each blocking runtime must pass nine isolated runs plus cold cancellation. iOS 26.5 receives no purchase credit for a known setup failure. Each five-minute profile must meet the same audio, artwork and layout rules.
+Verify the archive with `shasum -a 256 -c SHA256SUMS` inside the extracted project. Use `make upgrade-check` with the pinned Swift version. It runs `make release-check` once and then compares the seeded mode suites. macOS adds the hosted suites, two mutation tests, native UI checks, 20 Debug and Release replay pairs and three captures in each scene. Each blocking runtime must pass nine isolated runs plus cold cancellation. iOS 26.5 receives no purchase credit for a known setup failure. Each five-minute profile must meet the same audio, artwork and layout rules.
 
 [Settlement study](evidence/build10/swarm/passstore/README.md) · [Decision log](decisions.md) · [Invariant register](invariants.md)
 
 ## Progression rule
 
-RG-1 through RG-5, G1 through G3 and UG-1 through UG-5 must all be green on one SHA before work on INV-179 through INV-188 starts. The upgrade entry point is blocked until then. No solver wave count, feel result or editorial rating is inferred from portable tests. Use the evidence index for the latest measured state.
+All 29 required jobs passed together on [7049424](evidence/build10/7049424/checks.json) before work began on the upgrade. The six profiles recorded a worst app p95 of 2.165 ms and a 20.233 ms peak. Both blocking StoreKit pairs passed nine runs and a separate cold probe, with 17 cases in each full suite. Xcode 26.5 reported only the known pre-purchase setup exception. No solver wave count, feel result or editorial rating is inferred from portable tests. Use the evidence index for the latest measured state.
 
 ## Manual handoff
 

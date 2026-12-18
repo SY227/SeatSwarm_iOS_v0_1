@@ -208,9 +208,70 @@ def measured_work(code=None):
            'CPU trace missing render preparation or inter-frame activity')
 
 
+def generated_boards(code=None):
+    code = cl.CODE if code is None else code
+    route=code['stageio/CommuterRoute.swift']
+    expect('case rush(RushWave)' in route and 'case remix(VerifiedRemix)' in route and
+           '.verifiedWave(' in route and 'StageCatalog.verifiedRemix(' in route,
+           'A playable mode must carry a verified board')
+    expect('VerifiedRemix.verified(' in code['stageio/Remix.swift'], 'Stage catalog must check the remix')
+    for filename, method, output, guard, replay in (
+        ('core/Rush.swift','verifiedWave','RushWave','let path = Solver.path(room, depth: bound)',
+         'Self.reachesGoal(room, path: path, ticks: ticks)'),
+        ('core/VenueRemix.swift','verified','VerifiedRemix','let moves = Solver.path(room, depth: 2)',
+         'replay.reconstructed(stage: stage')):
+        factory=' '.join(function(code[filename], method).split())
+        factory=factory.replace('( ', '(').replace(' )',')')
+        base=code[filename].split('struct '+output+' {',1)
+        expect(len(base)==2 and 'private init(' in base[1].split('public func '+method)[0],
+               'Missing private constructor for '+output)
+        ctor='return '+output+'('
+        expect(factory.count(ctor)==1 and guard in factory and replay in factory
+               and factory.index(guard)<factory.index(replay)<factory.index(ctor)
+               and 'else {' in factory[factory.index(replay):factory.index(ctor)],
+               'Board must pass both solver and timed replay '+filename)
+        expect(sum(len(re.findall(r'\b'+output+r'\s*\(',text)) for path,text in code.items()
+                   if path.startswith(('core/','app/','stageio/','flow/')))==1,
+               'Unexpected construction of '+output)
+        expect(not re.search(r'\b(?:random|randomElement|shuffled|shuffle|arc4random)\s*\(',code[filename]),
+               'Unseeded board construction')
+    prepare=' '.join(function(code['app/RideController.swift'],'prepare').split())
+    expect('choice.verified(in: catalog)' in prepare and 'self.commuter = verified' in prepare and
+           prepare.count('canPlay(choice.venue)') == 2, 'Admission must recheck access after the proof')
+
+
+def play_boundaries(code=None):
+    code = cl.CODE if code is None else code
+    cl.numerals()
+    cl.ethics()
+    ui=code['app/RideController.swift']
+    access=' '.join(function(code['stageio/CommuterRoute.swift'],'available').split())
+    expect(access=='entitlement.grantsAccess || (venue == .bus && busCleared)'
+           and 'busCleared: journey.lanterns(for: 8) > 0' in ui, 'Free Bus availability drift')
+    expect(ui.count('store.request(')==4 and 'commuter == nil' in function(ui,'presentPage')
+           and 'daily: daily != nil' in ui,'Only the ticket and Settings may initiate a request')
+    for path,src in code.items():
+        if not path.startswith(('app/', 'core/', 'flow/', 'stageio/')):
+            continue
+        expect(not re.search(r'UNUserNotificationCenter|\bstreak|energyCooldown|refillLives|NKIssue|GKLeaderboard',src,re.I),
+               'Disallowed retention mechanism '+path)
+        if 'Daily' in path and path!='stageio/DailySeat.swift' or 'CommuterMenu' in path or 'StickerAlbum' in path:
+            expect(not re.search(r'\b(?:purchase|entitlement|requiresPass|showPass|PassStore|StoreKit)\b',src),
+                   'New paywall entry '+path)
+    gauge=function(code['app/Render/Story/CompletionTicket.swift'],'gauge')
+    expect(not re.search(r'\b(?:String|UILabel|CATextLayer|NSAttributedString|Text)\b|\.text\s*=',gauge),
+           'Only printed marks in the Rush gauge')
+
+
 def negative_controls():
     workflow=(ROOT/'.github/workflows/clarity.yml').read_text()
     for fn,arg in [
+        (generated_boards,dict(cl.CODE,**{file:cl.CODE[file].replace('Solver.path(', 'unchecked(')}))
+        for file in ('core/Rush.swift','core/VenueRemix.swift')
+    ]+[
+        (play_boundaries,dict(cl.CODE,**{'stageio/CommuterRoute.swift':
+            cl.CODE['stageio/CommuterRoute.swift'].replace('&& busCleared','&& false')})),
+        (play_boundaries,dict(cl.CODE,**{'app/Render/Story/CommuterMenu.swift':'let bad = UNUserNotificationCenter()'})),
         (concurrency,workflow.replace('cancel-in-progress:','cancel-disabled:')),
         (settlement,cl.CODE['app/PassStore.swift'].replace('.verified(let receipt)', '.unverified(let receipt)')),
         (unchanged_tests,(ROOT/'SeatSwarmStoreTests/PassStoreTests.swift').read_text().replace('0..<100','0..<200')),
@@ -230,7 +291,10 @@ def negative_controls():
 
 if __name__=='__main__':
     errors = []
-    for i,fn in enumerate([clock,artwork,audio,matrix,lanterns,words,freeze,ethics,concurrency,settlement,unchanged_tests,measured_work],1):
+    checks=dict(enumerate([clock,artwork,audio,matrix,lanterns,words,freeze,ethics,concurrency,
+                           settlement,unchanged_tests,measured_work],1))
+    checks.update({14:generated_boards,15:play_boundaries})
+    for i,fn in sorted(checks.items()):
         try:
             fn()
             print(f'RL-{i} PASS {fn.__name__}')

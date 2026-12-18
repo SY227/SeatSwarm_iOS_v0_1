@@ -15,15 +15,26 @@ final class CommuterMenu: UIViewController {
 
     static func present(from host: RideController) {
         guard host.presentedViewController == nil else { return }
+        host.present(departures(from: host), animated: true)
+    }
+
+    static func departures(from host: RideController) -> CommuterMenu {
         let menu = CommuterMenu()
         menu.ride = host
         menu.modalPresentationStyle = .fullScreen
-        host.present(menu, animated: true)
+        return menu
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = ink
+        let picture = UIImageView(image: Art.painting("concert", "Assets/Venues", "jpg"))
+        picture.frame = view.bounds
+        picture.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        picture.contentMode = .scaleAspectFill
+        picture.clipsToBounds = true
+        picture.alpha = 0.26
+        view.addSubview(picture)
         route.selectedSegmentIndex = 0
         route.backgroundColor = .black.withAlphaComponent(0.3)
         route.selectedSegmentTintColor = honey
@@ -114,7 +125,8 @@ final class CommuterMenu: UIViewController {
                 result.foregroundColor = color
                 return result
             }
-            config.subtitleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+            config.subtitleTextAttributesTransformer = UIConfigurationTextAttributesTransformer {
+                attributes in
                 var result = attributes
                 result.font = detail
                 result.foregroundColor = color
@@ -140,9 +152,11 @@ final class CommuterMenu: UIViewController {
         let w = min(404, span - 52)
         route.frame = CGRect(x: safe.midX - w / 2 - 26, y: safe.minY, width: w, height: 44)
         close.frame = CGRect(x: route.frame.maxX + 8, y: safe.minY, width: 44, height: 44)
-        board.frame = CGRect(x: safe.midX - span / 2, y: safe.minY + 48, width: span, height: safe.height - 48)
+        board.frame = CGRect(
+            x: safe.midX - span / 2, y: safe.minY + 48, width: span, height: safe.height - 48)
         let gap: CGFloat = 12
-        let columns = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        let columns =
+            traitCollection.preferredContentSizeCategory.isAccessibilityCategory
             ? 1 : (span >= 696 ? 3 : (span >= 462 ? 2 : 1))
         let width = (span + gap) / CGFloat(columns) - gap
         let box = CGSize(width: width, height: .greatestFiniteMagnitude)
@@ -164,7 +178,10 @@ final class CommuterMenu: UIViewController {
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
-        if isViewLoaded, previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
+        if isViewLoaded,
+            previousTraitCollection?.preferredContentSizeCategory
+                != traitCollection.preferredContentSizeCategory
+        {
             refresh()
         }
     }

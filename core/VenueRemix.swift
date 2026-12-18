@@ -46,7 +46,7 @@ public enum VenueRemix: String, CaseIterable, Sendable {
 }
 
 extension StageDefinition {
-    fileprivate init?(remixing base: StageDefinition, rule: VenueRemix) {
+    fileprivate init?(remixing base: StageDefinition, rule: VenueRemix, par: Int) {
         guard base.id == rule.source.stop, base.venue == rule.venue, base.remix == nil,
             base.lesson == .finale, base.timeline.count > 1, base.graph.layout != nil,
             base.cast == Species.allCases
@@ -145,7 +145,9 @@ extension StageDefinition {
         twists = base.twists
         lesson = .challenge
         isTutorial = false
-        lanterns = .standard
+        let baseTargets = LanternTargets.standard
+        lanterns = LanternTargets(
+            silver: baseTargets.silver, gold: baseTargets.gold, moves: par, bar: nil, source: nil)
         // Bump the revision for changes to wishes or system exchanges.
         var key = base.fingerprint ^ 0x52454D4958000001
         func mix(_ value: Int) { key = (key ^ UInt64(value)) &* 1099511628211 }
@@ -206,12 +208,12 @@ public struct VerifiedRemix {
     public static func verified(venue: Venue, stages: [StageDefinition]) -> VerifiedRemix? {
         let rule = VenueRemix(venue)
         let matches = stages.filter { $0.id == rule.source.stop }
-        guard matches.count == 1, let stage = StageDefinition(remixing: matches[0], rule: rule) else {
+        guard matches.count == 1, let draft = StageDefinition(remixing: matches[0], rule: rule, par: 0) else {
             return nil
         }
-        var room = State(stage: stage, commitGuard: false)
+        var room = State(stage: draft, commitGuard: false)
         var inputs = [Command]()
-        let boundaries = Set(stage.timeline.map(\.at) + stage.events.map(\.at)).sorted()
+        let boundaries = Set(draft.timeline.map(\.at) + draft.events.map(\.at)).sorted()
         for boundary in boundaries {
             while room.tick < boundary { room.advance() }
             guard room.tick == boundary, let moves = Solver.path(room, depth: 2), !moves.isEmpty else {
@@ -228,11 +230,17 @@ public struct VerifiedRemix {
             guard room.happy, room.violations().isEmpty else { return nil }
         }
         for _ in 0..<(5 * Ride.hz) { room.advance() }
+        // Publish only the timed solver's exact number of player exchanges.
+        // Replay that final ticket as a check against proof or board drift.
+        guard let stage = StageDefinition(remixing: matches[0], rule: rule, par: inputs.count) else {
+            return nil
+        }
         let replay = Replay(
             stage: stage, seed: room.seed, tuning: room.tuning, commitGuard: room.commitGuard, inputs: inputs,
             ticks: room.tick)
         guard let check = try? replay.reconstructed(stage: stage, observe: { _ in }),
             check.hash == room.hash, check.happy, !check.ended, check.metrics.committed == inputs.count,
+            check.metrics.committed == stage.lanterns.moves,
             check.swaps.isEmpty, check.buffered.isEmpty
         else { return nil }
         return VerifiedRemix(stage: stage, rule: rule, replay: replay)

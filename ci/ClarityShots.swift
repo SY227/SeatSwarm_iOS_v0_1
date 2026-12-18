@@ -180,6 +180,33 @@ extension RideController {
                         (view as? SKView)?.isPaused = false
                     }
                     commuter = nil
+                    presentPage(.menu)
+                    let menu = CommuterMenu.departures(from: self)
+                    addChild(menu)
+                    menu.view.frame = view.bounds
+                    view.addSubview(menu.view)
+                    menu.didMove(toParent: self)
+                    guard let switcher = menu.view.subviews.compactMap({ $0 as? UISegmentedControl }).first,
+                        let list = menu.view.subviews.compactMap({ $0 as? UIScrollView }).first else {
+                        throw NSError(domain: "Missing commuter menu", code: 1)
+                    }
+                    for mode in 0...1 {
+                        switcher.selectedSegmentIndex = mode
+                        switcher.sendActions(for: .valueChanged)
+                        menu.view.layoutIfNeeded()
+                        let buttons = list.subviews.compactMap { $0 as? UIButton }
+                        let area = CGRect(origin: .zero, size: list.contentSize).insetBy(dx: -1, dy: -1)
+                        guard buttons.count == 6, buttons.allSatisfy({ item in
+                            item.bounds.height >= 44 && item.bounds.width >= 44 && area.contains(item.frame)
+                                && !(item.accessibilityLabel ?? "").isEmpty
+                                && !(item.accessibilityValue ?? "").isEmpty
+                                && !buttons.contains { $0 !== item && $0.frame.intersects(item.frame) }
+                        }) else { throw NSError(domain: "Departure ticket layout", code: mode) }
+                        try await next(key + "-departures-" + String(mode))
+                    }
+                    menu.willMove(toParent: nil)
+                    menu.view.removeFromSuperview()
+                    menu.removeFromParent()
                 #endif
                 try "done".write(to: ready, atomically: true, encoding: .utf8)
             } catch {

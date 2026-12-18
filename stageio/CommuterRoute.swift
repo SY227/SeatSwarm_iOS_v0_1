@@ -57,7 +57,8 @@ public enum CommuterRoute {
     }
 
     public func nextWave(after room: State) -> CommuterChoice? {
-        guard case .rush(let wave) = self, room.stage.fingerprint == wave.stage.fingerprint, room.seed == seed,
+        guard case .rush(let wave) = self, room.stage.fingerprint == wave.stage.fingerprint,
+            room.seed == seed,
             room.happy, wave.index < Int.max
         else { return nil }
         return .rush(wave.venue, seed: wave.seed, index: wave.index + 1)

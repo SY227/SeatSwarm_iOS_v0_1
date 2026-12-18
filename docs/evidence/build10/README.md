@@ -80,3 +80,13 @@ The [source release check](source/release-check.log) recorded one failure, the o
 | 179–188 | Blocked by the single-commit Phase 1 requirement at import time. | No upgrade or rating claimed. |
 
 The six RG-5 jobs passed on the source, including 115/115 detected mutations. The launch and entitlement mutations are separate hosted tests. Stop 9 remains at the audited 1,503/2,000 Gold outcomes. The proposed upper band is 75%, so this is a documented exception of 0.15 percentage points. Phase 1 preserves the shipped thresholds. [Blank device sheet](device-pass.csv) and [blank sandbox sheet](purchase-pass.csv) are for Simon.
+
+## Phase 1 acceptance
+
+[7049424](https://github.com/SY227/SeatSwarm_iOS_v0_1/commit/70494241e131438453072bac59202ce24b0c796a) passed [all 29 required jobs](7049424/checks.json) before D83. The earlier rows above describe the first capture pass and preserve the failed baselines.
+
+- [Release gate](7049424/release-check.log), [independent regrade](7049424/audit.log) and [profiles](7049424/7049424.csv).
+- [26.2](7049424/store-26.2.csv), [27.2](7049424/store-27.2.csv), [26.5 diagnostic](7049424/store-26.5.csv) and [mutations](7049424/mutant-verdict.json).
+- [Replay timings](7049424/replays.md) and [six captures](7049424/frame-report.md).
+
+For later phases only the evidence commit on release-ready requests the full and tablet jobs. Source preflights use build10-gallery-source. The gallery check stays red there until fresh captures are imported.

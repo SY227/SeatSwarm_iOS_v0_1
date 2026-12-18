@@ -807,6 +807,42 @@ extension RideController {
 
 #if DEBUG
     extension RideController {
+        /// The production session owns the clock independently of the undo trace.
+        /// Use a separate session so the simulator never writes a player's score.
+        private func qaRushClock(_ wave: RushWave) -> Bool {
+            let run = RideSession()
+            run.start(wave.stage, seed: wave.seed.rawValue, tuning: Tuning(), guarded: false, systemic: true)
+            run.beginRush(wave)
+            let opening = run.state
+            guard let rider = wave.witness.first?.mover,
+                let seat = wave.stage.graph.ids.first(where: { target in
+                    opening.projected(rider, to: target)?.happy == false
+                })
+            else { return false }
+            func tick(_ events: [InputEvent] = []) {
+                run.dispatch(events)
+                run.consumeRushTick()
+            }
+            let drop = InputEvent.drop(rider, seat)
+            var commands = [Command(tick: 1, event: drop)]
+            tick([drop])
+            for _ in 0..<Ride.animTicks { tick() }
+            guard !run.finished, let spent = run.rushClock, spent.remainingTicks > 1,
+                run.undo(&commands), commands.isEmpty, run.state.hash == opening.hash, run.undos == 1,
+                run.rushClock == spent
+            else { return false }
+            for _ in 1..<spent.remainingTicks { tick() }
+            guard !run.finished, run.rushClock?.remainingTicks == 1 else { return false }
+            run.dispatch([])
+            run.grant(.calming)
+            run.consumeRushTick()
+            guard !run.finished, run.rushClock?.remainingTicks == RippleBonus.calming.graceTicks else {
+                return false
+            }
+            for _ in 0..<RippleBonus.calming.graceTicks { tick() }
+            return run.finished && !run.state.ended && !run.state.happy && run.invariantViolations == 0
+        }
+
         /// Drive the same UIKit targets a player uses, in an isolated in-memory journey.
         func qaNavigation() async throws {
             enum Failure: Error { case missing(String), checkpoint, back, next }
@@ -865,6 +901,30 @@ extension RideController {
             guard let back = crossingBack else { throw Failure.back }
             back.sendActions(for: .touchUpInside)
             guard journey.screen == .map, journey.totalLanterns == count else { throw Failure.back }
+            let saved = RideSession.savedStageID
+            let progress = try journey.encoded()
+            guard journey.send(.back), canPlay(.bus) else { throw Failure.back }
+            let rides: [CommuterChoice] = [.rush(.bus, seed: RushSeed(893), index: 1), .remix(.bus)]
+            for choice in rides {
+                guard let route = choice.verified(in: stages) else { throw Failure.next }
+                commuter = route
+                presentPage(.stage(route.stage.id))
+                guard game.isolated, game.bus.stage.fingerprint == route.stage.fingerprint, !storeGate else {
+                    throw Failure.next
+                }
+                if case .rush(let wave) = route {
+                    guard completionTicket.rushClock == wave.clock, qaRushClock(wave) else {
+                        throw Failure.checkpoint
+                    }
+                } else if game.rushClock != nil {
+                    throw Failure.checkpoint
+                }
+                openPause()
+                try press("Menu")
+                guard !inRoom, !sideTrip, journey.screen == .menu, try journey.encoded() == progress,
+                    RideSession.savedStageID == saved
+                else { throw Failure.checkpoint }
+            }
             let result =
                 "Restart keep and confirm passed. Crossing Back preserved \(count) lanterns. Next stop \(time)s."
             let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]

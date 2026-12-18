@@ -94,6 +94,11 @@ final class RemixTests: XCTestCase {
             XCTAssertEqual(warnings, disruptions)
             XCTAssertTrue(RideRules.allContent(final))
             XCTAssertEqual(final.metrics.committed, puzzle.commands.count)
+            XCTAssertEqual(MoveReceipt(final).par, puzzle.commands.count)
+            XCTAssertEqual(
+                MasteryStamp.earned(in: final, finished: true, undos: 0, earnedRipple: false), [.par, .remix])
+            XCTAssertEqual(
+                MasteryStamp.earned(in: final, finished: true, undos: 1, earnedRipple: false), [.remix])
             if venue == .wedding {
                 let pair = try [Species.duckling, .parentDuck].map {
                     try XCTUnwrap(final.seating.seat(of: $0))

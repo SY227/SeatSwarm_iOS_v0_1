@@ -41,13 +41,15 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
     }
     var rushClock: RushClock? {
         didSet {
+            guard oldValue != rushClock else { return }
             // Advance the printed gauge by whole notches. Redrawing the
             // ticket on every simulation tick would churn its backing store.
             if (oldValue == nil) != (rushClock == nil) { setNeedsLayout() }
-            if Self.notches(oldValue) != Self.notches(rushClock) || oldValue?.granted != rushClock?.granted {
+            let change = oldValue?.granted != rushClock?.granted
+            if change || Self.notches(oldValue) != Self.notches(rushClock) {
                 ink.setNeedsDisplay()
             }
-            if Self.timeHint(oldValue) != Self.timeHint(rushClock) { updateSpoken() }
+            if change || Self.timeHint(oldValue) != Self.timeHint(rushClock) { updateSpoken() }
         }
     }
     private(set) var receipt: MoveReceipt?
@@ -136,7 +138,8 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         entry.importance = .high
         var entries = [entry]
         if let time = Self.timeHint(rushClock) {
-            let clock = AXCustomContent(label: "Wave", value: time)
+            let prefix = rushClock?.granted == true ? "Ripple grace added. " : ""
+            let clock = AXCustomContent(label: "Wave", value: prefix + time)
             clock.importance = .high
             entries.append(clock)
             accessibilityHint = "Make riders happy before the gauge empties."
@@ -267,9 +270,8 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
 
     private static func timeHint(_ clock: RushClock?) -> String? {
         guard let clock else { return nil }
-        let prefix = clock.granted ? "Ripple grace added. " : ""
-        if clock.expired { return prefix + "Time up." }
-        return prefix + (clock.remainingTicks * 4 <= clock.initialTicks ? "Time low." : "Time remaining.")
+        if clock.expired { return "Time up." }
+        return clock.remainingTicks * 4 <= clock.initialTicks ? "Time low." : "Time remaining."
     }
 
     /// The unfilled end of the gauge reserves room for a Calming Ripple.
@@ -363,11 +365,24 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
 
     /// Reprint the same ink on the result card where it cannot be obscured
     /// by the dimming layer. The moving ticket draws directly in its context.
-    static func stampImage(_ stamps: Set<MasteryStamp>) -> UIImage? {
-        guard !stamps.isEmpty else { return nil }
-        let size = CGSize(width: CGFloat(stamps.count) * 36, height: 36)
-        return UIGraphicsImageRenderer(size: size).image { renderer in
-            printStamps(stamps, in: CGRect(origin: .zero, size: size), context: renderer.cgContext)
+    final class StampStrip: UIView {
+        private let stamps: Set<MasteryStamp>
+
+        init(_ stamps: Set<MasteryStamp>) {
+            self.stamps = stamps
+            super.init(frame: .zero)
+            contentMode = .redraw
+            isOpaque = false
+            isAccessibilityElement = true
+            accessibilityLabel = CompletionTicket.stampLabel(stamps)
+        }
+        required init?(coder: NSCoder) { nil }
+
+        override var intrinsicContentSize: CGSize { CGSize(width: CGFloat(stamps.count) * 36, height: 36) }
+
+        override func draw(_ rect: CGRect) {
+            guard let g = UIGraphicsGetCurrentContext() else { return }
+            CompletionTicket.printStamps(stamps, in: bounds, context: g)
         }
     }
 
@@ -386,10 +401,10 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
             switch stamp {
             case .par:
                 color = Stationery.pine
-                mark.move(to: CGPoint(x: -4, y: 8))
-                mark.addLine(to: CGPoint(x: -4, y: -8))
-                mark.addLine(to: CGPoint(x: 7, y: -5))
-                mark.addLine(to: CGPoint(x: -4, y: -1))
+                for radius: CGFloat in [3, 8] {
+                    let ring = CGRect(x: -radius, y: -radius, width: 2 * radius, height: 2 * radius)
+                    mark.append(UIBezierPath(ovalIn: ring))
+                }
             case .ripple:
                 color = Stationery.teal
                 for y: CGFloat in [-5, 0, 5] {
