@@ -399,13 +399,13 @@ private final class PeekButton: UIButton {
 
     /// Only reuse rows that fit the current pitch. Taller text and unseated
     /// riders go through the ordinary measuring and scrolling path.
-    func prepareFaces(_ room: State) {
+    func prepareFaces(_ options: [PeekRow]) {
         guard !Art.playing, let row = current, !bounds.isEmpty else { return }
         discardFaces()
         panel.prepareInk()
         faces = [panel]
         let (name, wish) = panel.fonts
-        for option in PeekRow.presentations(for: row.rider, in: room) where option != row {
+        for option in options where option != row {
             let face = Face()
             face.bind(option)
             let height = face.measure(width: bounds.width, nameFont: name, wishFont: wish)
@@ -565,7 +565,9 @@ final class RideNote: UIView {
                 preparePaper()
             }
             update(original, reduced: true, room: room)
-            for cell in visibleCells { cell.prepareFaces(room) }
+            for (cell, row) in zip(visibleCells, peek.rows) {
+                cell.prepareFaces(PeekRow.presentations(for: row.rider, in: room))
+            }
             preparePaper()
             sheet.contentOffset = offset
         }

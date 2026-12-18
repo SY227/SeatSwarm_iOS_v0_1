@@ -775,11 +775,10 @@ extension RideController {
         switch route {
         case .rush(let wave):
             let next = route.nextWave(after: game.bus)
-            let cleared = next == nil ? wave.index - 1 : wave.index
             if next != nil { journal.recordRush(wave.index, in: wave.venue) }
             let best = bestWave(in: wave.venue)
             page.line(next == nil ? "Rush complete" : "Wave cleared")
-            page.line("Waves cleared · \\(cleared)    Personal best · \\(best)", size: 16, detail: true)
+            page.line(wave.resultLine(cleared: next != nil, best: best), size: 16, detail: true)
             if let next {
                 page.action("Next wave", "arrow.right", primary: true) { [weak self] in
                     self?.prepare(next)

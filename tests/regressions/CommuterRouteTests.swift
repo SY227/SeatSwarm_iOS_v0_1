@@ -31,6 +31,14 @@ final class CommuterRouteTests: XCTestCase {
         XCTAssertFalse(CommuterChoice.available(.cafe, busCleared: true, entitlement: .free))
     }
 
+    func testRushResultPrintsActualCountsAfterWinAndLoss() throws {
+        let choice = CommuterChoice.rush(.bus, seed: RushSeed(893), index: 3)
+        let route = try XCTUnwrap(choice.verified(in: StageCatalog.load()))
+        guard case .rush(let wave) = route else { return XCTFail("Wrong mode") }
+        XCTAssertEqual(wave.resultLine(cleared: true, best: 3), "Waves cleared · 3    Personal best · 3")
+        XCTAssertEqual(wave.resultLine(cleared: false, best: 12), "Waves cleared · 2    Personal best · 12")
+    }
+
     func testOnlyThisSolvedWaveAdvancesAndRetryReturnsToItsFirstDeal() throws {
         let stages = try StageCatalog.load()
         let seed = RushSeed(893)

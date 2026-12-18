@@ -64,3 +64,10 @@ public enum CommuterRoute {
         return .rush(wave.venue, seed: wave.seed, index: wave.index + 1)
     }
 }
+
+extension RushWave {
+    public func resultLine(cleared: Bool, best: Int) -> String {
+        let waves = cleared ? index : index - 1
+        return "Waves cleared · \(waves)    Personal best · \(best)"
+    }
+}
