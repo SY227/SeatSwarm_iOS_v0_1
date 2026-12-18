@@ -1,0 +1,71 @@
+Source 8029db3def5229a3452df9b74e2348b17162095f
+https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50249419767/job/154980884211
+Executed 204 tests, with 0 failures (0 unexpected) in 190.329 (190.329) seconds
+Build 10 upgrade 8029db3def5229a3452df9b74e2348b17162095f
+SKIPPED release-check and final evidence on the source preflight
+RL-1 PASS clock
+RL-2 PASS artwork
+RL-3 PASS audio
+RL-4 PASS matrix
+RL-5 PASS lanterns
+RL-6 PASS words
+RL-7 PASS freeze
+RL-8 PASS ethics
+RL-9 PASS concurrency
+RL-10 PASS settlement
+RL-11 PASS unchanged_tests
+RL-12 PASS measured_work
+RL-14 PASS generated_boards
+RL-15 PASS play_boundaries
+rules PASS
+UL-1/3 PASS · purchase API isolation, INV-74 input boundary and no notification requests
+UL-2/4 PASS · localized price, buy/restore/back, neutral fallback, no countdown or pressure
+UL-5/6/7 PASS · Seat Swarm, Arcade source, unchanged non-consumable and Family Sharing
+free PASS
+Running swift test -c debug --filter RushProofTests
+RushProof waves=1008 digest=11758942111780959368
+rush-debug PASS
+Running swift test -c release --filter RushProofTests|PacingTests|MasteryTests|RemixTests|WeeklyTests|CommuterRouteTests
+INV-180 reproduced one committed sweep on 20/20 traces, with unchanged wishes and awards.
+INV-181 verified Par Stamp and undo exclusion on all 48 timed campaign witnesses.
+PACING cohort 192 venues 6 seeds [227, 228, 229, 230] think [90, 120, 150, 180, 210, 240, 270, 300]
+PACING wave ticks aliveA aliveB aliveC choicesA choicesC saves forks chains replays digest
+PACING 1 1080 192 192 192 10 10 0 0 19 34 6576564932687572330
+PACING 2 1020 192 192 192 16 16 0 0 23 40 7829469096651639593
+PACING 3 960 192 192 192 11 11 0 0 16 35 6037422121097809883
+PACING 4 900 192 192 192 10 2 0 0 42 34 2494899014343795682
+PACING 5 840 192 192 192 13 0 0 0 47 37 17830791722484771902
+PACING 6 780 192 192 192 11 6 0 0 39 35 18121012097702026471
+PACING 7 720 192 192 192 9 2 0 0 38 33 51336805852979976
+PACING 8 660 192 192 192 11 4 0 0 44 35 6184937516076923435
+PACING 9 600 176 171 192 7 3 5 4 34 36 10121242283907490124
+PACING 10 540 165 144 192 12 0 28 24 48 64 11293991679416488012
+PACING 11 480 130 124 192 5 4 2 2 29 31 5568948895469008626
+PACING 12 420 114 98 192 15 2 26 26 53 65 2877023210457163910
+PACING 13 360 97 72 192 15 0 30 30 50 69 7942941569352266577
+PACING 14 360 79 72 192 10 2 14 14 40 48 10337259983146085799
+PACING 15 360 76 72 192 9 2 16 14 40 49 18236858915537293195
+PACING 16 360 76 72 192 5 2 6 6 23 35 9026610314031123119
+INV-181 Remix bus 20/20 solved 0 soft-locks digest 1249495693800068380
+INV-181 Remix cafe 20/20 solved 0 soft-locks digest 13920224949388487406
+INV-181 Remix theater 20/20 solved 0 soft-locks digest 5808622668110461884
+INV-181 Remix wedding 20/20 solved 0 soft-locks digest 10886339540703777019
+INV-181 Remix ferry 20/20 solved 0 soft-locks digest 9958168238895352346
+INV-181 Remix concert 20/20 solved 0 soft-locks digest 18274094009810585466
+RushProof waves=1008 digest=11758942111780959368
+INV-182 replayed every card under each weekly rule and checked free access.
+modes PASS
+A escalating tempo, typed grace, INV-56 pass
+B rejected by INV-56. SpriteKit text in app/Render/Gameplay/RideScene.swift
+B removed. All trial sources match A byte for byte.
+C fixed opening interval with cosmetic chains
+C removed. All trial sources match A byte for byte.
+Choices per wave A 169/384, C 66/384. 127 saves, 120 same-length forks, 680 replays.
+pacing PASS
+SKIPPED simulator layout here. RG-2 checks the actual UIKit hierarchy.
+INV-179 PASS
+INV-180 PASS
+INV-181 PASS
+INV-182 PASS
+INV-183 SKIPPED
+INV-184 PASS
