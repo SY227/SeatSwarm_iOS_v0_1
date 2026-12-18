@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 import frame_work
 import profile_source
@@ -16,7 +17,7 @@ import release_metrics as metrics
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / '.ios-build'
 LATEST = BUILD / 'ost-runtime-latest'
-RUSH = BUILD / 'clarity-after/ost-swarm/A/rush'
+RUSH = BUILD / 'ost-swarm/A/rush'
 VENUES = 'bus cafe theater wedding ferry concert'.split()
 PLAYER = {
     'A': '766b8807690bf8bfd18ee4ab4f60b1cbf6cf147fc665e883868bc969ecbe6a13',
@@ -31,8 +32,11 @@ def diagnostics(folder, simulator):
     predicate = ('process == "SeatSwarm" AND '
                  '(category ==[c] "carc" OR eventMessage CONTAINS[c] "[carc]" OR '
                  'eventMessage CONTAINS[c] "rate-limit" OR eventMessage CONTAINS[c] "rateLimit=")')
+    # Each short route launches once. Query only its lifetime plus clock granularity.
+    elapsed = time.time() - (folder/'launch.log').stat().st_mtime
+    age = str(max(1, int(elapsed // 60) + 2)) + 'm'
     raw = subprocess.check_output(['xcrun', 'simctl', 'spawn', simulator, 'log', 'show',
-                                   '--style', 'json', '--info', '--last', '10m', '--predicate', predicate],
+                                   '--style', 'json', '--info', '--last', age, '--predicate', predicate],
                                   timeout=60, text=True)
     # For some OS versions the filter and log level precede the JSON array.
     while raw.lstrip().startswith(('Filtering ', 'Skipping ')):
@@ -143,7 +147,7 @@ def audit(action, folder, rush):
     if rc:
         return rc
     if profile(rush, 'A') != report.revision:
-        raise ValueError('RG-2 and RG-4 profiles have different revisions')
+        raise ValueError('Rush and RG-4 profiles have different revisions')
     if automatic and action == 'runtime':
         LATEST.write_text(str(folder)+'\n')
     return 0
@@ -205,7 +209,7 @@ def main():
         return 0
     title = 'INV-192' if args.action == 'runtime' else 'INV-193'
     if sys.platform != 'darwin':
-        print(title, 'SKIPPED · live measurements require macOS. RG-4 grades six traces and RG-2 grades Rush.')
+        print(title, 'SKIPPED · live measurements require macOS. RG-4 grades six traces and Rush.')
         return 0
     rc = audit(args.action,args.profiles,args.rush)
     print(title, ('PASS','FAIL','BLOCKED')[rc], '· concert ×3, stress ×3 and Rush Commuter')

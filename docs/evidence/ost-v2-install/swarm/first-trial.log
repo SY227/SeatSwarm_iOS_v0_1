@@ -1,0 +1,103 @@
+RG-2 5e2c4f4, https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50345680411/job/155309504759
+Incomplete run. Treat B as rejected. No C or A result from this run.
+INV-173 app p95 1.720 ms, peak 4.179 ms
+audio · 581 spans, wall max 0.582 ms, 0 wall spans over 33 ms, main-thread CPU max 0.575 ms
+INV-163 10 cues, wait p99 5.577 ms, max 5.577 ms, dropped 0
+INV-163 1 land requests, maximum 0.013 ms
+B bus · 559 intervals, 0 known Core Audio diagnostics, 0 unknown · {'duckAttack': 4, 'duckRelease': 4, 'missesDuringPlay': 0, 'mixCalm': 11, 'mixDucked': 4, 'mixFinale': 1, 'mixRipple': 2, 'playersDuringPlay': 0, 'rendersDuringPlay': 0, 'staleCues': 0}
+INV-173 app p95 2.040 ms, peak 8.097 ms
+audio · 577 spans, wall max 0.419 ms, 0 wall spans over 33 ms, main-thread CPU max 0.133 ms
+INV-163 8 cues, wait p99 2.886 ms, max 2.886 ms, dropped 0
+INV-163 1 land requests, maximum 0.012 ms
+B cafe · 554 intervals, 0 known Core Audio diagnostics, 0 unknown · {'duckAttack': 4, 'duckRelease': 4, 'missesDuringPlay': 0, 'mixCalm': 12, 'mixDucked': 4, 'mixFinale': 1, 'mixRipple': 2, 'playersDuringPlay': 0, 'rendersDuringPlay': 0, 'staleCues': 0}
+INV-173 app p95 1.953 ms, peak 5.074 ms
+audio · 580 spans, wall max 0.211 ms, 0 wall spans over 33 ms, main-thread CPU max 0.210 ms
+INV-163 8 cues, wait p99 6.745 ms, max 6.745 ms, dropped 0
+INV-163 1 land requests, maximum 0.007 ms
+B theater · 550 intervals, 0 known Core Audio diagnostics, 0 unknown · {'duckAttack': 4, 'duckRelease': 4, 'missesDuringPlay': 0, 'mixCalm': 12, 'mixDucked': 4, 'mixFinale': 1, 'mixRipple': 2, 'playersDuringPlay': 0, 'rendersDuringPlay': 0, 'staleCues': 0}
+INV-173 app p95 1.841 ms, peak 69.783 ms
+audio · 578 spans, wall max 0.367 ms, 0 wall spans over 33 ms, main-thread CPU max 0.085 ms
+INV-163 8 cues, wait p99 11.312 ms, max 11.312 ms, dropped 0
+INV-163 1 land requests, maximum 0.003 ms
+REJECTED INV-173 app work over budget · p95 1.840958 ms, peak 69.783209 ms, 1 frames over 33 ms
+Wedding peak from FrameWork.json
+{
+  "appMS": 69.783209,
+  "spans": [
+    {
+      "tick": 0,
+      "startMS": 0.12575,
+      "thread": "main",
+      "endMS": 0.16125,
+      "name": "list"
+    },
+    {
+      "tick": 0,
+      "startMS": 0.117542,
+      "thread": "main",
+      "endMS": 0.176792,
+      "name": "Rule note"
+    },
+    {
+      "tick": 0,
+      "startMS": 0.18125,
+      "thread": "main",
+      "endMS": 0.186875,
+      "name": "Ticket"
+    },
+    {
+      "tick": 0,
+      "startMS": 0.199459,
+      "thread": "main",
+      "endMS": 0.202584,
+      "name": "hint"
+    },
+    {
+      "tick": 0,
+      "startMS": 0.424542,
+      "thread": "main",
+      "endMS": 0.573084,
+      "name": "sign"
+    },
+    {
+      "tick": 0,
+      "startMS": 0,
+      "thread": "main",
+      "endMS": 0.597959,
+      "name": "Frame update"
+    },
+    {
+      "tick": 0,
+      "startMS": 0.597959,
+      "thread": "main",
+      "endMS": 0.610125,
+      "name": "Evaluate actions"
+    },
+    {
+      "tick": 0,
+      "startMS": 0.610125,
+      "thread": "main",
+      "endMS": 0.617709,
+      "name": "Physics and constraints"
+    },
+    {
+      "tick": 0,
+      "startMS": 0.597959,
+      "thread": "main",
+      "endMS": 0.617709,
+      "name": "SKView render preparation"
+    },
+    {
+      "tick": 0,
+      "startMS": 0.617709,
+      "thread": "main",
+      "endMS": 69.783209,
+      "name": "Main between callbacks"
+    }
+  ],
+  "index": 0,
+  "wallMS": 100.53266666682248,
+  "tick": 0
+}
+B: Missing ferry timing export. C: xcodebuild hit its 510 s limit. A: job cancelled during build.
+FAIL RG-2 must not boot a second simulator for audio trials

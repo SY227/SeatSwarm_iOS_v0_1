@@ -122,6 +122,9 @@ jobs:
         with:
           persist-credentials: false
       - run: make "${{ matrix.kind }}"
+      - name: Run one soundtrack preset on this concert runner
+        if: matrix.kind == 'performance'
+        run: bash docs/evidence/ost-v2-install/swarm/live.sh .ios-build/performance-ost "${{ matrix.iteration }}"
       - if: always()
         run: du -sk .ios-build/DerivedData/Build/Products/Release-iphonesimulator/SeatSwarm.app
       - if: always()
@@ -147,6 +150,7 @@ jobs:
       - run: |
           set -o pipefail
           python3 -B ci/release_metrics.py profiles | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -B docs/evidence/ost-v2-install/swarm/summary.py profiles | tee -a "$GITHUB_STEP_SUMMARY"
   alternatives:
     name: Rendering study · ${{ matrix.variant }} · ${{ matrix.kind }}
     if: contains(github.event.head_commit.message, '[trials]')

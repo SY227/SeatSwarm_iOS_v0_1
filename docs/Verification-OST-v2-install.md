@@ -18,7 +18,7 @@
 | INV-189 | **Pass.** [Approved hashes](evidence/ost-v2-install/approval.json) match 22 installed AAC files and the manifest. The other 50 sound files consist of 49 unchanged payloads and the updated manifest. All 17 cue and call entries are unchanged. |
 | INV-190 | **Pass.** [210 of 210 checks](evidence/ost-v2-install/loudness.log). No clipping in the 22 tracks, introductory pair or 36 mixes. |
 | INV-191 | **Pass.** [16 loops and six quotes](evidence/ost-v2-install/loops.csv). The loudest final 3 ms measured −91.972 dBFS. Correlations range from 0.9940 to 0.9985. |
-| INV-192 | **Native gate.** RG-4 grades three concert and three stress profiles. RG-2 adds a solved Rush wave. Require zero stale cues, player builds, art misses and renders during play. Check p99 ≤ 50 ms, maximum ≤ 150 ms, app CPU p95 ≤ 16.7 ms and peak ≤ 33 ms. Only the exact existing Core Audio diagnostic is allowed. |
+| INV-192 | **Native gate.** RG-4 grades three concert and three stress profiles. Each preset also runs a solved Rush wave on a concert runner. Require zero stale cues, player builds, art misses and renders during play. Check p99 ≤ 50 ms, maximum ≤ 150 ms, app CPU p95 ≤ 16.7 ms and peak ≤ 33 ms. Only the exact existing Core Audio diagnostic is allowed. |
 | INV-193 | **Native gate.** Require calm, ripple, finale, duck and recovery, with zero unsafe gain events. [Portable negative controls](evidence/ost-v2-install/runtime-controls.log) test the grader. They cannot establish simulator behavior. |
 | INV-194 | **Pass.** [Restore and reinstall](evidence/ost-v2-install/static-and-mutants.log) reproduced both banks exactly. |
 | INV-195 | [Distribution check](../ci/ost_scope.py) compares every indexed payload with the Build 10 inventory and rejects unexpected files. The only change inside app is the 23 approved Drive paths. |
@@ -77,7 +77,7 @@ All six temporary changes were rejected by the intended [checks](evidence/ost-v2
 
 ## Transition choice
 
-**Keep A.** In the [21 offline comparisons](evidence/ost-v2-install/swarm/README.md), A and C tied at 8.563 dB for the largest adjacent 50 ms level change. B reached 10.802 dB. C improved the modeled call margin by 2.831 dB but offered no transition improvement. The tie rule preserves the current player and duck settings. B and C remain disposable test patches only. The live comparison runs the same six venues and Rush on the simulator and stores its observations with the RG-2 screen artifact.
+**Keep A.** In the [21 offline comparisons](evidence/ost-v2-install/swarm/README.md), A and C tied at 8.563 dB for the largest adjacent 50 ms level change. B reached 10.802 dB. C improved the modeled call margin by 2.831 dB but offered no transition improvement. The tie rule preserves the current player and duck settings. B and C remain disposable test patches only. The live comparison runs the same six venues and Rush on the simulator and stores its observations in the three RG-4 concert artifacts.
 
 ## Verification and CI
 

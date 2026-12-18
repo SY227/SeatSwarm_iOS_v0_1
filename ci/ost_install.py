@@ -42,7 +42,7 @@ def main():
         report(key, status, path.relative_to(ROOT))
 
     run('lint RL/CL/UL', *[PY+[f'ci/{name}_lint.py'] for name in ('release','clarity','unlock')])
-    run('runtime-controls', PY+['ci/ost_runtime.py','controls'])
+    run('runtime-controls', PY+['ci/ost_runtime.py','controls'], PY+['tests/regressions/OSTProfiles.py'])
     run('assets INV-189', PY+['ci/ost_approval.py','assets'])
     missing = [name for name in ('ffmpeg','ffprobe') if not shutil.which(name)]
     if subprocess.call(PY+['-c','import numpy'], stderr=subprocess.DEVNULL):

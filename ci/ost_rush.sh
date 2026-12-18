@@ -8,7 +8,7 @@ out="$(cd "$1" && pwd -P)"
 variant="${2:-A}"
 [[ "$variant" =~ ^[ABC]$ ]]
 routes=(rush)
-if [[ "${3:-rush}" == all ]]; then routes=(bus cafe theater wedding ferry concert rush); fi
+if [[ "${3:-rush}" == all ]]; then routes=(rush bus cafe theater wedding ferry concert); fi
 ROOT="$(mktemp -d "${TMPDIR:-/tmp}/ost-audit.XXXXXXXX")"
 trap 'rm -rf "$ROOT"' EXIT
 cd "$src"

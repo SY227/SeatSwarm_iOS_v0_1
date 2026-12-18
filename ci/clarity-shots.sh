@@ -89,11 +89,3 @@ for profile in iPhone SE iPad narrow; do
     [[ $name == done ]] || { echo "Failed to finish $profile after $previous"; exit 1; }
     cp "$documents/$profile"-*.json "$out/"
 done
-
-# One pass on the source checkout, not the temporary viewport host. No
-# concurrent simulator work can distort the profiles measured after RG-2.
-if [[ "$revision" == after ]]; then
-    seat_limit 30 xcrun simctl terminate "$SIM_ID" "$BUNDLE_ID"
-    cd "$src"
-    SIMULATOR_DEVICE='' bash docs/evidence/ost-v2-install/swarm/live.sh "$out/ost-swarm"
-fi

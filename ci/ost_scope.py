@@ -12,7 +12,7 @@ PIN = '0da547dc8932d26d43db26de132913a47d8d4bf9a0b880c8e1c23fa08c947f5d'
 REVIEW = set("""
 CHANGELOG.md README.md Makefile SeatSwarm.xcodeproj/project.pbxproj
 tools/make_project.py tools/package.py ci/release_identity.py ci/check-package.py
-ci/build10_scope.py ci/clarity-shots.sh ci/performance.sh ci/stress.sh ci/release_metrics.py
+ci/build10_scope.py ci/release_check.py .github/workflows/clarity.yml tests/regressions/OSTProfiles.py ci/performance.sh ci/stress.sh ci/release_metrics.py
 ci/release_lint.py ci/swift-linux.sh ci/unlock_acceptance.py ci/unlock_scope.py ci/upgrade_check.py
 ci/ost_approval.py ci/ost_levels.py ci/ost_runtime.py ci/ost_rush.sh ci/OSTRush.swift
 ci/ost_scope.py ci/ost_install.py docs/decisions.md docs/invariants.md docs/Verification-OST-v2-install.md

@@ -10,7 +10,14 @@ out="$(cd "$1" && pwd -P)"
 cd "$(dirname "$0")/../../../.."
 failed=0
 # Leave the simulator on A even after a control exceeds a numeric budget.
-for preset in B C A; do
+case "${2:-all}" in
+    1) presets=(A) ;;
+    2) presets=(B) ;;
+    3) presets=(C) ;;
+    all) presets=(B C A) ;;
+    *) echo "Expected trial number 1, 2 or 3" >&2; exit 2 ;;
+esac
+for preset in "${presets[@]}"; do
     echo "OST live comparison $preset"
     if bash ci/ost_rush.sh "$out/$preset" "$preset" all 2>&1 | tee "$out/$preset.log"; then
         status=PASS
@@ -25,32 +32,7 @@ for preset in B C A; do
     fi
     echo "$status live comparison $preset" | tee "$out/$preset.result"
 done
-python3 -B - "$out" <<'PY' | tee "$out/summary.log"
-import hashlib
-import json
-import math
-from pathlib import Path
-import sys
-
-root = Path(sys.argv[1])
-seen = set()
-for preset in "ABC":
-    print((root/(preset+".result")).read_text().strip())
-print("preset route samples p99_ms max_ms dropped calm ripple finale ducked restored unsafe")
-for preset in "ABC":
-    for route in "bus cafe theater wedding ferry concert rush".split():
-        raw = (root/preset/route/"ClarityTiming.json").read_bytes()
-        key = hashlib.sha256(raw).digest()
-        if key in seen:
-            raise ValueError("Repeated live trace " + preset + "/" + route)
-        seen.add(key)
-        data = json.loads(raw)
-        samples = sorted(data["audioWait"])
-        counts = data["counters"]
-        p99 = samples[math.ceil(len(samples)*0.99)-1]
-        print(preset, route, len(samples), round(p99, 3), round(max(samples), 3),
-              counts["staleCues"], counts["mixCalm"], counts["mixRipple"],
-              counts["mixFinale"], counts["mixDucked"], counts["duckRelease"],
-              counts.get("mixUnsafe", 0))
-PY
+if [[ "${2:-all}" == all ]]; then
+    python3 -B docs/evidence/ost-v2-install/swarm/summary.py "$out" | tee "$out/summary.log"
+fi
 exit "$failed"

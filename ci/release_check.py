@@ -150,6 +150,7 @@ def main():
         store=[run('store-'+target,PY+['ci/release_store.py',target])[0] for target in ('26.2','newest','26.5')]
         status[166]='BLOCKED' if 2 in store else result(any(store))
         status[171]='BLOCKED' if 2 in store else result(unlock or any(store))
+        run('ost-trials',['bash','docs/evidence/ost-v2-install/swarm/live.sh','.ios-build/ost-swarm'])
         profiles=out/'profiles'
         profiles.mkdir()
         for case in ('performance','stress'):
