@@ -1,0 +1,44 @@
+[
+  {
+    "id": 155038830088,
+    "name": "Native iOS compile check",
+    "status": "success",
+    "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50266131063/job/155038830088"
+  },
+  {
+    "id": 155038830226,
+    "name": "Mode layout preflight",
+    "status": "success",
+    "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50266131063/job/155038830226"
+  },
+  {
+    "id": 155038830287,
+    "name": "G6 · performance",
+    "status": "success",
+    "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50266131063/job/155038830287"
+  },
+  {
+    "id": 155038830370,
+    "name": "G6 · stress",
+    "status": "success",
+    "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50266131063/job/155038830370"
+  },
+  {
+    "id": 155038830471,
+    "name": "G1 · Scope, release gallery and archive",
+    "status": "failure",
+    "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50266131063/job/155038830471"
+  },
+  {
+    "id": 155038830510,
+    "name": "G3 · simulator builds, replay checks and captures",
+    "status": "success",
+    "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50266131063/job/155038830510"
+  },
+  {
+    "id": 155038830653,
+    "name": "G2 and G4 · Swift 6.0.3",
+    "status": "success",
+    "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50266131063/job/155038830653"
+  }
+]
