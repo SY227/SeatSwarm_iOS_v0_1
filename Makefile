@@ -52,6 +52,7 @@ build:
 	python3 -B tests/regressions/NotePaper.py
 	python3 -B tests/regressions/RiderDetails.py
 	python3 -B tests/regressions/TicketRedraw.py
+	python3 -B tests/regressions/AlbumSections.py
 	swift build -c release --target SeatCore -Xswiftc -warnings-as-errors
 	swift build -c release
 	swiftc app/Audio/CallRotation.swift tools/audio/CallTests.swift -o .build/seat-calls

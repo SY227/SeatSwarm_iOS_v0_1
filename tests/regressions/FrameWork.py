@@ -55,7 +55,8 @@ def capture_paths():
         # wall windows. Cropping either CPU trace must break this test.
         tasks = {name: dict(count=1, max=1, over33=0) for name in
                  ('list', 'ring', 'audio', 'audioWait', 'landRequest', 'Stage entry')}
-        counters = dict(staleCues=0, missesDuringPlay=0, rendersDuringPlay=0, playersDuringPlay=0)
+        counters = dict(staleCues=0, missesDuringPlay=0, rendersDuringPlay=0, playersDuringPlay=0,
+                        mixCalm=3, mixDucked=2, duckAttack=2, duckRelease=2)
         timing = dict(clock='SKScene.update', counters=counters, tasks=tasks, audioWait=[1],
                       peakRSSBytes=1024, over2ms=[])
         with tempfile.TemporaryDirectory() as folder, redirect_stdout(io.StringIO()):
@@ -77,8 +78,22 @@ def capture_paths():
             report.inspect(profile, concert=True)
             if any(report.missing.values()) or bool(report.failed[173]) != (app > 33):
                 raise AssertionError('Combined report did not enforce CPU budget')
+            if bool(report.failed[187]) != (app > 33):
+                raise AssertionError('The music gate must include the complete CPU profile')
+            if app <= 33:
+                summary=frame_work.grade(frame_work.validate(stamps, work))
+                for key in ('mixCalm','mixDucked','duckAttack','duckRelease'):
+                    broken=dict(counters)
+                    del broken[key]
+                    reject(lambda: release_metrics.validate_mix(dict(timing,counters=broken),True,summary))
+                for key in ('mixUnsafe','staleCues','missesDuringPlay','rendersDuringPlay'):
+                    broken=dict(counters)
+                    broken[key]=1
+                    reject(lambda: release_metrics.validate_mix(dict(timing,counters=broken),True,summary))
+                reject(lambda: release_metrics.validate_mix(dict(timing,audioWait=[151]),True,summary))
             if app <= 33 and any(report.failed.values()):
                 raise AssertionError(report.failed)
+    print('INV-187 mix controls PASS · missing telemetry, unsafe gains, drops, deadlines and late art rejected')
     print('INV-174 integration PASS · concert, stress and aggregate accept only in-budget CPU traces')
 
 

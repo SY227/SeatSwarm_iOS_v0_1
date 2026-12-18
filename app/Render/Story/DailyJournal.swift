@@ -156,8 +156,7 @@ private final class DailyArchive: UITableViewController {
         return display
     }()
     var album = StickerAlbum()
-    private lazy var completed = album.completedDates.sorted(by: >)
-    private lazy var venues = Venue.allCases.filter { album.bestWave(in: $0) > 0 }
+    private lazy var journeyStickers = album.journeyStickers
     var play: ((String, ValidatedStage) -> Void)?
 
     override func viewDidLoad() {
@@ -175,12 +174,12 @@ private final class DailyArchive: UITableViewController {
         tableView.estimatedRowHeight = 68
     }
 
-    override func numberOfSections(in tableView: UITableView) -> Int { collecting ? 7 : 2 }
+    override func numberOfSections(in tableView: UITableView) -> Int { collecting ? 5 : 2 }
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         if collecting {
             return [
                 album.moments.count, album.postcards.count, album.stickers.count,
-                album.awards.count, stamps.count, completed.count, venues.count,
+                journeyStickers.count, stamps.count,
             ][section]
         }
         return section == 0 ? 1 : today
@@ -190,7 +189,6 @@ private final class DailyArchive: UITableViewController {
         if !collecting { return section == 0 ? "Today · UTC" : "Earlier rides · always open" }
         return [
             "Happy moments", "Venue postcards", "Wishes fulfilled", "Journey stickers", "Story stamps",
-            "Weekly stamps", "Rush personal bests",
         ][section]
     }
 
@@ -251,25 +249,25 @@ private final class DailyArchive: UITableViewController {
             row.image = UIImage(data: sticker.icon)
             row.secondaryText = sticker.route ?? "Fulfil this wish in a room"
         } else if path.section == 3 {
-            let award = album.awards[path.row]
-            row.text = award.title
-            row.secondaryText = award.route
-            row.image = UIImage(systemName: award.symbol)
-        } else if path.section == 4 {
+            switch journeyStickers[path.row] {
+            case .award(let award):
+                row.text = award.title
+                row.secondaryText = award.route
+                row.image = UIImage(systemName: award.symbol)
+            case .weekly(let day):
+                row.text = WeeklyTheme.theme(date: day)?.name
+                row.secondaryText = date(day)
+                row.image = UIImage(systemName: "calendar.badge.checkmark")
+            case .rush(let venue, let wave):
+                row.text = "Rush · " + venue.rawValue.capitalized
+                row.secondaryText = "Best wave · \(wave)"
+                row.image = UIImage(systemName: "flag.checkered")
+            }
+        } else {
             let beat = stamps[path.row]
             row.text = beat.text
             row.secondaryText = beat.route
             row.image = picture(beat.venue, rider: beat.riders.first)
-        } else if path.section == 5 {
-            let day = completed[path.row]
-            row.text = WeeklyTheme.theme(date: day)?.name
-            row.secondaryText = date(day)
-            row.image = UIImage(systemName: "calendar.badge.checkmark")
-        } else {
-            let venue = venues[path.row]
-            row.text = venue.rawValue.capitalized
-            row.secondaryText = "Wave \(album.bestWave(in: venue))"
-            row.image = UIImage(systemName: "flag.checkered")
         }
         cell.contentConfiguration = row
         return cell

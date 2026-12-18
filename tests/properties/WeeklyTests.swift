@@ -106,6 +106,13 @@ final class WeeklyTests: XCTestCase {
         XCTAssertEqual(restored.awards, album.awards)
         XCTAssertEqual(restored.awards.last?.mastery, .par)
         XCTAssertEqual(restored.completedDates, [351, 3351])
+        var stickers = restored.awards.map(StickerAlbum.JourneySticker.award)
+        for (i, venue) in Venue.allCases.enumerated() {
+            stickers.append(.rush(venue, i + 1))
+        }
+        stickers += [.weekly(3351), .weekly(351)]
+        XCTAssertEqual(restored.journeyStickers, stickers)
+        XCTAssertEqual(StickerAlbum().journeyStickers, [])
         for (i, venue) in Venue.allCases.enumerated() {
             XCTAssertEqual(restored.bestWave(in: venue), i + 1)
         }

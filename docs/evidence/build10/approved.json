@@ -20,7 +20,7 @@
     "app/Render/Gameplay/VenueLayers.swift": "746b80d790ea82cc4b2e7b7e9d8636d3d99a9b9d01d5c304ac074bc1839c1bcf",
     "app/Render/Story/CommuterMenu.swift": "34a69f1349932d0b106b19145a0978f0139a0305136a95752e38ca29af0d6239",
     "app/Render/Story/CompletionTicket.swift": "b191e102d47d12f870286df71577d58c21bef3ec78327fcb1615f104fcd11a4e",
-    "app/Render/Story/DailyJournal.swift": "3895fed9b81b1dd09f39724017123796bc39b81e91e5ba377ea71f4dbe166093",
+    "app/Render/Story/DailyJournal.swift": "ad69fd04adb15af452c595abbd88aa186b2627befdcf7b557e513c41813afcd7",
     "app/Render/Story/Postcard.swift": "a016bb2b5ee634d38980f55f44f71568238292f87d877d5ed06874826ff9c6d6",
     "app/Render/Story/RideCards.swift": "70a03a7a5214ea80b640da121b033259a4a39b25f5846ac3c3ba8760757bc177",
     "app/Render/Story/RideNote.swift": "b9ddd40653f2d8f4cc7e77d1114619655678fa93692cfa67d7fce42113495cd3",
@@ -44,7 +44,7 @@
     "stageio/DailyDeck.swift": "cdf2e74ce166f424d7b6aed5da9331f8dd8b0fe3a82882f9d93d746cba2cad5f",
     "stageio/DailySeat.swift": "366d32660cebe5a396beb84b8a5701245bccc259fc572b0bc6ede0fbff7358fe",
     "stageio/Remix.swift": "f52c207801efcbb3b08c0220ffa1710cc05562761d8b25ea7bfcc8ce213bf108",
-    "stageio/StickerAlbum.swift": "a9d3e922703355181cda7e26a9ae0a9f1a62f4f13f0e5bf07dcdec6ee46b8b6f",
+    "stageio/StickerAlbum.swift": "0537846ec0ead839bdfc5ed5a7354014a82ea71cb4912f69a27cfe0dd408a41d",
     "tuning/default.json": "7bb02151804e30f5bf177383a11d9203008f1e0219bc4d11c4e237dcbd6ea37f"
   }
 }

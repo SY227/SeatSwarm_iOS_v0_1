@@ -90,3 +90,7 @@ The six RG-5 jobs passed on the source, including 115/115 detected mutations. Th
 - [Replay timings](7049424/replays.md) and [six captures](7049424/frame-report.md).
 
 For later phases only the evidence commit on release-ready requests the full and tablet jobs. Source preflights use build10-gallery-source. The gallery check stays red there until fresh captures are imported.
+
+## Optional modes and final polish
+
+[Phase 2](phase2/README.md) includes the Swift, gallery and mode preflight. The [subsequent failure](913a71c/album.log) is retained against the original five-section expectation. Phase 3 incorporates the correction and verifies the same unchanged hosted cases. See [pacing](swarm/pacing/README.md), [motion](swarm/feel/README.md) and [final source](phase3/README.md). The QA package is produced from the final Actions artifacts after publication to avoid invalidating the source manifest with its own run logs.

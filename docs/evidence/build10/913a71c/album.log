@@ -1,0 +1,10 @@
+913a71c26c5024d1ec68248b11a4a083fc410af7
+https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50252162027/job/154989903633
+Test Case '-[SeatSwarmStoreTests.EntryTests testAlbumAndFreeSettingsLayout]' started.
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/EntryTests.swift:85: error: -[SeatSwarmStoreTests.EntryTests testAlbumAndFreeSettingsLayout] : XCTAssertEqual failed: ("7") is not equal to ("5")
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/EntryTests.swift:85: error: -[SeatSwarmStoreTests.EntryTests testAlbumAndFreeSettingsLayout] : XCTAssertEqual failed: ("7") is not equal to ("5")
+/Users/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/SeatSwarmStoreTests/EntryTests.swift:85: error: -[SeatSwarmStoreTests.EntryTests testAlbumAndFreeSettingsLayout] : XCTAssertEqual failed: ("7") is not equal to ("5")
+Test Case '-[SeatSwarmStoreTests.EntryTests testAlbumAndFreeSettingsLayout]' failed (2.499 seconds).
+	 Executed 13 tests, with 0 failures (0 unexpected) in 60.036 (60.079) seconds
+	 Executed 17 tests, with 3 failures (0 unexpected) in 64.253 (64.475) seconds
+	 Executed 17 tests, with 3 failures (0 unexpected) in 64.253 (64.479) seconds

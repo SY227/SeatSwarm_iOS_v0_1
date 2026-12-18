@@ -32,6 +32,24 @@ public struct StickerAlbum: Codable {
     private var weeklyDates: Set<Int>?
     public init() {}
     public var awards: [Award] { earned ?? [] }
+    /// Keep the original five sections and their order. These entries are a
+    /// read-only projection, so updating a best never creates a second sticker.
+    public enum JourneySticker: Equatable {
+        case award(Award)
+        case weekly(Int)
+        case rush(Venue, Int)
+    }
+
+    public var journeyStickers: [JourneySticker] {
+        var entries = awards.map(JourneySticker.award)
+        for venue in Venue.allCases {
+            let wave = bestWave(in: venue)
+            if wave > 0 { entries.append(.rush(venue, wave)) }
+        }
+        entries += completedDates.sorted(by: >).map(JourneySticker.weekly)
+        return entries
+    }
+
     public var postcardVenues: [Venue] { postcards }
     public var firstRider: Species? { moments.first?.rider }
     public func stickerData(_ key: String) -> Data? { stickers[key]?.icon }

@@ -88,6 +88,17 @@ jobs:
             -target "$(uname -m)-apple-ios16.0-simulator" -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
             $(find app core stageio flow -name '*.swift' -print)
 
+  album-check:
+    name: Album, ticket and hosted store preflight
+    if: github.ref == 'refs/heads/build10-gallery-source' && contains(github.event.head_commit.message, '[album]')
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: make unlock-store
+
   mode-layout:
     name: Mode layout preflight
     if: github.ref == 'refs/heads/build10-gallery-source' && contains(github.event.head_commit.message, '[views]')
