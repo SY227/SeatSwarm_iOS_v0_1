@@ -140,6 +140,47 @@ extension RideController {
                         to: documents.appendingPathComponent(name + ".json"), options: .atomic)
                     (view as? SKView)?.isPaused = false
                 }
+                #if MODES_AFTER
+                    let jobs: [CommuterChoice] = [
+                        .rush(.bus, seed: RushSeed(227), index: 1),
+                        .remix(.cafe), .remix(.wedding),
+                        .rush(.concert, seed: RushSeed(228), index: 12),
+                    ]
+                    for (index, choice) in jobs.enumerated() {
+                        guard let route = choice.verified(in: stages) else {
+                            throw NSError(domain: "Missing verified route", code: index)
+                        }
+                        commuter = route
+                        presentPage(.stage(route.stage.id))
+                        dismissEntry()
+                        game.cabin.capture(zoom: 1)
+                        try await Task.sleep(nanoseconds: 800_000_000)
+                        view.layoutIfNeeded()
+                        (view as? SKView)?.isPaused = true
+                        game.qaFrame(nil)
+                        note.layoutIfNeeded()
+                        if case .remix = route {
+                            completionTicket.mastery = [.par, .ripple, .remix]
+                        }
+                        completionTicket.layoutIfNeeded()
+                        let name = key + "-mode-" + String(index)
+                        let sample: [String: Any] = [
+                            "device": key, "venue": game.bus.stage.venue.rawValue,
+                            "play": game.cabin.playFrame.audit,
+                            "ticket": completionTicket.frame.audit, "pause": ticket.frame.audit,
+                            "note": note.frame.audit, "gauge": completionTicket.rushClock != nil,
+                            "stamps": completionTicket.mastery.count,
+                            "clean": noHUD(in: view) && game.hasNoOverlay(),
+                            "hits": game.cabin.auditRingHits(game.bus),
+                            "texts": note.peekRows.map { $0.text },
+                        ]
+                        try JSONSerialization.data(withJSONObject: sample, options: .sortedKeys).write(
+                            to: documents.appendingPathComponent(name + ".json"), options: .atomic)
+                        try await next(name)
+                        (view as? SKView)?.isPaused = false
+                    }
+                    commuter = nil
+                #endif
                 try "done".write(to: ready, atomically: true, encoding: .utf8)
             } catch {
                 try? ("FAIL " + String(describing: error)).write(to: ready, atomically: true, encoding: .utf8)

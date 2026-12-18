@@ -162,7 +162,15 @@ final class RideCard: UIView {
     func festivalGoal() {
         line("Gold lanterns light the festival: \(Journey.lanternGoal) needed", size: 15, detail: true)
     }
-    func lanterns(_ count: Int) {
+    func mastery(_ stamps: Set<MasteryStamp>) {
+        guard let image = CompletionTicket.stampImage(stamps) else { return }
+        let marks = UIImageView(image: image)
+        marks.contentMode = .center
+        marks.isAccessibilityElement = true
+        marks.accessibilityLabel = CompletionTicket.stampLabel(stamps)
+        stack.addArrangedSubview(marks)
+    }
+    func lanterns(_ count: Int, stamps: Set<MasteryStamp> = []) {
         let row = UIStackView()
         row.axis = .horizontal
         row.distribution = .fillEqually
@@ -175,6 +183,12 @@ final class RideCard: UIView {
             lamp.alpha = i < count ? 1 : 0.2
             lamp.contentMode = .scaleAspectFit
             row.addArrangedSubview(lamp)
+        }
+        if let image = CompletionTicket.stampImage(stamps) {
+            let marks = UIImageView(image: image)
+            marks.contentMode = .scaleAspectFit
+            row.accessibilityLabel = "\(count) of 3 lanterns. " + CompletionTicket.stampLabel(stamps)
+            row.addArrangedSubview(marks)
         }
         row.heightAnchor.constraint(equalToConstant: 70).isActive = true
         stack.addArrangedSubview(row)

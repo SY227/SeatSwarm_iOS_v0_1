@@ -6,6 +6,9 @@ public enum Ride {
     public static let confirmTicks = 12
     public static let cancelTicks = 15
     public static let seatGraceTicks = 7
+    public static let rushOpeningSeconds = 18
+    public static let rushFloorSeconds = 6
+    public static let rippleGraceTicks = 120
     public static let liftPoints = 8
     public static let minTargetPoints = 44
     public static let animTicks = 24

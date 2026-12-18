@@ -41,6 +41,7 @@ final class TelegraphTests: XCTestCase {
                         affected = [.cat, .owl]
                     case .dogOff, .dogOn: affected = activeSun == nil ? [.dog] : [.dog, .cat]
                     case .skunkOff, .skunkOn: affected = activeSun == nil ? [.skunk] : [.skunk, .cat]
+                    case .expressStop, .rushCounter: return XCTFail("Remix event entered classic ride")
                     }
                     for who in affected {
                         if let previous = lastChange[who] {

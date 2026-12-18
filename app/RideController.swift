@@ -24,6 +24,9 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
     let riderMarkers = RiderMarkers()
     private let journal = DailyJournal()
     private var daily: StageDefinition?
+    private var commuter: CommuterRoute?
+    private var boarding = false
+    private var sideTrip: Bool { commuter != nil || daily != nil }
     private let clocks = OSLog(subsystem: "ai.foxforgestudio.seats", category: .pointsOfInterest)
     private var showingNotice = false
     private var paused = false
@@ -116,8 +119,11 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             self.note.update(reading, reduced: reduced, room: game.bus, dragging: game.isManipulating)
             noteSpan.end()
             let ticketSpan = ClarityTiming.begin("Ticket")
+            self.completionTicket.rushClock = game.rushClock
+            if game.awaitingAdvance { self.completionTicket.mastery = game.masteryStamps }
             self.completionTicket.update(reading, reduced: reduced, room: self.game.bus)
             ticketSpan.end()
+            guard self.commuter == nil else { return }
             if !self.tour && self.journal.enabled { self.journal.observe(self.game.bus) }
             if self.storyFlow && !self.tour && self.daily == nil && BuildOptions.story {
                 let speakers = StoryLedger.observe(self.game.bus)
@@ -247,7 +253,15 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             choice = .play(saved)
             continueRide = true
         }
-        guard journey.send(choice) else { return }
+        if case .change = choice, paused, sideTrip {
+            // Optional rides leave the journey on its menu. Apply preferences
+            // through that menu without opening a campaign stop or replacing it.
+            var settings = journey
+            guard settings.send(.settings), settings.send(choice), settings.send(.back) else { return }
+            journey = settings
+        } else {
+            guard journey.send(choice) else { return }
+        }
         saveJourney()
         if case .change = event {
             game.sound.configure(sound: journey.preferences.sound, music: journey.preferences.music)
@@ -315,6 +329,12 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             frame: view.bounds, page: page, journey: journey, stages: stages, focus: focus)
         overlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         overlay.unlocked = store.entitlement.grantsAccess
+        if page == .menu {
+            overlay.commuter = { [weak self] in
+                guard let self, !self.boarding, !self.inRoom else { return }
+                CommuterMenu.present(from: self)
+            }
+        }
         if journal.enabled && page == .menu {
             overlay.daily = { [weak self] in
                 guard let self else { return }
@@ -354,6 +374,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         ticket.removeFromSuperview()
         hurry.removeFromSuperview()
         canvas.accessibilityElements = nil
+        boarding = false
         showingResult = false
         paused = false
         storeGate = false
@@ -363,11 +384,12 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         game.preferences = options
         game.sound.configure(sound: options.sound, music: options.music)
         if case .stage(let id) = page {
-            let route = daily ?? stages.first { $0.id == id } ?? .legacy
-            game.isolated = tour || arguments.contains("-qaReplay") || daily != nil
-            if EngagementPolicy.requiresPass(
-                for: route.id, daily: daily != nil, tour: tour, storyFlow: storyFlow,
-                entitlement: store.entitlement, inRoom: inRoom)
+            let route = commuter?.stage ?? daily ?? stages.first { $0.id == id } ?? .legacy
+            let isolated = tour || arguments.contains("-qaReplay") || sideTrip
+            if commuter == nil
+                && EngagementPolicy.requiresPass(
+                    for: route.id, daily: daily != nil, tour: tour, storyFlow: storyFlow,
+                    entitlement: store.entitlement, inRoom: inRoom)
             {
                 showPass()
                 return
@@ -375,10 +397,17 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             inRoom = true
             hurry.isHidden = true
             game.size = canvas.bounds.size
+            completionTicket.mastery = []
+            // reset() flushes the previous replay. A side trip can share
+            // a campaign stage ID, so keep both sides of that boundary isolated.
+            game.isolated = game.isolated || isolated
             game.reset(
-                seed: 227, guarded: false, stage: route,
-                systemic: !arguments.contains("-visualOnly"))
-            let restored = continueRide && game.restorePausedRide()
+                seed: commuter?.seed ?? 227, guarded: false, stage: route,
+                systemic: commuter != nil || !arguments.contains("-visualOnly"))
+            game.isolated = isolated
+            if case .rush(let wave) = commuter { game.beginRush(wave) }
+            completionTicket.rushClock = game.rushClock
+            let restored = !sideTrip && continueRide && game.restorePausedRide()
             continueRide = false
             if canvas.scene !== game { canvas.presentScene(game) }
             game.cabin.layout(canvas.bounds.size)
@@ -402,6 +431,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             if storyFlow && (!tour || testingNavigation) && !restored { beginEntry(glide: !reduced) }
             game.refreshAccess()
         } else {
+            commuter = nil
             let destination: Venue? = {
                 if case .transition(let id) = page { return stages.first { $0.id == id }?.venue }
                 return nil
@@ -468,21 +498,28 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         present(alert, animated: true)
     }
     private func finish(id: Int, happy: Int) {
+        guard !showingResult else { return }
+        completionTicket.mastery = game.masteryStamps
+        if let commuter {
+            finishCommuter(commuter)
+            return
+        }
         if let daily {
-            guard !showingResult else { return }
             showingResult = true
             setRunning(active)
-            journal.result(from: self, stage: daily, room: game.bus) { [weak self] in
+            journal.recordMastery(game.masteryStamps, in: game.bus)
+            journal.result(from: self, stage: daily, room: game.bus, show: show) { [weak self] in
                 self?.daily = nil
                 self?.presentPage(.menu)
             }
             return
         }
         journey.recordFirstHappy(game.firstHappyTick)
-        guard journey.screen == .stage(id), !showingResult,
+        guard journey.screen == .stage(id),
             journey.send(
                 .finish(happyTicks: happy, elapsed: game.bus.tick, swaps: game.bus.metrics.committed))
         else { return }
+        journal.recordMastery(game.masteryStamps, in: game.bus)
         if journey.lastAward == 3 && journal.albumEnabled { journal.awardGold(game.bus.stage) }
         saveJourney()
         game.clearCheckpoint()
@@ -506,7 +543,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
     private func presentResult(replay: Bool, id: Int) {
         let page = RideCard(frame: view.bounds)
         page.line(game.bus.stage.title)
-        page.lanterns(journey.lastAward)
+        page.lanterns(journey.lastAward, stamps: completionTicket.mastery)
         page.line(MoveReceipt(game.bus).completion, size: 13, detail: true)
         page.line("Journey total  ·  \(journey.totalLanterns) / 144", size: 16, detail: true)
         page.festivalGoal()
@@ -529,7 +566,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         show(page)
     }
     func checkpoint() {
-        guard daily == nil, inRoom, storyFlow, !tour, !game.awaitingAdvance else { return }
+        guard !sideTrip, inRoom, storyFlow, !tour, !game.awaitingAdvance else { return }
         game.snapshot()
         game.saveProgress()
     }
@@ -549,18 +586,23 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
         setRunning(active)
         checkpoint()
         let page = RideCard(frame: view.bounds)
-        page.line("Journey paused")
+        let run = game.rushClock != nil
+        page.line(run ? "Rush paused" : "Journey paused")
         page.action("Resume", "play.fill", primary: true) { [weak self] in self?.resumeRide() }
-        page.action("Restart stop", "arrow.counterclockwise") { [weak self] in
+        page.action(run ? "Restart run" : "Restart stop", "arrow.counterclockwise") { [weak self] in
             guard let self else { return }
             self.discard.ask()
             let confirm = RideCard(frame: self.view.bounds)
-            confirm.line("Restart this stop?")
+            confirm.line(run ? "Restart from the first wave?" : "Restart this stop?")
             confirm.action("Keep playing", "play.fill", primary: true) { [weak self] in
                 self?.resumeRide()
             }
             confirm.action("Restart", "arrow.counterclockwise") { [weak self] in
                 guard let self, self.paused, self.discard.confirm() else { return }
+                if let commuter = self.commuter {
+                    self.prepare(commuter.restart)
+                    return
+                }
                 let id = self.game.bus.stage.id
                 if !EngagementPolicy.requiresPass(
                     for: id, daily: self.daily != nil, tour: self.tour, storyFlow: self.storyFlow,
@@ -573,7 +615,9 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
             }
             self.show(confirm)
         }
-        page.action("Map", "map") { [weak self] in self?.backToMap() }
+        page.action(sideTrip ? "Menu" : "Map", sideTrip ? "house" : "map") { [weak self] in
+            self?.backToMap()
+        }
         page.action("Settings", "gearshape") { [weak self] in
             guard let self else { return }
             self.removeCard()
@@ -594,7 +638,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
     }
     private func backToMap() {
         continueRide = false
-        if daily != nil {
+        if sideTrip || boarding {
             daily = nil
             presentPage(.menu)
             return
@@ -634,7 +678,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
     @objc private func speedUp() { if interactive { game.speed(true) } }
     @objc private func slowDown() { game.speed(false) }
     override func accessibilityPerformEscape() -> Bool {
-        if storeGate || showingResult { backToMap(); return true }
+        if storeGate || showingResult || boarding { backToMap(); return true }
         if paused { resumeRide(); return true }
         if discard.pending {
             discard.keep()
@@ -649,7 +693,7 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
     func setRunning(_ enabled: Bool) {
         active = enabled
         let playing =
-            enabled && !settingsOpen && !paused && !showingResult && !storeGate && !showingNotice
+            enabled && !settingsOpen && !paused && !showingResult && !storeGate && !showingNotice && !boarding
             && rotate == nil
         (viewIfLoaded as? SKView)?.isPaused = !playing
         guard launched else { return }
@@ -663,6 +707,101 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
     func resumeLab() {
         settingsOpen = false
         setRunning(active)
+    }
+}
+
+extension RideController {
+    private static let proofs = DispatchQueue(label: "SeatSwarm.commuter", qos: .userInitiated)
+
+    func canPlay(_ venue: Venue) -> Bool {
+        CommuterChoice.available(
+            venue, busCleared: journey.lanterns(for: 8) > 0, entitlement: store.entitlement)
+    }
+
+    func bestWave(in venue: Venue) -> Int {
+        journal.bestWave(in: venue)
+    }
+
+    func startRush(_ venue: Venue) {
+        guard !inRoom else { return }
+        prepare(.rush(venue, seed: RushSeed(UInt64.random(in: .min ... .max)), index: 1))
+    }
+
+    func startRemix(_ venue: Venue) {
+        guard !inRoom else { return }
+        prepare(.remix(venue))
+    }
+
+    private func prepare(_ choice: CommuterChoice) {
+        guard storyFlow, !tour, !boarding, !storeGate, daily == nil, journey.screen == .menu,
+            !inRoom || paused || showingResult
+        else { return }
+        guard canPlay(choice.venue) else { presentPage(.menu); return }
+        boarding = true
+        setRunning(active)
+        let page = RideCard(frame: view.bounds)
+        page.line("Finding seats")
+        page.action("Menu", "house") { [weak self] in self?.backToMap() }
+        show(page)
+        let catalog = stages
+        Self.proofs.async { [weak self, weak page] in
+            let verified = choice.verified(in: catalog)
+            DispatchQueue.main.async { [weak self, weak page] in
+                // A cancelled request must never replace a newer selection,
+                // even when both requests use the same venue and seed.
+                guard let self, let page, self.boarding, self.card === page else { return }
+                guard self.canPlay(choice.venue) else { self.backToMap(); return }
+                guard let verified else {
+                    let message = RideCard(frame: self.view.bounds)
+                    message.line("Couldn’t open this ride")
+                    message.action("Menu", "house") { [weak self] in self?.backToMap() }
+                    self.show(message)
+                    return
+                }
+                self.continueRide = false
+                self.commuter = verified
+                self.presentPage(.stage(verified.stage.id))
+            }
+        }
+    }
+
+    private func finishCommuter(_ route: CommuterRoute) {
+        showingResult = true
+        setRunning(active)
+        let page = RideCard(frame: view.bounds)
+        switch route {
+        case .rush(let wave):
+            let next = route.nextWave(after: game.bus)
+            let cleared = next == nil ? wave.index - 1 : wave.index
+            if next != nil { journal.recordRush(wave.index, in: wave.venue) }
+            let best = bestWave(in: wave.venue)
+            page.line(next == nil ? "Rush complete" : "Wave cleared")
+            page.line("Waves cleared · \\(cleared)    Personal best · \\(best)", size: 16, detail: true)
+            if let next {
+                page.action("Next wave", "arrow.right", primary: true) { [weak self] in
+                    self?.prepare(next)
+                }
+            } else {
+                page.action("Try again", "arrow.counterclockwise", primary: true) { [weak self] in
+                    self?.prepare(route.restart)
+                }
+            }
+        case .remix(let remix):
+            let stamps = game.masteryStamps
+            journal.recordMastery(stamps, in: game.bus)
+            page.line(remix.rule.title)
+            if stamps.contains(.remix) {
+                page.mastery(stamps)
+                page.line(MoveReceipt(game.bus).spoken, size: 16, detail: true)
+            } else {
+                page.line(remix.rule.instruction, size: 16, detail: true)
+            }
+            page.action("Play again", "arrow.counterclockwise", primary: true) { [weak self] in
+                self?.prepare(route.restart)
+            }
+        }
+        page.action("Menu", "house") { [weak self] in self?.backToMap() }
+        show(page)
     }
 }
 

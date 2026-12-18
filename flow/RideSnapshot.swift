@@ -10,6 +10,8 @@ public struct RideSnapshot {
     public static let byteLimit = 16_000_000
     public var needsArchive: Bool { payload.trace.needsArchive }
     public var stageID: Int? { payload.trace.stageId }
+    public var undos: Int? { payload.undos }
+    public var earnedRipple: Bool? { payload.earnedRipple }
     private let payload: Payload
 
     private struct Payload: Codable {
@@ -21,6 +23,9 @@ public struct RideSnapshot {
         let waveIndex: Int
         let scenicOffset: Int
         let stateHash: UInt64
+        // Omit defaults to retain byte-identical checksums on older saves.
+        let undos: Int?
+        let earnedRipple: Bool?
     }
     private struct Envelope: Codable {
         let payload: Payload
@@ -45,14 +50,18 @@ public struct RideSnapshot {
         try encode(value).reduce(UInt64(14695981039346656037)) { ($0 ^ UInt64($1)) &* 1099511628211 }
     }
 
-    public static func capture(_ room: State, trace: Replay, pending: [InputEvent] = []) throws -> Data {
+    public static func capture(
+        _ room: State, trace: Replay, pending: [InputEvent] = [], undos: Int = 0, earnedRipple: Bool = false
+    ) throws -> Data {
+        guard undos >= 0 else { throw Validation.input }
         guard room.stage.id != 0, !room.ended, room.tick == trace.ticks, pending.count <= 1024 else {
             throw Validation.input
         }
         try trace.validate(stage: room.stage)
         let payload = Payload(
             version: 1, trace: trace, pending: pending, seats: room.seating.key, phase: room.phase,
-            waveIndex: waveIndex(room), scenicOffset: room.scenicOffset, stateHash: room.hash)
+            waveIndex: waveIndex(room), scenicOffset: room.scenicOffset, stateHash: room.hash,
+            undos: undos > 0 ? undos : nil, earnedRipple: earnedRipple ? true : nil)
         let data = try encode(Envelope(payload: payload, checksum: checksum(payload)))
         guard data.count <= byteLimit else { throw Validation.input }
         return data
@@ -62,8 +71,8 @@ public struct RideSnapshot {
         guard data.count <= byteLimit, Replay.validBytes(Array(data)) else { throw Validation.input }
         let record = try JSONDecoder().decode(Envelope.self, from: data)
         guard record.payload.version == 1, record.payload.trace.version == 2,
-            record.payload.pending.count <= 1024, try encode(record) == data,
-            try checksum(record.payload) == record.checksum
+            record.payload.pending.count <= 1024, (record.payload.undos ?? 0) >= 0,
+            try encode(record) == data, try checksum(record.payload) == record.checksum
         else { throw Validation.version }
         return RideSnapshot(payload: record.payload)
     }

@@ -308,7 +308,20 @@ def clarity(folder):
                    for s,reach in zip(row['labels'],row['usesReach'])) and len(row['usesReach'])==row['cast'] and row['seats'] and all(s.startswith('Neighbours: ') for s in row['seats']),
                    'INV-159 spoken status and reach')
             print(f"{key} aperture {w}/{width} ({100*w/width:.2f}%) · rows {ratio:.2f} × {max(heights):.2f}pt · labels {len(row['labels'])}/{row['cast']}")
+        for i,venue in enumerate(('bus','cafe','wedding','concert')):
+            key=f'{device}-mode-{i}'
+            row=json.loads((folder/(key+'.json')).read_text())
+            expect(row['venue']==venue and row['device']==device,'wrong mode')
+            expect(row['clean'] and row['hits'],'INV-183 overlay or input')
+            rush=i in (0,3)
+            expect(row['gauge']==rush and row['stamps']==(0 if rush else 3),'INV-183 receipt')
+            expect(row['texts'] and all(0<len(t.split())<=8 for t in row['texts']),'INV-183 copy')
+            x,y,w,h=row['play']
+            for box in ('note','ticket','pause'):
+                a,b,c,d=row[box]
+                expect(c>0 and d>0 and max(x-a-c,a-x-w,y-b-d,b-y-h)>=7.999,'INV-183 '+box)
     if problems:raise SystemExit('\n'.join(problems))
+    print('INV-183 PASS · 16 additional mode views, gauges and three-stamp fixtures')
     print('INV-150/152/153/159 PASS · 16 live views including the narrow strip')
 
 

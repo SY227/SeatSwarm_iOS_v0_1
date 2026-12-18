@@ -99,13 +99,14 @@ public struct Swap {
 struct Intent { let who: Species, to: SeatID, at: Int, ready: Int }
 public enum Change: Int, Codable {
     case sunLeft, sunRight, frontNoise, rearNoise, dogOff, dogOn, skunkOff, skunkOn, openSky
+    case expressStop, rushCounter
     public var rider: Species? {
         switch self {
         case .dogOff, .dogOn: return .dog
         case .skunkOff, .skunkOn: return .skunk
         case .sunLeft, .sunRight: return .cat
         case .frontNoise, .rearNoise: return .owl
-        case .openSky: return nil
+        case .openSky, .expressStop, .rushCounter: return nil
         }
     }
 }

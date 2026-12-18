@@ -157,6 +157,7 @@ public struct LanternTargets: Decodable {
 }
 
 public struct StageDefinition: Decodable {
+    public let remix: VenueRemix?
     public let lanterns: LanternTargets
     public let lesson: Lesson
     public let isTutorial: Bool
@@ -175,6 +176,7 @@ public struct StageDefinition: Decodable {
     public let fingerprint: UInt64
     public static let legacy = StageDefinition()
     private init() {
+        remix = nil
         id = 0; venue = .bus; title = "Countryside"; storyBeat = "bus"; duration = Ride.duration
         target = Ride.happyPercent; graph = .classic; initial = Ride.initial; events = Ride.events
         timeline = [Segment(at: 0, scenery: .nature, side: .both, light: 82)]
@@ -199,6 +201,7 @@ public struct StageDefinition: Decodable {
     }
     public init(from decoder: Decoder) throws {
         // A retired field must fail closed rather than silently changing a puzzle.
+        remix = nil
         enum Removed: String, CodingKey { case reserved }
         let old = try decoder.container(keyedBy: Removed.self)
         guard !old.contains(.reserved) else { throw StageError.invalidPlacement }
@@ -262,6 +265,10 @@ public struct StageDefinition: Decodable {
         var missing: Species?
         var last = 0
         for stop in f.events {
+            // Only a solver-verified Remix can introduce a system exchange.
+            guard stop.change != .expressStop, stop.change != .rushCounter else {
+                throw StageError.invalidEvent
+            }
             guard stop.at > 0 && stop.at <= f.duration - Ride.maxLatencyTicks else {
                 throw StageError.invalidEvent
             }

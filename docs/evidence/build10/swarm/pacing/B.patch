@@ -1,0 +1,23 @@
+--- a/core/Rush.swift
++++ b/core/Rush.swift
+@@ -24,5 +24,3 @@
+     public mutating func grant(_ bonus: RippleBonus) {
+-        guard !expired, !granted else { return }
+-        remainingTicks += bonus.graceTicks
+-        granted = true
++        return
+     }
+--- a/app/Render/Gameplay/RideScene.swift
++++ b/app/Render/Gameplay/RideScene.swift
+@@ -495,2 +495,11 @@
+         if !effect.chain.isEmpty {
++            if session.rushClock != nil, playback == nil {
++                let points = (childNode(withName: "combo") as? SKLabelNode) ?? SKLabelNode()
++                points.name = "combo"
++                points.zPosition = 999
++                points.position = CGPoint(x: frame.midX, y: frame.midY)
++                let previous = Int(points.text ?? "") ?? 1
++                points.text = String(min(999_999, previous * effect.chain.count))
++                if points.parent == nil { addChild(points) }
++            }
+             for (n, rider) in effect.chain.enumerated() {

@@ -28,7 +28,10 @@ host.write_text(delegate[:start]+'        window.rootViewController = ClarityHos
 patch("app/Debug/FrameAudit.swift",'return SKView(frame: .zero)','return ClarityCanvas(frame: .zero)')
 patch('app/Debug/Tour.swift','            showTourStop(documents)\n        } catch', '            clarityGallery(documents)\n        } catch')
 if sys.argv[1]=='after':
+    # Expose only the simulator's private routing slot, in this throwaway copy.
+    patch('app/RideController.swift','private var commuter: CommuterRoute?', 'var commuter: CommuterRoute?')
     patch('app/Debug/ClarityShots.swift','                    #if CLARITY_AFTER','                    #if targetEnvironment(simulator)')
+    patch('app/Debug/ClarityShots.swift','#if MODES_AFTER','#if targetEnvironment(simulator)')
 info=Path('app/Info.plist')
 values=plistlib.loads(info.read_bytes())
 values['UISupportedInterfaceOrientations~ipad']=values['UISupportedInterfaceOrientations']

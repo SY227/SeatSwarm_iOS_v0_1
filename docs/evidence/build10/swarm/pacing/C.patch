@@ -1,0 +1,14 @@
+--- a/core/Rush.swift
++++ b/core/Rush.swift
+@@ -24,5 +24,3 @@
+     public mutating func grant(_ bonus: RippleBonus) {
+-        guard !expired, !granted else { return }
+-        remainingTicks += bonus.graceTicks
+-        granted = true
++        return
+     }
+@@ -70,3 +68,3 @@
+             }
+-            let seconds = max(Ride.rushFloorSeconds, Ride.rushOpeningSeconds - (index - 1))
++            let seconds = Ride.rushOpeningSeconds
+             let ticks = seconds * Ride.hz

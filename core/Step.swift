@@ -146,6 +146,7 @@ public struct State {
         case .frontNoise: noisyRow = 0
         case .rearNoise: noisyRow = 1
         case .openSky: noisyRow = nil; sun = nil
+        case .expressStop, .rushCounter: applyRemix(change)
         default:
             if sun != nil { interrupt(.cat, priority: .system) }
             transit(change)
@@ -187,7 +188,7 @@ public struct State {
 extension Change {
     public var isTransit: Bool {
         switch self {
-        case .dogOff, .dogOn, .skunkOff, .skunkOn: return true;
+        case .dogOff, .dogOn, .skunkOff, .skunkOn, .expressStop: return true;
         default: return false
         }
     }

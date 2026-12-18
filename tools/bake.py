@@ -6,6 +6,7 @@ root = Path(__file__).resolve().parent.parent
 p = json.loads((root/'tuning/default.json').read_text())
 b = json.loads((root/'core/Venues/bus.json').read_text())
 assert p['hz']==60 and p['duration']>=18000 and p['telegraphTicks']>=90 and p['perCharTicks']>=1200 and p['venueTicks']>=900
+assert p['rushOpeningSeconds']==18 and p['rushFloorSeconds']==6 and p['rippleGraceTicks']==2*p['hz']
 assert 1<=p['confirmTicks']<=p['cancelTicks']<p['animTicks']<=p['maxLatencyTicks']<=36
 assert 1<=p['bufferTicks']<=30 and 1<=p['seatGraceTicks']<=30 and 0<p['upset']<p['content']<=65535
 assert b['id']=='bus' and b['rows']>0 and b['columns']>1

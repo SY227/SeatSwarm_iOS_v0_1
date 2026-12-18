@@ -11,15 +11,41 @@ final class RideSession {
     private var searching = false
     private static let searchQueue = DispatchQueue(label: "SeatSwarm.hints", qos: .utility)
     private var history = RideHistory()
+    // Rewinding a seat exchange restores the simulation trace, never spent
+    // Rush time or the fact that assistance was used on this attempt.
+    private(set) var undos = 0
+    private(set) var earnedRipple = false
+    private(set) var rushClock: RushClock?
+
+    func beginRush(_ wave: RushWave) {
+        precondition(state.tick == 0 && state.stage.fingerprint == wave.stage.fingerprint)
+        rushClock = wave.clock
+    }
+
+    func grant(_ bonus: RippleBonus) {
+        earnedRipple = true
+        rushClock?.grant(bonus)
+    }
+
+    /// Count the tick after processing all its landings. This preserves
+    /// both a last-tick save and a last-tick sweep.
+    func consumeRushTick() {
+        rushClock?.advance()
+    }
+
     var canUndo: Bool { history.depth > 0 }
     func undo(_ commands: inout [Command]) -> Bool {
         guard let point = history.rewind(commands: &commands) else { return false }
+        undos += 1
         hintEpoch &+= 1
         (state, rules) = point
         return true
     }
     var firstHappyTick: Int? { rules.firstHappyTick }
-    var finished: Bool { rules.finished(state) }
+    var finished: Bool {
+        if let rushClock { return state.happy || rushClock.expired || state.ended }
+        return rules.finished(state)
+    }
     var swaps: Int { state.metrics.committed }
     var canFastForward: Bool { RideRules.canFastForward(state) }
     var nextWaveTick: Int? { RideRules.nextWaveTick(state) }
@@ -57,6 +83,9 @@ final class RideSession {
         hintEpoch &+= 1
         rules = RideRules()
         history = RideHistory()
+        undos = 0
+        earnedRipple = false
+        rushClock = nil
         invariantViolations = 0
         state = State(
             stage: stage, seed: seed, tuning: tuning, commitGuard: guarded, exteriorSystemic: systemic)
@@ -64,9 +93,10 @@ final class RideSession {
     func dispatch(_ events: [InputEvent]) {
         guard !state.ended else { return }
         history.willStep(events, state: state, rules: rules)
-        let undos = state.metrics.undos
+        let priorUndos = state.metrics.undos
         state.advance(events)
-        if state.disruption || !state.lastCommits.isEmpty || undos != state.metrics.undos {
+        undos += state.metrics.undos - priorUndos
+        if state.disruption || !state.lastCommits.isEmpty || priorUndos != state.metrics.undos {
             hintEpoch &+= 1
         }
         rules.observe(state)
@@ -114,7 +144,8 @@ extension RideSession {
         os_signpost(.begin, log: BuildOptions.log, name: "Checkpoint write")
         defer { os_signpost(.end, log: BuildOptions.log, name: "Checkpoint write") }
         do {
-            let bytes = try RideSnapshot.capture(state, trace: trace(commands), pending: pending)
+            let bytes = try RideSnapshot.capture(
+                state, trace: trace(commands), pending: pending, undos: undos, earnedRipple: earnedRipple)
             try bytes.write(to: Self.snapshotURL, options: .atomic)
         } catch {
             print("Could not save the paused ride", error)
@@ -139,6 +170,8 @@ extension RideSession {
         history = restored.history
         state = restored.room
         rules = restored.rules
+        undos = max(saved.undos ?? 0, state.metrics.undos)
+        earnedRipple = saved.earnedRipple ?? false
         return (restored.commands, restored.pending)
     }
 

@@ -1,0 +1,229 @@
+{
+ "revision": "70494241e131438453072bac59202ce24b0c796a",
+ "pass": true,
+ "runs": [
+  [
+   50238901933,
+   "Ride verification",
+   "completed",
+   "success"
+  ],
+  [
+   50238901911,
+   "Day-one unlock",
+   "completed",
+   "success"
+  ],
+  [
+   50238901912,
+   "Seat Swarm release checks",
+   "completed",
+   "success"
+  ]
+ ],
+ "checks": [
+  {
+   "run": 50238901912,
+   "id": 154946463145,
+   "name": "RG-2 · 20 Debug and Release replays",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901912/job/154946463145"
+  },
+  {
+   "run": 50238901912,
+   "id": 154946463537,
+   "name": "RG-5 · mutate",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901912/job/154946463537"
+  },
+  {
+   "run": 50238901912,
+   "id": 154946463580,
+   "name": "RG-2 · UIKit and accessible rider lists",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901912/job/154946463580"
+  },
+  {
+   "run": 50238901912,
+   "id": 154946463590,
+   "name": "RG-3 · StoreKit 26.5",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901912/job/154946463590"
+  },
+  {
+   "run": 50238901912,
+   "id": 154946463594,
+   "name": "RG-1 · Clarity and held-out routes",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901912/job/154946463594"
+  },
+  {
+   "run": 50238901912,
+   "id": 154946463650,
+   "name": "RG-5 · full-swarm",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901912/job/154946463650"
+  },
+  {
+   "run": 50238901912,
+   "id": 154946463702,
+   "name": "RG-5 · holdout",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901912/job/154946463702"
+  },
+  {
+   "run": 50238901912,
+   "id": 154946463706,
+   "name": "RG-5 · campaign-swarm",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901912/job/154946463706"
+  },
+  {
+   "run": 50238901912,
+   "id": 154946463742,
+   "name": "RG-4 · stress 2",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901912/job/154946463742"
+  },
+  {
+   "run": 50238901912,
+   "id": 154946463745,
+   "name": "RG-3 · StoreKit 26.2",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901912/job/154946463745"
+  },
+  {
+   "run": 50238901912,
+   "id": 154946463750,
+   "name": "RG-4 · stress 3",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901912/job/154946463750"
+  },
+  {
+   "run": 50238901912,
+   "id": 154946463756,
+   "name": "RG-5 · all-drops",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901912/job/154946463756"
+  },
+  {
+   "run": 50238901912,
+   "id": 154946463761,
+   "name": "RG-4 · performance 3",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901912/job/154946463761"
+  },
+  {
+   "run": 50238901912,
+   "id": 154946463771,
+   "name": "RG-4 · performance 2",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901912/job/154946463771"
+  },
+  {
+   "run": 50238901912,
+   "id": 154946463785,
+   "name": "RG-3 · StoreKit newest",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901912/job/154946463785"
+  },
+  {
+   "run": 50238901912,
+   "id": 154946463939,
+   "name": "RG-4 · stress 1",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901912/job/154946463939"
+  },
+  {
+   "run": 50238901912,
+   "id": 154946463942,
+   "name": "RG-4 · performance 1",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901912/job/154946463942"
+  },
+  {
+   "run": 50238901912,
+   "id": 154946464087,
+   "name": "RG-5 · deep",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901912/job/154946464087"
+  },
+  {
+   "run": 50238901912,
+   "id": 154973684678,
+   "name": "RG-4 · Worst of three",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901912/job/154973684678"
+  },
+  {
+   "run": 50238901933,
+   "id": 154946463370,
+   "name": "G3 · simulator builds, replay checks and captures",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901933/job/154946463370"
+  },
+  {
+   "run": 50238901933,
+   "id": 154946463719,
+   "name": "G1 · Scope, release gallery and archive",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901933/job/154946463719"
+  },
+  {
+   "run": 50238901933,
+   "id": 154946463720,
+   "name": "iPad layout and drag review",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901933/job/154946463720"
+  },
+  {
+   "run": 50238901933,
+   "id": 154946463769,
+   "name": "G2 and G4 · Swift 6.0.3",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901933/job/154946463769"
+  },
+  {
+   "run": 50238901933,
+   "id": 154946463778,
+   "name": "Native iOS compile check",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901933/job/154946463778"
+  },
+  {
+   "run": 50238901911,
+   "id": 154946463200,
+   "name": "UG-1 and UG-5 · Unlock lints and checksums",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901911/job/154946463200"
+  },
+  {
+   "run": 50238901911,
+   "id": 154946463452,
+   "name": "UG-5 · Preserve soundtrack and all audio",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901911/job/154946463452"
+  },
+  {
+   "run": 50238901911,
+   "id": 154946463498,
+   "name": "UG-2 and UG-4 · Swift tests and mutations",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901911/job/154946463498"
+  },
+  {
+   "run": 50238901911,
+   "id": 154946463499,
+   "name": "UG-3 · Hosted StoreKit cases and ticket frames",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901911/job/154946463499"
+  },
+  {
+   "run": 50238901911,
+   "id": 154946463726,
+   "name": "UG-5 · Release and Arcade linkage",
+   "status": "success",
+   "url": "https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50238901911/job/154946463726"
+  }
+ ]
+}

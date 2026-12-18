@@ -1,0 +1,8 @@
+26.2 Xcode 26.2 cold PASS 9 observations 9 full cases ['17', '17', '17'] settlements ['13', '13', '13'] finish errors 0 sentinel 0
+26.5 Xcode 26.6 cold FB22237318 9 observations 0 full cases ['4', '4', '4'] settlements ['0', '0', '0'] finish errors 0 sentinel 10
+27.2 Xcode 27.2 cold PASS 9 observations 9 full cases ['17', '17', '17'] settlements ['13', '13', '13'] finish errors 0 sentinel 0
+Debug 20 golden matches, peak stamp dispatch ms 1.52
+Release 20 golden matches, peak stamp dispatch ms 0.73
+control exit 0 verified ['testUnfinishedAtLaunchIsSettled', 'testRefreshFinishesVerifiedEntitlement']
+launch exit 65 verified ['testUnfinishedAtLaunchIsSettled']
+refresh exit 65 verified ['testRefreshFinishesVerifiedEntitlement']

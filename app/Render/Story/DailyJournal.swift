@@ -29,10 +29,28 @@ final class DailyJournal {
     static func collectedStops(_ venue: Venue) -> Set<Int> {
         StickerAlbum.read().collectedStops(venue)
     }
+    func bestWave(in venue: Venue) -> Int {
+        album.bestWave(in: venue)
+    }
     var albumEnabled: Bool { BuildOptions.album && Self.visible }
     var dailyEnabled: Bool { BuildOptions.dailySeat && Self.visible }
     var enabled: Bool { dailyEnabled || albumEnabled }
-    private var family: DailyFamily?
+    private var puzzle: ValidatedStage?
+    private var dailyStamps = Set<MasteryStamp>()
+
+    func recordRush(_ wave: Int, in venue: Venue) {
+        if BuildOptions.album && album.recordRush(wave, in: venue) { album.save() }
+    }
+
+    func recordMastery(_ stamps: Set<MasteryStamp>, in room: State) {
+        if puzzle?.stage.fingerprint == room.stage.fingerprint { dailyStamps = stamps }
+        guard albumEnabled else { return }
+        var changed = false
+        for stamp in MasteryStamp.allCases where stamps.contains(stamp) {
+            if album.acceptMastery(stamp, in: room) { changed = true }
+        }
+        if changed { album.save() }
+    }
 
     func awardGold(_ stage: StageDefinition) {
         if albumEnabled && album.acceptGold(stage) { album.save() }
@@ -70,7 +88,8 @@ final class DailyJournal {
         archive.hasDaily = dailyEnabled
         archive.hasAlbum = albumEnabled
         archive.play = { [weak self] date, stage in
-            self?.family = stage.family
+            self?.puzzle = stage
+            self?.dailyStamps = []
             self?.selected = date
             play(stage.stage)
         }
@@ -79,11 +98,18 @@ final class DailyJournal {
         host.present(book, animated: true)
     }
 
-    func result(from host: UIViewController, stage: StageDefinition, room: State, then: @escaping () -> Void)
-    {
+    func result(
+        from host: UIViewController, stage: StageDefinition, room: State, show: (RideCard) -> Void,
+        then: @escaping () -> Void
+    ) {
         observe(room)
-        if albumEnabled, let family, album.acceptFamily(family, in: room) { album.save() }
-        family = nil
+        if albumEnabled, let puzzle {
+            let family = album.acceptFamily(puzzle.family, in: room)
+            let weekly = album.acceptWeekly(puzzle, in: room)
+            if family || weekly { album.save() }
+        }
+        let title = puzzle?.theme?.name ?? "Daily Seat"
+        puzzle = nil
         let grid = Dictionary(grouping: stage.graph.ids) { stage.graph[$0].row }
         let pattern = grid.keys.sorted().map { row in
             (grid[row] ?? []).sorted { stage.graph[$0].column < stage.graph[$1].column }.map { id in
@@ -91,21 +117,22 @@ final class DailyJournal {
             }.joined()
         }.joined(separator: "\n")
         let receipt = "Daily Seat · \(selected)\n\(stage.venue.rawValue.capitalized)\n\(pattern)"
-        let alert = UIAlertController(
-            title: "Daily Seat", message: selected + "\n" + MoveReceipt(room).completion + "\n\n" + pattern,
-            preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Done", style: .cancel) { _ in then() })
-        alert.addAction(
-            UIAlertAction(title: "Share seats", style: .default) { [weak host] _ in
-                guard let host else { return }
-                let share = UIActivityViewController(activityItems: [receipt], applicationActivities: nil)
-                share.popoverPresentationController?.sourceView = host.view
-                share.popoverPresentationController?.sourceRect = CGRect(
-                    x: host.view.bounds.midX, y: host.view.bounds.midY, width: 1, height: 1)
-                share.completionWithItemsHandler = { _, _, _, _ in then() }
-                host.present(share, animated: true)
-            })
-        host.present(alert, animated: true)
+        let page = RideCard(frame: host.view.bounds)
+        page.line(title)
+        page.line(selected + " · " + MoveReceipt(room).completion, size: 14, detail: true)
+        page.line(pattern.replacingOccurrences(of: "\n", with: "  "), size: 12)
+        page.mastery(dailyStamps)
+        page.action("Done", "checkmark", primary: true, work: then)
+        page.action("Share seats", "square.and.arrow.up") { [weak host] in
+            guard let host else { return }
+            let share = UIActivityViewController(activityItems: [receipt], applicationActivities: nil)
+            share.popoverPresentationController?.sourceView = host.view
+            share.popoverPresentationController?.sourceRect = CGRect(
+                x: host.view.bounds.midX, y: host.view.bounds.midY, width: 1, height: 1)
+            share.completionWithItemsHandler = { _, _, _, _ in then() }
+            host.present(share, animated: true)
+        }
+        show(page)
     }
 }
 
@@ -129,6 +156,8 @@ private final class DailyArchive: UITableViewController {
         return display
     }()
     var album = StickerAlbum()
+    private lazy var completed = album.completedDates.sorted(by: >)
+    private lazy var venues = Venue.allCases.filter { album.bestWave(in: $0) > 0 }
     var play: ((String, ValidatedStage) -> Void)?
 
     override func viewDidLoad() {
@@ -146,12 +175,12 @@ private final class DailyArchive: UITableViewController {
         tableView.estimatedRowHeight = 68
     }
 
-    override func numberOfSections(in tableView: UITableView) -> Int { collecting ? 5 : 2 }
+    override func numberOfSections(in tableView: UITableView) -> Int { collecting ? 7 : 2 }
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         if collecting {
             return [
                 album.moments.count, album.postcards.count, album.stickers.count,
-                album.awards.count, stamps.count,
+                album.awards.count, stamps.count, completed.count, venues.count,
             ][section]
         }
         return section == 0 ? 1 : today
@@ -159,8 +188,10 @@ private final class DailyArchive: UITableViewController {
 
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
         if !collecting { return section == 0 ? "Today · UTC" : "Earlier rides · always open" }
-        return ["Happy moments", "Venue postcards", "Wishes fulfilled", "Journey stickers", "Story stamps"][
-            section]
+        return [
+            "Happy moments", "Venue postcards", "Wishes fulfilled", "Journey stickers", "Story stamps",
+            "Weekly stamps", "Rush personal bests",
+        ][section]
     }
 
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
@@ -193,12 +224,17 @@ private final class DailyArchive: UITableViewController {
         var row = cell.defaultContentConfiguration()
         cell.accessoryType = collecting ? .none : .disclosureIndicator
         cell.selectionStyle = collecting ? .none : .default
+        cell.accessibilityValue = nil
         if !collecting {
             let dateKey = day(path)
-            row.text = date(dateKey)
+            let tag = WeeklyTheme.theme(date: dateKey).map { " · " + $0.name } ?? ""
+            row.text = date(dateKey) + tag
             let family = DailySeat.family(date: dateKey)
             row.secondaryText = family.name + " · " + family.clue
-            row.image = UIImage(systemName: path.section == 0 ? "sun.max.fill" : "calendar")
+            let icon = path.section == 0 ? "sun.max.fill" : "calendar"
+            let earned = album.completedDates.contains(dateKey)
+            row.image = UIImage(systemName: earned ? "calendar.badge.checkmark" : icon)
+            if earned { cell.accessibilityValue = "Completed" }
         } else if path.section == 0 {
             let moment = album.moments[path.row]
             row.text = moment.rider.riderName
@@ -219,11 +255,21 @@ private final class DailyArchive: UITableViewController {
             row.text = award.title
             row.secondaryText = award.route
             row.image = UIImage(systemName: award.symbol)
-        } else {
+        } else if path.section == 4 {
             let beat = stamps[path.row]
             row.text = beat.text
             row.secondaryText = beat.route
             row.image = picture(beat.venue, rider: beat.riders.first)
+        } else if path.section == 5 {
+            let day = completed[path.row]
+            row.text = WeeklyTheme.theme(date: day)?.name
+            row.secondaryText = date(day)
+            row.image = UIImage(systemName: "calendar.badge.checkmark")
+        } else {
+            let venue = venues[path.row]
+            row.text = venue.rawValue.capitalized
+            row.secondaryText = "Wave \(album.bestWave(in: venue))"
+            row.image = UIImage(systemName: "flag.checkered")
         }
         cell.contentConfiguration = row
         return cell

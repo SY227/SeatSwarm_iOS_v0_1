@@ -12,13 +12,15 @@ public enum SeatRelease: Equatable {
     }
 }
 
-/// The presentation reads this diff after the simulation commits. Nothing here
-/// can write a score, make a move, or change a replay.
+/// Each committed exchange has one diff. The Rush clock consumes the same
+/// sweep that drives the paper stamp and the optional motion effect.
 public struct LandingFeel {
     public let move: Move
     public let concern: Species?
     public let chain: [Species]
-    public var sweep: Bool { chain.count >= 3 }
+    private static let sweepSize = 3
+    public var sweep: Bool { chain.count >= Self.sweepSize }
+    public var ripple: RippleBonus? { sweep ? .calming : nil }
     public let stampMS = 0
 
     private static func happy(_ who: Species, in s: State) -> Bool {
@@ -26,6 +28,20 @@ public struct LandingFeel {
             && s.rules(who).allSatisfy {
                 !$0.need || s.satisfied($0.preference, for: who)
             }
+    }
+
+    private static func chain(from before: State, to after: State) -> [Species] {
+        guard after.stage.id > 4 else { return [] }
+        let joined = after.stage.cast.filter {
+            !happy($0, in: before) && happy($0, in: after)
+        }
+        return joined.count >= 2 ? joined : []
+    }
+
+    /// The pacing bots compare one candidate projection at a time. In play,
+    /// only events from lastCommits can actually grant a bonus.
+    public static func ripple(from before: State, to after: State) -> RippleBonus? {
+        chain(from: before, to: after).count >= sweepSize ? .calming : nil
     }
 
     public static func events(from before: State, to after: State, chains: Bool) -> [LandingFeel] {
@@ -36,10 +52,7 @@ public struct LandingFeel {
             // Multiple independent exchanges may land on one tick. Reapply
             // each in order so two single gains cannot form a spurious chain.
             guard let next = start.projected(move.mover, to: move.to) else { continue }
-            let joined = next.stage.cast.filter {
-                !happy($0, in: start) && happy($0, in: next)
-            }
-            let cascade = chains && next.stage.id > 4 && joined.count >= 2
+            let joined = chains ? chain(from: start, to: next) : []
             var loss: Species?
             if after.lastMoods.indices.contains(index), after.lastMoods[index] == .worse {
                 loss =
@@ -47,10 +60,30 @@ public struct LandingFeel {
                     ?? next.stage.cast.first { next.satisfaction($0) < start.satisfaction($0) }
                     ?? move.mover
             }
-            effects.append(LandingFeel(move: move, concern: loss, chain: cascade ? joined : []))
+            effects.append(LandingFeel(move: move, concern: loss, chain: joined))
             start = next
         }
         return effects
+    }
+}
+
+extension MasteryStamp {
+    /// INV-156 verifies the full campaign's timed solver routes. Daily and
+    /// Remix verify their own routes before admission. A frozen search of
+    /// the final seating would omit every earlier change of scenery.
+    public static func earned(
+        in room: State, finished: Bool, undos: Int, earnedRipple: Bool
+    ) -> Set<MasteryStamp> {
+        guard finished, room.stage.id != 0, room.tick >= room.stage.lastWaveTick else { return [] }
+        var result: Set<MasteryStamp> = earnedRipple ? [.ripple] : []
+        guard room.happy, room.swaps.isEmpty, room.buffered.isEmpty else { return result }
+        if room.stage.remix != nil && RideRules.allContent(room) { result.insert(.remix) }
+        // History rewind removes its trace, whereas raw undo leaves a counter.
+        let receipt = MoveReceipt(room)
+        if undos == 0 && room.metrics.undos == 0 && receipt.par > 0 && receipt.moves <= receipt.par {
+            result.insert(.par)
+        }
+        return result
     }
 }
 

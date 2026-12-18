@@ -29,14 +29,16 @@ jobs:
       - name: Run the portable verification entrypoint on the fresh checkout
         run: |
           set -o pipefail
-          make release-check 2>&1 | tee release-check.log
+          make upgrade-check 2>&1 | tee upgrade-check.log
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: release-check
           path: |
             release-check.log
+            upgrade-check.log
             .ios-build/release-*/
+            .ios-build/upgrade/
             .ios-build/clarity-check/
           include-hidden-files: true
           if-no-files-found: error

@@ -31,6 +31,25 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
     private let heading = UILabel()
     private let count = UILabel()
     private let moves = UILabel()
+    var mastery = Set<MasteryStamp>() {
+        didSet {
+            guard mastery != oldValue else { return }
+            setNeedsLayout()
+            ink.setNeedsDisplay()
+            updateSpoken()
+        }
+    }
+    var rushClock: RushClock? {
+        didSet {
+            // Advance the printed gauge by whole notches. Redrawing the
+            // ticket on every simulation tick would churn its backing store.
+            if (oldValue == nil) != (rushClock == nil) { setNeedsLayout() }
+            if Self.notches(oldValue) != Self.notches(rushClock) || oldValue?.granted != rushClock?.granted {
+                ink.setNeedsDisplay()
+            }
+            if Self.timeHint(oldValue) != Self.timeHint(rushClock) { updateSpoken() }
+        }
+    }
     private(set) var receipt: MoveReceipt?
     var accessibilityCustomContent: [AXCustomContent]!
     private var lights: [Bool] = []
@@ -91,13 +110,7 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         let changedPreview = preview != reading.preview
         let changedCount = current != reading.happy || lights.count != reading.pips.count || displayed == nil
         guard changedMoves || changedLights || changedPreview || changedCount else { return }
-        if changedMoves {
-            receipt = standing
-            let entry = AXCustomContent(label: "Moves", value: standing.spoken)
-            entry.importance = .high
-            accessibilityCustomContent = [entry]
-            accessibilityHint = "Dotted outlines show par. Lanterns reward time to all happy."
-        }
+        if changedMoves { receipt = standing; updateSpoken() }
         let changed = !lights.isEmpty && current != reading.happy
         let wasStamped = stamped
         let started = !lights.isEmpty && !wasStamped
@@ -115,6 +128,25 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         if changedMoves || changedLights { ink.setNeedsDisplay() }
         if changed && !reduced { Stationery.squash(count, beat: 0.09, follow: false) }
         if started && stamped && superview != nil { onStamp?() }
+    }
+
+    private func updateSpoken() {
+        guard let receipt else { return }
+        let entry = AXCustomContent(label: "Moves", value: receipt.spoken)
+        entry.importance = .high
+        var entries = [entry]
+        if let time = Self.timeHint(rushClock) {
+            let clock = AXCustomContent(label: "Wave", value: time)
+            clock.importance = .high
+            entries.append(clock)
+            accessibilityHint = "Make riders happy before the gauge empties."
+        } else {
+            accessibilityHint = "Dotted outlines show par. Lanterns reward time to all happy."
+        }
+        if !mastery.isEmpty {
+            entries.append(AXCustomContent(label: "Stamps", value: Self.stampLabel(mastery)))
+        }
+        accessibilityCustomContent = entries
     }
 
     private func typeset() {
@@ -165,7 +197,7 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         if ink.frame != bounds { ink.frame = bounds }
         let compact = bounds.height < 99 || bounds.width < 96
         heading.isHidden = compact
-        moves.isHidden = bounds.height < 85
+        moves.isHidden = bounds.height < 85 || !mastery.isEmpty || rushClock != nil
         moves.frame = CGRect(x: 11, y: bounds.height - 42, width: bounds.width - 16, height: 15)
         heading.frame = CGRect(x: 11, y: 5, width: bounds.width - (stamped ? 31 : 16), height: 15)
         count.frame = CGRect(x: 11, y: compact ? 3 : 17, width: bounds.width - 15, height: 33)
@@ -215,11 +247,43 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         for (i, lit) in lights.enumerated() {
             lantern(at: CGPoint(x: first + CGFloat(i) * pitch, y: center), lit: lit)
         }
-        if let receipt {
+        let foot = CGRect(x: 12, y: center + 10, width: w - 19, height: h - center - 18)
+        if let rushClock {
+            gauge(rushClock, in: foot)
+        } else if !mastery.isEmpty {
+            Self.printStamps(mastery, in: foot, context: g)
+        } else if let receipt {
             let start = moves.isHidden ? center + 10 : h - 26
             let strip = CGRect(x: 12, y: start, width: w - 19, height: h - 8 - start)
             punches(receipt, in: strip, context: g)
         }
+    }
+
+    private static func notches(_ clock: RushClock?) -> Int {
+        guard let clock else { return -1 }
+        let span = clock.initialTicks + RippleBonus.calming.graceTicks
+        return (clock.remainingTicks * 64 + span - 1) / max(1, span)
+    }
+
+    private static func timeHint(_ clock: RushClock?) -> String? {
+        guard let clock else { return nil }
+        let prefix = clock.granted ? "Ripple grace added. " : ""
+        if clock.expired { return prefix + "Time up." }
+        return prefix + (clock.remainingTicks * 4 <= clock.initialTicks ? "Time low." : "Time remaining.")
+    }
+
+    /// The unfilled end of the gauge reserves room for a Calming Ripple.
+    private func gauge(_ clock: RushClock, in box: CGRect) {
+        guard box.height >= 6, box.width > 8 else { return }
+        let height = min(10, box.height)
+        let track = CGRect(x: box.minX, y: box.midY - height / 2, width: box.width, height: height)
+        let outline = UIBezierPath(roundedRect: track, cornerRadius: height / 2)
+        Stationery.fill(outline, Stationery.paper, rim: Stationery.toast, width: 1)
+        let length = (box.width - 4) * CGFloat(Self.notches(clock)) / 64
+        guard length > 0 else { return }
+        let bar = CGRect(x: track.minX + 2, y: track.minY + 2, width: length, height: height - 4)
+        let fill = UIBezierPath(roundedRect: bar, cornerRadius: min(length, height - 4) / 2)
+        Stationery.fill(fill, clock.granted ? Stationery.pine : Stationery.teal)
     }
 
     /// Dotted par slots and filled holes occupy the paper below the lanterns.
@@ -285,5 +349,75 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         mark.lineJoinStyle = .round
         Stationery.pine.setStroke()
         mark.stroke()
+    }
+
+    static func stampLabel(_ stamps: Set<MasteryStamp>) -> String {
+        MasteryStamp.allCases.filter { stamps.contains($0) }.map {
+            switch $0 {
+            case .par: return "Par without undo"
+            case .ripple: return "Calming Ripple"
+            case .remix: return "Venue Remix"
+            }
+        }.joined(separator: ", ")
+    }
+
+    /// Reprint the same ink on the result card where it cannot be obscured
+    /// by the dimming layer. The moving ticket draws directly in its context.
+    static func stampImage(_ stamps: Set<MasteryStamp>) -> UIImage? {
+        guard !stamps.isEmpty else { return nil }
+        let size = CGSize(width: CGFloat(stamps.count) * 36, height: 36)
+        return UIGraphicsImageRenderer(size: size).image { renderer in
+            printStamps(stamps, in: CGRect(origin: .zero, size: size), context: renderer.cgContext)
+        }
+    }
+
+    private static func printStamps(_ stamps: Set<MasteryStamp>, in box: CGRect, context: CGContext) {
+        guard !stamps.isEmpty, box.width > 0, box.height > 0 else { return }
+        let ordered = MasteryStamp.allCases.filter { stamps.contains($0) }
+        let pitch = min(36, box.height, box.width / CGFloat(ordered.count))
+        let first = box.midX - pitch * CGFloat(ordered.count - 1) / 2
+        for (index, stamp) in ordered.enumerated() {
+            context.saveGState()
+            context.translateBy(x: first + CGFloat(index) * pitch, y: box.midY)
+            context.scaleBy(x: pitch / 36, y: pitch / 36)
+            context.rotate(by: index.isMultiple(of: 2) ? -0.1 : 0.1)
+            let color: UIColor
+            let mark = UIBezierPath()
+            switch stamp {
+            case .par:
+                color = Stationery.pine
+                mark.move(to: CGPoint(x: -4, y: 8))
+                mark.addLine(to: CGPoint(x: -4, y: -8))
+                mark.addLine(to: CGPoint(x: 7, y: -5))
+                mark.addLine(to: CGPoint(x: -4, y: -1))
+            case .ripple:
+                color = Stationery.teal
+                for y: CGFloat in [-5, 0, 5] {
+                    mark.move(to: CGPoint(x: -8, y: y))
+                    mark.addCurve(
+                        to: CGPoint(x: 8, y: y), controlPoint1: CGPoint(x: -3, y: y - 5),
+                        controlPoint2: CGPoint(x: 3, y: y + 5))
+                }
+            case .remix:
+                color = Stationery.toast
+                for direction: CGFloat in [-1, 1] {
+                    mark.move(to: CGPoint(x: -7, y: -5 * direction))
+                    mark.addCurve(
+                        to: CGPoint(x: 7, y: 5 * direction), controlPoint1: CGPoint(x: 0, y: -5 * direction),
+                        controlPoint2: CGPoint(x: 0, y: 5 * direction))
+                    mark.addLine(to: CGPoint(x: 5, y: 2 * direction))
+                    mark.move(to: CGPoint(x: 7, y: 5 * direction))
+                    mark.addLine(to: CGPoint(x: 4, y: 7 * direction))
+                }
+            }
+            let seal = UIBezierPath(ovalIn: CGRect(x: -14, y: -14, width: 28, height: 28))
+            Stationery.fill(seal, color.withAlphaComponent(0.08), rim: color, width: 1.6)
+            mark.lineWidth = 2.25
+            mark.lineCapStyle = .round
+            mark.lineJoinStyle = .round
+            color.setStroke()
+            mark.stroke()
+            context.restoreGState()
+        }
     }
 }

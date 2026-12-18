@@ -1,3 +1,65 @@
+#if SWIFT_PACKAGE
+    import SeatCore
+#endif
+
+/// Each seven-day theme adds one wish to the day's ordinary deal. Dates
+/// already published before Friday 18 December 2026 keep their exact boards.
+public enum WeeklyTheme: String, CaseIterable {
+    case quietCommute = "quiet"
+    case windowRush = "window"
+    case chainWeaver = "company"
+
+    public static let firstDate = 351
+
+    public static func theme(date: Int) -> Self? {
+        guard date >= firstDate else { return nil }
+        return allCases[((date - firstDate) / 7) % allCases.count]
+    }
+
+    public var name: String {
+        switch self {
+        case .quietCommute: return "Quiet Commute"
+        case .windowRush: return "Window Rush"
+        case .chainWeaver: return "Chain Weaver"
+        }
+    }
+
+    public var preference: Preference {
+        switch self {
+        case .quietCommute: return .quiet
+        case .windowRush: return .window
+        case .chainWeaver: return .company
+        }
+    }
+
+    /// Forecast all four exchange arrangements, including both intermediate
+    /// positions. Pick in cast order, using the same evaluator as play.
+    func guest(in stage: StageDefinition, swaps: [(Int, Int)], date: Int) throws -> Species {
+        var layouts = [State(stage: stage)]
+        for pair in swaps {
+            guard let rider = Species(rawValue: pair.0), let partner = Species(rawValue: pair.1) else {
+                throw Validation.input
+            }
+            let exchanged = try layouts.map { room -> State in
+                guard let seat = room.seating.seat(of: partner),
+                    let next = room.projected(rider, to: seat)
+                else { throw Validation.input }
+                return next
+            }
+            layouts += exchanged
+        }
+        let candidates = stage.cast.filter { rider in
+            let rules = stage.profiles[rider.rawValue]
+            guard rules.count < 3, !rules.contains(where: { $0.preference == preference }),
+                self != .quietCommute || rider != .parrot
+            else { return false }
+            return layouts.allSatisfy { $0.satisfied(preference, for: rider) }
+        }
+        guard !candidates.isEmpty else { throw Validation.input }
+        return candidates[date % candidates.count]
+    }
+}
+
 /// Daily opening boards. Each card stores cast-ordered seats, required wishes,
 /// and the two exchanges between opposite arrangements. These families rotate
 /// across all six venues. Each date is replay-validated on generation.

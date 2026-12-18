@@ -1,5 +1,6 @@
 {
   "hz":60, "duration":18600, "bufferTicks":9, "confirmTicks":12, "cancelTicks":15, "seatGraceTicks":7,
+  "rushOpeningSeconds":18, "rushFloorSeconds":6, "rippleGraceTicks":120,
   "liftPoints":8, "minTargetPoints":44, "animTicks":24, "maxLatencyTicks":36, "inheritVelocity":true,
   "telegraphTicks":144, "perCharTicks":1200, "venueTicks":900,
   "content":52428, "upset":32768, "happyPercent":80, "duckDb":-6, "maxCues":2,

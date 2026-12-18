@@ -264,8 +264,6 @@ clarity-check:
 release-check:
 	python3 -B ci/release_check.py
 
-# The upgrade may only be implemented after a complete Phase 1 run on a single SHA.
 .PHONY: upgrade-check
-upgrade-check: release-check
-	@echo "BLOCKED INV-179 through INV-188 require a green Phase 1 revision first."
-	@exit 2
+upgrade-check:
+	python3 -B ci/upgrade_check.py

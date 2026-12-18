@@ -1,0 +1,95 @@
+python3 -B ci/release_check.py
+Logs /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/release-lxspj6pt
+Commit 70494241e131438453072bac59202ce24b0c796a
+Verified repository SHA256SUMS before running tests.
+Running /usr/bin/python3 -B ci/release_lint.py
+RL-1 PASS clock
+RL-2 PASS artwork
+RL-3 PASS audio
+RL-4 PASS matrix
+RL-5 PASS lanterns
+RL-6 PASS words
+CL-6 compared 376 protected files. 47 stages changed only approved lantern fields.
+Seat Swarm 0.9.0 (10) · ai.foxforgestudio.SeatSwarmPrototype · ai.foxforgestudio.SeatSwarm.fullJourney · US $5.99 · non-consumable · family sharing off
+RL-7 PASS freeze
+RL-8 PASS ethics
+RL-9 PASS concurrency
+RL-10 PASS settlement
+RL-11 PASS unchanged_tests
+RL-12 PASS measured_work
+Running /usr/bin/python3 -B ci/clarity_lint.py
+CL-1 PASS adjacency
+CL-2 PASS numerals
+CL-3 PASS switches
+CL-4 PASS guidance
+CL-5 PASS copy_limits
+CL-6 compared 376 protected files. 47 stages changed only approved lantern fields.
+CL-6 PASS freeze
+CL-7 PASS ethics
+Running make unlock-lint
+UL-1/3 PASS · purchase API isolation, INV-74 input boundary and no notification requests
+UL-2/4 PASS · localized price, buy/restore/back, neutral fallback, no countdown or pressure
+UL-5/6/7 PASS · Seat Swarm, Arcade source, unchanged non-consumable and Family Sharing
+Running make lint
+Running /usr/bin/python3 -B ci/release_identity.py
+Seat Swarm 0.9.0 (10) · ai.foxforgestudio.SeatSwarmPrototype · ai.foxforgestudio.SeatSwarm.fullJourney · US $5.99 · non-consumable · family sharing off
+Running /usr/bin/python3 -B ci/evidence.py
+INV-75 13 Release captures, build SHA-256 c8fe653030dcc2e94da8c3839784100ddd3178d777434cd446e263b303dfa1c5
+Running /usr/bin/python3 -B tests/regressions/FrameWork.py
+INV-174 (a) PASS · CI rejected 40 ms of Frame update in a 40 ms interval
+INV-174 (b) PASS · CI rejected 40 ms of SKView render preparation in a 40 ms interval
+INV-174 (d) PASS · CI rejected 45 ms of Frame update in a 300 ms interval
+INV-174 (c) PASS · CI reported a 300 ms host pause with 3 ms of app work
+INV-174 (e) PASS · INV-85 rejected the same host-pause fixture on the device path
+INV-174 controls PASS · corrupt and omitted records rejected, nested work counted once
+INV-174 integration PASS · concert, stress and aggregate accept only in-budget CPU traces
+Running /usr/bin/python3 -B ci/settlement_mutations.py --portable
+INV-172 SKIPPED hosted execution requires Xcode and an iOS simulator.
+Running /usr/bin/python3 -B tests/regressions/ClaritySpans.py --self-test
+Running /usr/bin/python3 -B ci/test_release_replays.py
+Running /usr/bin/python3 -B ci/test_release_trace.py
+Running /usr/bin/python3 -B ci/test_clarity_store.py c6
+Running /usr/bin/python3 -B tools/lanterns_holdout.py
+Stop 9: gold 75.15%, silver+ 96.35%, event 1200, 1151/2000 first happy on 1201.
+Running make verify
+Audio mailbox delivered 2,003 commands in order per producer. Detected all three score loops.
+Cue dispatch source checks and seven negative controls passed.
+Concert 48 tick 1680 binding, speech, order and four negative controls passed.
+Concert replay PASS · rejected both historical failures on the original budgets.
+	 Executed 186 tests, with 0 failures (0 unexpected) in 170.644 (170.644) seconds
+	 Executed 186 tests, with 0 failures (0 unexpected) in 170.644 (170.644) seconds
+Running swiftc -D AUDIO_POLICY_TESTS app/Audio/AudioPolicy.swift tests/regressions/INV-163.swift -o /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/release-lxspj6pt/audio-policy
+Running /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/release-lxspj6pt/audio-policy
+Running make clarity-check
+CL-1 PASS adjacency
+CL-2 PASS numerals
+CL-3 PASS switches
+CL-4 PASS guidance
+CL-5 PASS copy_limits
+CL-6 compared 376 protected files. 47 stages changed only approved lantern fields.
+CL-6 PASS freeze
+CL-7 PASS ethics
+	 Executed 15 tests, with 0 failures (0 unexpected) in 137.39 (137.39) seconds
+Running swift test -c release --filter INV1(6[0-9]|70)
+Running /usr/bin/python3 -B tools/lanterns_holdout.py --compare /home/runner/work/SeatSwarm_iOS_v0_1/SeatSwarm_iOS_v0_1/.ios-build/clarity-check/holdout.csv
+Stop 9: gold 75.15%, silver+ 96.35%, event 1200, 1151/2000 first happy on 1201.
+SKIPPED macOS simulator, StoreKit, UIKit and binary checks. RG-2 to RG-4 run on hosted Macs.
+INV-160 SKIPPED
+INV-161 SKIPPED
+INV-162 SKIPPED
+INV-163 SKIPPED
+INV-164 SKIPPED
+INV-165 SKIPPED
+INV-166 SKIPPED
+INV-167 PASS
+INV-168 PASS
+INV-169 PASS
+INV-170 PASS
+INV-171 SKIPPED
+INV-172 SKIPPED
+INV-173 SKIPPED
+INV-174 PASS
+INV-175 SKIPPED
+INV-176 PASS
+INV-177 PASS
+INV-178 PASS

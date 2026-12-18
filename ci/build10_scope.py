@@ -1,6 +1,8 @@
-"""Project the reviewed Phase 1 code and CI edits onto the pinned Build 9 tree."""
+"""Project reviewed D77–D90 source and CI edits onto the pinned Build 9 tree."""
 import hashlib
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,6 +17,18 @@ APPROVED = OST | {
     'app/Render/Story/RideNote.swift', 'app/Render/Story/CompletionTicket.swift',
     'app/Audio/BusAudio.swift', 'app/RideSession.swift',
 }
+# D83 is additive. No campaign JSON, art, sound or pricing files are editable.
+UPGRADE = {
+    'core/Mastery.swift', 'core/Rush.swift', 'core/VenueRemix.swift',
+    'core/Stage.swift', 'core/Types.swift', 'core/Step.swift',
+    'tuning/default.json', 'core/Ride.swift', 'flow/LandingFeel.swift',
+    'flow/RideSnapshot.swift', 'stageio/CommuterRoute.swift', 'stageio/Remix.swift',
+    'stageio/StickerAlbum.swift', 'stageio/DailySeat.swift', 'stageio/DailyDeck.swift',
+    'app/RideController.swift', 'app/Render/Story/StoryControls.swift',
+    'app/Render/Story/CommuterMenu.swift', 'app/Render/Story/DailyJournal.swift',
+    'app/Render/Story/RideCards.swift',
+}
+APPROVED |= UPGRADE
 PREFIXES = ('app/', 'core/', 'flow/', 'stageio/', 'SeatSwarm.xcodeproj/', 'tuning/', 'content/')
 
 
@@ -33,6 +47,9 @@ def baseline():
 
 def check(live=None):
     prior = baseline()
+    checks = PROOF/'7049424/checks.json'
+    if digest(checks) != '15f954967b6b83e464aeb47e737b812a90b95e34c5ca7bb35e9b56fb2af58fe6':
+        raise ValueError('D83 missing Phase 1 gate receipt')
     if live is None:
         names = set(OST)
         for prefix in PREFIXES:
@@ -52,6 +69,10 @@ def check(live=None):
         raise ValueError('Unreviewed Build 10 source change')
     for n in delta:
         old = PROOF/'frozen'/n
+        if n not in prior:
+            if n not in UPGRADE or not n.endswith('.swift'):
+                raise ValueError('Unexpected production addition '+n)
+            continue
         if digest(old) != prior[n]:
             raise ValueError('Wrong original '+n)
         if n in OST:
@@ -60,7 +81,16 @@ def check(live=None):
             if ''.join(lines[:start]+lines[start+3:])!=old.read_text():
                 raise ValueError('D80 must be the only OST workflow edit')
         if n.endswith('.pbxproj'):
-            target=old.read_text().replace('CURRENT_PROJECT_VERSION = "9";','CURRENT_PROJECT_VERSION = "10";')
-            if (ROOT/n).read_text()!=target:
-                raise ValueError('D82 must be the only project change')
-    return {n:prior[n] for n in delta}
+            # The generator adds only reviewed sources to the app target.
+            subprocess.run([sys.executable,'-B','tools/make_project.py','--check'],cwd=ROOT,check=True)
+            settings = lambda text: [line.strip() for line in text.splitlines() if 'buildSettings =' in line]
+            expected = old.read_text().replace('CURRENT_PROJECT_VERSION = "9";','CURRENT_PROJECT_VERSION = "10";')
+            if not settings(expected) or settings(expected) != settings((ROOT/n).read_text()):
+                raise ValueError('D82 project configuration drift')
+        if n=='tuning/default.json':
+            expected=json.loads(old.read_bytes())
+            expected.update(rushOpeningSeconds=18,rushFloorSeconds=6,rippleGraceTicks=120)
+            if json.loads((ROOT/n).read_bytes()) != expected:
+                raise ValueError('Only D84/D85 timing additions allowed')
+            subprocess.run([sys.executable,'-B','tools/bake.py','--check'],cwd=ROOT,check=True)
+    return {n:prior.get(n) for n in delta}

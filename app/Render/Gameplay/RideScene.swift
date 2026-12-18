@@ -47,6 +47,13 @@ final class RideScene: SKScene {
     }
     var onWorse: ((Species) -> Void)?
     var onChain: ((Int) -> Void)?
+    var rushClock: RushClock? { session.rushClock }
+    func beginRush(_ wave: RushWave) { session.beginRush(wave) }
+    var undos: Int { session.undos }
+    var masteryStamps: Set<MasteryStamp> {
+        guard awaitingAdvance, rushClock == nil else { return [] }
+        return MasteryStamp.earned(in: bus, finished: true, undos: undos, earnedRipple: session.earnedRipple)
+    }
     var firstHappyTick: Int? { session.firstHappyTick }
     private var lesson = GlyphLesson()
     private var introduce = true
@@ -491,6 +498,7 @@ final class RideScene: SKScene {
                     rider, worse: false, delay: Double(n) * 0.09, duration: 0.09, reduced: reduced)
             }
             sound.chain(effect.chain.count)
+            if let bonus = effect.ripple, playback == nil { session.grant(bonus) }
             if effect.sweep && !reduced { cabin.sweep(effect.chain, bus) }
             if !isolated && playback == nil { onChain?(effect.chain.count) }
         }
@@ -570,6 +578,8 @@ final class RideScene: SKScene {
         } else if beforeUndo != bus.metrics.undos {
             sound.cue("breeze")
         }
+        // A sweep landing on the last tick still buys the full grace period.
+        session.consumeRushTick()
         if oldHappy != bus.happy {
             sound.setHappy(bus.happy)
             if bus.happy && BuildOptions.completion {
@@ -599,7 +609,9 @@ final class RideScene: SKScene {
             endTime = runningTime
             sound.cue("door")
             cancelTouch()
-            if !reduced { cabin.burst(at: Art.planCenter, celebrate: true) }
+            if !reduced && (rushClock == nil || bus.happy) {
+                cabin.burst(at: Art.planCenter, celebrate: true)
+            }
             saveProgress()
         } else if bus.tick.isMultiple(of: 1800) {
             saveProgress()

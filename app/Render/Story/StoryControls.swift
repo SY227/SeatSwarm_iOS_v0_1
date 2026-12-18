@@ -8,6 +8,11 @@ final class StoryControls: UIView {
             if page == .menu && !subviews.isEmpty { rebuild() }
         }
     }
+    var commuter: (() -> Void)? {
+        didSet {
+            if page == .menu && !subviews.isEmpty { rebuild() }
+        }
+    }
     var select: ((FlowEvent) -> Void)?
     var unlock: (() -> Void)? { didSet { refreshStore() } }
     var restore: (() -> Void)? { didSet { refreshStore() } }
@@ -175,6 +180,15 @@ final class StoryControls: UIView {
                     width: 155 * u, height: diameter),
                 BuildOptions.dailySeat ? "Daily Seat" : "Sticker album",
                 BuildOptions.dailySeat ? "calendar" : "book", mint, night, 17 * u, daily)
+        }
+        if let commuter {
+            let width = 167 * u + diameter
+            let route = button(
+                CGRect(
+                    x: safe.maxX - width - 12 * u, y: safe.minY + 14 * u + diameter + 10 * u,
+                    width: width, height: diameter),
+                "Rush & Remix", "tram.fill", night.withAlphaComponent(0.91), cream, 17 * u, commuter)
+            route.accessibilityIdentifier = "journey.commuter"
         }
         let gear = button(
             CGRect(

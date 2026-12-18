@@ -134,8 +134,12 @@ def build9_changes(live):
 def check(record=False):
     parent, live = original(), current()
     reverted = build10_scope.check(live)
-    live.update(reverted)
-    print('D77–82 reviewed Phase 1 delta', len(reverted), flush=True)
+    for name, original_hash in reverted.items():
+        if original_hash is None:
+            del live[name]
+        else:
+            live[name]=original_hash
+    print('D77–90 reviewed Build 10 delta', len(reverted), flush=True)
     build9_changes(live)
     build8_changes(live)
     for name in REVIEW.intersection(parent):

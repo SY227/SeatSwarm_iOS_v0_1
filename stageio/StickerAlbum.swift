@@ -21,12 +21,15 @@ public struct StickerAlbum: Codable {
         public let key, title, route, symbol: String
         public let venue: Venue
         public let stop: Int
+        public let mastery: MasteryStamp?
     }
 
     var moments = [Moment]()
     var postcards = [Venue]()
     var stickers = [String: Sticker]()
     private var earned: [Award]?
+    private var rushBests: [String: Int]?
+    private var weeklyDates: Set<Int>?
     public init() {}
     public var awards: [Award] { earned ?? [] }
     public var postcardVenues: [Venue] { postcards }
@@ -35,6 +38,52 @@ public struct StickerAlbum: Codable {
 
     public var wishes: Set<String> { Set(stickers.keys) }
     public var happyRiders: Set<Species> { Set(moments.map(\.rider)) }
+
+    public func bestWave(in venue: Venue) -> Int {
+        rushBests?[venue.rawValue] ?? 0
+    }
+
+    public mutating func recordRush(_ wave: Int, in venue: Venue) -> Bool {
+        guard wave > bestWave(in: venue) else { return false }
+        if rushBests == nil { rushBests = [:] }
+        rushBests?[venue.rawValue] = wave
+        return true
+    }
+
+    /// Daily stage IDs wrap every 3,000 dates. Retain the absolute UTC day.
+    public var completedDates: Set<Int> { weeklyDates ?? [] }
+
+    public mutating func acceptWeekly(_ puzzle: ValidatedStage, in room: State) -> Bool {
+        guard puzzle.theme != nil, room.stage.fingerprint == puzzle.stage.fingerprint,
+            room.happy, room.tick >= room.stage.lastWaveTick
+        else { return false }
+        if weeklyDates == nil { weeklyDates = [] }
+        return weeklyDates?.insert(puzzle.date).inserted == true
+    }
+
+    /// The caller awards stamps from the completed ride, including the
+    /// history's undo count and earned ripple. Replays reuse the same key.
+    public mutating func acceptMastery(_ stamp: MasteryStamp, in room: State) -> Bool {
+        let stage = room.stage
+        guard stage.id > 0, room.tick >= stage.lastWaveTick else { return false }
+        let symbol: String
+        switch stamp {
+        case .par:
+            guard room.happy, room.metrics.undos == 0, room.metrics.committed <= stage.lanterns.moves else {
+                return false
+            }
+            symbol = "target"
+        case .ripple:
+            symbol = "water.waves"
+        case .remix:
+            guard room.happy, stage.remix != nil else { return false }
+            symbol = "shuffle"
+        }
+        let key = "mastery-\(stamp.rawValue)-\(stage.fingerprint)"
+        return accept(
+            key: key, title: stamp.rawValue.capitalized + " stamp", route: stage.title, symbol: symbol,
+            stage: stage, mastery: stamp)
+    }
 
     /// Ask the app for artwork only on the first qualifying arrangement.
     /// Tests use this same state transition without importing a renderer.
@@ -67,14 +116,15 @@ public struct StickerAlbum: Codable {
     }
 
     private mutating func accept(
-        key: String, title: String, route: String, symbol: String, stage: StageDefinition
+        key: String, title: String, route: String, symbol: String, stage: StageDefinition,
+        mastery: MasteryStamp? = nil
     ) -> Bool {
         guard !awards.contains(where: { $0.key == key }) else { return false }
         if earned == nil { earned = [] }
         earned?.append(
             Award(
                 key: key, title: title, route: route, symbol: symbol, venue: stage.venue,
-                stop: stage.id))
+                stop: stage.id, mastery: mastery))
         return true
     }
 

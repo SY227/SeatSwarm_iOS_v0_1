@@ -59,6 +59,9 @@ jobs:
       - name: Collect independent compiler diagnostics on failure
         if: failure()
         run: swift test -c release
+      - name: Prove mode properties before gallery selection
+        if: always() && github.ref == 'refs/heads/build10-gallery-source'
+        run: python3 -B ci/upgrade_check.py --source
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -85,7 +88,26 @@ jobs:
             -target "$(uname -m)-apple-ios16.0-simulator" -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
             $(find app core stageio flow -name '*.swift' -print)
 
+  mode-layout:
+    name: Mode layout preflight
+    if: github.ref == 'refs/heads/build10-gallery-source' && contains(github.event.head_commit.message, '[views]')
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          bash ci/clarity-shots.sh after
+          python3 -B ci/frames.py --clarity .ios-build/clarity-after
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mode-views
+          path: .ios-build/clarity-after/
+          include-hidden-files: true
   simulator:
+    if: github.event_name != 'push' || github.ref != 'refs/heads/build10-gallery-source' || contains(github.event.head_commit.message, '[capture]')
     name: G3 · simulator builds, replay checks and captures
     runs-on: macos-latest
     timeout-minutes: 65

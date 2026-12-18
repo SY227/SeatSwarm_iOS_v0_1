@@ -78,10 +78,13 @@ public enum DailyFamily: String, CaseIterable, Codable {
 }
 
 public struct ValidatedStage {
+    public let date: Int
+    public var theme: WeeklyTheme? { WeeklyTheme.theme(date: date) }
     public let family: DailyFamily
     public let stage: StageDefinition
     public let solution: [Command]
-    fileprivate init(_ stage: StageDefinition, _ solution: [Command], family: DailyFamily) {
+    fileprivate init(_ stage: StageDefinition, _ solution: [Command], family: DailyFamily, date: Int) {
+        self.date = date
         self.family = family
         self.stage = stage
         self.solution = solution
@@ -152,7 +155,7 @@ public struct DailySeat {
         guard var file = templates[deal.venue], let neighbourIndices = links[deal.venue] else {
             throw StageError.malformed
         }
-        let requests = deal.wishes(neighbourIndices: neighbourIndices, series: series)
+        var requests = deal.wishes(neighbourIndices: neighbourIndices, series: series)
         var initial = Array<Any>(repeating: NSNull(), count: neighbourIndices.count)
         let par = 6 + date % 7
         let legs = (par + 1) / 2
@@ -188,7 +191,13 @@ public struct DailySeat {
         }
         file["today"] = requests
         file["lanterns"] = ["silver": 75, "gold": 80, "moves": par]
-        let stage = try StageCatalog.decode(JSONSerialization.data(withJSONObject: file))
+        var stage = try StageCatalog.decode(JSONSerialization.data(withJSONObject: file))
+        if let theme = WeeklyTheme.theme(date: date) {
+            let guest = try theme.guest(in: stage, swaps: deal.swaps, date: date)
+            requests[guest.rawValue].append(theme.rawValue + "!")
+            file["today"] = requests
+            stage = try StageCatalog.decode(JSONSerialization.data(withJSONObject: file))
+        }
         var room = State(stage: stage)
         guard Solver.path(room, depth: 2)?.count == (odd ? 1 : 2) else { throw Validation.input }
         var log = [Command]()
@@ -208,7 +217,7 @@ public struct DailySeat {
             guard room.happy, room.metrics.committed == log.count else { throw Validation.input }
         }
         guard log.count == par else { throw Validation.input }
-        return ValidatedStage(stage, log, family: deal.family)
+        return ValidatedStage(stage, log, family: deal.family, date: date)
     }
 }
 
