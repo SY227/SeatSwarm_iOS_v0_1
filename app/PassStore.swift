@@ -26,14 +26,34 @@ import Foundation
         }
         private static var finishes: [PurchaseKey: Task<Void, Never>] = [:]
         private var listener: Task<Void, Never>?
-        private var started = false
+        private var startup: Task<Void, Never>?
         #if DEBUG
             var interruptBeforeFinish: ((UInt64) -> Void)?
             var afterIsolatedDrain: (() -> Void)?
             private(set) var finishedIDs = [UInt64]()
 
             // A fresh SKTestSession history can reuse both the ID and purchase date.
-            static func resetTestHistory() { finishes.removeAll() }
+            private static var observers: [Task<Void, Never>]?
+            private static var operations: [Task<Void, Never>]?
+
+            static func resetTestHistory() {
+                finishes.removeAll()
+                observers = []
+                operations = []
+            }
+
+            // XCTest resets the one process-wide storefront between cases.
+            // Join all consumers before it clears that history. This never
+            // edits the catalog or acknowledges a transaction from the test.
+            static func closeTestHistory() async {
+                for operation in operations ?? [] { await operation.value }
+                let pending = observers ?? []
+                for observer in pending { observer.cancel() }
+                for observer in pending { await observer.value }
+                for task in finishes.values { await task.value }
+                observers = nil
+                operations = nil
+            }
         #endif
         private var product: Product?
         private var activeReceipt: UInt64?
@@ -63,10 +83,9 @@ import Foundation
         }
 
         func start() {
-            guard entitlement.showsStore, !started else { return }
-            started = true
+            guard entitlement.showsStore, startup == nil else { return }
             observeUpdates()
-            Task {
+            startup = Task {
                 for await result in Transaction.unfinished { await settle(result) }
                 #if DEBUG
                     if let afterIsolatedDrain {
@@ -77,6 +96,9 @@ import Foundation
                 _ = await refresh()
                 if !entitlement.grantsAccess { _ = try? await loadProduct() }
             }
+            #if DEBUG
+                if let startup { Self.operations?.append(startup) }
+            #endif
         }
 
         private func observeUpdates() {
@@ -90,6 +112,9 @@ import Foundation
                     await self.settle(event)
                 }
             }
+            #if DEBUG
+                if let listener { Self.observers?.append(listener) }
+            #endif
         }
 
         deinit { listener?.cancel() }
@@ -113,11 +138,29 @@ import Foundation
                 await existing.value
                 return
             }
-            let owner = Task { await receipt.finish() }
+            let owner = Task { [verified = receipt] in
+                // The verified purchase and update can arrive together. Resolve
+                // the queue entry once, before acknowledgement, so delivery is
+                // ordered after StoreKit has published its local history.
+                var receipt = verified
+                for await item in Transaction.unfinished {
+                    if case .verified(let queued) = item, queued.productID == Self.productID,
+                        queued.productType == .nonConsumable, queued.id == receipt.id,
+                        queued.purchaseDate == receipt.purchaseDate
+                    {
+                        receipt = queued
+                        break
+                    }
+                }
+                await receipt.finish()
+            }
             Self.finishes[key] = owner
             await owner.value
             #if DEBUG
                 finishedIDs.append(receipt.id)
+                if Self.operations != nil {
+                    print("Settlement owner", receipt.id, receipt.purchaseDate.timeIntervalSince1970)
+                }
             #endif
         }
 
@@ -174,7 +217,10 @@ import Foundation
             guard entitlement.showsStore, !busy else { return }
             busy = true
             if !restore { observeUpdates() }
-            Task {
+            let operation = Task {
+                // Keep the updates stream live, but finish reading the initial
+                // receipt before checkout can create a pending purchase.
+                await startup?.value
                 defer {
                     busy = false
                     if entitlement.grantsAccess { change?() }
@@ -213,6 +259,11 @@ import Foundation
                     )
                 }
             }
+            #if DEBUG
+                Self.operations?.append(operation)
+            #else
+                _ = operation
+            #endif
         }
     }
 #endif

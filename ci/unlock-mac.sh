@@ -26,6 +26,10 @@ store_tests() {
     # Print a short result index after the longer Xcode build log.
     grep -E 'Test Case .*([Pp]assStoreTests|TicketLayoutTests).* (passed|failed|skipped)|[[:space:]]error:|TEST (SUCCEEDED|FAILED)' "$LOGS/tests.log" | tail -n 35 || true
     if [[ "$rc" != 0 ]]; then return "$rc"; fi
+    if grep -E 'Unfinished at teardown|Error finishing transaction' "$LOGS/tests.log"; then
+        echo 'INV-171 failed after hosted delivery' >&2
+        return 1
+    fi
     python3 -B ci/ticket_frames.py "$LOGS/tests.log" "$frames"
     python3 -B ci/frames.py --tickets "$frames"
 }

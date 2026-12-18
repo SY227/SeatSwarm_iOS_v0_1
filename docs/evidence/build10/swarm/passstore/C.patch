@@ -1,13 +1,13 @@
 --- a/app/PassStore.swift
 +++ b/app/PassStore.swift
-@@ -68,5 +68,5 @@
+@@ -87,5 +87,5 @@
              observeUpdates()
-             Task {
+             startup = Task {
 -                for await result in Transaction.unfinished { await settle(result) }
 +                // Variant C leaves the interrupted checkout for the test fixture.
                  #if DEBUG
                      if let afterIsolatedDrain {
-@@ -147,5 +147,5 @@
+@@ -190,5 +190,5 @@
                      guard transaction.productID == Self.productID else { continue }
                      observed = true
 -                    await settle(result)
@@ -16,7 +16,7 @@
                      guard transaction.productID == Self.productID else { continue }
 --- a/SeatSwarmStoreTests/PassStoreTests.swift
 +++ b/SeatSwarmStoreTests/PassStoreTests.swift
-@@ -113,4 +113,10 @@
+@@ -131,4 +131,10 @@
      // actual storefront before clearing its test history in teardown.
      private func settled() async throws {
 +        // Rejected negative control. The test would mutate the history that it measures.

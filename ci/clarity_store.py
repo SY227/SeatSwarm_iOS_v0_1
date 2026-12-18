@@ -96,6 +96,8 @@ def complete_success(log, required):
 
 def known_setup(log, required, rc):
     """Pair individual failed tests with the precise guard, before the store is used."""
+    if 'Unfinished at teardown' in log:
+        return False
     if rc != 65 or not re.search(r'(?m)^\*\* TEST (?:EXECUTE )?FAILED \*\*\s*$', log):
         return False
     if re.search(r'Error finishing transaction|TEST (?:EXECUTE )?SUCCEEDED|'
@@ -215,6 +217,8 @@ def _observe(log, selection, version, rc, cases):
     reasons = []
     if rc or not re.search(r'(?m)^\*\* TEST (?:EXECUTE )?SUCCEEDED \*\*\s*$', log):
         reasons.append('XCTest did not succeed')
+    if cases == CASES and (finish_errors or 'Unfinished at teardown' in log):
+        reasons.append('Full Journey acknowledgement failure or late delivery')
     if code3:
         reasons.append('SKInternalErrorDomain Code=3')
     if required - passed:

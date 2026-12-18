@@ -28,7 +28,9 @@ final class PassStoreTests: XCTestCase {
         try files.createDirectory(at: Self.directory, withIntermediateDirectories: true)
         // SKTestSession may persist its overrides to disk. Restore the
         // pristine input for this case before resetting the shared session.
-        try catalog.write(to: url, options: .atomic)
+        // Keep the same file open under the active session. Only restore
+        // bytes if the session actually persisted an override.
+        if (try? Data(contentsOf: url)) != catalog { try catalog.write(to: url) }
         guard files.isWritableFile(atPath: url.path), try Data(contentsOf: url) == catalog else {
             XCTFail("The writable local catalog did not match the bundled test product.")
             throw URLError(.cannotCreateFile)
@@ -53,12 +55,19 @@ final class PassStoreTests: XCTestCase {
         session.storefront = "USA"
         XCTAssertEqual(session.storefront, "USA")
         session.askToBuyEnabled = false
-        addTeardownBlock {
+        addTeardownBlock { @MainActor in
+            await PassStore.closeTestHistory()
+            for await result in Transaction.unfinished {
+                let receipt = result.unsafePayloadValue
+                if receipt.productID == PassStore.productID {
+                    print("Unfinished at teardown", receipt.id, receipt.purchaseDate.timeIntervalSince1970)
+                }
+            }
             session.clearTransactions()
             session.resetToDefaultState()
         }
-        // A cleared SKTestSession and the host's cached receipt can briefly disagree.
-        // Require both views to be empty before exercising the real purchase path.
+        // A reset is complete only after the catalog, receipt, history and
+        // pending queue agree. Never consume or finish an item from the fixture.
         try await waitForCatalog(owned: false, session: session)
         PassStore.resetTestHistory()
         return session
@@ -74,7 +83,16 @@ final class PassStoreTests: XCTestCase {
                 }
             }
             let inCatalog = session?.allTransactions().contains { $0.productIdentifier == PassStore.productID }
-            if current == owned && (inCatalog == nil || inCatalog == owned) {
+            var outstanding = false
+            if !owned && session != nil {
+                for await item in Transaction.unfinished {
+                    if item.unsafePayloadValue.productID == PassStore.productID { outstanding = true }
+                }
+                for await item in Transaction.all {
+                    if item.unsafePayloadValue.productID == PassStore.productID { outstanding = true }
+                }
+            }
+            if !outstanding && current == owned && (inCatalog == nil || inCatalog == owned) {
                 stableReads += 1
                 if stableReads == 3 { return }
             } else {

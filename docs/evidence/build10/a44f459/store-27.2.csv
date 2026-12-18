@@ -1,0 +1,11 @@
+runtime,iteration,selection,result,exit,passes,writable_checks,settlements,finish_errors,code_3,log,reason
+27.2,0,testCancelIsSilent,PASS,0,1,1,0,0,0,iOS-27.2-0-testCancelIsSilent.log,
+27.2,1,testRefundRelocks,PASS,0,1,1,2,0,0,iOS-27.2-1-testRefundRelocks.log,
+27.2,1,testRestoreOwned,PASS,0,1,1,1,0,0,iOS-27.2-1-testRestoreOwned.log,
+27.2,1,full,FAIL,65,16,13,12,0,0,iOS-27.2-1-full.log,XCTest did not succeed / missing testPurchaseOpensStopNine / exact case count or execution status mismatch / settlement observation count mismatch
+27.2,2,testRefundRelocks,PASS,0,1,1,2,0,0,iOS-27.2-2-testRefundRelocks.log,
+27.2,2,testRestoreOwned,PASS,0,1,1,1,0,0,iOS-27.2-2-testRestoreOwned.log,
+27.2,2,full,FAIL,65,16,13,12,0,0,iOS-27.2-2-full.log,XCTest did not succeed / missing testPendingThenApproved / exact case count or execution status mismatch / settlement observation count mismatch
+27.2,3,testRefundRelocks,PASS,0,1,1,2,0,0,iOS-27.2-3-testRefundRelocks.log,
+27.2,3,testRestoreOwned,PASS,0,1,1,1,0,0,iOS-27.2-3-testRestoreOwned.log,
+27.2,3,full,FAIL,65,15,13,11,0,0,iOS-27.2-3-full.log,XCTest did not succeed / missing testPurchaseOpensStopNine testTicketTapStartsThePaidRoom / exact case count or execution status mismatch / settlement observation count mismatch

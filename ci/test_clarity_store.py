@@ -84,8 +84,17 @@ targets = Path(__file__).resolve().parents[1]/'SeatSwarmStoreTests'
 declared = sorted((path.stem, name) for path in targets.glob('*.swift')
                   for name in re.findall(r'(?m)^\s*func (test\w+)\(', path.read_text()))
 assert declared == sorted((store.suite_for(name),name) for name in store.CASES)
-full = historical.replace('Executed 11 tests', ''.join(map(success, extra))+'Executed 13 tests')
-full = full.replace('Executed 15 tests', 'Executed 17 tests')
+def extend_fixture(text):
+    text = text.replace('Executed 11 tests', ''.join(map(success, extra))+'Executed 13 tests')
+    return text.replace('Executed 15 tests', 'Executed 17 tests')
+
+
+# The c6 fixture contains two real finish errors despite successful XCTest
+# totals. Keep that transcript as a negative control under the stricter gate.
+bad = extend_fixture((root/'c6-raw/iOS-26.2-1-full.log').read_text())
+rejected = store.observe(bad,'full','26.2',0)
+assert rejected['result']=='FAIL' and rejected['finish_errors']==2 and rejected['passes']==17
+full = extend_fixture((root/'c5-raw/iOS-26.2-1-full.log').read_text())
 sample = store.observe(full,'full','26.2',0)
 assert sample['result']=='PASS' and sample['passes']==17 and sample['settlements']==13
 assert sample['writable_checks']==13
@@ -150,6 +159,8 @@ for mutation in [
     full+'\nExecuted 17 tests, with 1 failure (1 unexpected)',
     full+'\n[SKTestSession] Error clearing overrides: Error Domain=SKInternalErrorDomain Code=5',
     full+'\nTest Case abc failed.',
+    full+'\nUnfinished at teardown 42',
+    full+'\nError finishing transaction',
 ]:
     assert store.observe(mutation,'full','26.2',0)['result']=='FAIL'
 assert policy.number('27')==(27,0)

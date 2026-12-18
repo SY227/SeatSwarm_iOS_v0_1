@@ -47,6 +47,7 @@ build:
 	python3 -B tests/regressions/CueDispatch.py
 	python3 -B tests/regressions/PeekBinding.py
 	python3 -B tests/regressions/ConcertBudget.py
+	python3 -B tests/regressions/StoreIsolation.py
 	swift build -c release --target SeatCore -Xswiftc -warnings-as-errors
 	swift build -c release
 	swiftc app/Audio/CallRotation.swift tools/audio/CallTests.swift -o .build/seat-calls

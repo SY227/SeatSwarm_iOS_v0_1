@@ -1,27 +1,27 @@
 --- a/app/PassStore.swift
 +++ b/app/PassStore.swift
-@@ -68,5 +68,5 @@
+@@ -87,5 +87,5 @@
              observeUpdates()
-             Task {
+             startup = Task {
 -                for await result in Transaction.unfinished { await settle(result) }
 +                try? await AppStore.sync()
                  #if DEBUG
                      if let afterIsolatedDrain {
-@@ -88,5 +88,5 @@
+@@ -110,5 +110,5 @@
                  for await event in Transaction.updates {
                      guard let self, !Task.isCancelled else { break }
 -                    await self.settle(event)
 +                    await self.settle(event, fromUpdates: true)
                  }
              }
-@@ -98,5 +98,5 @@
+@@ -123,5 +123,5 @@
          /// Publish the task on the main actor before suspension so an overlapping
          /// update, checkout or restore joins the same acknowledgement.
 -        private func settle(_ result: VerificationResult<Transaction>) async {
 +        private func settle(_ result: VerificationResult<Transaction>, fromUpdates: Bool = false) async {
              guard case .verified(let receipt) = result, receipt.productID == Self.productID,
                  receipt.productType == .nonConsumable
-@@ -109,4 +109,5 @@
+@@ -134,4 +134,5 @@
                  }
              #endif
 +            guard fromUpdates else { return }
