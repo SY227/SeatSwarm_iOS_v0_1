@@ -74,7 +74,7 @@ def main():
         for name in names + [INDEX.name]:
             path = ROOT / name
             payload = record if name == INDEX.name else path.read_bytes()
-            entry = zipfile.ZipInfo(f"{NAME}/{name}", (2026, 12, 18, 12, 0, 0))
+            entry = zipfile.ZipInfo(f"{NAME}/{name}", (2026, 12, 18, 0, 0, 0))
             entry.create_system = 3
             mode = 0o755 if path.stat().st_mode & 0o111 else 0o644
             entry.external_attr = (stat.S_IFREG | mode) << 16

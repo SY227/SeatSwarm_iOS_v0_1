@@ -54,7 +54,9 @@ def before(name):
 
 # Entry shims for direct workflow calls. Both the live scripts and the exact
 # originals, with just the entry shim removed, must match their reviewed hashes.
+METER = 'tools/audio/drive_check.py'
 ENTRY = {
+    METER: '6dbf203b885be92ac3f55c6d16eed2b5ce1fe5dffe4ed07f78d1ee96fa667435',
     'tools/ost/check_release.py': '4448fb9762d1f5c9c5e6fedb71300c0c45994c406ab23fc2493fcb0d74e285ce',
     'tools/ost/integrate.py': '04cab5eac04da81a20a0089cfd1d11fdeec077a5a4d18b0a4db7df3014046bc1',
     'tools/ost/lint.py': '45e6b251bfc7164d017c76a149a103cd52ca1e718a4f67d00d4aeac41cbc26c0',
@@ -76,6 +78,9 @@ def historical_bytes(name):
         require(sheet.endswith(test), 'stale LT-11 manifest or unexpected listening decision')
         return sheet[:-len(test)] + test.replace(new, old)
     require(digest(ROOT / name) == ENTRY[name], 'unreviewed OST entry ' + name)
+    if name == METER:
+        # D94 fixes the live duration clock. Reproduce the exact earlier gate for v1.
+        return (build10_scope.INSTALL/'drive-check-v1.py.txt').read_bytes()
     code = (ROOT / name).read_bytes().splitlines(keepends=True)
     first, = [i for i, line in enumerate(code) if line.strip() == b'# D91 historical entry']
     last, = [i for i, line in enumerate(code) if line.strip() == b'# D91 end entry']

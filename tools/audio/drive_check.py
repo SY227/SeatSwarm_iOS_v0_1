@@ -95,13 +95,17 @@ def verify():
 def meter(item):
     name, args, data, seconds, target = item
     cmd = ['ffmpeg','-v','info','-hide_banner','-nostats','-threads','1','-filter_threads','1',
-           '-filter_complex_threads','1',*args,'-f','null','-']
-    log = subprocess.run(cmd, input=data, stderr=subprocess.PIPE, check=True).stderr.decode()
+           '-filter_complex_threads','1',*args,'-ar','32000','-ac','1','-f','s16le','-']
+    # FFmpeg 6 reports the last block's start. Count frames at a fixed output
+    # rate after ebur128, preserving the original stereo meter and true peak.
+    run = subprocess.run(cmd, input=data, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)
+    log = run.stderr.decode()
     summary = log.split('Summary:')[-1]
     value = float(re.search(r'I:\s+([-\d.]+)',summary)[1])
     peak = float(re.search(r'Peak:\s+([-\d.]+)',summary)[1])
-    length = re.findall(r'time=(\d+):(\d+):([\d.]+)', log)[-1]
-    observed = sum(float(field)*scale for field,scale in zip(length,[3600,60,1]))
+    if not run.stdout or len(run.stdout) % 2:
+        raise ValueError('Missing or incomplete PCM frames for ' + name)
+    observed = len(run.stdout) / (2 * 32000)
     ok = peak<=-6 and (seconds is None or abs(observed-seconds)<.045)
     if target is not None:
         ok &= target[0]<=value<=target[1]

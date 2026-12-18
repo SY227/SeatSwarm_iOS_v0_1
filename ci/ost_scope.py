@@ -16,6 +16,7 @@ ci/build10_scope.py ci/clarity-shots.sh ci/performance.sh ci/stress.sh ci/releas
 ci/release_lint.py ci/swift-linux.sh ci/unlock_acceptance.py ci/unlock_scope.py ci/upgrade_check.py
 ci/ost_approval.py ci/ost_levels.py ci/ost_runtime.py ci/ost_rush.sh ci/OSTRush.swift
 ci/ost_scope.py ci/ost_install.py docs/decisions.md docs/invariants.md docs/Verification-OST-v2-install.md
+tools/audio/drive_check.py tests/regressions/OSTDuration.py
 tools/ost/lint.py tools/ost/takes.py tools/ost/check_release.py tools/ost/integrate.py
 docs/ost/integration/listening.csv docs/Captures/manifest.json
 """.split()) | {'docs/Captures/' + n for n in evidence.REQUIRED}

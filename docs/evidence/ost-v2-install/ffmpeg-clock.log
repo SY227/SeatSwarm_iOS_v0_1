@@ -1,0 +1,27 @@
+5e2c4f4 · RG-1 Ubuntu FFmpeg 6.1.1 · https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50345680411/job/155309504253
+2026-12-18T17:07:56.0085870Z Get:88 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 ffmpeg amd64 7:6.1.1-3ubuntu5 [1879 kB]
+2026-12-18T17:08:50.9465388Z ferry c0.61 j0.48           95.90s  -23.1 LUFS   -9.9 dBTP FAIL
+2026-12-18T17:08:50.9465808Z ferry c0.28 j0              95.90s  -23.0 LUFS   -9.6 dBTP FAIL
+2026-12-18T17:08:50.9466157Z ferry c0.28 j0.48           95.90s  -23.1 LUFS   -9.1 dBTP FAIL
+2026-12-18T17:08:50.9466470Z air-concert                 19.90s  -35.6 LUFS  -21.7 dBTP FAIL
+2026-12-18T17:08:50.9466771Z concert c0.42 j0            95.90s  -23.1 LUFS   -8.8 dBTP FAIL
+2026-12-18T17:08:50.9467067Z concert c0.42 j0.48         95.90s  -23.1 LUFS   -8.6 dBTP FAIL
+2026-12-18T17:08:50.9467365Z concert c0.61 j0            95.90s  -23.0 LUFS   -9.2 dBTP FAIL
+2026-12-18T17:08:50.9467665Z concert c0.61 j0.48         95.90s  -23.1 LUFS   -9.2 dBTP FAIL
+2026-12-18T17:08:50.9467952Z concert c0.28 j0.48         95.90s  -23.1 LUFS   -8.6 dBTP FAIL
+2026-12-18T17:08:50.9468255Z concert c0.28 j0            95.90s  -23.1 LUFS   -8.3 dBTP FAIL
+2026-12-18T17:08:50.9468513Z Loudness passed 148 of 210
+2026-12-18T17:08:50.9469074Z FAIL loudness · INV-190 Drive checks failed or incomplete
+2026-12-18T17:08:50.9469397Z loudness INV-190        FAIL .ios-build/ost-install/loudness.log
+2026-12-18T17:08:56.8807578Z sting-ferry                  3.90s  -22.9 LUFS  -13.8 dBTP FAIL
+2026-12-18T17:08:56.8808274Z FAIL mutants · INV-190 clean control failed
+$ python3 -B tests/regressions/OSTDuration.py (original meter)
+sting-ferry                  3.90s  -22.9 LUFS  -13.8 dBTP FAIL
+INV-190 FAIL · a complete four-second clip was rejected at PTS 3.90
+exit=1
+$ python3 -B tests/regressions/OSTDuration.py (decoded PCM clock)
+sting-ferry                  4.00s  -22.9 LUFS  -13.8 dBTP PASS
+sting-ferry                  3.90s  -22.9 LUFS  -13.8 dBTP FAIL
+INV-190 PASS · 128000 decoded frames accepted, 124800 rejected regardless of progress time
+Loudness passed 210 of 210
+INV-190 PASS · Drive 210/210 · tracks 22/22 · firstBus 1/1 · mixes 36/36 · 0 clipped samples

@@ -68,7 +68,8 @@ def main():
     if missing:
         report('signal-mutants', 'BLOCKED', 'missing ' + ', '.join(missing))
     else:
-        run('signal-mutants', PY+['ci/ost_levels.py','mutants','--out',str(OUT)])
+        run('signal-mutants', PY+['tests/regressions/OSTDuration.py'],
+            PY+['ci/ost_levels.py','mutants','--out',str(OUT)])
     report('workflows INV-196', 'SKIPPED', 'verify all three completed runs externally on the final SHA')
     run('gallery INV-197', PY+['ci/upgrade_gallery.py'])
     run('identity INV-198', PY+['ci/release_identity.py'])

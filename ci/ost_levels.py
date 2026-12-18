@@ -1,4 +1,4 @@
-"""INV-190/191. Measure the installed bank using the original, pinned meters."""
+"""INV-190/191. Measure the installed bank using the pinned meters and decoded PCM clock."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import csv

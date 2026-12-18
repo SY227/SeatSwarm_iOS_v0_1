@@ -58,6 +58,10 @@ The two gain columns show the color and joy weights. Base uses the remaining pow
 | 0.28 | 0 | -23.2 / -8.9 | -23.1 / -8.9 | -23.2 / -10.3 | -23.1 / -9.8 | -23.0 / -9.6 | -23.1 / -8.3 |
 | 0.28 | 0.48 | -23.2 / -9.5 | -23.1 / -9.9 | -23.2 / -10.1 | -23.2 / -9.9 | -23.1 / -9.1 | -23.1 / -8.6 |
 
+### Duration check on Ubuntu
+
+[RG-1 on 5e2c4f4](evidence/ost-v2-install/ffmpeg-clock.log) rejected the unaltered ferry sting at 3.90 s and several full mixes at 95.90 s. FFmpeg 6.1.1 reported the start of the last 100 ms EBU block as the progress time. The checker now counts PCM frames after the loudness filter. The [regression](../tests/regressions/OSTDuration.py) requires a complete four-second clip to pass with a 3.90 s progress time and a short clip to fail even when progress says 4.00 s. The audio bytes, EBU settings, peak limit and 45 ms tolerance are unchanged.
+
 ## Negative controls
 
 All six temporary changes were rejected by the intended [checks](evidence/ost-v2-install/static-and-mutants.log). Only the signal controls were re-encoded. No processed copy entered the app.
