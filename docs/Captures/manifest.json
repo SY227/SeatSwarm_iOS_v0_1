@@ -1,22 +1,22 @@
 {
   "version": "0.9.0",
   "build": "11",
-  "commit": "a1982158801fb38dc41b46df1c15938ea1f28d55",
+  "commit": "32897579c3e83885f936c4006e895829a71d3588",
   "captures": {
     "Release-bus.jpg": {
-      "sha256": "cdbe03137d5caa72840b7b1e97f6cf24a8d18ddf48b7f31c25d022eb2be322af",
+      "sha256": "99751a4b2d6b4a03abd06eef01ed152bef4e03e70688ca061c5d88368e8a6a7c",
       "buildSHA256": "570b5921ace2793100ea7ee55b7ff60b42cf170b97dccd3282a8f87b5af03a78"
     },
     "Release-cafe.jpg": {
-      "sha256": "53a2c2efc4e912e37f6370e50c9a1a661bbfe2fd5c57cc4a38b51b301c91c4b8",
+      "sha256": "ad2148b75dc812896f9ee15354303f69f0f21bd69bfbdea3b72a3271724b1d08",
       "buildSHA256": "570b5921ace2793100ea7ee55b7ff60b42cf170b97dccd3282a8f87b5af03a78"
     },
     "Release-concert.jpg": {
-      "sha256": "fd683c653cfaf09fef28481d8a8d3952050ea38551a7de09d1e1cc0ad277306b",
+      "sha256": "1df7834ffe8d4b54f62ddbeae3536826ff80532681c46edac3ab35192f289c98",
       "buildSHA256": "570b5921ace2793100ea7ee55b7ff60b42cf170b97dccd3282a8f87b5af03a78"
     },
     "Release-ferry.jpg": {
-      "sha256": "f25f3910dfd4573131a9613bdce12ec3ad429425f345421ceda8e91d187ba968",
+      "sha256": "f3d8a63f9d42c05b38891f9e9fe27c3da059c7dd4233e3f8f24888774a195c95",
       "buildSHA256": "570b5921ace2793100ea7ee55b7ff60b42cf170b97dccd3282a8f87b5af03a78"
     },
     "Release-lanternNight.jpg": {
@@ -44,7 +44,7 @@
       "buildSHA256": "570b5921ace2793100ea7ee55b7ff60b42cf170b97dccd3282a8f87b5af03a78"
     },
     "Release-theater.jpg": {
-      "sha256": "d0744770e9cc298dc2dac9c396721e14983be3150b2138734315b666e6939a04",
+      "sha256": "efa0ebd89d7c7b5291a791b05061c5d5ffed138f6ade557c0fbb69d66867fd9b",
       "buildSHA256": "570b5921ace2793100ea7ee55b7ff60b42cf170b97dccd3282a8f87b5af03a78"
     },
     "Release-transition.jpg": {
@@ -52,7 +52,7 @@
       "buildSHA256": "570b5921ace2793100ea7ee55b7ff60b42cf170b97dccd3282a8f87b5af03a78"
     },
     "Release-wedding.jpg": {
-      "sha256": "a29dfaea11de67abe58de6fa132df4a33aadeff7428ee5975a7f9e343c2e6036",
+      "sha256": "176d58f7b7755732b1586cfa8ef3d8c03863977e3d2826845f6b206abfe64786",
       "buildSHA256": "570b5921ace2793100ea7ee55b7ff60b42cf170b97dccd3282a8f87b5af03a78"
     }
   }
