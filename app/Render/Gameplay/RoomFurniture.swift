@@ -1,3 +1,4 @@
+import SpriteKit
 import UIKit
 
 extension Cutaway {
@@ -328,6 +329,64 @@ extension Cutaway {
                 disc(x, h, 23, 0x3B6D89)
                 disc(x - 7, h - 7, 11, 0xA3E8E2)
             }
+        }
+    }
+}
+
+/// A brass and enamel rail below the interaction plane. These mounts use
+/// top-left painting coordinates, like the counter, proscenium and cabin.
+struct KeepsakeRail {
+    private let center: CGPoint
+    private let vertical: Bool
+    private let spacing: CGFloat = 118
+    private let icon: CGFloat = 112
+    private let cap: CGFloat = 120
+    private let thickness: CGFloat = 78
+
+    init(_ venue: Venue) {
+        switch venue {
+        case .bus:
+            center = CGPoint(x: 1556, y: 850)
+            vertical = true
+        case .cafe:
+            center = CGPoint(x: 900, y: 462)
+            vertical = true
+        case .theater:
+            center = CGPoint(x: 1589, y: 652)
+            vertical = true
+        case .wedding:
+            center = CGPoint(x: 495, y: 330)
+            vertical = true
+        case .ferry:
+            center = CGPoint(x: 1350, y: 620)
+            vertical = false
+        case .concert:
+            center = CGPoint(x: 924, y: 365)
+            vertical = true
+        }
+    }
+
+    func install(_ items: [Keepsake], in room: SKNode) {
+        guard !items.isEmpty else { return }
+        let anchor = CGPoint(x: center.x, y: Art.planSize.height - center.y)
+        let span = CGFloat(items.count - 1) * spacing
+        let rail = SKSpriteNode(texture: KeepsakeArt.rail)
+        rail.position = anchor
+        rail.centerRect = CGRect(x: 0.42, y: 0, width: 0.16, height: 1)
+        rail.size = CGSize(width: cap + span, height: thickness)
+        rail.zRotation = vertical ? .pi / 2 : 0
+        rail.zPosition = -8.5
+        rail.isUserInteractionEnabled = false
+        room.addChild(rail)
+        for (i, item) in items.enumerated() {
+            let pin = SKSpriteNode(texture: Prewarm.keepsake(item))
+            pin.name = "storyKeepsake"
+            let offset = CGFloat(i) * spacing - span / 2
+            pin.position = anchor.adding(vertical ? 0 : offset, vertical ? -offset : 0)
+            pin.size = CGSize(width: icon, height: icon)
+            pin.zPosition = -8
+            pin.isUserInteractionEnabled = false
+            room.addChild(pin)
         }
     }
 }

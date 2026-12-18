@@ -130,7 +130,10 @@ final class RideController: UIViewController, UIGestureRecognizerDelegate {
                 if !speakers.isEmpty { self.game.vignette(speakers) }
             }
         }
-        completionTicket.onStamp = { [weak self] in self?.game.sound.cue("stamp") }
+        completionTicket.onStamp = { [weak self] in
+            self?.game.sound.cue("stamp")
+            self?.game.stampTicket()
+        }
         #if DEBUG
             frameAudit.install(on: self)
         #endif

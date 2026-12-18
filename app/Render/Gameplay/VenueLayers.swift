@@ -55,6 +55,12 @@ final class VenueLayers {
         shell.position = Art.planCenter
         shell.size = Art.planSize
         add(shell, depth: -9)
+        // Take one immutable ledger snapshot on entry. A new stamp appears
+        // on its postcard first and travels into the next room with the cast.
+        if stage.layout != nil && Thread.isMainThread {
+            let carried = MainActor.assumeIsolated { StoryLedger.carried }
+            KeepsakeRail(venue).install(carried, in: room)
+        }
         front.texture = atlas.textureNamed("shellFront")
         front.position = Art.planCenter
         front.size = Art.planSize

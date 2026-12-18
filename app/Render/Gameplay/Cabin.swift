@@ -82,7 +82,6 @@ final class Cabin {
 
     private var footfalls = [Species: CGPoint]()
     private var momentum = [Species: CGVector]()
-    private var landing = [Species: Int]()
     private var former = [Species: Location]()
     private var warmth: CGFloat = 0
     private let air = Air()
@@ -173,7 +172,7 @@ final class Cabin {
         unit = camera.layout(size, root: root, backdrop: backdrop)
     }
     func reset() {
-        landing.removeAll(); momentum.removeAll(); footfalls.removeAll()
+        momentum.removeAll(); footfalls.removeAll()
         former.removeAll()
         depressed.removeAll()
         rising.removeAll()
@@ -240,8 +239,7 @@ final class Cabin {
     }
 
     func commit(_ m: Move, tick: Int, reduced: Bool) {
-        landing[m.mover] = tick
-        if let who = m.displaced { landing[who] = tick }
+        feel.commit(m, tick: tick, reduced: reduced)
         momentum[m.mover] = nil; footfalls[m.mover] = nil
         if !reduced && BuildOptions.juice {
             world?.dip(m.to)
@@ -467,41 +465,39 @@ final class Cabin {
             }
             if let warning = bus.warning, warning.rider == who { foot.y += pulse * 8 }
             if !smile { height *= 0.963 }
+            let pose = feel.motion(
+                who, in: bus, liftTime: hand ? liftTime : nil, swap: swap, happy: reason == nil,
+                time: time, reduced: reduced)
             if let swap, !hand {
                 let moving = swap.move.mover == who
                 let dest = moving ? swap.move.to : swap.move.from
-                let a = min(1, CGFloat(bus.tick - swap.released) / CGFloat(bus.tuning.animTicks))
                 let start = moving ? footfalls[who] ?? foot : foot
-                let ease = a * a * (3 - 2 * a)
-                let arc = reduced ? 0 : sin(a * .pi)
-                let sign: CGFloat = moving ? 1 : -1
-                foot = start.mixed(feet(dest), ease)
+                let progress = CGFloat(pose.progressMilli) / 1000
+                foot = start.mixed(feet(dest), progress)
                 if moving, let v = momentum[who], Ride.inheritVelocity {
-                    foot = foot.adding(v.dx * arc * (1 - a), v.dy * arc * (1 - a))
+                    let weight = CGFloat(pose.rise) / CGFloat(Ride.swapRise) * (1 - progress)
+                    foot = foot.adding(v.dx * weight, v.dy * weight)
                 }
-                foot = foot.adding(0, arc * (moving ? 76 : -22))
-                rotation = sign * 0.10 * arc
+                foot.y += CGFloat(pose.rise)
+                let forward: CGFloat = feet(swap.move.to).x >= feet(swap.move.from).x ? 1 : -1
+                rotation = forward * CGFloat(pose.leanMilli) / 1000
                 depth = moving ? 37 : 35
-                grow = 1 + arc * 0.09
             } else if let lift, hand {
                 foot = lift.position
                 depth = 47
-                grow = reduced ? 1 : 1.11
                 rotation = reduced ? 0 : lean
-                if BuildOptions.juice, !reduced, let liftTime {
-                    let progress = min(1, (time - liftTime) / 0.08)
-                    height *= 1 - 0.08 * sin(progress * .pi)
-                }
             } else {
                 momentum[who] = nil
                 footfalls[who] = nil
-                if let landed = landing[who] {
-                    let age = CGFloat(bus.tick - landed)
-                    if !reduced && BuildOptions.juice {
-                        let f = min(1, age / (0.12 * CGFloat(Ride.hz)))
-                        foot.y += 16 * sin(f * .pi)
-                        height *= 1 - 0.08 * sin(f * .pi * 2)
+                if pose != .still {
+                    foot.y += CGFloat(pose.rise)
+                    var tip = CGFloat(pose.leanMilli) / 1000
+                    if (who == .bunny || who == .cat), let bunny = bus.seating.seat(of: .bunny),
+                        let cat = bus.seating.seat(of: .cat), feet(bunny).x > feet(cat).x
+                    {
+                        tip = -tip
                     }
+                    rotation += tip
                 }
                 if !reduced, let start = depressed[who] {
                     let f = min(1, max(0, (time - start) / 0.44))
@@ -532,17 +528,20 @@ final class Cabin {
                     depth = 39; grow *= 0.65 + 0.35 * f
                 }
             }
+            // Keep the head and finger anchors independent of compression.
+            let horizontal = grow * CGFloat(pose.xMilli) / 1000
+            let vertical = grow * CGFloat(pose.yMilli) / 1000
             let clamped = CGPoint(
                 x: max(85, min(Art.planSize.width - 85, foot.x)),
-                y: max(0, min(Art.planSize.height - height * grow, foot.y)))
-            p.body.position =
-                (!shown || reduced || hand || swap != nil) ? clamped : p.body.position.mixed(clamped, 0.35)
+                y: max(0, min(Art.planSize.height - height * vertical, foot.y)))
+            let direct = !shown || reduced || hand || swap != nil || pose != .still
+            p.body.position = direct ? clamped : p.body.position.mixed(clamped, 0.35)
             p.body.alpha = 1
             p.body.zPosition = depth
             p.body.zRotation = reduced ? 0 : rotation
             p.height = height
-            p.body.xScale = facing * grow * height / 443
-            p.body.yScale = grow * (1 + sin(phase) * 0.016) * height / 443
+            p.body.xScale = facing * horizontal * height / 443
+            p.body.yScale = vertical * (1 + sin(phase) * 0.016) * height / 443
             p.pose(content: smile, instant: !shown || reduced)
             p.tint(daylight)
             p.base.position = feet(seat).adding(0, 9)

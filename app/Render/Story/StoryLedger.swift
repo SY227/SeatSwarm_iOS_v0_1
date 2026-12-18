@@ -14,6 +14,9 @@ enum StoryLedger {
         return saved
     }()
 
+    /// Read once at room entry. The existing v1 stamp write also saves the keepsake.
+    static var carried: [Keepsake] { BuildOptions.story ? book.keepsakes : [] }
+
     private static var last: (UInt64, UInt64, Int, Int, Int?, Int?)?
 
     static func observe(_ room: State) -> [Species] {
@@ -50,11 +53,18 @@ enum StoryLedger {
         let goals = book.goals(in: venue)
         let stamps = goals.filter { book.stamps.contains($0) }.count
         let gold = DailyJournal.collectedStops(venue).count
-        let percent =
-            "Lanterns \(lanterns * 100 / 24)%  ·  Stickers \((stamps + gold) * 100 / 11)%  ·  Goals \(stamps * 100 / 3)%"
+        let light = lanterns * 100 / 24
+        let stickers = (stamps + gold) * 100 / 11
+        let progress = stamps * 100 / 3
+        let percent = "Lanterns \(light)%  ·  Stickers \(stickers)%  ·  Goals \(progress)%"
         var lines = [percent]
+        let souvenirs = book.keepsakes(in: venue)
         for goal in goals {
-            lines.append(book.stamps.contains(goal) ? "✓ " + goal.text : "○ " + goal.route)
+            if let item = souvenirs.first(where: { $0.arc == goal.arc }) {
+                lines.append("✓ " + item.postcard(in: venue))
+            } else {
+                lines.append("○ " + goal.route)
+            }
         }
         if let epilogue = book.epilogue(in: venue), gold == 8, lanterns == 24 {
             lines.append(epilogue)

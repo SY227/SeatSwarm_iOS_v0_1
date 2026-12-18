@@ -21,6 +21,19 @@ final class Prewarm {
     static let ticket = Art.load("Ticket", "Assets/Props")
     static let lantern = Art.load("Lantern", "Assets/Props")
 
+    // Keep the postcard's three charms resident across venue changes.
+    private static let collar = KeepsakeArt.paint(.collarLantern)
+    private static let ribbon = KeepsakeArt.paint(.sharedRibbon)
+    private static let boat = KeepsakeArt.paint(.paperBoat)
+
+    static func keepsake(_ item: Keepsake) -> SKTexture {
+        switch item {
+        case .collarLantern: return collar
+        case .sharedRibbon: return ribbon
+        case .paperBoat: return boat
+        }
+    }
+
     func prepare(_ room: State) {
         guard fingerprint != room.stage.fingerprint else { return }
         Art.playing = false
@@ -57,6 +70,8 @@ final class Prewarm {
         pages += RiderSigns.prewarm(glyphs)
         pages += NeighbourRing.pages
         pages += RiderFeel.pages
+        pages += Keepsake.allCases.map(Self.keepsake)
+        pages.append(KeepsakeArt.rail)
         pages += [Art.light, Art.star, Art.note, Art.heart, Art.feather]
         if stage.venue == .concert || stage.venue == .theater { pages.append(Self.lantern) }
         if StoryVisit(stage, enabled: BuildOptions.surprises) != nil { pages.append(Self.ticket) }

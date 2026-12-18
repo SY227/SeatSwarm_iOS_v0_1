@@ -313,6 +313,8 @@ def clarity(folder):
             row=json.loads((folder/(key+'.json')).read_text())
             expect(row['venue']==venue and row['device']==device,'wrong mode')
             expect(row['clean'] and row['hits'],'INV-183 overlay or input')
+            expect(row['keepsakes']==3 and row['textureMisses']==0 and row['rasterizations']==0,
+                   'INV-186 keepsakes or late art')
             rush=i in (0,3)
             expect(row['gauge']==rush and row['stamps']==(0 if rush else 3),'INV-183 receipt')
             expect(row['texts'] and all(0<len(t.split())<=8 for t in row['texts']),'INV-183 copy')
@@ -320,7 +322,14 @@ def clarity(folder):
             for box in ('note','ticket','pause'):
                 a,b,c,d=row[box]
                 expect(c>0 and d>0 and max(x-a-c,a-x-w,y-b-d,b-y-h)>=7.999,'INV-183 '+box)
+        mix=json.loads((folder/(device+'-mix.json')).read_bytes())['counters']
+        if any(mix.get(k,0)<=0 for k in ('mixCalm','mixRipple','mixFinale')) or mix.get('mixUnsafe',0):
+            problems.append(device+' INV-187 music hooks '+str(mix))
+        for name in ('postcard','festival','home','departures-0','departures-1'):
+            if not (folder/f'{device}-{name}.jpg').is_file():
+                problems.append(device+' missing '+name)
     if problems:raise SystemExit('\n'.join(problems))
+    print('INV-186 PASS · legacy keepsakes on 16 live views and 12 postcards')
     print('INV-183 PASS · 16 additional mode views, gauges and three-stamp fixtures')
     print('INV-150/152/153/159 PASS · 16 live views including the narrow strip')
 

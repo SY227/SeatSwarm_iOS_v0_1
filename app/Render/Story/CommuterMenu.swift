@@ -12,6 +12,7 @@ final class CommuterMenu: UIViewController {
     private let honey = UIColor(red: 1, green: 0.77, blue: 0.33, alpha: 1)
     private var remix: Bool { route.selectedSegmentIndex == 1 }
     private var tickets: [UIButton] = []
+    private var landscapes: [UIImageView] = []
 
     static func present(from host: RideController) {
         guard host.presentedViewController == nil else { return }
@@ -62,6 +63,15 @@ final class CommuterMenu: UIViewController {
             ticket.backgroundColor = paper
             ticket.accessibilityIdentifier = "commuter." + venue.rawValue
             ticket.addAction(UIAction { [weak self] _ in self?.play(venue) }, for: .touchUpInside)
+            let painting = Art.painting(venue.rawValue, "Assets/Venues", "jpg")
+            let size = CGSize(width: 740, height: 352)
+            let landscape = UIImageView(image: painting.preparingThumbnail(of: size) ?? painting)
+            landscape.isUserInteractionEnabled = false
+            landscape.isAccessibilityElement = false
+            landscape.contentMode = .scaleAspectFill
+            landscape.clipsToBounds = true
+            ticket.addSubview(landscape)
+            landscapes.append(landscape)
             board.addSubview(ticket)
             tickets.append(ticket)
         }
@@ -86,7 +96,8 @@ final class CommuterMenu: UIViewController {
             remix
             ? "Choose a twist. Campaign stops stay as you left them."
             : "Keep everyone happy. Link three riders for extra time."
-        for (ticket, venue) in zip(tickets, Venue.allCases) {
+        for (venueIndex, venue) in Venue.allCases.enumerated() {
+            let ticket = tickets[venueIndex]
             let rule = VenueRemix(venue)
             let name = venue == .cafe ? "Café" : venue.rawValue.capitalized
             let allowed = ride.canPlay(venue)
@@ -138,7 +149,8 @@ final class CommuterMenu: UIViewController {
             ticket.accessibilityLabel = title
             ticket.accessibilityValue = allowed ? action : lock
             ticket.backgroundColor = allowed ? paper : paper.withAlphaComponent(0.75)
-            ticket.layer.borderWidth = allowed ? 3 : 0
+            ticket.layer.borderWidth = allowed ? 2 : 0
+            landscapes[venueIndex].alpha = allowed ? 1 : 0.55
             ticket.layer.borderColor = (remix ? honey : UIColor.systemTeal).cgColor
         }
         board.contentOffset = .zero
@@ -163,13 +175,32 @@ final class CommuterMenu: UIViewController {
         let header = tip.sizeThatFits(CGSize(width: span, height: .greatestFiniteMagnitude))
         tip.frame = CGRect(x: 0, y: 4, width: span, height: ceil(header.height))
         var y = tip.frame.maxY + gap
-        let minimum = min(156, (board.bounds.height - y) / CGFloat(tickets.count / columns) - gap)
+        let rows = CGFloat(tickets.count / columns)
+        let available = board.bounds.height - y
+        let minimum = min(298, (available / rows - gap).rounded(.down))
+        let large = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        let side = !large && columns < 3 && width >= 290 ? floor(width * 0.25) : 0
+        let banner = side == 0 && !large && minimum >= 116 ? min(184, floor(minimum * 0.41)) : 0
+        y += max(0, (available - (minimum + gap) * rows) / 2)
+        for ticket in tickets {
+            guard var config = ticket.configuration else { continue }
+            let inset = NSDirectionalEdgeInsets(
+                top: 10 + banner, leading: 12 + side, bottom: 10, trailing: 12)
+            if config.contentInsets != inset {
+                config.contentInsets = inset
+                ticket.configuration = config
+            }
+        }
         for start in stride(from: 0, to: tickets.count, by: columns) {
             let group = tickets[start..<(start + columns)]
             let measured = group.map { $0.sizeThatFits(box).height }.max() ?? 0
-            let height = max(84, minimum, ceil(measured))
+            let height = max(80, minimum, ceil(measured))
             for (offset, ticket) in group.enumerated() {
                 ticket.frame = CGRect(x: CGFloat(offset) * (width + gap), y: y, width: width, height: height)
+                let landscape = landscapes[start + offset]
+                landscape.isHidden = banner == 0 && side == 0
+                landscape.frame = CGRect(
+                    x: 0, y: 0, width: side > 0 ? side : width, height: side > 0 ? height : banner)
             }
             y += height + gap
         }

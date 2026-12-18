@@ -189,3 +189,7 @@ D78 changes the **simulator** verdict for INV-160/161. The simulator preserves w
 | INV-182 | Preserve old dates, replay a full themed cycle and decode old albums. | [Weekly](../tests/properties/WeeklyTests.swift) |
 | INV-183 | Preserve the eight-point gap, punch marks, copy and hit routing in 16 additional native mode views. | [UIKit probes](../ci/ClarityShots.swift) |
 | INV-184 | Keep Daily, the archive and album free. Check mode access before and after the asynchronous proof. | [Route tests](../tests/regressions/CommuterRouteTests.swift) |
+| INV-185 | Record all six typed contacts. Both muted and headless runs suppress preparation and playback. | [Recorder](../tests/properties/HapticTests.swift) |
+| INV-186 | Preserve old saved stories, prewarm all three keepsakes, keep signs clear and cap copy at 12 words. | [Ledger](../tests/properties/KeepsakeTests.swift) and [geometry](../tests/regressions/KeepsakeArt.py) |
+| INV-187 | Prove the three stem moods, bounded gains and duck recovery with no changes to the cue or CPU deadlines. | [Mix](../tests/regressions/AudioMood.swift) and [native captures](../ci/release_metrics.py) |
+| INV-188 | Verify the 13-image gallery matches production inputs. Accept only the capture commit as parent of the release evidence. | [Release check](../ci/upgrade_gallery.py) |

@@ -17,3 +17,14 @@
 | Visual weenie | telegraphTicks | The distant landmark draws the eye before the change. |
 
 Graph values come from the stage JSON. The seed determines scenicOffset. Other keys refer to `tuning/default.json`. Record the term, the setting, what happened, what the player expected and the local replay file. Use a short clip for an issue about a gesture path. Replays store commands and timing, excluding raw finger positions and animation velocity.
+
+## Optional rides and tactile feedback
+
+| Term | Setting | What to observe |
+| --- | --- | --- |
+| Rush tempo | rushOpeningSeconds, rushFloorSeconds | The gauge starts at 18 seconds and levels out at six. |
+| Calming Ripple | rippleGraceTicks | One sweep grants two extra seconds once per wave. |
+| Anticipation | liftFrames, liftPressMilli | A lift responds immediately. It settles after three frames. |
+| Weight transfer | swapRise, displacedDip | The two riders follow different arcs and land together. |
+| Follow-through | landFrames, landPressMilli | A rider settles without obscuring the next target. |
+| Diegetic feedback | hapticLift, hapticHover, hapticLand, hapticRipple, hapticFrown, hapticStamp | Compare contacts and landings with sound muted. Disable haptics and check silence. |

@@ -1,0 +1,75 @@
+import SpriteKit
+
+/// A room owns its texture references through the last frame. NSCache can
+/// evict menu art without changing the set of assets available during play.
+final class Prewarm {
+    private var fingerprint: UInt64?
+    private var generation = 0
+    private var resident = [SKTexture]()
+    private(set) var ready = false
+
+    // Both upright and crouched poses use transforms of the same two faces.
+    // The puppets, drag ghost, visit and recycled seats share these objects.
+    private static let faces = Art.names.map { name in
+        (Art.load(name + "0", "Assets/Cast"), Art.load(name + "1", "Assets/Cast"))
+    }
+    static func castTexture(_ rider: Species, smiling: Bool) -> SKTexture {
+        let pair = faces[rider.rawValue]
+        return smiling ? pair.0 : pair.1
+    }
+
+    static let ticket = Art.load("Ticket", "Assets/Props")
+    static let lantern = Art.load("Lantern", "Assets/Props")
+
+    func prepare(_ room: State) {
+        guard fingerprint != room.stage.fingerprint else { return }
+        Art.playing = false
+        let span = ClarityTiming.begin("Texture prewarm")
+        defer { span.end() }
+        fingerprint = room.stage.fingerprint
+        generation += 1
+        let request = generation
+        var known = Set(ready ? resident.map { ObjectIdentifier($0) } : [])
+        ready = false
+        let glyphs = StageGlyphs.required(for: room)
+        resident = stage(room.stage, cast: room.stage.cast, glyphs: glyphs)
+        let pending = resident.filter { known.insert(ObjectIdentifier($0)).inserted }
+        guard !pending.isEmpty else {
+            ready = true
+            return
+        }
+        SKTexture.preload(pending) { [weak self] in
+            DispatchQueue.main.async {
+                // A rapid restart or route change supersedes old uploads.
+                guard let self, self.generation == request else { return }
+                self.ready = true
+            }
+        }
+    }
+
+    private func stage(_ stage: StageDefinition, cast: [Species], glyphs: Set<RuleGlyph>) -> [SKTexture] {
+        var pages = Cutaway.atlas(for: stage).pages
+        for rider in cast {
+            _ = RuleArt.portrait(rider)
+            pages.append(Self.castTexture(rider, smiling: true))
+            pages.append(Self.castTexture(rider, smiling: false))
+        }
+        pages += RiderSigns.prewarm(glyphs)
+        pages += NeighbourRing.pages
+        pages += RiderFeel.pages
+        pages += [Art.light, Art.star, Art.note, Art.heart, Art.feather]
+        if stage.venue == .concert || stage.venue == .theater { pages.append(Self.lantern) }
+        if StoryVisit(stage, enabled: BuildOptions.surprises) != nil { pages.append(Self.ticket) }
+        // Include transitional cues as well as the initial landscape. A horn
+        // or tunnel may first appear a long time after the entry banner.
+        pages += [
+            ScenicArt.shaft, ScenicArt.sightline, ScenicArt.foldedDoor, ScenicArt.shelter, ScenicArt.bird,
+            ScenicArt.orchard, ScenicArt.roadside, ScenicArt.sail, ScenicArt.beacon, ScenicArt.cottages,
+            ScenicArt.pillar, ScenicArt.viaduct, ScenicArt.tunnel,
+        ]
+        for cue in WorldCue.allCases {
+            pages.append(ScenicArt.binding(cue, for: .nature))
+        }
+        return pages
+    }
+}

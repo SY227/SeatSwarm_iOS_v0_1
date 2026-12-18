@@ -26,10 +26,23 @@ LABELS = {
     164: 'Selection and layout pairs',
     173: 'Main-thread p95 ≤ 16.7 ms, peak ≤ 33 ms',
     175: 'Per-frame phase, tick and main-thread coverage',
+    187: 'Mood, stem levels, ducking telemetry, deadlines and app budget',
     'UI': 'List, ring and dispatch spans',
     'Data': 'Entry duration and peak RSS',
 }
 ERRORS = (ValueError, KeyError, TypeError, IndexError, AttributeError, ArithmeticError, OSError)
+
+
+def validate_mix(timing, concert, summary):
+    totals = timing['counters']
+    required = ['mixCalm', 'duckAttack', 'duckRelease', 'mixDucked']
+    if any(type(totals.get(k)) != int or totals[k] < 1 for k in required) or totals.get('mixUnsafe', 0):
+        raise ValueError('Missing or unsafe stem/ducking telemetry '+str(totals))
+    if not summary:
+        raise ValueError('Missing frame budget')
+    summary.require_budget()
+    spans.audio(timing, concert)
+    spans.inventory(timing)
 
 
 def percentile(values, rank):
@@ -126,7 +139,7 @@ class Report:
         frame_keys = [160, 161, 173, 175]
         raw = self.load(path, frame_keys if concert else frame_keys + [164])
         work = self.load(path.with_name('FrameWork.json'), frame_keys + ['UI'])
-        timing = self.load(path.with_name('ClarityTiming.json'), [160, 161, 162, 163, 'UI', 'Data'])
+        timing = self.load(path.with_name('ClarityTiming.json'), [160, 161, 162, 163, 187, 'UI', 'Data'])
         values = [None] * 16
         times, samples = [], []
         if raw:
@@ -166,6 +179,7 @@ class Report:
                 self.check('UI', run, spans.main_work, timing, concert, samples)
             self.check(162, run, spans.inventory, timing)
             self.check(163, run, spans.audio, timing, concert)
+            self.check(187, run, validate_mix, timing, concert, summary if samples else None)
             try:
                 waits = timing['audioWait']
                 values[4:8] = [len(waits), percentile(waits, .99), max(waits), timing['counters']['staleCues']]

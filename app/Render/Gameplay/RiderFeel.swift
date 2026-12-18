@@ -45,6 +45,50 @@ final class RiderFeel {
     private var concernSeat: Int?
     private var concernStart: CGFloat = 0
 
+    // Landing is visual only. A final solved room stops advancing simulation
+    // ticks, so let its reaction finish on the unpaused presentation clock.
+    private struct Touchdown {
+        let tick: Int
+        var firstFrame: CGFloat?
+    }
+    private var impacts = [Touchdown?](repeating: nil, count: Species.allCases.count)
+
+    func commit(_ move: Move, tick: Int, reduced: Bool) {
+        let mark: Touchdown? = reduced || !BuildOptions.juice ? nil : Touchdown(tick: tick, firstFrame: nil)
+        impacts[move.mover.rawValue] = mark
+        if let rider = move.displaced { impacts[rider.rawValue] = mark }
+    }
+
+    func motion(
+        _ rider: Species, in bus: State, liftTime: CGFloat?, swap: Swap?, happy: Bool, time: CGFloat,
+        reduced: Bool
+    ) -> RiderMotion {
+        let enabled = !reduced && BuildOptions.juice
+        let index = rider.rawValue
+        if let liftTime {
+            impacts[index] = nil
+            guard enabled else { return .still }
+            let frame = Int(((time - liftTime) * CGFloat(Ride.hz)).rounded())
+            return RiderMotion.lift(frame: frame)
+        }
+        if let swap {
+            impacts[index] = nil
+            let frame = bus.tick - swap.released
+            let duration = bus.tuning.animTicks
+            if !enabled { return .linear(frame: frame, duration: duration) }
+            return RiderMotion.transfer(frame: frame, duration: duration, lead: swap.move.mover == rider)
+        }
+        guard let mark = impacts[index] else { return .still }
+        let start = mark.firstFrame ?? time
+        let frame = Int(((time - start) * CGFloat(Ride.hz)).rounded())
+        guard enabled, bus.tick >= mark.tick, frame >= 0, frame < Ride.landFrames else {
+            impacts[index] = nil
+            return .still
+        }
+        if mark.firstFrame == nil { impacts[index]?.firstFrame = start }
+        return RiderMotion.land(frame: frame, rider: rider, happy: happy)
+    }
+
     func install(in root: SKNode) {
         for _ in Species.allCases {
             seats.append(root.sprite(Art.light, Art.gold, 224, 65, 4))
@@ -72,6 +116,7 @@ final class RiderFeel {
     }
 
     func reset() {
+        for index in impacts.indices { impacts[index] = nil }
         for node in seats + tracks + [thread, join, target, ghost] {
             node.isHidden = true
         }

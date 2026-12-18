@@ -52,7 +52,8 @@ def main():
     lint,_=run('rules',PY+['ci/release_lint.py'],True)
     unlock,_=run('free',['make','unlock-lint'],True)
     debug,early=run('rush-debug',['swift','test','-c','debug','--filter','RushProofTests'])
-    suites=['RushProofTests','PacingTests','MasteryTests','RemixTests','WeeklyTests','CommuterRouteTests']
+    suites=['RushProofTests','PacingTests','MasteryTests','RemixTests','WeeklyTests','CommuterRouteTests',
+            'HapticTests','KeepsakeTests','MotionTests']
     release,results=run('modes',['swift','test','-c','release','--filter','|'.join(suites)])
     def passed(suite):
         return bool(re.search(r"Test Case [^\n]*\b"+suite+r"[. ][^\n]* passed",results))
@@ -75,12 +76,37 @@ def main():
         failed |= bool(rc)
     else:
         print('SKIPPED recorded pacing comparison in initial source preflight')
+    verdict(185,not (release or lint) and passed('HapticTests'))
+    feel,curve=run('feel',PY+['ci/feel.py'],True)
+    study=ROOT/'docs/evidence/build10/swarm/feel/study.log'
+    if study.exists() or not args.source:
+        recorded=study.read_text().splitlines() if study.exists() else []
+        measured=[line for line in curve.splitlines() if line.startswith('FEEL ')]
+        if not measured or recorded!=measured:
+            print('FAIL missing or changed motion-study results')
+            feel=1
+    art,_=run('art',PY+['tests/regressions/KeepsakeArt.py'],True)
+    loud,_=run('loudness',PY+['ci/clarity_audio.py'],True)
+    compile_mix,_=run('compile-mix',['swiftc','-D','AUDIO_MOOD_TESTS','app/Audio/AudioPolicy.swift',
+                                     'flow/VoiceAllocator.swift','tests/regressions/AudioMood.swift',
+                                     '-o',str(OUT/'mood')])
+    mix=1
+    if not compile_mix:
+        mix,_=run('audio-mix',[str(OUT/'mood')],True)
+    failed |= bool(art or mix or loud or feel)
+    if args.source:
+        statuses[188]='SKIPPED'
+    else:
+        gallery,_=run('gallery',PY+['ci/upgrade_gallery.py'],True)
+        verdict(188,not gallery)
     if sys.platform=='darwin' and not args.source:
         rc,_=run('viewports',PY+['ci/frames.py','--clarity','.ios-build/clarity-after'])
         verdict(183,not (rc or lint))
+        verdict(186,not (rc or lint or release or art or feel) and passed('KeepsakeTests'))
+        verdict(187,not (mix or loud or lint) and 'INV-187 PASS' in log)
     else:
-        statuses[183]='SKIPPED'
-        print('SKIPPED simulator layout here. RG-2 checks the actual UIKit hierarchy.')
+        statuses[183]=statuses[186]=statuses[187]='SKIPPED'
+        print('SKIPPED simulator layout here. RG-2 checks UIKit and RG-4 checks all six native traces.')
     for n in sorted(statuses):
         print('INV-'+str(n),statuses[n])
     return int(failed or any(s in ('FAIL','BLOCKED') for s in statuses.values()))

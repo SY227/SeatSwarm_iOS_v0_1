@@ -263,6 +263,53 @@ def play_boundaries(code=None):
            'Only printed marks in the Rush gauge')
 
 
+def typed_haptics(code=None):
+    code = cl.CODE if code is None else code
+    owner = 'app/Render/Gameplay/HapticChoreographer.swift'
+    native = re.compile(r'\b(?:UIImpactFeedbackGenerator|UINotificationFeedbackGenerator|UISelectionFeedbackGenerator)\b')
+    for path,body in code.items():
+        if path!=owner:
+            expect(not native.search(body),'Ungated native feedback in '+path)
+    expect(native.search(code[owner]),'Missing native haptic adapter')
+    policy=' '.join(code['flow/Haptics.swift'].split())
+    expect(policy.count('guard Ride.haptics, enabled, !replay else { return }')==2,
+           'Preparation and delivery both require opt-in and live play')
+    ride=' '.join(code[GAME+'RideScene.swift'].split())
+    expect('enabled: preferences.haptics, replay: silentPlayback' in ride
+           and 'game.stampTicket()' in code['app/RideController.swift'], 'Missing ride feedback policy')
+    for event in ('lift','hoverValid','land','chainRipple','frownSoft','stamp'):
+        expect('.'+event in policy and '.'+event in code[owner],'Missing event route '+event)
+    expect(all(marker in ride for marker in ('haptics.stamped()', 'haptics.send(.hoverValid',
+               'haptics.send(.lift', 'haptics.landed(sweep: effect.sweep', 'haptics.finishFrame(',
+               'automated || measuring || playback != nil || profileClock != nil || view?.window == nil')),
+           'Missing live event or playback guard')
+
+
+def approved_audio(source=None):
+    baseline=build10_scope.baseline()
+    prefix='app/Assets/Sound/'
+    expected={name:d for name,d in baseline.items() if name.startswith(prefix)}
+    current={p.relative_to(ROOT).as_posix():build10_scope.digest(p) for p in (ROOT/prefix).rglob('*')
+             if p.is_file() and p.name!='.DS_Store'}
+    expect(len(expected)==72 and current==expected, 'Unapproved sound inventory')
+    original=build10_scope.PROOF/'frozen/app/Audio/AudioPolicy.swift'
+    expect(build10_scope.digest(original)==baseline['app/Audio/AudioPolicy.swift'] and
+           (ROOT/'app/Audio/AudioPolicy.swift').read_bytes().startswith(original.read_bytes()),
+           'LatestSnapshot or CueDeadline changed')
+    bus=cl.SWIFT['app/Audio/BusAudio.swift']
+    expect('enum AudioMood' in cl.CODE['app/Audio/AudioPolicy.swift'] and all(token in bus for token in (
+        'private var phrase = MusicPhrase()', 'let levels = StemMix(', 'levels.base', 'levels.color', 'levels.joy',
+        '"duckAttack"', '"duckRelease"', '"mixUnsafe"')), 'Missing dynamic stem or ducking hooks')
+    spans = (ROOT/'tests/regressions/ClaritySpans.py').read_text() if source is None else source
+    rule=ast.unparse(ast.parse(spans))
+    expect("p99 > 50 or max(samples) > 150 or report['counters']['staleCues']" in rule and
+           'self.check(163, run, spans.audio, timing, concert)' in (ROOT/'ci/release_metrics.py').read_text(),
+           'Live cue waits or drop check missing')
+    expect('ci/clarity_audio.py' in (ROOT/'ci/upgrade_check.py').read_text() and
+           'if a[0]>b[0] or a[1]>b[1]' in (ROOT/'ci/clarity_audio.py').read_text(),
+           'Frown loudness guard missing')
+
+
 def negative_controls():
     workflow=(ROOT/'.github/workflows/clarity.yml').read_text()
     for fn,arg in [
@@ -272,6 +319,9 @@ def negative_controls():
         (play_boundaries,dict(cl.CODE,**{'stageio/CommuterRoute.swift':
             cl.CODE['stageio/CommuterRoute.swift'].replace('&& busCleared','&& false')})),
         (play_boundaries,dict(cl.CODE,**{'app/Render/Story/CommuterMenu.swift':'let bad = UNUserNotificationCenter()'})),
+        (typed_haptics,dict(cl.CODE,**{GAME+'RideScene.swift':'UIImpactFeedbackGenerator()'})),
+        (typed_haptics,dict(cl.CODE,**{'flow/Haptics.swift':cl.CODE['flow/Haptics.swift'].replace('enabled, !replay','enabled')})),
+        (approved_audio,(ROOT/'tests/regressions/ClaritySpans.py').read_text().replace('p99 > 50','p99 > 90')),
         (concurrency,workflow.replace('cancel-in-progress:','cancel-disabled:')),
         (settlement,cl.CODE['app/PassStore.swift'].replace('.verified(let receipt)', '.unverified(let receipt)')),
         (unchanged_tests,(ROOT/'SeatSwarmStoreTests/PassStoreTests.swift').read_text().replace('0..<100','0..<200')),
@@ -293,7 +343,7 @@ if __name__=='__main__':
     errors = []
     checks=dict(enumerate([clock,artwork,audio,matrix,lanterns,words,freeze,ethics,concurrency,
                            settlement,unchanged_tests,measured_work],1))
-    checks.update({14:generated_boards,15:play_boundaries})
+    checks.update({13:typed_haptics,14:generated_boards,15:play_boundaries,16:approved_audio})
     for i,fn in sorted(checks.items()):
         try:
             fn()

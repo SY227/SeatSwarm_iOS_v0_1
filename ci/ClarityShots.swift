@@ -141,6 +141,10 @@ extension RideController {
                     (view as? SKView)?.isPaused = false
                 }
                 #if MODES_AFTER
+                    guard StoryLedger.book.stamps == Set(StoryBook.all),
+                        StoryLedger.carried == Keepsake.allCases else {
+                        throw NSError(domain: "Legacy keepsake decoding", code: 1)
+                    }
                     let jobs: [CommuterChoice] = [
                         .rush(.bus, seed: RushSeed(227), index: 1),
                         .remix(.cafe), .remix(.wedding),
@@ -164,7 +168,14 @@ extension RideController {
                         }
                         completionTicket.layoutIfNeeded()
                         let name = key + "-mode-" + String(index)
+                        let charms = game.cabin.root["//storyKeepsake"].filter {
+                            !$0.isHidden && $0.alpha > 0 && !$0.isUserInteractionEnabled
+                                && $0.zPosition == -8 && $0 is SKSpriteNode
+                        }
                         let sample: [String: Any] = [
+                            "keepsakes": charms.count,
+                            "textureMisses": Art.missesDuringPlay,
+                            "rasterizations": Art.rendersDuringPlay,
                             "device": key, "venue": game.bus.stage.venue.rawValue,
                             "play": game.cabin.playFrame.audit,
                             "ticket": completionTicket.frame.audit, "pause": ticket.frame.audit,
@@ -179,7 +190,36 @@ extension RideController {
                         try await next(name)
                         (view as? SKView)?.isPaused = false
                     }
+                    // Isolated Concert fixture, after the actual mode samples. The audio queue
+                    // must consume the cue and cadence in order with the real prepared players.
+                    @MainActor func drained() async {
+                        await withCheckedContinuation { (ready: CheckedContinuation<Void, Never>) in
+                            game.sound.afterPreparation { ready.resume() }
+                        }
+                    }
+                    game.sound.configure(sound: true, music: true)
+                    game.sound.start()
+                    await drained()
+                    game.sound.chain(3)
+                    await drained()
+                    game.sound.resolve()
+                    await drained()
+                    try ClarityTiming.export(to: documents, file: key + "-mix.json")
                     commuter = nil
+                    let stories: [(String, AppScreen)] = [
+                        ("postcard", .transition(9)), ("festival", .ending(.lanternNight)),
+                        ("home", .ending(.quietRideHome)),
+                    ]
+                    for (name, page) in stories {
+                        presentPage(page)
+                        try await next(key + "-" + name)
+                        for item in Keepsake.allCases {
+                            guard let pin = (view as? SKView)?.scene?.childNode(withName: "//keepsake." + item.rawValue),
+                                  pin.isAccessibilityElement, let text = pin.accessibilityLabel,
+                                  (1...12).contains(text.split(separator: " ").count)
+                            else { throw NSError(domain: "Missing souvenir on " + name, code: 1) }
+                        }
+                    }
                     presentPage(.menu)
                     let menu = CommuterMenu.departures(from: self)
                     addChild(menu)

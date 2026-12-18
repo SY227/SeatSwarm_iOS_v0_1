@@ -54,7 +54,7 @@ def main():
     build.mkdir(exist_ok=True)
     out = Path(tempfile.mkdtemp(prefix='release-',dir=build))
     failures = []
-    status = {i:'SKIPPED' for i in range(160,179)}
+    status = {i:'SKIPPED' for i in (*range(160,179),187)}
     print('Logs',out,flush=True)
     if os.getenv('GITHUB_SHA'):
         print('Commit',os.getenv('GITHUB_SHA'))
@@ -160,7 +160,7 @@ def main():
                     shutil.copytree(directory,profiles/directory.name)
         _,report=run('worst',PY+['ci/release_metrics.py',str(profiles)])
         print(report)
-        for n in (*range(160,165),173,175):
+        for n in (*range(160,165),173,175,187):
             found=re.search(r'INV-'+str(n)+r'\s*\|\s*(PASS|FAIL|BLOCKED)',report)
             status[n]=found.group(1) if found else 'BLOCKED'
     else:

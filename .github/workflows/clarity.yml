@@ -20,11 +20,12 @@ jobs:
   props:
     name: RG-1 · Clarity and held-out routes
     runs-on: ubuntu-24.04
-    timeout-minutes: 42
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 2
       - run: bash ci/swift-linux.sh
       - name: Run the portable verification entrypoint on the fresh checkout
         run: |

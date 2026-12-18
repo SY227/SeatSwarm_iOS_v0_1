@@ -42,6 +42,8 @@ test -n "$phone" && open "devices://device/open?id=$phone"
 
 Use **Rush & Remix** on the menu to try a faster ride or a venue puzzle. Clear stop 8 to open both Bus modes for free. Full Journey includes all six venues. A three-rider sweep adds two seconds once per Rush wave. In the campaign and Daily Seat, look for Ripple and Par stamps. A new Daily theme rotates each week.
 
+Look for Dog’s lantern tag, a shared ribbon and a small paper boat as you travel. Turn off Haptics in Settings or use Reduce Motion for gentler movement.
+
 Run `make upgrade-check` from a clean checkout. Review the [Build 10 verification report](docs/Verification-build10.md) before using the hardware worksheets. Linux marks Apple-only tests as skipped. StoreKit tests require Xcode and iOS 26.2, the newest compatible installed pair from 26.6 onward, and a separate iOS 26.5 diagnostic.
 
 Simulator profiles keep the wall-clock intervals and measure main-thread work, including render preparation. On a physical iPhone, record the actual frame intervals and attach the five-minute Instruments trace and hitch ratio. The hardware checks remain mandatory for release.

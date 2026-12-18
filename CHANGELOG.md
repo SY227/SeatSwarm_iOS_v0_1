@@ -6,6 +6,8 @@ Full Journey uses one path to settle verified purchases during checkout, on laun
 
 Rush Commuter and Venue Remix add six sets of optional rides. Earn Ripple and Par stamps on ordinary stops, and try the weekly Daily Seat themes. Archived puzzles and local saves carry forward.
 
+Three keepsakes travel with returning passengers. The ticket and rider animations now coordinate with optional haptics. The music responds to chains and the last seat using the existing recordings.
+
 ## 0.9.0 · Build 9 · December 17, 2026
 
 The ticket explains par. VoiceOver names nearby seats only when they matter. Stop 9 describes the street opening. Stage entry prepares artwork and audio before play. The release checks cover StoreKit setup, frame timing and landing cues.

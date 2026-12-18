@@ -4,5 +4,8 @@
   "liftPoints":8, "minTargetPoints":44, "animTicks":24, "maxLatencyTicks":36, "inheritVelocity":true,
   "telegraphTicks":144, "perCharTicks":1200, "venueTicks":900,
   "content":52428, "upset":32768, "happyPercent":80, "duckDb":-6, "maxCues":2,
+  "liftFrames":3, "liftPressMilli":34, "swapRise":72, "displacedDip":20, "landFrames":12, "landPressMilli":26,
+  "hapticLift":55, "hapticHover":24, "hapticLand":67,
+  "hapticRipple":78, "hapticFrown":32, "hapticStamp":86,
   "haptics":true, "minCharHeightPt":48, "undoGesture":"twoFingerTap", "blockRule":"directlyAhead"
 }

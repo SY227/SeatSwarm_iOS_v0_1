@@ -39,3 +39,64 @@ enum CueDeadline {
         name != "happy" && now > requestedAt + 0.150
     }
 }
+
+/// Ordered chain and cadence commands start a phrase. A replaceable room
+/// snapshot can change comfort but cannot replay an old accent.
+enum AudioMood: CaseIterable, Equatable {
+    case calm, ripple, finale
+
+    static func chain(_ riders: Int) -> AudioMood? {
+        riders >= 3 ? .ripple : nil
+    }
+}
+
+struct MusicPhrase {
+    private(set) var mood = AudioMood.calm
+    private(set) var release: TimeInterval = 0
+
+    /// A second sweep extends the phrase without restarting the fader.
+    @discardableResult
+    mutating func start(_ next: AudioMood, at now: TimeInterval) -> Bool {
+        if mood == .finale && next == .ripple && now < release { return false }
+        let changed = mood != next
+        mood = next
+        switch next {
+        case .calm: release = now
+        case .ripple: release = now + 1
+        case .finale: release = now + 1.2
+        }
+        return changed
+    }
+
+    mutating func expire(at now: TimeInterval) -> Bool {
+        guard mood != .calm, now >= release else { return false }
+        return start(.calm, at: now)
+    }
+}
+
+/// The color and joy layers borrow power from the base. The finale also
+/// reserves the crossing sting's share of the same music budget.
+struct StemMix {
+    static let cadence: Float = 0.52
+    let base, color, joy, sting: Float
+
+    init(mood: AudioMood, lead: Float?, comfort: Float?, music: Float) {
+        let gain = min(1, max(0, music))
+        let accent: (color: Float, joy: Float)
+        switch mood {
+        case .calm: accent = (0, 0)
+        case .ripple: accent = (0.11, 0.05)
+        case .finale: accent = (-0.08, 0.16)
+        }
+        let line = lead.map { min(0.72, max(0, $0 + accent.color)) } ?? 0
+        let warmth = comfort.map { min(0.64, max(0, 0.48 * $0 + accent.joy)) } ?? 0
+        let reserve = mood == .finale ? Self.cadence : 0
+        let bed = sqrt(1 - reserve * reserve) * gain
+        base = sqrt(max(0, 1 - line * line - warmth * warmth)) * bed
+        color = line * bed
+        joy = warmth * bed
+        sting = reserve * gain
+    }
+
+    var power: Float { base * base + color * color + joy * joy + sting * sting }
+}

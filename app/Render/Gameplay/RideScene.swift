@@ -23,6 +23,7 @@ final class RideScene: SKScene {
 
     override func willMove(from view: SKView) {
         phases = ClarityTiming.ScenePhases()
+        haptics.reset()
         markPlay(false)
         super.willMove(from: view)
     }
@@ -156,8 +157,19 @@ final class RideScene: SKScene {
     private var voiceIndex = 0
     private var nextVoice = 88
     private var endTime: CGFloat?
-    private let onLift = UIImpactFeedbackGenerator(style: .light)
-    private let onLand = UIImpactFeedbackGenerator(style: .soft)
+    private let haptics = HapticChoreographer(output: RideHapticOutput())
+    private let automated = ProcessInfo.processInfo.arguments.contains {
+        $0 == "-qaTour" || $0 == "-qaReplay"
+    }
+    // Daily Seat, Rush and Remix isolate save data but are interactive.
+    private var silentPlayback: Bool {
+        automated || measuring || playback != nil || profileClock != nil || view?.window == nil
+    }
+
+    func stampTicket() {
+        haptics.stamped()
+    }
+
     private var reduced: Bool { preferences.reduced || UIAccessibility.isReduceMotionEnabled }
 
     override func didMove(to view: SKView) {
@@ -208,6 +220,7 @@ final class RideScene: SKScene {
         saveProgress()
         removeAction(forKey: "tourSwap")
         previewDrag = false
+        haptics.reset()
         introduce = true
         demoCount = 0
         noteConcern = nil
@@ -326,6 +339,7 @@ final class RideScene: SKScene {
             pendingInput: !pending.isEmpty
                 || (retouch != nil && bus.swaps.allSatisfy { $0.move.mover != retouch }))
         onReading?(reading, reduced)
+        haptics.finishFrame(enabled: preferences.haptics, replay: silentPlayback)
         if let affected = noteConcern {
             noteConcern = nil
             onWorse?(affected)
@@ -483,6 +497,7 @@ final class RideScene: SKScene {
             }
         #endif
         cabin.commit(effect.move, tick: bus.tick, reduced: reduced)
+        haptics.landed(sweep: effect.sweep, frown: effect.concern != nil)
         if let rider = effect.concern {
             sound.cue("hmm")
             if bus.seating.seat(of: rider) != nil {
@@ -571,9 +586,6 @@ final class RideScene: SKScene {
                 }
             #endif
             landingSpan.end()
-            if preferences.haptics && Ride.haptics && playback == nil {
-                onLand.impactOccurred(intensity: 0.67)
-            }
             nextVoice = bus.tick + 53
         } else if beforeUndo != bus.metrics.undos {
             sound.cue("breeze")
@@ -658,7 +670,9 @@ final class RideScene: SKScene {
         retouch = bus.retouch(at: cabin.hit(origin))
         tracking = cabin.nearestRider(origin, in: bus)
         if let retouch { tracking = retouch }
-        if tracking != nil { onLift.prepare() }
+        if tracking != nil {
+            haptics.prepare(.lift, enabled: preferences.haptics, replay: silentPlayback)
+        }
     }
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard let touch = finger, touches.contains(touch), !multi, let rider = tracking,
@@ -668,8 +682,9 @@ final class RideScene: SKScene {
         if hand == nil {
             guard current.distance(to: origin) * cabin.root.xScale * cabin.zoom >= CGFloat(Ride.liftPoints)
             else { return }
-            if preferences.haptics && Ride.haptics { onLift.impactOccurred(intensity: 0.55) }
-            sound.cue("lift"); onLand.prepare()
+            haptics.send(.lift, enabled: preferences.haptics, replay: silentPlayback)
+            sound.cue("lift")
+            haptics.prepare(.land, enabled: preferences.haptics, replay: silentPlayback)
             chosen = nil
         }
         let dx = (current.x - previous.x) * 1.45
@@ -679,6 +694,9 @@ final class RideScene: SKScene {
         let hit = within ? cabin.hit(current) : nil
         let target = hit == seat ? nil : hit
         if hand == nil || target != hand?.target {
+            if let hand, HapticEvent.validHover(from: hand.target, to: target, rider: rider, in: bus) {
+                haptics.send(.hoverValid, enabled: preferences.haptics, replay: silentPlayback)
+            }
             cabin.ring.follow(
                 bus, in: cabin, focus: rider, hover: target, time: runningTime, reduced: reduced)
         }
@@ -699,6 +717,7 @@ final class RideScene: SKScene {
         case .land(let destination):
             cabin.dropped(rider, vector: vector)
             pending.append(.drop(rider, destination))
+            haptics.prepare(.stamp, enabled: preferences.haptics, replay: silentPlayback)
         }
     }
 

@@ -1,0 +1,17 @@
+--- a/flow/RiderMotion.swift
++++ b/flow/RiderMotion.swift
+@@ -65,2 +65,14 @@
+         guard frame >= 0, frame < Ride.landFrames else { return .still }
++        // Trial B. Flatten hard, spring above the cushion, then repeat
++        // at decreasing amplitude twice before the next exchange.
++        let amplitude = [100, 60, 30][min(2, frame / 4)]
++        let side = rider.rawValue.isMultiple(of: 2) ? 1 : -1
++        if frame % 4 == 0 {
++            return RiderMotion(xMilli: 1000 + 4 * amplitude, yMilli: 1000 - 3 * amplitude)
++        }
++        if frame % 4 == 1 || frame % 4 == 2 {
++            return RiderMotion(
++                xMilli: 1000 - amplitude, yMilli: 1000 + 2 * amplitude,
++                rise: amplitude, leanMilli: side * 2 * amplitude)
++        }
+         let contact = max(0, 2 - abs(frame - 1))

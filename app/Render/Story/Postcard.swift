@@ -56,6 +56,7 @@ final class Postcard: SKScene {
         case .ending(let ending):
             duration = 18
             plate(ending == .lanternNight ? "Night" : "Quiet")
+            if BuildOptions.story { homecoming(ending, book: StoryLedger.book) }
             if ending == .lanternNight {
                 lanterns(13)
                 flecks(42)
@@ -356,6 +357,7 @@ final class Postcard: SKScene {
                 moves.append { t in lamp.setScale(Self.ease(t, 0.60, 0.50)) }
             }
         }
+        let gifts = book.keepsakes(in: previous)
         for (i, stamp) in book.goals(in: previous).enumerated() {
             let x = CGFloat(752 + i * 160)
             let earned = book.stamps.contains(stamp)
@@ -373,9 +375,66 @@ final class Postcard: SKScene {
             symbol.alpha = earned ? 1 : 0.32
             symbol.zPosition = 1
             medal.addChild(symbol)
-            if earned && !reduced {
+            if let item = gifts.first(where: { $0.arc == stamp.arc }) {
+                // The rider remains visible above the gift, including with Reduce Motion.
+                symbol.position.y = 20
+                symbol.setScale(0.78)
+                let pin = souvenir(item, width: 85, on: medal)
+                pin.position = CGPoint(x: 0, y: -38)
+                pin.accessibilityLabel = item.postcard(in: previous)
+                guard !reduced else { continue }
                 let start = 0.45 + 0.12 * CGFloat(i)
-                moves.append { t in medal.setScale(1 + 0.15 * sin(.pi * Self.ease(t, start, 0.40))) }
+                moves.append { t in
+                    let arrival = Self.ease(t, start, 0.54)
+                    medal.setScale(1 + 0.09 * sin(.pi * arrival))
+                    pin.setScale(0.56 + 0.44 * arrival)
+                    pin.alpha = arrival
+                    pin.position.y = -38 - 16 * (1 - arrival)
+                }
+            }
+        }
+    }
+
+    private func souvenir(_ item: Keepsake, width: CGFloat, on parent: SKNode) -> SKSpriteNode {
+        let pin = SKSpriteNode(texture: Prewarm.keepsake(item))
+        pin.size = CGSize(width: width, height: width)
+        pin.zPosition = 3
+        pin.name = "keepsake." + item.rawValue
+        pin.isAccessibilityElement = true
+        pin.accessibilityTraits = .image
+        pin.accessibilityLabel = item.name
+        parent.addChild(pin)
+        return pin
+    }
+
+    /// Both paintings have their own scarf knots, collar and place beside Duckling.
+    /// Pin the actual carried objects to those details, below the characters’ faces.
+    private func homecoming(_ ending: EndingKind, book: StoryBook) {
+        let final = book.keepsakes(in: .concert)
+        for (index, item) in book.keepsakes.enumerated() {
+            let spot: (x: CGFloat, y: CGFloat, width: CGFloat, angle: CGFloat)
+            switch (ending, item) {
+            case (.lanternNight, .collarLantern): spot = (936, 262, 78, 0.08)
+            case (.lanternNight, .sharedRibbon): spot = (744, 264, 88, 0.12)
+            case (.lanternNight, .paperBoat): spot = (1228, 127, 125, 0.04)
+            case (.quietRideHome, .collarLantern): spot = (925, 218, 78, -0.16)
+            case (.quietRideHome, .sharedRibbon): spot = (663, 196, 88, -0.19)
+            case (.quietRideHome, .paperBoat): spot = (1130, 89, 125, 0.11)
+            }
+            let pin = souvenir(item, width: spot.width, on: stage)
+            pin.position = CGPoint(x: spot.x, y: spot.y)
+            pin.zRotation = spot.angle
+            guard final.contains(item) else { continue }
+            pin.accessibilityLabel = item.postcard(in: .concert)
+            let glint = pin.sprite(Art.star, Art.cream, 29, 33, 1)
+            glint.position = CGPoint(x: spot.width * 0.28, y: spot.width * 0.20)
+            guard !reduced else { continue }
+            let start = 0.8 + 0.64 * CGFloat(index)
+            moves.append { t in
+                let light = Self.ease(t, start, 0.75)
+                glint.setScale(0.32 + 0.68 * sin(.pi * light))
+                glint.alpha = 0.22 + 0.78 * sin(.pi * light)
+                glint.zRotation = light * .pi
             }
         }
     }

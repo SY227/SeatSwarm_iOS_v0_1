@@ -110,8 +110,8 @@ private final class AudioTask: NSObject {
         Self.mailbox.post(action)
     }
 
-    func afterFade() {
-        perform(#selector(runCommand), with: nil, afterDelay: 0.42)
+    func afterFade(_ delay: TimeInterval = 0.42) {
+        perform(#selector(runCommand), with: nil, afterDelay: delay)
     }
 }
 
@@ -210,14 +210,16 @@ final class BusAudio {
         cue("land")
     }
 
-    func cue(_ name: String, pan: Float? = nil, mood: CallRotation.Mood? = nil) {
+    func cue(
+        _ name: String, pan: Float? = nil, mood: CallRotation.Mood? = nil, accent: AudioMood? = nil
+    ) {
         let request = CACurrentMediaTime()
-        send { $0.cue(name, requestedAt: request, pan: pan, mood: mood) }
+        send { $0.cue(name, requestedAt: request, pan: pan, mood: mood, accent: accent) }
     }
 
     func chain(_ count: Int) {
         guard count >= 2 else { return }
-        cue("chain" + String(min(count, 8)))
+        cue("chain" + String(min(count, 8)), accent: AudioMood.chain(count))
     }
 
     func signsSatisfied(_ count: Int) {
@@ -255,6 +257,8 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
     private var active = false
     private var audible = false
     private var ducked = false
+    private var phrase = MusicPhrase()
+    private var releaseFade: AudioTask?
     private var share: Float = 0
     private var variation = 0
     private var lastBeat: TimeInterval = 0
@@ -360,7 +364,10 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
         effectsEnabled = sound
         musicEnabled = music
         if !sound { clearCues() }
-        if !music { skipCadence() }
+        if !music {
+            accent(.calm)
+            skipCadence()
+        }
         finishFade()
         if audible { mix(fade: 0.12) }
     }
@@ -382,7 +389,10 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
     }
 
     func enter(_ next: Venue?) {
+        // A restart can keep the same four players and the same bookmark.
+        let reset = accent(.calm)
         skipCadence()
+        if reset && audible && next == venue { mix(fade: 0.34) }
         prepareCues()
         select(next, name: next.map { "base-" + $0.rawValue } ?? "opening")
         // A stage may be entered while paused. The preparation barrier must
@@ -397,6 +407,7 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
         if let venue, let base { playheads[venue.rawValue] = (base.currentTime, variation) }
         venue = next
         theme = name
+        accent(.calm)
         _ = mixer.settle(false)
         share = 0
         variation = 0
@@ -505,6 +516,7 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
 
     private func stopPlayback() {
         audible = false
+        accent(.calm)
         skipCadence()
         for player in stems {
             player.pause()
@@ -560,6 +572,32 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
 
     func skipCadence() {
         if cadence?.isPlaying == true { cadence?.pause() }
+        if phrase.mood == .finale {
+            accent(.calm)
+            if audible { mix(fade: 0.34) }
+        }
+    }
+
+    /// Results pause SpriteKit while the music keeps playing. Schedule one
+    /// release on the existing audio loop, independent of room snapshots.
+    @discardableResult
+    private func accent(_ mood: AudioMood, at now: TimeInterval = CACurrentMediaTime()) -> Bool {
+        let changed = phrase.start(mood, at: now)
+        guard phrase.mood == mood else { return false }
+        if let releaseFade {
+            NSObject.cancelPreviousPerformRequests(withTarget: releaseFade)
+            self.releaseFade = nil
+        }
+        guard mood != .calm else { return changed }
+        let deadline = phrase.release
+        let fade = AudioTask { [weak self] in
+            guard let self, self.phrase.release == deadline, self.phrase.expire(at: deadline) else { return }
+            self.releaseFade = nil
+            if audible { mix(fade: 0.34) }
+        }
+        releaseFade = fade
+        fade.afterFade(deadline - now)
+        return changed
     }
 
     /// Resolve the four-bar theme with the tail of its own crossing motif.
@@ -569,7 +607,9 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
         guard audible, musicEnabled, let cadence else { return }
         os_signpost(.begin, log: Self.trace, name: "Venue cadence")
         defer { os_signpost(.end, log: Self.trace, name: "Venue cadence") }
-        cadence.volume = 0.52 * pow(Float(10), Float(mixer.attenuation) / 20)
+        accent(.finale)
+        mix(fade: 0.18)
+        cadence.volume = StemMix.cadence * pow(Float(10), Float(mixer.attenuation) / 20)
         cadence.currentTime = max(0, cadence.duration - 1.2)
         cadence.play()
     }
@@ -627,15 +667,24 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
         let underlay = pow(Float(10), Float(mixer.attenuation) / 20)
         let music: Float = musicEnabled ? underlay : 0
         let gain: Float = theme == "firstBus" ? 0.18 : Self.leadLevels[variation]
-        let lead: Float = color == nil ? 0 : gain
-        let warmth: Float = joy == nil ? 0 : 0.48 * share
-        let foundation = sqrt(max(0, 1 - lead * lead - warmth * warmth))
-        base?.setVolume(foundation * music, fadeDuration: fade)
-        if cadence?.isPlaying == true {
-            cadence?.setVolume(0.52 * music, fadeDuration: fade)
+        let levels = StemMix(
+            mood: phrase.mood, lead: color == nil ? nil : gain, comfort: joy == nil ? nil : share,
+            music: music)
+        switch phrase.mood {
+        case .calm: ClarityTiming.count("mixCalm")
+        case .ripple: ClarityTiming.count("mixRipple")
+        case .finale: ClarityTiming.count("mixFinale")
         }
-        color?.setVolume(lead * music, fadeDuration: fade)
-        joy?.setVolume(warmth * music, fadeDuration: fade)
+        if ducked { ClarityTiming.count("mixDucked") }
+        if !levels.power.isFinite || levels.power > music * music + 0.000001 || (ducked && fade > attack) {
+            ClarityTiming.count("mixUnsafe")
+        }
+        base?.setVolume(levels.base, fadeDuration: fade)
+        if cadence?.isPlaying == true {
+            cadence?.setVolume(levels.sting, fadeDuration: fade)
+        }
+        color?.setVolume(levels.color, fadeDuration: fade)
+        joy?.setVolume(levels.joy, fadeDuration: fade)
         ambience?.setVolume(effectsEnabled ? underlay : 0, fadeDuration: fade)
         let callActive = mixer.active.contains { Self.passengers.contains($0.name) }
         for cue in mixer.active where cue.name.hasPrefix("chain") {
@@ -646,14 +695,22 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
         }
     }
 
-    func cue(_ name: String, requestedAt: Double, pan: Float? = nil, mood: CallRotation.Mood? = nil) {
+    func cue(
+        _ name: String, requestedAt: Double, pan: Float? = nil, mood: CallRotation.Mood? = nil,
+        accent: AudioMood? = nil
+    ) {
         let arrival = CACurrentMediaTime()
         ClarityTiming.record("audioWait", since: requestedAt)
         if CueDeadline.stale(name, requestedAt: requestedAt, now: arrival) {
             ClarityTiming.count("staleCues")
             return
         }
-        guard audible, effectsEnabled, voices[name] != nil || banks[name] != nil else { return }
+        guard audible else { return }
+        let swell = musicEnabled && venue != nil && accent == .ripple && self.accent(.ripple, at: arrival)
+        guard effectsEnabled, voices[name] != nil || banks[name] != nil else {
+            if swell { mix(fade: 0.18) }
+            return
+        }
         if let pan { voices[name]?.pan = pan }
         if let mood { moods[name] = mood }
         let request: VoiceAllocator.Cue
@@ -672,10 +729,10 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
         // A preempted take keeps its prepared buffers. fillVoices rewinds
         // it on reuse. Stopping it here forces a new decoder start in play.
         if let old = mixer.enqueue(request) { voices[old]?.pause() }
-        fillVoices()
+        fillVoices(swell: swell)
     }
 
-    private func fillVoices() {
+    private func fillVoices(swell: Bool = false) {
         os_signpost(.begin, log: Self.trace, name: "Rider calls and stamps")
         defer { os_signpost(.end, log: Self.trace, name: "Rider calls and stamps") }
         while let request = mixer.start() {
@@ -709,7 +766,14 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
         let pressing = mixer.attenuation < 0
         if pressing != ducked {
             ducked = pressing
+            if pressing {
+                ClarityTiming.count("duckAttack")
+            } else {
+                ClarityTiming.count("duckRelease")
+            }
             mix(fade: pressing ? TimeInterval(VoiceAllocator.attackMilliseconds) / 1000 : 0.34)
+        } else if swell {
+            mix(fade: 0.18)
         } else if mixer.active.contains(where: { $0.name.hasPrefix("chain") }) {
             let speaking = mixer.active.contains { Self.passengers.contains($0.name) }
             for cue in mixer.active where cue.name.hasPrefix("chain") {

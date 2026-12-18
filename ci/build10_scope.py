@@ -27,6 +27,12 @@ UPGRADE = {
     'app/RideController.swift', 'app/Render/Story/StoryControls.swift',
     'app/Render/Story/CommuterMenu.swift', 'app/Render/Story/DailyJournal.swift',
     'app/Render/Story/RideCards.swift',
+    'flow/Keepsake.swift', 'flow/RiderMotion.swift', 'flow/Haptics.swift',
+    'app/Render/Story/StoryLedger.swift', 'app/Render/Story/Postcard.swift',
+    'app/Render/Gameplay/KeepsakeArt.swift', 'app/Render/Gameplay/Prewarm.swift',
+    'app/Render/Gameplay/RoomFurniture.swift', 'app/Render/Gameplay/VenueLayers.swift',
+    'app/Render/Gameplay/Cabin.swift', 'app/Render/Gameplay/RiderFeel.swift', 'app/Render/Gameplay/HapticChoreographer.swift',
+    'app/Audio/AudioPolicy.swift',
 }
 APPROVED |= UPGRADE
 PREFIXES = ('app/', 'core/', 'flow/', 'stageio/', 'SeatSwarm.xcodeproj/', 'tuning/', 'content/')
@@ -90,7 +96,10 @@ def check(live=None):
         if n=='tuning/default.json':
             expected=json.loads(old.read_bytes())
             expected.update(rushOpeningSeconds=18,rushFloorSeconds=6,rippleGraceTicks=120)
+            expected.update(liftFrames=3,liftPressMilli=34,swapRise=72,displacedDip=20,landFrames=12,landPressMilli=26)
+            expected.update(hapticLift=55,hapticHover=24,hapticLand=67,
+                            hapticRipple=78,hapticFrown=32,hapticStamp=86)
             if json.loads((ROOT/n).read_bytes()) != expected:
-                raise ValueError('Only D84/D85 timing additions allowed')
+                raise ValueError('D84/D85/D89 tuning drift')
             subprocess.run([sys.executable,'-B','tools/bake.py','--check'],cwd=ROOT,check=True)
     return {n:prior.get(n) for n in delta}
