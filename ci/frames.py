@@ -291,6 +291,8 @@ def clarity(folder):
                 if not ok: problems.append(key+' '+label)
             expect(row['device']==device and row['stage']==stop,'wrong room')
             expect(row['clean'] and row['hits'],'INV-150 hit routing')
+            if stop == 41:
+                expect(row.get('footerTransitions') == 6,'INV-173 footer reach and speech')
             expect(row['safe'][2]==width and w==aperture,'INV-153 aperture')
             for box in ['note','ticket','pause']:
                 a,b,c,d=row[box]
@@ -329,6 +331,7 @@ def clarity(folder):
             if not (folder/f'{device}-{name}.jpg').is_file():
                 problems.append(device+' missing '+name)
     if problems:raise SystemExit('\n'.join(problems))
+    print('INV-173 PASS · 24 UIKit footer checks at four widths')
     print('INV-186 PASS · legacy keepsakes on 16 live views and 12 postcards')
     print('INV-183 PASS · 16 additional mode views, gauges and three-stamp fixtures')
     print('INV-150/152/153/159 PASS · 16 live views including the narrow strip')

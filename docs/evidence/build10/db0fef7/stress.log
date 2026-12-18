@@ -1,0 +1,7 @@
+c5c8cc3bfef7cf0c739d2aeae542a89927632efa stress 18641 frames
+report [16.666666666765195, 173.2139166666684, 25, 8, 1368, 10.85545833325341, 11.254666666673074, 0, None, 5769.098374999999, 323.65625, 1.558333, 16.705083, 0, 25, 173.2139166666684]
+timing {'duckAttack': 151, 'duckRelease': 151, 'missesDuringPlay': 0, 'mixCalm': 304, 'mixDucked': 151, 'playersDuringPlay': 0, 'rendersDuringPlay': 0, 'staleCues': 0}
+first three [16.705083, 2.04075, 0.734375]
+Source c5c8cc3bfef7cf0c739d2aeae542a89927632efa
+Failures {} Missing {}
+Earlier work {'count': 1, 'max': 0.9057916666961319, 'over33': 0, 'p95': 0.9057916666961319, 'p99': 0.9057916666961319}

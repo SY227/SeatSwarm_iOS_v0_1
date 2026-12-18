@@ -514,8 +514,16 @@ final class RideNote: UIView {
 
     var onHint: (() -> Void)?
     var onUndo: (() -> Void)?
-    let hintButton = UIButton(type: .system)
-    let undoButton = UIButton(type: .system)
+    // UIKit rebuilds a configured button's content even when the supplied
+    // configuration is cached. Keep one native button for each arrangement.
+    private let singleHint = UIButton(type: .system)
+    private let singleUndo = UIButton(type: .system)
+    private let pairedHint = UIButton(type: .system)
+    private let pairedUndo = UIButton(type: .system)
+    private var usingPair = false
+    private var peekBar: (width: CGFloat, y: CGFloat, size: CGFloat)?
+    var hintButton: UIButton { usingPair ? pairedHint : singleHint }
+    var undoButton: UIButton { usingPair ? pairedUndo : singleUndo }
     private var reading: RuleReadout?
     private var preparedDetails: UInt64?
     private var preparedWidth: CGFloat = 0
@@ -547,10 +555,10 @@ final class RideNote: UIView {
             let initial = [undoButton, hintButton].filter { !$0.isHidden }
             let tablet = traitCollection.userInterfaceIdiom == .pad && lane.width >= 150
             let w = min(lane.width, tablet ? 204 : 150) - 10
-            let paired = [undoButton, hintButton]
+            let paired = [pairedUndo, pairedHint]
             let size = UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traitCollection)
             let pointSize = max(tablet ? 16 : 13, size.pointSize)
-            for button in paired {
+            for button in [singleUndo, singleHint] {
                 tools([button], width: w, y: 0, size: pointSize)
                 button.layoutIfNeeded()
             }
@@ -624,12 +632,16 @@ final class RideNote: UIView {
             item.isHidden = true
             addSubview(item)
         }
-        prepare(hintButton, label: "Hint", symbol: "lightbulb.fill", id: "ride.hint")
-        prepare(undoButton, label: "Undo", symbol: "arrow.uturn.backward", id: "ride.undo")
-        hintButton.accessibilityHint = "Show the next clue."
-        undoButton.accessibilityHint = "Restore the previous seating."
-        hintButton.addAction(UIAction { [weak self] _ in self?.onHint?() }, for: .touchUpInside)
-        undoButton.addAction(UIAction { [weak self] _ in self?.onUndo?() }, for: .touchUpInside)
+        for button in [singleHint, pairedHint] {
+            prepare(button, label: "Hint", symbol: "lightbulb.fill", id: "ride.hint")
+            button.accessibilityHint = "Show the next clue."
+            button.addAction(UIAction { [weak self] _ in self?.onHint?() }, for: .touchUpInside)
+        }
+        for button in [singleUndo, pairedUndo] {
+            prepare(button, label: "Undo", symbol: "arrow.uturn.backward", id: "ride.undo")
+            button.accessibilityHint = "Restore the previous seating."
+            button.addAction(UIAction { [weak self] _ in self?.onUndo?() }, for: .touchUpInside)
+        }
     }
     required init?(coder: NSCoder) { nil }
 
@@ -667,8 +679,22 @@ final class RideNote: UIView {
 
     func setTools(hints: Bool, canUndo: Bool) {
         guard hintButton.isHidden == hints || undoButton.isHidden == canUndo else { return }
+        let pair = hints && canUndo
+        if usingPair != pair {
+            hintButton.isHidden = true
+            undoButton.isHidden = true
+            usingPair = pair
+        }
         hintButton.isHidden = !hints
         undoButton.isHidden = !canUndo
+        // An occupied footer keeps exactly 46 points when Undo appears
+        // or disappears. The rider list and its scroll offset stay put.
+        if let bar = peekBar, hints || canUndo, !toolsChanged {
+            let buttons = [undoButton, hintButton].filter { !$0.isHidden }
+            tools(buttons, width: bar.width, y: bar.y, size: bar.size)
+            accessibilityElements = [narration as Any, peekScroll as Any] + buttons.map { $0 as Any }
+            return
+        }
         // The controller supplies the current reading immediately after this.
         // Never remeasure the old text and then repeat it for the new rows.
         toolsChanged = true
@@ -818,6 +844,7 @@ final class RideNote: UIView {
             }
         } else {
             tools(buttons, width: body, y: y, size: size)
+            if !buttons.isEmpty { peekBar = (body, y, size) }
         }
         narration.accessibilityFrameInContainerSpace = peekTitle.frame
         accessibilityElements = [narration as Any, peekScroll as Any] + buttons.map { $0 as Any }
@@ -963,7 +990,7 @@ final class RideNote: UIView {
                 button.configuration = prepared
                 continue
             }
-            let ticket = button === undoButton
+            let ticket = button === singleUndo || button === pairedUndo
             var style = UIButton.Configuration.filled()
             style.baseForegroundColor = ticket ? Stationery.ink : .white
             style.baseBackgroundColor = ticket ? Art.gold : Stationery.teal
@@ -987,6 +1014,7 @@ final class RideNote: UIView {
     /// The footer never scrolls. Even the title and role join the vertical
     /// scroll region so AX5 cannot squeeze the requests out of the column.
     private func reflow() {
+        peekBar = nil
         toolsChanged = false
         let span = ClarityTiming.begin("Note layout")
         defer { span.end() }

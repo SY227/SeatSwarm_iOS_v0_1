@@ -99,6 +99,42 @@ extension RideController {
                     let name = key + "-" + String(id)
                     try await next(name)
                     #if CLARITY_AFTER
+                        // With the real SKView paused, exercise all footer arrangements.
+                        // Return to the live controller's values before continuing the tour.
+                        if id == 41 {
+                            let originalHint = !note.hintButton.isHidden
+                            let originalUndo = !note.undoButton.isHidden
+                            let live = RuleReadout(room)
+                            var single: UIButton?
+                            for (hint, undo) in [(true, false), (true, true), (true, false),
+                                                 (false, true), (false, false), (originalHint, originalUndo)] {
+                                note.setTools(hints: hint, canUndo: undo)
+                                note.update(live, reduced: true, room: room)
+                                note.layoutIfNeeded()
+                                let active = [note.undoButton, note.hintButton].filter { !$0.isHidden }
+                                let spoken = (note.accessibilityElements ?? []).compactMap { $0 as? UIButton }
+                                let exposed = note.subviews.compactMap { $0 as? UIButton }.filter { !$0.isHidden }
+                                guard active.elementsEqual(spoken, by: { $0 === $1 }),
+                                    active.count == exposed.count,
+                                    note.hintButton.isHidden == !hint, note.undoButton.isHidden == !undo else {
+                                    throw NSError(domain: "Inactive footer exposed", code: id)
+                                }
+                                for button in active {
+                                    let point = CGPoint(x: button.frame.midX, y: button.frame.midY)
+                                    guard note.bounds.contains(button.frame), button.bounds.height >= 44,
+                                        note.hitTest(point, with: nil) === button else {
+                                        throw NSError(domain: "Footer target unreachable", code: id)
+                                    }
+                                }
+                                if hint && !undo {
+                                    if let single, single !== note.hintButton {
+                                        throw NSError(domain: "Single Hint was rebuilt", code: id)
+                                    }
+                                    single = note.hintButton
+                                }
+                            }
+                            data["footerTransitions"] = 6
+                        }
                         let buttons = note.peekButtons
                         let rows = note.peekRows
                         data["scroll"] = note.peekScroll.bounds.height
