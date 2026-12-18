@@ -26,3 +26,13 @@ RG-1 through RG-5, G1 through G3 and UG-1 through UG-5 must all be green on one 
 ## Manual handoff
 
 Leave the [device worksheet](evidence/build10/device-pass.csv) and [sandbox worksheet](evidence/build10/purchase-pass.csv) blank until the corresponding flows are available and tested on hardware. The worksheets cover the complete requested scope, including gated features. Keep credentials out of both sheets. Confirm [App Store Connect](AppStoreConnect-day-one-unlock.md) and sign both sheets before release.
+
+## Phase 1 follow-up
+
+The [first gallery run](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50196233226) cleared the capture mismatch. Both recovery mutations failed at the intended assertion on Xcode 26.2. All 20 Debug and 20 Release replays matched. The maximum landing dispatch took 1.40 ms in Debug and 0.69 ms in Release.
+
+[Concert run 2](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50196233226/job/154808330216) blocked the release. Frame 15,906 used 33.761 ms of app CPU, including 21.368 ms in the rider list. Separately, cue 54 waited 381.875 ms and missed its 150 ms deadline. A [replay](../tests/regressions/ConcertBudget.py) checks that the [original samples](evidence/build10/a44f459/concert-2.json) still fail both checks. Every updated run must include six new profiles with no drops.
+
+The fix keeps both status presentations ready on each rider button and measures row binding and VoiceOver ordering independently. A single audio thread now wakes explicitly when a burst arrives, accepts commands before startup completes, and checks the player's position near a score loop. The trace identifies a long wait before execution. It cannot distinguish an audio-thread wake delay from a blocked player query. Fresh traces include separate room, score clock and stem mix measurements. The deadline still starts at the original request.
+
+The [26.2 matrix](evidence/build10/a44f459/store-26.2.csv) passed the cold probe and 9/9 tests with 17/17 cases on each full run. The [26.5 diagnostic](evidence/build10/a44f459/store-26.5.csv) reproduced FB22237318 in all ten runs before purchases. It supplies no purchase credit.

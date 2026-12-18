@@ -163,20 +163,28 @@ private final class WishRow: UIView {
     }
 }
 
-/// A button is the unit of interaction and speech. The artwork and two labels
+/// A button is the unit of interaction and speech. The artwork and labels
 /// never become extra VoiceOver stops or intercept a drag to scroll.
 private final class PeekButton: UIButton {
     private let face = UIImageView()
-    private let status = UIImageView()
-    private let wish = UIImageView()
+    private let happyStatus = UIImageView()
+    private let otherStatus = UIImageView()
+    private let happyWish = UIImageView()
+    private let otherWish = UIImageView()
     private let rider = UILabel()
-    private let request = UILabel()
+    private let happyRequest = UILabel()
+    private let otherRequest = UILabel()
     private let rule = UIView()
     private static let chair = UIImage(systemName: "chair.fill")
     private static let circle = UIImage(systemName: "circle")
     private static let check = UIImage(systemName: "checkmark")
     private var current: PeekRow?
+    private var lastGlyph: RuleGlyph?
+    private var request: UILabel { current?.status == .happy ? happyRequest : otherRequest }
     private var measuredWidth: CGFloat = 0
+    private var top: CGFloat = 0
+    private var happyHeight: CGFloat = 0
+    private var otherHeight: CGFloat = 0
     private var contentHeight: CGFloat = 0
     private var padding: CGFloat = 0
     var open: ((Species) -> Void)?
@@ -189,13 +197,27 @@ private final class PeekButton: UIButton {
         isAccessibilityElement = true
         accessibilityTraits = .button
         accessibilityHint = "Shows this rider’s wishes."
-        for icon in [face, status, wish] { icon.contentMode = .scaleAspectFit }
-        for label in [rider, request] {
+        let icons: [UIView] = [face, happyStatus, otherStatus, happyWish, otherWish]
+        for icon in icons { icon.contentMode = .scaleAspectFit }
+        for label in [rider, happyRequest, otherRequest] {
             label.numberOfLines = 0
             label.textColor = Stationery.ink
         }
+        // Keep both presentations bound. A change of scenery can switch
+        // a rider back and forth without resolving or retinting symbols.
+        happyStatus.image = Self.chair
+        otherStatus.image = Self.circle
+        happyWish.image = Self.check
+        otherWish.image = Self.check
+        happyStatus.tintColor = Stationery.pine
+        otherStatus.tintColor = Stationery.red
+        happyWish.tintColor = Stationery.pine
+        otherWish.tintColor = Stationery.pine
+        happyRequest.textColor = Stationery.pine
+        happyRequest.text = "Happy"
         rule.backgroundColor = Stationery.toast.withAlphaComponent(0.24)
-        for item in [face, status, wish, rider, request, rule] {
+        let items: [UIView] = icons + [rider, happyRequest, otherRequest, rule]
+        for item in items {
             item.isAccessibilityElement = false
             item.isUserInteractionEnabled = false
             addSubview(item)
@@ -221,19 +243,27 @@ private final class PeekButton: UIButton {
             accessibilityIdentifier = "ride.peek." + row.rider.riderName
             rider.text = row.rider.riderName
             face.image = RuleArt.preparedPortrait(row.rider)
-            wish.tintColor = Stationery.pine
+            measuredWidth = 0
+            contentHeight = 0
         }
+        let happy = row.status == .happy
         if old?.status != row.status {
-            let happy = row.status == .happy
-            status.image = happy ? Self.chair : Self.circle
-            status.tintColor = happy ? Stationery.pine : Stationery.red
-            request.textColor = happy ? Stationery.pine : Stationery.ink
+            happyStatus.isHidden = !happy
+            otherStatus.isHidden = happy
+            happyWish.isHidden = !happy
+            otherWish.isHidden = happy
+            happyRequest.isHidden = !happy
+            otherRequest.isHidden = happy
+            contentHeight = 0
         }
-        if old == nil || old?.glyph != row.glyph {
-            wish.image = row.glyph.map { RuleArt.preparedIcon($0) } ?? Self.check
+        guard !happy else { return }
+        if lastGlyph != row.glyph {
+            lastGlyph = row.glyph
+            otherWish.image = row.glyph.map { RuleArt.preparedIcon($0) } ?? Self.check
         }
-        if old?.text != row.text || old?.rider != row.rider {
-            request.text = row.text
+        if otherRequest.text != row.text {
+            otherRequest.text = row.text
+            otherHeight = 0
             contentHeight = 0
         }
     }
@@ -243,34 +273,46 @@ private final class PeekButton: UIButton {
     func measure(width: CGFloat, nameFont: UIFont, wishFont: UIFont) -> CGFloat {
         let resized = measuredWidth != width || rider.font !== nameFont || request.font !== wishFont
         if !resized && contentHeight > 0 { return contentHeight }
-        measuredWidth = width
-        padding = 0
         let small = width < 100
+        let faceSide: CGFloat = small ? 17 : 21
+        let icon: CGFloat = small ? 13 : 16
         if resized {
+            measuredWidth = width
+            padding = 0
             let size = nameFont.pointSize
             rider.font = nameFont
             rider.numberOfLines = size <= 13 ? 1 : 0
             rider.adjustsFontSizeToFitWidth = size <= 13
             rider.minimumScaleFactor = min(1, 11 / size)
-            request.font = wishFont
+            happyRequest.font = wishFont
+            otherRequest.font = wishFont
+            let start = faceSide + 2
+            let end = width - icon - 1
+            let nameW = max(1, end - start - 1)
+            let nameH = ceil(rider.sizeThatFits(CGSize(width: nameW, height: 6000)).height)
+            top = max(nameH, faceSide)
+            face.frame = CGRect(x: 0, y: (top - faceSide) / 2, width: faceSide, height: faceSide)
+            rider.frame = CGRect(x: start, y: (top - nameH) / 2, width: nameW, height: nameH)
+            happyStatus.frame = CGRect(x: end, y: (top - icon) / 2, width: icon, height: icon)
+            otherStatus.frame = happyStatus.frame
+            happyHeight = 0
+            otherHeight = 0
         }
-        let faceSide: CGFloat = small ? 17 : 21
-        let icon: CGFloat = small ? 13 : 16
-        let start = faceSide + 2
-        let end = width - icon - 1
-        let nameW = max(1, end - start - 1)
-        let nameH = ceil(rider.sizeThatFits(CGSize(width: nameW, height: 6000)).height)
-        let top = max(nameH, faceSide)
-        face.frame = CGRect(x: 0, y: (top - faceSide) / 2, width: faceSide, height: faceSide)
-        rider.frame = CGRect(x: start, y: (top - nameH) / 2, width: nameW, height: nameH)
-        status.frame = CGRect(x: end, y: (top - icon) / 2, width: icon, height: icon)
-        let textW = max(1, width - icon - 4)
-        let textH = ceil(request.sizeThatFits(CGSize(width: textW, height: 6000)).height)
-        let lower = max(icon, textH)
-        let left = (faceSide - icon) / 2
-        wish.frame = CGRect(x: left, y: top + (lower - icon) / 2, width: icon, height: icon)
-        request.frame = CGRect(x: icon + 4, y: top + (lower - textH) / 2, width: textW, height: textH)
-        contentHeight = top + lower
+        func place(_ label: UILabel, beside wish: UIImageView) -> CGFloat {
+            let textW = max(1, width - icon - 4)
+            let textH = ceil(label.sizeThatFits(CGSize(width: textW, height: 6000)).height)
+            let lower = max(icon, textH)
+            let left = (faceSide - icon) / 2
+            let y = top + padding
+            wish.frame = CGRect(x: left, y: y + (lower - icon) / 2, width: icon, height: icon)
+            label.frame = CGRect(x: icon + 4, y: y + (lower - textH) / 2, width: textW, height: textH)
+            return top + lower
+        }
+        if happyHeight == 0 { happyHeight = place(happyRequest, beside: happyWish) }
+        if otherHeight == 0 && otherRequest.text != nil {
+            otherHeight = place(otherRequest, beside: otherWish)
+        }
+        contentHeight = current?.status == .happy ? happyHeight : otherHeight
         return contentHeight
     }
 
@@ -282,7 +324,9 @@ private final class PeekButton: UIButton {
         if frame != box { frame = box }
         let pad = max(0, floor((height - contentHeight) / 2))
         if pad != padding {
-            for item in [face, rider, status, wish, request] { item.frame.origin.y += pad - padding }
+            let topItems: [UIView] = [face, rider, happyStatus, otherStatus]
+            let wishes: [UIView] = [happyWish, otherWish, happyRequest, otherRequest]
+            for item in topItems + wishes { item.frame.origin.y += pad - padding }
             padding = pad
         }
     }
@@ -517,6 +561,7 @@ final class RideNote: UIView {
         reading = next
         var needsLayout = opening || lessonChanged
         if changed {
+            let binding = ClarityTiming.begin("Peek binding")
             let ordered = peek.rows.map { row in
                 let cell: PeekButton
                 if let previous = cells[row.rider] {
@@ -532,6 +577,8 @@ final class RideNote: UIView {
                 if cell.needsMeasurement { needsLayout = true }
                 return cell
             }
+            binding.end()
+            let order = ClarityTiming.begin("Peek order")
             if !visibleCells.elementsEqual(ordered, by: { $0 === $1 }) {
                 for old in visibleCells where !ordered.contains(where: { $0 === old }) {
                     old.isHidden = true
@@ -540,6 +587,7 @@ final class RideNote: UIView {
                 needsLayout = true
                 peekScroll.accessibilityElements = ordered.map { $0 as Any }
             }
+            order.end()
         }
         if needsLayout { reflow() }
     }

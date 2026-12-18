@@ -77,7 +77,7 @@ def main():
             print('\n'.join(s[:500] for s in lines[-16:]))
         else:
             for line in lines:
-                if re.search(r'^(RL-|CL-|UL-|Stop 9:|INV-17[24] |INV-75 ||\s*Executed [1-9]\d+ tests, with 0 failures|INV-16[78] |Seat Swarm 0.9.0)',line):
+                if re.search(r'^(RL-|CL-|UL-|Stop 9:|INV-17[24] |INV-75 |Audio mailbox|Concert replay|Cue dispatch|Concert 48|\s*Executed [1-9]\d+ tests, with 0 failures|INV-16[78] |Seat Swarm 0.9.0)',line):
                     print(line[:400])
         return code,data
 

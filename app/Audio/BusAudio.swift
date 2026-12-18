@@ -2,21 +2,84 @@ import AVFoundation
 import QuartzCore
 import os.signpost
 import Foundation
+import CoreFoundation
+
+/// Producers can post before the audio thread has started. A single wake
+/// drains each burst in FIFO order, outside the lock and on the owning loop.
+private final class AudioMailbox {
+    private let lock = NSLock()
+    private var owner: CFRunLoop?
+    private var pending: [() -> Void] = []
+    private var scheduled = false
+
+    func attach(_ loop: CFRunLoop) {
+        lock.lock()
+        owner = loop
+        scheduleAndUnlock()
+    }
+
+    func post(_ action: @escaping () -> Void) {
+        lock.lock()
+        pending.append(action)
+        scheduleAndUnlock()
+    }
+
+    private func scheduleAndUnlock() {
+        guard !scheduled, !pending.isEmpty, let loop = owner else {
+            lock.unlock()
+            return
+        }
+        scheduled = true
+        lock.unlock()
+        #if canImport(Darwin)
+            let mode = RunLoop.Mode.default.rawValue as CFString
+        #else
+            let mode = kCFRunLoopDefaultMode
+        #endif
+        CFRunLoopPerformBlock(loop, mode) { [self] in
+            lock.lock()
+            let batch = pending
+            pending = []
+            lock.unlock()
+            for action in batch { action() }
+            // Commands enqueued during delivery get their own turn. Never
+            // reenter the allocator if a player runs a nested event loop.
+            lock.lock()
+            scheduled = false
+            scheduleAndUnlock()
+        }
+        CFRunLoopWakeUp(loop)
+    }
+}
+
+/// Predict only when to sample. The player still decides whether a loop
+/// occurred. A midpoint sample also covers a bookmark near the first beat.
+private struct LoopProbe {
+    private var next: TimeInterval = 0
+
+    mutating func arm(now: TimeInterval, position: TimeInterval, duration: TimeInterval) {
+        next = now + max(0, min(duration / 2, duration - position - 1))
+    }
+
+    func due(_ now: TimeInterval) -> Bool { now >= next }
+}
 
 /// Audio runs on a dedicated thread with a run loop
 /// so player delegates and delayed fade cleanup can run between commands.
 private final class AudioTask: NSObject {
+    private static let mailbox = AudioMailbox()
     private static let thread: Thread = {
         let thread = Thread {
             let loop = RunLoop.current
             let keepAlive = Port()
             loop.add(keepAlive, forMode: .default)
+            AudioTask.mailbox.attach(CFRunLoopGetCurrent())
             while !Thread.current.isCancelled {
                 autoreleasepool { _ = loop.run(mode: .default, before: .distantFuture) }
             }
         }
         thread.name = "Seat Swarm Audio"
-        thread.qualityOfService = .userInitiated
+        thread.qualityOfService = .userInteractive
         thread.start()
         return thread
     }()
@@ -31,7 +94,8 @@ private final class AudioTask: NSObject {
     @objc private func runCommand() { action() }
 
     func submit() {
-        perform(#selector(runCommand), on: Self.thread, with: nil, waitUntilDone: false)
+        _ = Self.thread
+        Self.mailbox.post(action)
     }
 
     func afterFade() {
@@ -180,6 +244,7 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
     private var share: Float = 0
     private var variation = 0
     private var lastBeat: TimeInterval = 0
+    private var clock = LoopProbe()
     private var playheads: [String: (offset: TimeInterval, variation: Int)] = [:]
 
     init(duckDb: Float = Float(Ride.duckDb), maxCues: Int = Ride.maxCues) {
@@ -391,6 +456,7 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
         guard let base else { return }
         let offset = base.currentTime
         lastBeat = offset
+        clock.arm(now: CACurrentMediaTime(), position: offset, duration: base.duration)
         color?.currentTime = offset
         joy?.currentTime = offset
         let downbeat = base.deviceCurrentTime + 0.06
@@ -500,8 +566,14 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
 
     func observe(_ room: State) {
         guard audible, venue != nil else { return }
-        if let base {
+        let span = ClarityTiming.begin("Room mix")
+        defer { span.end() }
+        let now = CACurrentMediaTime()
+        if let base, clock.due(now) {
+            let probe = ClarityTiming.begin("Score clock")
             let beat = base.currentTime
+            clock.arm(now: now, position: beat, duration: base.duration)
+            probe.end()
             if beat + 1 < lastBeat {
                 os_signpost(.begin, log: Self.trace, name: "Music loop")
                 defer { os_signpost(.end, log: Self.trace, name: "Music loop") }
@@ -533,6 +605,8 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
     /// Constant-power stem balance. Alternate the lead on successive laps of the
     /// 48-bar score. The joy layer responds continuously to rider comfort.
     private func mix(fade: TimeInterval) {
+        let span = ClarityTiming.begin("Stem mix")
+        defer { span.end() }
         // A change of room colour or comfort cannot extend an in-flight duck.
         let attack = TimeInterval(VoiceAllocator.attackMilliseconds) / 1000
         let fade = mixer.attenuation < 0 ? min(fade, attack) : fade
