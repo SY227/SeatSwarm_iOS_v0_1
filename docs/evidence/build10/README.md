@@ -1,4 +1,17 @@
-# Build 10 · Phase 1 evidence
+# Build 10 · Phase 1 follow-up
+
+The [source commit](https://github.com/SY227/SeatSwarm_iOS_v0_1/commit/055148bc7a613b0212c18e8de080f5d64e924b40) includes two fixes after the [first gallery run](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50196233226). The [simulator runner](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50206581912) generated the [new manifest](../../Captures/manifest.json) and all 13 Release images on that source. This evidence-only revision must independently pass [the full release checks](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions?query=branch%3Arelease-ready). See the verification report issued with the download for the verdict on that revision. No later feature work or manual sign-off is implied.
+
+**Source SHA-256** `3ff191d0da2319265bbfe48b778078af50617606a4a87c887bb5b29c9a0f65a5`
+
+| Evidence | Observed |
+| --- | --- |
+| [Earlier profiles](a44f459/frame-report.md) | Concert 2 exceeded both the app and audio limits. [The failing sample](a44f459/concert-2.json) must remain red in the regression replay. |
+| [Recorded StoreKit failures](a44f459/store-27.2.csv) | Four missing settlement observations across the three original full suites. [Two targeted mutations](a44f459/mutant-verdict.json) failed precisely as expected on 26.2. |
+| Swift controls | The prior scheduler probe delivered 2,003 commands in order per producer and detected all three music loops. Clock, wake-up and startup changes retain the same original audio-wait budget. |
+| [Source simulator results](055148b/) | All 54 Debug and Release images available. Both 18,600-tick replay hashes match. The three layout files each have 78 observations, at least 8 pt clear and zero overlap. |
+
+# Initial gallery import
 
 Branch [release-ready](https://github.com/SY227/SeatSwarm_iOS_v0_1/tree/release-ready). This index distinguishes the source run from the required full run on its gallery commit. Follow [the branch checks](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions?query=branch%3Arelease-ready) to see the latest results. An open row holds the release.
 
