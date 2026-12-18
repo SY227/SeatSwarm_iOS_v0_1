@@ -1,0 +1,143 @@
+Source a24446c7e221d6e041e55644a3785d2eccd7af9c
+https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50257815901/job/155008703550
+Executed 215 tests, with 0 failures (0 unexpected) in 128.713 (128.713) seconds
+Build 10 upgrade a24446c7e221d6e041e55644a3785d2eccd7af9c
+SKIPPED release-check and final evidence on the source preflight
+RL-1 PASS clock
+RL-2 PASS artwork
+RL-3 PASS audio
+RL-4 PASS matrix
+RL-5 PASS lanterns
+RL-6 PASS words
+RL-7 PASS freeze
+RL-8 PASS ethics
+RL-9 PASS concurrency
+RL-10 PASS settlement
+RL-11 PASS unchanged_tests
+RL-12 PASS measured_work
+RL-13 PASS typed_haptics
+RL-14 PASS generated_boards
+RL-15 PASS play_boundaries
+RL-16 PASS approved_audio
+rules PASS
+UL-1/3 PASS · purchase API isolation, INV-74 input boundary and no notification requests
+UL-2/4 PASS · localized price, buy/restore/back, neutral fallback, no countdown or pressure
+UL-5/6/7 PASS · Seat Swarm, Arcade source, unchanged non-consumable and Family Sharing
+free PASS
+Running swift test -c debug --filter RushProofTests
+RushProof waves=1008 digest=11758942111780959368
+rush-debug PASS
+Running swift test -c release --filter RushProofTests|PacingTests|MasteryTests|RemixTests|WeeklyTests|CommuterRouteTests|HapticTests|KeepsakeTests|MotionTests
+INV-185 dispatched 6/6 events. No replay or muted preparation or impacts.
+INV-186 verified 18 postcards, 48 partial ledgers and all three keepsakes.
+INV-180 reproduced one committed sweep on 20/20 traces, with unchanged wishes and awards.
+INV-181 verified Par Stamp and undo exclusion on all 48 timed campaign witnesses.
+INV-165 sampled 48 opening drops, no extra simulation ticks.
+PACING cohort 192 venues 6 seeds [227, 228, 229, 230] think [90, 120, 150, 180, 210, 240, 270, 300]
+PACING wave ticks aliveA aliveB aliveC choicesA choicesC saves forks chains replays digest
+PACING 1 1080 192 192 192 10 10 0 0 19 34 6576564932687572330
+PACING 2 1020 192 192 192 16 16 0 0 23 40 7829469096651639593
+PACING 3 960 192 192 192 11 11 0 0 16 35 6037422121097809883
+PACING 4 900 192 192 192 10 2 0 0 42 34 2494899014343795682
+PACING 5 840 192 192 192 13 0 0 0 47 37 17830791722484771902
+PACING 6 780 192 192 192 11 6 0 0 39 35 18121012097702026471
+PACING 7 720 192 192 192 9 2 0 0 38 33 51336805852979976
+PACING 8 660 192 192 192 11 4 0 0 44 35 6184937516076923435
+PACING 9 600 176 171 192 7 3 5 4 34 36 10121242283907490124
+PACING 10 540 165 144 192 12 0 28 24 48 64 11293991679416488012
+PACING 11 480 130 124 192 5 4 2 2 29 31 5568948895469008626
+PACING 12 420 114 98 192 15 2 26 26 53 65 2877023210457163910
+PACING 13 360 97 72 192 15 0 30 30 50 69 7942941569352266577
+PACING 14 360 79 72 192 10 2 14 14 40 48 10337259983146085799
+PACING 15 360 76 72 192 9 2 16 14 40 49 18236858915537293195
+PACING 16 360 76 72 192 5 2 6 6 23 35 9026610314031123119
+INV-181 Remix bus 20/20 solved 0 soft-locks digest 1249495693800068380
+INV-181 Remix cafe 20/20 solved 0 soft-locks digest 13920224949388487406
+INV-181 Remix theater 20/20 solved 0 soft-locks digest 5808622668110461884
+INV-181 Remix wedding 20/20 solved 0 soft-locks digest 10886339540703777019
+INV-181 Remix ferry 20/20 solved 0 soft-locks digest 9958168238895352346
+INV-181 Remix concert 20/20 solved 0 soft-locks digest 18274094009810585466
+RushProof waves=1008 digest=11758942111780959368
+INV-182 replayed every card under each weekly rule and checked free access.
+modes PASS
+A escalating tempo, typed grace, INV-56 pass
+B rejected by INV-56. SpriteKit text in app/Render/Gameplay/RideScene.swift
+B removed. All trial sources match A byte for byte.
+C fixed opening interval with cosmetic chains
+C removed. All trial sources match A byte for byte.
+Choices per wave A 169/384, C 66/384. 127 saves, 120 same-length forks, 680 replays.
+pacing PASS
+FEEL A 336 releases tick 1 commit +24 first travel +1 lift poses 3 arc split 92 pulses 6
+FEEL A iPhone-1 minHeightPt 47.04 ringGapPt 4.45 atRiskPoses 0 arcSplitPt 22.76 uiGapPt 8.00
+FEEL A SE-1 minHeightPt 45.26 ringGapPt 4.28 atRiskPoses 0 arcSplitPt 21.90 uiGapPt 8.00
+FEEL A iPad-1 minHeightPt 93.37 ringGapPt 8.83 atRiskPoses 0 arcSplitPt 45.19 uiGapPt 8.00
+FEEL A narrow-1 minHeightPt 31.15 ringGapPt 2.95 atRiskPoses 0 arcSplitPt 15.08 uiGapPt 21.52
+FEEL A iPhone-9 minHeightPt 47.04 ringGapPt 3.87 atRiskPoses 0 arcSplitPt 22.76 uiGapPt 8.00
+FEEL A SE-9 minHeightPt 45.26 ringGapPt 3.73 atRiskPoses 0 arcSplitPt 21.90 uiGapPt 8.00
+FEEL A iPad-9 minHeightPt 93.37 ringGapPt 7.69 atRiskPoses 0 arcSplitPt 45.19 uiGapPt 8.00
+FEEL A narrow-9 minHeightPt 31.15 ringGapPt 2.56 atRiskPoses 0 arcSplitPt 15.08 uiGapPt 21.52
+FEEL A iPhone-25 minHeightPt 47.04 ringGapPt 3.87 atRiskPoses 0 arcSplitPt 22.76 uiGapPt 8.00
+FEEL A SE-25 minHeightPt 45.26 ringGapPt 3.73 atRiskPoses 0 arcSplitPt 21.90 uiGapPt 8.00
+FEEL A iPad-25 minHeightPt 93.37 ringGapPt 7.69 atRiskPoses 0 arcSplitPt 45.19 uiGapPt 8.00
+FEEL A narrow-25 minHeightPt 31.15 ringGapPt 2.56 atRiskPoses 0 arcSplitPt 15.08 uiGapPt 21.52
+FEEL A iPhone-41 minHeightPt 47.04 ringGapPt 4.86 atRiskPoses 0 arcSplitPt 22.76 uiGapPt 8.00
+FEEL A SE-41 minHeightPt 45.26 ringGapPt 4.68 atRiskPoses 0 arcSplitPt 21.90 uiGapPt 8.00
+FEEL A iPad-41 minHeightPt 93.37 ringGapPt 9.65 atRiskPoses 0 arcSplitPt 45.19 uiGapPt 8.00
+FEEL A narrow-41 minHeightPt 31.15 ringGapPt 3.22 atRiskPoses 0 arcSplitPt 15.08 uiGapPt 21.52
+FEEL B 336 releases tick 1 commit +24 first travel +1 lift poses 3 arc split 92 pulses 6
+FEEL B iPhone-1 minHeightPt 32.81 ringGapPt -28.67 atRiskPoses 76 arcSplitPt 22.76 uiGapPt 8.00
+FEEL B SE-1 minHeightPt 31.57 ringGapPt -27.58 atRiskPoses 76 arcSplitPt 21.90 uiGapPt 8.00
+FEEL B iPad-1 minHeightPt 65.12 ringGapPt -56.90 atRiskPoses 76 arcSplitPt 45.19 uiGapPt 8.00
+FEEL B narrow-1 minHeightPt 21.73 ringGapPt -18.98 atRiskPoses 76 arcSplitPt 15.08 uiGapPt 21.52
+FEEL B iPhone-9 minHeightPt 32.81 ringGapPt -8.83 atRiskPoses 3 arcSplitPt 22.76 uiGapPt 8.00
+FEEL B SE-9 minHeightPt 31.57 ringGapPt -8.50 atRiskPoses 3 arcSplitPt 21.90 uiGapPt 8.00
+FEEL B iPad-9 minHeightPt 65.12 ringGapPt -17.53 atRiskPoses 3 arcSplitPt 45.19 uiGapPt 8.00
+FEEL B narrow-9 minHeightPt 21.73 ringGapPt -5.85 atRiskPoses 3 arcSplitPt 15.08 uiGapPt 21.52
+FEEL B iPhone-25 minHeightPt 32.81 ringGapPt -21.74 atRiskPoses 53 arcSplitPt 22.76 uiGapPt 8.00
+FEEL B SE-25 minHeightPt 31.57 ringGapPt -20.92 atRiskPoses 53 arcSplitPt 21.90 uiGapPt 8.00
+FEEL B iPad-25 minHeightPt 65.12 ringGapPt -43.15 atRiskPoses 53 arcSplitPt 45.19 uiGapPt 8.00
+FEEL B narrow-25 minHeightPt 21.73 ringGapPt -14.40 atRiskPoses 53 arcSplitPt 15.08 uiGapPt 21.52
+FEEL B iPhone-41 minHeightPt 32.81 ringGapPt -7.84 atRiskPoses 2 arcSplitPt 22.76 uiGapPt 8.00
+FEEL B SE-41 minHeightPt 31.57 ringGapPt -7.55 atRiskPoses 2 arcSplitPt 21.90 uiGapPt 8.00
+FEEL B iPad-41 minHeightPt 65.12 ringGapPt -15.57 atRiskPoses 2 arcSplitPt 45.19 uiGapPt 8.00
+FEEL B narrow-41 minHeightPt 21.73 ringGapPt -5.19 atRiskPoses 2 arcSplitPt 15.08 uiGapPt 21.52
+FEEL C 336 releases tick 1 commit +24 first travel +1 lift poses 1 arc split 0 pulses 1
+FEEL C iPhone-1 minHeightPt 47.04 ringGapPt 4.81 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 8.00
+FEEL C SE-1 minHeightPt 45.27 ringGapPt 4.63 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 8.00
+FEEL C iPad-1 minHeightPt 93.38 ringGapPt 9.56 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 8.00
+FEEL C narrow-1 minHeightPt 31.16 ringGapPt 3.19 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 21.52
+FEEL C iPhone-9 minHeightPt 47.04 ringGapPt 4.77 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 8.00
+FEEL C SE-9 minHeightPt 45.27 ringGapPt 4.59 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 8.00
+FEEL C iPad-9 minHeightPt 93.38 ringGapPt 9.46 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 8.00
+FEEL C narrow-9 minHeightPt 31.16 ringGapPt 3.16 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 21.52
+FEEL C iPhone-25 minHeightPt 47.04 ringGapPt 4.77 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 8.00
+FEEL C SE-25 minHeightPt 45.27 ringGapPt 4.59 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 8.00
+FEEL C iPad-25 minHeightPt 93.38 ringGapPt 9.46 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 8.00
+FEEL C narrow-25 minHeightPt 31.16 ringGapPt 3.16 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 21.52
+FEEL C iPhone-41 minHeightPt 47.04 ringGapPt 5.76 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 8.00
+FEEL C SE-41 minHeightPt 45.27 ringGapPt 5.54 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 8.00
+FEEL C iPad-41 minHeightPt 93.38 ringGapPt 11.43 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 8.00
+FEEL C narrow-41 minHeightPt 31.16 ringGapPt 3.81 atRiskPoses 0 arcSplitPt 0.00 uiGapPt 21.52
+FEEL stop 1 drops 88 A=B=C digest 15912130935263912065
+FEEL stop 9 drops 88 A=B=C digest 16010781948621013761
+FEEL stop 25 drops 72 A=B=C digest 7856104584667340031
+FEEL stop 41 drops 88 A=B=C digest 6672600693200550381
+PASS Swarm 3 release timing, motion silhouettes and discarded controls
+feel PASS
+INV-186 PASS · 1344 placements, 48 rooms × 4 apertures × 7 sets. Minimum padded-seat clearance 8.87 pt. Five controls rejected.
+art PASS
+loudness PASS
+compile-mix PASS
+INV-187 PASS · 450 stem mixes, phrase priority, silence and duck release.
+audio-mix PASS
+SKIPPED simulator layout here. RG-2 checks UIKit and RG-4 checks all six native traces.
+INV-179 PASS
+INV-180 PASS
+INV-181 PASS
+INV-182 PASS
+INV-183 SKIPPED
+INV-184 PASS
+INV-185 PASS
+INV-186 SKIPPED
+INV-187 SKIPPED
+INV-188 SKIPPED

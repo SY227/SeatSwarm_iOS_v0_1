@@ -18,10 +18,25 @@ public struct PeekRow: Equatable {
     public let spoken: String
 
     init(_ who: Species, room: State) {
-        rider = who
-        let seated = room.seating.seat(of: who) != nil
         let first = room.rules(who).first { $0.need && !room.satisfied($0.preference, for: who) }
-        let mark = first.map { RuleGlyph($0.preference) }
+        self.init(
+            who, room: room, seated: room.seating.seat(of: who) != nil,
+            mark: first.map { RuleGlyph($0.preference) })
+    }
+
+    /// All settled seated rows for this rider in this room. Use the same
+    /// grammar for preflight as for a live change of scenery.
+    public static func presentations(for who: Species, in room: State) -> [PeekRow] {
+        var rows = [PeekRow(who, room: room, seated: true, mark: nil)]
+        for rule in room.rules(who) where rule.need {
+            let option = PeekRow(who, room: room, seated: true, mark: RuleGlyph(rule.preference))
+            if !rows.contains(option) { rows.append(option) }
+        }
+        return rows
+    }
+
+    private init(_ who: Species, room: State, seated: Bool, mark: RuleGlyph?) {
+        rider = who
         glyph = mark
         let state: PeekStatus = seated ? (mark == nil ? .happy : .unhappy) : .unseated
         status = state

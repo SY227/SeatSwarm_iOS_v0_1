@@ -31,6 +31,11 @@
                 let display = ClarityTiming.begin("Concert handoff")
                 CATransaction.begin()
                 CATransaction.setDisableActions(true)
+                // Detach the outgoing graph in its own transaction. Replacing
+                // a live graph directly can defer removal to the first draw
+                // of the next scene. Keep the view, renderer and audio owner.
+                canvas.presentScene(nil)
+                crowd.bindArtwork()
                 CATransaction.setCompletionBlock {
                     DispatchQueue.main.async {
                         display.end()
@@ -109,6 +114,17 @@
                     wishes.append(wish)
                     lines.append(readings[i % cast.count].signs(for: rider, mode: .always))
                 }
+            }
+        }
+
+        /// Bind the existing preloaded rim, icon and badge textures to the
+        /// detached graph. No SpriteKit updates, placements, input or audio
+        /// occur here. Every sign is still drawn and animated on frame zero.
+        func bindArtwork() {
+            let span = ClarityTiming.begin("Stress sign binding")
+            defer { span.end() }
+            for (i, sign) in wishes.enumerated() {
+                sign.show(lines[i], time: 0, reduced: false)
             }
         }
 

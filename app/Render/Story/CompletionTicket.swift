@@ -7,10 +7,11 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
     /// lanterns, punches and stamp need fresh ink during a move.
     private final class Ink: UIView {
         weak var ticket: CompletionTicket?
+        var receiptOnly = false
 
         override func draw(_ rect: CGRect) {
             guard let g = UIGraphicsGetCurrentContext() else { return }
-            ticket?.drawInk(in: g)
+            ticket?.drawInk(in: g, receiptOnly: receiptOnly)
         }
     }
 
@@ -21,6 +22,7 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
     }
 
     private let ink = Ink(frame: .zero)
+    private let strip = Ink(frame: .zero)
     private let regular = Stationery.font(27, .heavy)
     private let condensed = UIFont(name: "AvenirNextCondensed-Bold", size: 22) ?? Stationery.font(22, .heavy)
     private let arrow = NSAttributedString(
@@ -29,7 +31,9 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
     private var displayed: CountKey?
     var onStamp: (() -> Void)?
     private let heading = UILabel()
-    private let count = UILabel()
+    private let forecast: UILabel
+    private var count: UILabel
+    private var committed = [Int: (total: Int, label: UILabel)]()
     private let moves = UILabel()
     var mastery = Set<MasteryStamp>() {
         didSet {
@@ -61,6 +65,9 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
     private var stamped: Bool { !lights.isEmpty && current == lights.count }
 
     init() {
+        let initial = UILabel()
+        forecast = initial
+        count = initial
         super.init(frame: .zero)
         accessibilityIdentifier = "ride.completion"
         isAccessibilityElement = true
@@ -70,12 +77,17 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         clipsToBounds = true
         isOpaque = false
         contentMode = .redraw
-        ink.ticket = self
-        ink.contentMode = .redraw
-        ink.isOpaque = false
-        ink.isUserInteractionEnabled = false
-        ink.isAccessibilityElement = false
-        addSubview(ink)
+        // A change of scenery can change the lanterns without a single
+        // move. Retain the dotted strip until the receipt actually changes.
+        strip.receiptOnly = true
+        for layer in [ink, strip] {
+            layer.ticket = self
+            layer.contentMode = .redraw
+            layer.isOpaque = false
+            layer.isUserInteractionEnabled = false
+            layer.isAccessibilityElement = false
+            addSubview(layer)
+        }
         heading.text = "Happy now"
         heading.font = Stationery.font(11.5, .bold)
         heading.textColor = Stationery.toast
@@ -112,18 +124,24 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         let changedPreview = preview != reading.preview
         let changedCount = current != reading.happy || lights.count != reading.pips.count || displayed == nil
         guard changedMoves || changedLights || changedPreview || changedCount else { return }
-        if changedMoves { receipt = standing; updateSpoken() }
+        if changedMoves {
+            receipt = standing
+            strip.setNeedsDisplay()
+            updateSpoken()
+        }
         let changed = !lights.isEmpty && current != reading.happy
         let wasStamped = stamped
         let started = !lights.isEmpty && !wasStamped
         current = reading.happy
         preview = reading.preview
         lights = reading.pips
-        accessibilityLabel = "\(current) of \(lights.count) riders happy"
-        switch preview {
-        case .none: accessibilityValue = nil
-        case .exact(let number): accessibilityValue = "Preview. \(number) of \(lights.count) riders happy"
-        case .uncertain(let reason): accessibilityValue = "Preview uncertain. " + reason.spoken
+        if changedCount { accessibilityLabel = "\(current) of \(lights.count) riders happy" }
+        if changedPreview || changedCount {
+            switch preview {
+            case .none: accessibilityValue = nil
+            case .exact(let number): accessibilityValue = "Preview. \(number) of \(lights.count) riders happy"
+            case .uncertain(let reason): accessibilityValue = "Preview uncertain. " + reason.spoken
+            }
         }
         if changedCount || changedPreview { typeset() }
         if wasStamped != stamped { setNeedsLayout() }
@@ -152,6 +170,23 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         accessibilityCustomContent = entries
     }
 
+    /// Keep one UILabel per committed happy count (zero through eight).
+    /// Alternating sides can reuse UIKit's existing typesetting and backing
+    /// store. Forecasts still share a single width-sensitive label.
+    private func showCount(_ next: UILabel) {
+        guard count !== next else { return }
+        if next.superview == nil {
+            next.textAlignment = .center
+            addSubview(next)
+        }
+        if next.frame != count.frame { next.frame = count.frame }
+        count.accessibilityIdentifier = nil
+        count.isHidden = true
+        count = next
+        count.accessibilityIdentifier = "ride.count"
+        count.isHidden = false
+    }
+
     private func typeset() {
         textWidth = bounds.width
         let projection: String?
@@ -163,6 +198,14 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         let key = CountKey(happy: current, total: lights.count, projection: projection, width: bounds.width)
         if key == displayed { return }
         displayed = key
+        if projection == nil {
+            let saved = committed[current]
+            showCount(saved?.label ?? UILabel())
+            if saved?.total == lights.count { return }
+            committed[current] = (lights.count, count)
+        } else {
+            showCount(forecast)
+        }
         if let hit = counts[key] {
             count.attributedText = hit
             return
@@ -198,6 +241,8 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         defer { span.end() }
         super.layoutSubviews()
         if ink.frame != bounds { ink.frame = bounds }
+        if strip.frame != bounds { strip.frame = bounds }
+        strip.isHidden = !mastery.isEmpty || rushClock != nil
         let compact = bounds.height < 99 || bounds.width < 96
         heading.isHidden = compact
         moves.isHidden = bounds.height < 85 || !mastery.isEmpty || rushClock != nil
@@ -237,16 +282,23 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         seam.stroke()
     }
 
-    private func drawInk(in g: CGContext) {
+    private func drawInk(in g: CGContext, receiptOnly: Bool) {
         let span = ClarityTiming.begin("Ticket ink")
         defer { span.end() }
         let w = bounds.width
         let h = bounds.height
+        let center: CGFloat = heading.isHidden ? 41 : 54
+        if receiptOnly {
+            guard let receipt else { return }
+            let start = moves.isHidden ? center + 10 : h - 26
+            let box = CGRect(x: 12, y: start, width: w - 19, height: h - 8 - start)
+            punches(receipt, in: box, context: g)
+            return
+        }
         if stamped { stamp(at: CGPoint(x: w - 12, y: 13)) }
         guard !lights.isEmpty else { return }
         let pitch = min(13, (w - 17) / CGFloat(lights.count))
         let first = (w + 6) / 2 - pitch * CGFloat(lights.count - 1) / 2
-        let center: CGFloat = heading.isHidden ? 41 : 54
         for (i, lit) in lights.enumerated() {
             lantern(at: CGPoint(x: first + CGFloat(i) * pitch, y: center), lit: lit)
         }
@@ -255,10 +307,6 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
             gauge(rushClock, in: foot)
         } else if !mastery.isEmpty {
             Self.printStamps(mastery, in: foot, context: g)
-        } else if let receipt {
-            let start = moves.isHidden ? center + 10 : h - 26
-            let strip = CGRect(x: 12, y: start, width: w - 19, height: h - 8 - start)
-            punches(receipt, in: strip, context: g)
         }
     }
 

@@ -173,62 +173,24 @@ private final class WishRow: UIView {
 /// A button is the unit of interaction and speech. The artwork and labels
 /// never become extra VoiceOver stops or intercept a drag to scroll.
 private final class PeekButton: UIButton {
-    private let face = UIImageView()
-    private let happyStatus = UIImageView()
-    private let otherStatus = UIImageView()
-    private let happyWish = UIImageView()
-    private let otherWish = UIImageView()
-    private let rider = UILabel()
-    private let happyRequest = UILabel()
-    private let otherRequest = UILabel()
-    private let rule = UIView()
-    private static let chair = UIImage(systemName: "chair.fill")
-    private static let circle = UIImage(systemName: "circle")
-    private static let check = UIImage(systemName: "checkmark")
-    private var current: PeekRow?
-    private var lastGlyph: RuleGlyph?
-    private var request: UILabel { current?.status == .happy ? happyRequest : otherRequest }
-    private var measuredWidth: CGFloat = 0
-    private var top: CGFloat = 0
-    private var happyHeight: CGFloat = 0
-    private var otherHeight: CGFloat = 0
-    private var contentHeight: CGFloat = 0
-    private var padding: CGFloat = 0
+    private var panel = Face()
+    private var faces = [Face]()
+    private var current: PeekRow? { panel.current }
     var open: ((Species) -> Void)?
-    var needsMeasurement: Bool { contentHeight == 0 }
-    var nameSize: CGFloat { rider.font.pointSize }
-    var minimumFont: CGFloat { min(rider.font.pointSize, request.font.pointSize) }
+    var needsMeasurement: Bool { panel.needsMeasurement }
+    var nameSize: CGFloat { panel.nameSize }
+    var minimumFont: CGFloat { panel.minimumFont }
+    var readable: Bool {
+        guard let row = current, accessibilityLabel == row.spoken else { return false }
+        return !panel.isHidden && bounds.contains(panel.frame) && panel.readable
+    }
 
     init() {
         super.init(frame: .zero)
         isAccessibilityElement = true
         accessibilityTraits = .button
         accessibilityHint = "Shows this rider’s wishes."
-        let icons: [UIView] = [face, happyStatus, otherStatus, happyWish, otherWish]
-        for icon in icons { icon.contentMode = .scaleAspectFit }
-        for label in [rider, happyRequest, otherRequest] {
-            label.numberOfLines = 0
-            label.textColor = Stationery.ink
-        }
-        // Keep both presentations bound. A change of scenery can switch
-        // a rider back and forth without resolving or retinting symbols.
-        happyStatus.image = Self.chair
-        otherStatus.image = Self.circle
-        happyWish.image = Self.check
-        otherWish.image = Self.check
-        happyStatus.tintColor = Stationery.pine
-        otherStatus.tintColor = Stationery.red
-        happyWish.tintColor = Stationery.pine
-        otherWish.tintColor = Stationery.pine
-        happyRequest.textColor = Stationery.pine
-        happyRequest.text = "Happy"
-        rule.backgroundColor = Stationery.toast.withAlphaComponent(0.24)
-        let items: [UIView] = icons + [rider, happyRequest, otherRequest, rule]
-        for item in items {
-            item.isAccessibilityElement = false
-            item.isUserInteractionEnabled = false
-            addSubview(item)
-        }
+        addSubview(panel)
         addAction(
             UIAction { [weak self] _ in
                 guard let self, let row = self.current else { return }
@@ -243,108 +205,231 @@ private final class PeekButton: UIButton {
 
     func update(_ row: PeekRow) {
         guard current != row else { return }
-        let old = current
-        current = row
         accessibilityLabel = row.spoken
-        if old?.rider != row.rider {
+        if current?.rider != row.rider {
             accessibilityIdentifier = "ride.peek." + row.rider.riderName
-            rider.text = row.rider.riderName
-            face.image = RuleArt.preparedPortrait(row.rider)
-            measuredWidth = 0
-            contentHeight = 0
         }
-        let happy = row.status == .happy
-        if old?.status != row.status {
-            happyStatus.isHidden = !happy
-            otherStatus.isHidden = happy
-            happyWish.isHidden = !happy
-            otherWish.isHidden = happy
-            happyRequest.isHidden = !happy
-            otherRequest.isHidden = happy
-            contentHeight = 0
+        if let next = faces.first(where: { $0.current == row }) {
+            panel.isHidden = true
+            panel = next
+            next.isHidden = false
+            return
         }
-        guard !happy else { return }
-        if lastGlyph != row.glyph {
-            lastGlyph = row.glyph
-            otherWish.image = row.glyph.map { RuleArt.preparedIcon($0) } ?? Self.check
+        discardFaces()
+        panel.bind(row)
+    }
+
+    /// A passive group of live labels and symbols. Only the parent button
+    /// participates in taps, scrolling and VoiceOver.
+    private final class Face: UIView {
+        func bind(_ row: PeekRow) {
+            guard current != row else { return }
+            let old = current
+            current = row
+            if old?.rider != row.rider {
+                rider.text = row.rider.riderName
+                face.image = RuleArt.preparedPortrait(row.rider)
+                measuredWidth = 0
+                contentHeight = 0
+            }
+            let happy = row.status == .happy
+            if old?.status != row.status {
+                happyStatus.isHidden = !happy
+                otherStatus.isHidden = happy
+                happyWish.isHidden = !happy
+                otherWish.isHidden = happy
+                happyRequest.isHidden = !happy
+                otherRequest.isHidden = happy
+                contentHeight = 0
+            }
+            guard !happy else { return }
+            if lastGlyph != row.glyph {
+                lastGlyph = row.glyph
+                otherWish.image = row.glyph.map { RuleArt.preparedIcon($0) } ?? Self.check
+            }
+            if otherRequest.text != row.text {
+                otherRequest.text = row.text
+                otherHeight = 0
+                contentHeight = 0
+            }
         }
-        if otherRequest.text != row.text {
-            otherRequest.text = row.text
-            otherHeight = 0
-            contentHeight = 0
+
+        /// Each button belongs to a single rider. Reordering or a new spoken
+        /// direction cannot affect its typesetting.
+        func measure(width: CGFloat, nameFont: UIFont, wishFont: UIFont) -> CGFloat {
+            let resized = measuredWidth != width || rider.font !== nameFont || request.font !== wishFont
+            if !resized && contentHeight > 0 { return contentHeight }
+            let small = width < 100
+            let faceSide: CGFloat = small ? 17 : 21
+            let icon: CGFloat = small ? 13 : 16
+            if resized {
+                measuredWidth = width
+                padding = 0
+                let size = nameFont.pointSize
+                rider.font = nameFont
+                rider.numberOfLines = size <= 13 ? 1 : 0
+                rider.adjustsFontSizeToFitWidth = size <= 13
+                rider.minimumScaleFactor = min(1, 11 / size)
+                happyRequest.font = wishFont
+                otherRequest.font = wishFont
+                let start = faceSide + 2
+                let end = width - icon - 1
+                let nameW = max(1, end - start - 1)
+                let nameH = ceil(rider.sizeThatFits(CGSize(width: nameW, height: 6000)).height)
+                top = max(nameH, faceSide)
+                face.frame = CGRect(x: 0, y: (top - faceSide) / 2, width: faceSide, height: faceSide)
+                rider.frame = CGRect(x: start, y: (top - nameH) / 2, width: nameW, height: nameH)
+                happyStatus.frame = CGRect(x: end, y: (top - icon) / 2, width: icon, height: icon)
+                otherStatus.frame = happyStatus.frame
+                happyHeight = 0
+                otherHeight = 0
+            }
+            func place(_ label: UILabel, beside wish: UIImageView) -> CGFloat {
+                let textW = max(1, width - icon - 4)
+                let textH = ceil(label.sizeThatFits(CGSize(width: textW, height: 6000)).height)
+                let lower = max(icon, textH)
+                let left = (faceSide - icon) / 2
+                let y = top + padding
+                wish.frame = CGRect(x: left, y: y + (lower - icon) / 2, width: icon, height: icon)
+                label.frame = CGRect(x: icon + 4, y: y + (lower - textH) / 2, width: textW, height: textH)
+                return top + lower
+            }
+            if happyHeight == 0 { happyHeight = place(happyRequest, beside: happyWish) }
+            if otherHeight == 0 && otherRequest.text != nil {
+                otherHeight = place(otherRequest, beside: otherWish)
+            }
+            contentHeight = current?.status == .happy ? happyHeight : otherHeight
+            return contentHeight
+        }
+
+        func arrange(at y: CGFloat, width: CGFloat, height: CGFloat) {
+            let box = CGRect(x: 0, y: y, width: width, height: height)
+            if bounds.size != box.size {
+                rule.frame = CGRect(x: 2, y: height - 0.5, width: width - 4, height: 0.5)
+            }
+            if frame != box { frame = box }
+            let pad = max(0, floor((height - contentHeight) / 2))
+            if pad != padding {
+                let topItems: [UIView] = [face, rider, happyStatus, otherStatus]
+                let wishes: [UIView] = [happyWish, otherWish, happyRequest, otherRequest]
+                for item in topItems + wishes { item.frame.origin.y += pad - padding }
+                padding = pad
+            }
+        }
+
+        var readable: Bool {
+            guard minimumFont >= 11 else { return false }
+            return [rider, request].allSatisfy { label in
+                let limit = CGSize(width: label.bounds.width, height: 6000)
+                return bounds.contains(label.frame)
+                    && label.sizeThatFits(limit).height <= label.bounds.height + 0.5
+            }
+        }
+
+        var fonts: (UIFont, UIFont) { (rider.font, request.font) }
+
+        func prepareInk() {
+            layoutIfNeeded()
+            rider.layer.displayIfNeeded()
+            request.layer.displayIfNeeded()
+        }
+
+        private let face = UIImageView()
+        private let happyStatus = UIImageView()
+        private let otherStatus = UIImageView()
+        private let happyWish = UIImageView()
+        private let otherWish = UIImageView()
+        private let rider = UILabel()
+        private let happyRequest = UILabel()
+        private let otherRequest = UILabel()
+        private let rule = UIView()
+        private static let chair = UIImage(systemName: "chair.fill")
+        private static let circle = UIImage(systemName: "circle")
+        private static let check = UIImage(systemName: "checkmark")
+        private(set) var current: PeekRow?
+        private var lastGlyph: RuleGlyph?
+        private var request: UILabel { current?.status == .happy ? happyRequest : otherRequest }
+        private var measuredWidth: CGFloat = 0
+        private var top: CGFloat = 0
+        private var happyHeight: CGFloat = 0
+        private var otherHeight: CGFloat = 0
+        private var contentHeight: CGFloat = 0
+        private var padding: CGFloat = 0
+        var needsMeasurement: Bool { contentHeight == 0 }
+        var nameSize: CGFloat { rider.font.pointSize }
+        var minimumFont: CGFloat { min(rider.font.pointSize, request.font.pointSize) }
+
+        init() {
+            super.init(frame: .zero)
+            isUserInteractionEnabled = false
+            accessibilityElementsHidden = true
+            let icons: [UIView] = [face, happyStatus, otherStatus, happyWish, otherWish]
+            for icon in icons { icon.contentMode = .scaleAspectFit }
+            for label in [rider, happyRequest, otherRequest] {
+                label.numberOfLines = 0
+                label.textColor = Stationery.ink
+            }
+            // Keep both presentations bound. A change of scenery can switch
+            // a rider back and forth without resolving or retinting symbols.
+            happyStatus.image = Self.chair
+            otherStatus.image = Self.circle
+            happyWish.image = Self.check
+            otherWish.image = Self.check
+            happyStatus.tintColor = Stationery.pine
+            otherStatus.tintColor = Stationery.red
+            happyWish.tintColor = Stationery.pine
+            otherWish.tintColor = Stationery.pine
+            happyRequest.textColor = Stationery.pine
+            happyRequest.text = "Happy"
+            rule.backgroundColor = Stationery.toast.withAlphaComponent(0.24)
+            let items: [UIView] = icons + [rider, happyRequest, otherRequest, rule]
+            for item in items {
+                item.isAccessibilityElement = false
+                item.isUserInteractionEnabled = false
+                addSubview(item)
+            }
+        }
+        required init?(coder: NSCoder) { nil }
+    }
+
+    func discardFaces() {
+        for face in faces where face !== panel { face.removeFromSuperview() }
+        faces.removeAll(keepingCapacity: true)
+    }
+
+    /// Only reuse rows that fit the current pitch. Taller text and unseated
+    /// riders go through the ordinary measuring and scrolling path.
+    func prepareFaces(_ room: State) {
+        guard !Art.playing, let row = current, !bounds.isEmpty else { return }
+        discardFaces()
+        panel.prepareInk()
+        faces = [panel]
+        let (name, wish) = panel.fonts
+        for option in PeekRow.presentations(for: row.rider, in: room) where option != row {
+            let face = Face()
+            face.bind(option)
+            let height = face.measure(width: bounds.width, nameFont: name, wishFont: wish)
+            guard height <= bounds.height else { continue }
+            face.arrange(at: 0, width: bounds.width, height: bounds.height)
+            addSubview(face)
+            face.prepareInk()
+            face.isHidden = true
+            faces.append(face)
         }
     }
 
-    /// Each button belongs to a single rider. Reordering or a new spoken
-    /// direction cannot affect its typesetting.
     func measure(width: CGFloat, nameFont: UIFont, wishFont: UIFont) -> CGFloat {
-        let resized = measuredWidth != width || rider.font !== nameFont || request.font !== wishFont
-        if !resized && contentHeight > 0 { return contentHeight }
-        let small = width < 100
-        let faceSide: CGFloat = small ? 17 : 21
-        let icon: CGFloat = small ? 13 : 16
-        if resized {
-            measuredWidth = width
-            padding = 0
-            let size = nameFont.pointSize
-            rider.font = nameFont
-            rider.numberOfLines = size <= 13 ? 1 : 0
-            rider.adjustsFontSizeToFitWidth = size <= 13
-            rider.minimumScaleFactor = min(1, 11 / size)
-            happyRequest.font = wishFont
-            otherRequest.font = wishFont
-            let start = faceSide + 2
-            let end = width - icon - 1
-            let nameW = max(1, end - start - 1)
-            let nameH = ceil(rider.sizeThatFits(CGSize(width: nameW, height: 6000)).height)
-            top = max(nameH, faceSide)
-            face.frame = CGRect(x: 0, y: (top - faceSide) / 2, width: faceSide, height: faceSide)
-            rider.frame = CGRect(x: start, y: (top - nameH) / 2, width: nameW, height: nameH)
-            happyStatus.frame = CGRect(x: end, y: (top - icon) / 2, width: icon, height: icon)
-            otherStatus.frame = happyStatus.frame
-            happyHeight = 0
-            otherHeight = 0
+        if width != bounds.width || panel.fonts.0 !== nameFont || panel.fonts.1 !== wishFont {
+            discardFaces()
         }
-        func place(_ label: UILabel, beside wish: UIImageView) -> CGFloat {
-            let textW = max(1, width - icon - 4)
-            let textH = ceil(label.sizeThatFits(CGSize(width: textW, height: 6000)).height)
-            let lower = max(icon, textH)
-            let left = (faceSide - icon) / 2
-            let y = top + padding
-            wish.frame = CGRect(x: left, y: y + (lower - icon) / 2, width: icon, height: icon)
-            label.frame = CGRect(x: icon + 4, y: y + (lower - textH) / 2, width: textW, height: textH)
-            return top + lower
-        }
-        if happyHeight == 0 { happyHeight = place(happyRequest, beside: happyWish) }
-        if otherHeight == 0 && otherRequest.text != nil {
-            otherHeight = place(otherRequest, beside: otherWish)
-        }
-        contentHeight = current?.status == .happy ? happyHeight : otherHeight
-        return contentHeight
+        return panel.measure(width: width, nameFont: nameFont, wishFont: wishFont)
     }
 
     func arrange(at y: CGFloat, width: CGFloat, height: CGFloat) {
         let box = CGRect(x: 0, y: y, width: width, height: height)
-        if bounds.size != box.size {
-            rule.frame = CGRect(x: 2, y: height - 0.5, width: width - 4, height: 0.5)
-        }
+        if bounds.size != box.size { discardFaces() }
         if frame != box { frame = box }
-        let pad = max(0, floor((height - contentHeight) / 2))
-        if pad != padding {
-            let topItems: [UIView] = [face, rider, happyStatus, otherStatus]
-            let wishes: [UIView] = [happyWish, otherWish, happyRequest, otherRequest]
-            for item in topItems + wishes { item.frame.origin.y += pad - padding }
-            padding = pad
-        }
-    }
-
-    var readable: Bool {
-        guard minimumFont >= 11, let row = current, accessibilityLabel == row.spoken else { return false }
-        return [rider, request].allSatisfy { label in
-            let limit = CGSize(width: label.bounds.width, height: 6000)
-            return bounds.contains(label.frame)
-                && label.sizeThatFits(limit).height <= label.bounds.height + 0.5
-        }
+        panel.arrange(at: 0, width: width, height: height)
     }
 }
 
@@ -480,6 +565,7 @@ final class RideNote: UIView {
                 preparePaper()
             }
             update(original, reduced: true, room: room)
+            for cell in visibleCells { cell.prepareFaces(room) }
             preparePaper()
             sheet.contentOffset = offset
         }
@@ -637,6 +723,7 @@ final class RideNote: UIView {
                     cells[row.rider] = cell
                 }
                 if cell.isHidden { cell.isHidden = false }
+                if newRoom { cell.discardFaces() }
                 cell.update(row)
                 if cell.needsMeasurement { needsLayout = true }
                 return cell
@@ -647,13 +734,29 @@ final class RideNote: UIView {
                 for old in visibleCells where !ordered.contains(where: { $0 === old }) {
                     old.isHidden = true
                 }
+                if needsLayout || toolsChanged || newRoom || !moveRows(ordered) {
+                    needsLayout = true
+                }
                 visibleCells = ordered
-                needsLayout = true
                 peekScroll.accessibilityElements = ordered.map { $0 as Any }
             }
             order.end()
         }
         if needsLayout { reflow() }
+    }
+
+    /// Reordering an unchanged set of equal-height buttons cannot alter
+    /// the paper, the controls, the viewport or its current scroll offset.
+    private func moveRows(_ ordered: [PeekButton]) -> Bool {
+        guard let first = ordered.first, first.bounds.height >= 44,
+            ordered.count == visibleCells.count,
+            ordered.allSatisfy({ $0.bounds.size == first.bounds.size })
+        else { return false }
+        for (index, cell) in ordered.enumerated() {
+            let y = CGFloat(index) * first.bounds.height
+            if cell.frame.origin.y != y { cell.frame.origin.y = y }
+        }
+        return true
     }
 
     private func arrangePeek(_ reading: RuleReadout, width: CGFloat, size: CGFloat) {

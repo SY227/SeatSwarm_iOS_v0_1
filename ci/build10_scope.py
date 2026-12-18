@@ -27,7 +27,7 @@ UPGRADE = {
     'app/RideController.swift', 'app/Render/Story/StoryControls.swift',
     'app/Render/Story/CommuterMenu.swift', 'app/Render/Story/DailyJournal.swift',
     'app/Render/Story/RideCards.swift',
-    'flow/Keepsake.swift', 'flow/RiderMotion.swift', 'flow/Haptics.swift',
+    'flow/Peek.swift', 'flow/Keepsake.swift', 'flow/RiderMotion.swift', 'flow/Haptics.swift',
     'app/Render/Story/StoryLedger.swift', 'app/Render/Story/Postcard.swift',
     'app/Render/Gameplay/KeepsakeArt.swift', 'app/Render/Gameplay/Prewarm.swift',
     'app/Render/Gameplay/RoomFurniture.swift', 'app/Render/Gameplay/VenueLayers.swift',
