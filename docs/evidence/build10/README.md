@@ -1,4 +1,18 @@
-# Build 10 · Phase 1 follow-up
+# Build 10 · Phase 1 simulator evidence
+
+[Source](https://github.com/SY227/SeatSwarm_iOS_v0_1/commit/0ccaccfd28d48a43e03cf5e10e969c6e24183eff) · [G3 gallery](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50217795534) · [Manifest](../../Captures/manifest.json) · [Current branch runs](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions?query=branch%3Arelease-ready)
+
+Source SHA-256 · `241ab237ef69a1b85a9f886417fe070d77e86edcc3cd88dfab19ea6588e34f33`
+
+The [new source evidence](0ccaccf/) includes separate Debug and Release hash checks and three layout tables with 78 observations each. All rows had at least 8 points of clearance with zero overlap. The runner produced 27 images per configuration. The gallery commit changes only evidence, captures and checksums. Its full checks must pass on that revision. The earlier measurements below remain attached to the revision that produced them.
+
+## Why this revision was necessary
+
+[8b913ae](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50209572031) cleared the StoreKit and audio checks. The cold probes and 9/9 runs passed on both [26.2](8b913ae/store-26.2.csv) and [27.2](8b913ae/store-27.2.csv). All six full suites passed 17/17 with 13/13 settlement checks and no finish errors. The [26.5 diagnostic](8b913ae/store-26.5.csv) reported only FB22237318 before purchase. Both [mutation tests](8b913ae/mutant-verdict.json) and [40 replays](8b913ae/replays.tsv) behaved as expected.
+
+The [six profiles](8b913ae/frame-report.md) had no art misses or cue drops. The slowest cue took 11.5815 ms. [Two frames](8b913ae/8b913ae.csv) broke the 33 ms CPU ceiling. One presented both the last and restarted room in one interval. The other spent 33.222 ms on the main thread handling an audio snapshot. The updated scene presents a live restart on the next normal scene update. Run-loop wake-up now occurs off the producer thread. The prior samples are pinned as negative controls, with no changes to the budgets, clocks or replay workloads.
+
+# First performance and checkout correction
 
 The [source commit](https://github.com/SY227/SeatSwarm_iOS_v0_1/commit/055148bc7a613b0212c18e8de080f5d64e924b40) includes two fixes after the [first gallery run](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50196233226). The [simulator runner](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50206581912) generated the [new manifest](../../Captures/manifest.json) and all 13 Release images on that source. This evidence-only revision must independently pass [the full release checks](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions?query=branch%3Arelease-ready). See the verification report issued with the download for the verdict on that revision. No later feature work or manual sign-off is implied.
 

@@ -1,0 +1,79 @@
+profile,width_pt,height_pt,venue,zoom,moment,stage,tick,ticket,UI_controls,minimum_gap_pt,overlap_pt2,banner_release_ms,note_font_pt,commits,drag_instruction,marker_tapped,slots,drawn,lesson_pulses,ghost_demos
+iPhone,874,402,bus,1,entry,1,0,7/8,journey.entry journey.pause journey.radio ride.completion ride.hint ride.note,8,0.0,1176,,0,True,False,12,12,0,0
+iPhone,874,402,bus,1,active,1,0,7/8,journey.pause journey.radio ride.completion ride.hint ride.note,8,0.0,1176,,0,True,False,12,12,0,0
+iPhone,874,402,bus,1,type-large,1,240,7/8,journey.pause journey.radio ride.completion ride.hint ride.note,8,0.0,1176,13,0,True,False,12,12,2,2
+iPhone,874,402,bus,1,type-xxxl,1,240,7/8,journey.pause journey.radio ride.completion ride.hint ride.note,8,0.0,1176,19,0,True,False,12,12,2,2
+iPhone,874,402,bus,1,type-ax1,1,241,7/8,journey.pause journey.radio ride.completion ride.hint ride.note,8,0.0,1176,23,0,True,False,12,12,2,2
+iPhone,874,402,bus,1,type-ax5,1,241,7/8,journey.pause journey.radio ride.completion ride.hint ride.note,8,0.0,1176,44,0,True,False,12,12,2,2
+iPhone,874,402,bus,1,voice-swap,1,266,8/8,journey.pause journey.radio ride.completion ride.note ride.undo,8,0.0,1176,,1,False,False,12,12,2,2
+iPhone,874,402,bus,1,undo,1,241,7/8,journey.pause journey.radio ride.completion ride.hint ride.note,8,0.0,1176,,0,True,False,12,12,2,2
+iPhone,874,402,bus,1,drag,1,251,7/8 → 8/8,journey.pause journey.radio ride.completion ride.hint ride.note,8,0.0,1176,,0,True,False,12,12,2,2
+iPhone,874,402,bus,1,happy,1,482,8/8,journey.pause journey.radio ride.completion ride.note ride.undo,8,0.0,1176,,1,False,False,12,12,2,2
+iPhone,874,402,bus,1.55,entry,1,7,7/8,journey.entry journey.pause journey.radio ride.completion ride.hint ride.note rider.marker.5,8,0.0,6,,0,True,False,12,12,2,0
+iPhone,874,402,bus,1.55,active,1,7,7/8,journey.pause journey.radio ride.completion ride.hint ride.note rider.marker.5,8,0.0,6,,0,True,True,12,12,2,0
+iPhone,874,402,bus,1.55,drag,1,29,7/8 → 8/8,journey.pause journey.radio ride.completion ride.hint ride.note rider.marker.5,8,0.0,6,,0,True,False,12,12,2,0
+iPhone,874,402,bus,1.55,happy,1,63,8/8,journey.pause journey.radio ride.completion ride.note ride.undo,8,0.0,6,,1,False,False,12,12,2,0
+iPhone,874,402,bus,1.8,entry,1,7,7/8,journey.entry journey.pause journey.radio ride.completion ride.hint ride.note rider.marker.5,8,0.0,4,,0,True,False,12,12,2,0
+iPhone,874,402,bus,1.8,active,1,7,7/8,journey.pause journey.radio ride.completion ride.hint ride.note rider.marker.5,8,0.0,4,,0,True,False,12,12,2,0
+iPhone,874,402,bus,1.8,drag,1,15,7/8 → 8/8,journey.pause journey.radio ride.completion ride.hint ride.note rider.marker.5,8,0.0,4,,0,True,False,12,12,2,0
+iPhone,874,402,bus,1.8,happy,1,48,8/8,journey.pause journey.radio ride.completion ride.note ride.undo,8,0.0,4,,1,False,False,12,12,2,0
+iPhone,874,402,cafe,1,entry,9,0,4/8,journey.entry journey.pause ride.completion ride.hint ride.note,8,0.0,1129,,0,False,False,12,12,2,0
+iPhone,874,402,cafe,1,active,9,0,4/8,journey.pause ride.completion ride.hint ride.note,8,0.0,1129,,0,False,False,12,12,2,0
+iPhone,874,402,cafe,1,drag,9,8,4/8 → 6/8,journey.pause ride.completion ride.hint ride.note,8,0.0,1129,,0,False,False,12,12,8,0
+iPhone,874,402,cafe,1,happy,9,91,8/8,journey.fast journey.pause ride.completion ride.note ride.undo,8,0.0,1129,,3,False,False,12,12,8,0
+iPhone,874,402,cafe,1.55,entry,9,8,4/8,journey.entry journey.pause ride.completion ride.hint ride.note rider.marker.0 rider.marker.4 rider.marker.6,8,0.0,5,,0,False,False,12,12,8,0
+iPhone,874,402,cafe,1.55,active,9,8,4/8,journey.pause ride.completion ride.hint ride.note rider.marker.0 rider.marker.4 rider.marker.6,8,0.0,5,,0,False,False,12,12,8,0
+iPhone,874,402,cafe,1.55,drag,9,16,4/8 → 6/8,journey.pause ride.completion ride.hint ride.note rider.marker.0 rider.marker.4 rider.marker.6,8,0.0,5,,0,False,False,12,12,8,0
+iPhone,874,402,cafe,1.55,happy,9,100,8/8,journey.fast journey.pause ride.completion ride.note ride.undo,8,0.0,5,,3,False,False,12,12,8,0
+iPhone,874,402,cafe,1.8,entry,9,7,4/8,journey.entry journey.pause ride.completion ride.hint ride.note rider.marker.0 rider.marker.4 rider.marker.6,8,0.0,2,,0,False,False,12,12,8,0
+iPhone,874,402,cafe,1.8,active,9,7,4/8,journey.pause ride.completion ride.hint ride.note rider.marker.0 rider.marker.4 rider.marker.6,8,0.0,2,,0,False,False,12,12,8,0
+iPhone,874,402,cafe,1.8,drag,9,15,4/8 → 6/8,journey.pause ride.completion ride.hint ride.note rider.marker.0 rider.marker.4 rider.marker.6,8,0.0,2,,0,False,False,12,12,8,0
+iPhone,874,402,cafe,1.8,happy,9,98,8/8,journey.fast journey.pause ride.completion ride.note ride.undo,8,0.0,2,,3,False,False,12,12,8,0
+iPhone,874,402,theater,1,entry,17,3,4/8,journey.entry journey.pause ride.completion ride.hint ride.note,8,0.0,1132,,0,False,False,12,12,10,0
+iPhone,874,402,theater,1,active,17,3,4/8,journey.pause ride.completion ride.hint ride.note,8,0.0,1132,,0,False,False,12,12,10,0
+iPhone,874,402,theater,1,drag,17,11,4/8 → 6/8,journey.pause ride.completion ride.hint ride.note,8,0.0,1132,,0,False,False,12,12,10,0
+iPhone,874,402,theater,1,happy,17,95,8/8,journey.fast journey.pause ride.completion ride.note ride.undo,8,0.0,1132,,3,False,False,12,12,10,0
+iPhone,874,402,theater,1.55,entry,17,6,4/8,journey.entry journey.pause ride.completion ride.hint ride.note rider.marker.6,8,0.0,2,,0,False,False,12,12,10,0
+iPhone,874,402,theater,1.55,active,17,6,4/8,journey.pause ride.completion ride.hint ride.note rider.marker.6,8,0.0,2,,0,False,False,12,12,10,0
+iPhone,874,402,theater,1.55,drag,17,13,4/8 → 6/8,journey.pause ride.completion ride.hint ride.note rider.marker.6,8,0.0,2,,0,False,False,12,12,10,0
+iPhone,874,402,theater,1.55,happy,17,97,8/8,journey.fast journey.pause ride.completion ride.note ride.undo,8,0.0,2,,3,False,False,12,12,10,0
+iPhone,874,402,theater,1.8,entry,17,8,4/8,journey.entry journey.pause ride.completion ride.hint ride.note rider.marker.6,8,0.0,2,,0,False,False,12,12,10,0
+iPhone,874,402,theater,1.8,active,17,8,4/8,journey.pause ride.completion ride.hint ride.note rider.marker.6,8,0.0,2,,0,False,False,12,12,10,0
+iPhone,874,402,theater,1.8,drag,17,15,4/8 → 6/8,journey.pause ride.completion ride.hint ride.note rider.marker.6,8,0.0,2,,0,False,False,12,12,10,0
+iPhone,874,402,theater,1.8,happy,17,98,8/8,journey.fast journey.pause ride.completion ride.note ride.undo,8,0.0,2,,3,False,False,12,12,10,0
+iPhone,874,402,wedding,1,entry,25,3,3/8,journey.entry journey.pause ride.completion ride.hint ride.note,8,0.0,1143,,0,False,False,10,10,12,0
+iPhone,874,402,wedding,1,active,25,3,3/8,journey.pause ride.completion ride.hint ride.note,8,0.0,1143,,0,False,False,10,10,12,0
+iPhone,874,402,wedding,1,drag,25,13,3/8 → 6/8,journey.pause ride.completion ride.hint ride.note,8,0.0,1143,,0,False,False,10,10,12,0
+iPhone,874,402,wedding,1,happy,25,96,8/8,journey.fast journey.pause ride.completion ride.note ride.undo,8,0.0,1143,,3,False,False,10,10,12,0
+iPhone,874,402,wedding,1.55,entry,25,8,3/8,journey.entry journey.pause ride.completion ride.hint ride.note rider.marker.7,8,0.0,5,,0,False,False,10,10,12,0
+iPhone,874,402,wedding,1.55,active,25,8,3/8,journey.pause ride.completion ride.hint ride.note rider.marker.7,8,0.0,5,,0,False,False,10,10,12,0
+iPhone,874,402,wedding,1.55,drag,25,16,3/8 → 6/8,journey.pause ride.completion ride.hint ride.note rider.marker.7,8,0.0,5,,0,False,False,10,10,12,0
+iPhone,874,402,wedding,1.55,happy,25,100,8/8,journey.fast journey.pause ride.completion ride.note ride.undo,8,0.0,5,,3,False,False,10,10,12,0
+iPhone,874,402,wedding,1.8,entry,25,6,3/8,journey.entry journey.pause ride.completion ride.hint ride.note rider.marker.0 rider.marker.4 rider.marker.7,8,0.0,7,,0,False,False,10,10,12,0
+iPhone,874,402,wedding,1.8,active,25,7,3/8,journey.pause ride.completion ride.hint ride.note rider.marker.0 rider.marker.4 rider.marker.7,8,0.0,7,,0,False,False,10,10,12,0
+iPhone,874,402,wedding,1.8,drag,25,15,3/8 → 6/8,journey.pause ride.completion ride.hint ride.note rider.marker.0 rider.marker.4 rider.marker.7,8,0.0,7,,0,False,False,10,10,12,0
+iPhone,874,402,wedding,1.8,happy,25,98,8/8,journey.fast journey.pause ride.completion ride.note ride.undo,8,0.0,7,,3,False,False,10,10,12,0
+iPhone,874,402,ferry,1,entry,33,2,4/8,journey.entry journey.pause ride.completion ride.hint ride.note,8,0.0,1143,,0,False,False,12,12,12,0
+iPhone,874,402,ferry,1,active,33,2,4/8,journey.pause ride.completion ride.hint ride.note,8,0.0,1143,,0,False,False,12,12,12,0
+iPhone,874,402,ferry,1,drag,33,9,4/8 → 6/8,journey.pause ride.completion ride.hint ride.note,8,0.0,1143,,0,False,False,12,12,12,0
+iPhone,874,402,ferry,1,happy,33,93,8/8,journey.fast journey.pause ride.completion ride.note ride.undo,8,0.0,1143,,3,False,False,12,12,12,0
+iPhone,874,402,ferry,1.55,entry,33,7,4/8,journey.entry journey.pause ride.completion ride.hint ride.note rider.marker.5,8,0.0,3,,0,False,False,12,12,12,0
+iPhone,874,402,ferry,1.55,active,33,7,4/8,journey.pause ride.completion ride.hint ride.note rider.marker.5,8,0.0,3,,0,False,False,12,12,12,0
+iPhone,874,402,ferry,1.55,drag,33,15,4/8 → 6/8,journey.pause ride.completion ride.hint ride.note rider.marker.5,8,0.0,3,,0,False,False,12,12,12,0
+iPhone,874,402,ferry,1.55,happy,33,98,8/8,journey.fast journey.pause ride.completion ride.note ride.undo,8,0.0,3,,3,False,False,12,12,12,0
+iPhone,874,402,ferry,1.8,entry,33,7,4/8,journey.entry journey.pause ride.completion ride.hint ride.note rider.marker.0 rider.marker.5 rider.marker.6,8,0.0,7,,0,False,False,12,12,12,0
+iPhone,874,402,ferry,1.8,active,33,7,4/8,journey.pause ride.completion ride.hint ride.note rider.marker.0 rider.marker.5 rider.marker.6,8,0.0,7,,0,False,False,12,12,12,0
+iPhone,874,402,ferry,1.8,drag,33,16,4/8 → 6/8,journey.pause ride.completion ride.hint ride.note rider.marker.0 rider.marker.5,8,0.0,7,,0,False,False,12,12,12,0
+iPhone,874,402,ferry,1.8,happy,33,101,8/8,journey.fast journey.pause ride.completion ride.note ride.undo,8,0.0,7,,3,False,False,12,12,12,0
+iPhone,874,402,concert,1,entry,41,2,2/8,journey.entry journey.pause ride.completion ride.hint ride.note,8,0.0,1142,,0,False,False,12,12,13,0
+iPhone,874,402,concert,1,active,41,2,2/8,journey.pause ride.completion ride.hint ride.note,8,0.0,1142,,0,False,False,12,12,13,0
+iPhone,874,402,concert,1,drag,41,9,2/8 → 4/8,journey.pause ride.completion ride.hint ride.note,8,0.0,1142,,0,False,False,12,12,13,0
+iPhone,874,402,concert,1,happy,41,118,8/8,journey.fast journey.pause ride.completion ride.note ride.undo,8,0.0,1142,,4,False,False,12,12,13,0
+iPhone,874,402,concert,1.55,entry,41,8,2/8,journey.entry journey.pause ride.completion ride.hint ride.note rider.marker.3,8,0.0,2,,0,False,False,12,12,13,0
+iPhone,874,402,concert,1.55,active,41,8,2/8,journey.pause ride.completion ride.hint ride.note rider.marker.3,8,0.0,2,,0,False,False,12,12,13,0
+iPhone,874,402,concert,1.55,drag,41,14,2/8 → 4/8,journey.pause ride.completion ride.hint ride.note,8,0.0,2,,0,False,False,12,12,13,0
+iPhone,874,402,concert,1.55,happy,41,125,8/8,journey.fast journey.pause ride.completion ride.note ride.undo,8,0.0,2,,4,False,False,12,12,13,0
+iPhone,874,402,concert,1.8,entry,41,6,2/8,journey.entry journey.pause ride.completion ride.hint ride.note rider.marker.0 rider.marker.3 rider.marker.5 rider.marker.6 rider.marker.7,8,0.0,2,,0,False,False,12,12,13,0
+iPhone,874,402,concert,1.8,active,41,6,2/8,journey.pause ride.completion ride.hint ride.note rider.marker.0 rider.marker.3 rider.marker.5 rider.marker.6 rider.marker.7,8,0.0,2,,0,False,False,12,12,13,0
+iPhone,874,402,concert,1.8,drag,41,15,2/8 → 4/8,journey.pause ride.completion ride.hint ride.note rider.marker.0 rider.marker.5 rider.marker.6 rider.marker.7,8,0.0,2,,0,False,False,12,12,13,0
+iPhone,874,402,concert,1.8,happy,41,122,8/8,journey.fast journey.pause ride.completion ride.note ride.undo,8,0.0,2,,4,False,False,12,12,13,0
