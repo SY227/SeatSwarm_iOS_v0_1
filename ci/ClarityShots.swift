@@ -145,6 +145,24 @@ extension RideController {
                                 }
                             }
                             data["footerTransitions"] = 6
+                            let opening = note.peekRows
+                            let scroll = note.peekScroll.contentOffset
+                            var shifted = room
+                            let turn = room.stage.timeline[1].at
+                            while shifted.tick < turn { shifted.advance() }
+                            let changed = RuleReadout(shifted)
+                            var expected = PeekList()
+                            expected.refresh(shifted, reading: changed, dragging: false)
+                            note.update(changed, reduced: true, room: shifted)
+                            guard note.qaPeekMatches, note.peekRows == expected.rows,
+                                opening != note.peekRows, note.peekScroll.contentOffset == scroll else {
+                                throw NSError(domain: "Stale scenery wish or spoken order", code: id)
+                            }
+                            note.update(live, reduced: true, room: room)
+                            guard note.qaPeekMatches, note.peekRows == opening else {
+                                throw NSError(domain: "Stale wish after returning", code: id)
+                            }
+                            data["sceneryReturn"] = true
                         }
                         let buttons = note.peekButtons
                         let rows = note.peekRows

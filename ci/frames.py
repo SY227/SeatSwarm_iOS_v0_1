@@ -293,6 +293,7 @@ def clarity(folder):
             expect(row['clean'] and row['hits'],'INV-150 hit routing')
             expect(row.get('preparedCounts', 0) > 1, 'INV-173 ticket count coverage')
             if stop == 41:
+                expect(row.get('sceneryReturn') is True, 'INV-173 live wish switch and return')
                 expect(row.get('footerTransitions') == 6,'INV-173 footer reach and speech')
             expect(row['safe'][2]==width and w==aperture,'INV-153 aperture')
             for box in ['note','ticket','pause']:

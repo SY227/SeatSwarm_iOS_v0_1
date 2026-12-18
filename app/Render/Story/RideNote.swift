@@ -175,14 +175,19 @@ private final class WishRow: UIView {
 private final class PeekButton: UIButton {
     private var panel = Face()
     private var faces = [Face]()
-    private var current: PeekRow? { panel.current }
+    var current: PeekRow? { panel.current }
+    override var accessibilityLabel: String? {
+        get { current?.spoken ?? super.accessibilityLabel }
+        set { super.accessibilityLabel = newValue }
+    }
     var open: ((Species) -> Void)?
     var needsMeasurement: Bool { panel.needsMeasurement }
     var nameSize: CGFloat { panel.nameSize }
     var minimumFont: CGFloat { panel.minimumFont }
     var readable: Bool {
         guard let row = current, accessibilityLabel == row.spoken else { return false }
-        return !panel.isHidden && bounds.contains(panel.frame) && panel.readable
+        return !panel.layer.isHidden && bounds.contains(panel.frame) && panel.readable
+            && faces.allSatisfy { $0 === panel || $0.layer.isHidden }
     }
 
     init() {
@@ -205,18 +210,22 @@ private final class PeekButton: UIButton {
 
     func update(_ row: PeekRow) {
         guard current != row else { return }
-        accessibilityLabel = row.spoken
+        if let target = faces.first(where: { $0.current == row }) {
+            // Only the parent has touch and speech semantics. Reuse the
+            // prepared layers without invalidating each UIKit subtree.
+            let next = target.layer
+            panel.layer.isHidden = true
+            panel = target
+            next.isHidden = false
+            if UIAccessibility.isVoiceOverRunning { accessibilityLabel = row.spoken }
+            return
+        }
         if current?.rider != row.rider {
             accessibilityIdentifier = "ride.peek." + row.rider.riderName
         }
-        if let next = faces.first(where: { $0.current == row }) {
-            panel.isHidden = true
-            panel = next
-            next.isHidden = false
-            return
-        }
         discardFaces()
         panel.bind(row)
+        accessibilityLabel = row.spoken
     }
 
     /// A passive group of live labels and symbols. Only the parent button
@@ -413,7 +422,7 @@ private final class PeekButton: UIButton {
             face.arrange(at: 0, width: bounds.width, height: bounds.height)
             addSubview(face)
             face.prepareInk()
-            face.isHidden = true
+            face.layer.isHidden = true
             faces.append(face)
         }
     }
@@ -759,9 +768,12 @@ final class RideNote: UIView {
         var needsLayout = opening || lessonChanged
         if changed {
             let binding = ClarityTiming.begin("Peek binding")
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
             let ordered = peek.rows.map { row in
                 let cell: PeekButton
                 if let previous = cells[row.rider] {
+                    if !newRoom && previous.current == row { return previous }
                     cell = previous
                 } else {
                     cell = PeekButton()
@@ -787,6 +799,7 @@ final class RideNote: UIView {
                 visibleCells = ordered
                 peekScroll.accessibilityElements = ordered.map { $0 as Any }
             }
+            CATransaction.commit()
             order.end()
         }
         if needsLayout { reflow() }
@@ -955,6 +968,16 @@ final class RideNote: UIView {
     }
 
     #if DEBUG
+        var qaPeekMatches: Bool {
+            guard let spoken = peekScroll.accessibilityElements as? [UIButton],
+                spoken.elementsEqual(visibleCells, by: { $0 === $1 }),
+                visibleCells.count == peek.rows.count
+            else { return false }
+            return zip(visibleCells, peek.rows).allSatisfy { cell, row in
+                cell.current == row && cell.readable && cell.accessibilityLabel == row.spoken
+            }
+        }
+
         func qaTextSize(_ category: UIContentSizeCategory?) {
             auditCategory = category
             reflow()

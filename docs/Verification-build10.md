@@ -114,3 +114,9 @@ The note now binds the matching background image directly to its Core Animation 
 [The controls preflight](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50280957339/job/155086864266) reduced the end-of-ride interval to 3.779 ms. It also recorded a [37.174 ms interval](evidence/build10/1077aed/ticket.json) at tick 3,359. The ticket update used 16.168 ms and the ink draw used a further 2.404 ms. Previously, the first appearance of a new count could still create and typeset its label during a scenery change.
 
 The entry pass now prepares zero through the current seated total after the ticket is laid out. Forecasts remain separate. A changed cast can still rebind the same labels. The live ticket and its spoken value remain authoritative. [The source regression](../tests/regressions/TicketEntry.py) rejects the historical frame. UIKit checks the real label inventory and the single visible count on all 16 campaign views.
+
+### Switching settled rider wishes
+
+[The next preflight](https://github.com/SY227/SeatSwarm_iOS_v0_1/actions/runs/50284980750/job/155100500349) measured a [47.461 ms Concert frame](evidence/build10/9f33cb4/binding.json) at 5,039 → 5,040. The ticket took 0.407 ms, while switching the rider rows took 38.517 ms. This failed both the app budget and the separate list limit.
+
+The same native rider button now switches its prepared, passive layers together without an implicit animation. Unchanged riders avoid a second binding. The button reads its spoken value from the current committed row on every request. VoiceOver also receives the changed label when active. Tall or newly introduced rows retain the normal measurement path. The [trace regression](../tests/regressions/LayerSwitch.py) retains the failure. The native tests advance a copy of Concert 41 through the first change and return at all four widths. They compare live labels, the selected drawing layer, button order and scroll position against the settled projection.
