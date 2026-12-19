@@ -7,6 +7,15 @@ final class Postcard: SKScene {
     var onEvent: ((FlowEvent) -> Void)?
     var playCue: ((String) -> Void)?
     var lanternsByVenue = [Int]()
+    #if targetEnvironment(simulator)
+        var tourBook: StoryBook?
+
+        func tourPin(_ item: Keepsake) -> SKNode? {
+            stage.children.filter { $0.name == "arcSeal" }.flatMap { $0.children }.first {
+                $0.name == "keepsake." + item.rawValue
+            }
+        }
+    #endif
     private let page: AppScreen
     private let stop: Venue?
     private let reduced: Bool
@@ -51,7 +60,13 @@ final class Postcard: SKScene {
             lanternRoute()
         case .transition:
             perform(stop ?? .concert)
-            if let stop, BuildOptions.story { crossing(to: stop, book: StoryLedger.book) }
+            if let stop, BuildOptions.story {
+                #if targetEnvironment(simulator)
+                    crossing(to: stop, book: tourBook ?? StoryLedger.book)
+                #else
+                    crossing(to: stop, book: StoryLedger.book)
+                #endif
+            }
             flecks(24)
         case .ending(let ending):
             duration = 18

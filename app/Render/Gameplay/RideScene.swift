@@ -813,7 +813,7 @@ final class RideScene: SKScene {
         if !keepSelection { chosen = nil }
     }
 
-    func selectFromList(_ rider: Species) {
+    func selectFromList(_ rider: Species, presentImmediately: Bool = false) {
         guard !isManipulating, !finished, !entryHeld, !cabin.isEstablishing,
             playback == nil, bus.stage.cast.contains(rider)
         else { return }
@@ -825,13 +825,17 @@ final class RideScene: SKScene {
             if !reduced { cabin.wave([rider]) }
             cabin.signs.accent(rider, worse: false, delay: 0, duration: 0.45, reduced: reduced)
         }
-        // redraw synchronously publishes the full reading and the seat
-        // markers. Avoid sending a second copy of the same selection.
+        // A seat can be chosen in the same turn. Commit the selection now
+        // and let update publish the final note and ring once per frame.
         if chosen != rider {
             chosen = rider
             nextSpokenTick = 0
         }
-        redraw()
+        // Paused views have no update callback. VoiceOver needs the
+        // selected rider and move actions before the next activation.
+        if presentImmediately || isPaused || view?.isPaused != false || UIAccessibility.isVoiceOverRunning {
+            redraw()
+        }
     }
 
     private func inspectRider(_ rider: Species?) {

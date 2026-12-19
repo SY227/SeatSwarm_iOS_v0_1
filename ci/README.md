@@ -6,7 +6,7 @@ Run commands from the project root. The portable suite uses Swift 6.0.3, Python 
 | --- | --- |
 | `make verify` | Formatting, core warnings, content scope, source boundaries, Release tests, two golden runs, 48 stage replays, both endings, static-room recovery and 100 two-minute sessions |
 | `make format` | Apply the pinned Swift formatter to all handwritten project Swift sources. The generator owns `core/Ride.swift`. |
-| `make ios-qa` | On macOS, build and launch Debug and Release, check replay markers and capture 27 screens per configuration and profile a concert. Review images under `.ios-build/qa-*/`. |
+| `make ios-qa` | On macOS, build and launch Debug and Release, check replay markers and capture 30 screens per configuration and profile a concert. Review images under `.ios-build/qa-*/`. |
 | `make replay SEED=227` | Reproduce a deterministic run from a seed. A particular player trace also needs its input log. |
 | `make swarm SESSIONS=100 TICKS=18000 GUARD=both` | Compare matching bot seeds across both guard settings. `REPORT` overrides the report destination. |
 | `make variants` | Compare the four input profiles using identical seeds. |
@@ -43,7 +43,7 @@ For manual inspection, run `bash Run_Seat_Swarm.sh -stage 1 -showUIFrames`. The 
 - **G4** checks drops in eight rooms and runs at least 10,000 numeric landing comparisons as part of the portable test. Inspect `replays/seeds/preview-v04.json` for the reconstructed v0.4 failure inputs.
 - **G5** uses `make nightly`. The longer test includes at least 100,000 exact forecasts and 3,650 generated dates, all 48 SW-1 rooms and 200 paired persona samples per stop. Mutation runs require 100% detection.
 - **G6** uses `make performance` and `make stress` on macOS. Both export raw measurements under `.ios-build/`. The concert restarts when its 240-second route ends. The clock includes transition cost. The synthetic room uses a separate simulator-only scene with 200 riders and 48 signs.
-- **G7** checks the tag's gallery, build fingerprint, verification document and SHA256SUMS. Use `make evidence` locally. For a new build, replace the 13 gallery JPEGs with the fresh Release images, then copy the matching manifest from the same simulator run. Never rewrite the manifest for old images.
+- **G7** checks the tag's gallery, build fingerprint, verification document and SHA256SUMS. Use `make evidence` locally. For a new build, replace the 16 gallery JPEGs with the fresh Release images, then copy the matching manifest from the same simulator run. Never rewrite the manifest for old images.
 - **G8** checks the native study receipts in `docs/evidence/v0.6`. Run `python3 ci/study_evidence.py --playtest` for the six simulator studies. The release check also requires the three device-driven S-E runs. Each instrumented branch was removed after its measurement. To reproduce F through K, the workflow checks out the pre-removal study revision for its comparisons job only.
 - **G9** checks the feature defaults, integration points and individual opt-outs. The default Debug build has every feature on.
 

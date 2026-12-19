@@ -1,5 +1,9 @@
 # Change history
 
+## 0.9.0 · Build 14 · December 18, 2026
+
+Rush now avoids drawing a rider detail panel that closes before the next frame. Simulator soundtrack checks reuse the Concert build and log slow frames with their named spans. The Release gallery adds Rush, Remix and a postcard. Preset A, audio assets and Full Journey settings remain unchanged.
+
 ## 0.9.0 · Build 12 · December 18, 2026
 
 This candidate targets Rush Commuter cue timing, Ask to Buy settlement and the first Wedding frame. It retains all 22 OST v2 tracks, preset A and the original rollback bank. Device play, sandbox purchases, Instruments and listening review remain open.

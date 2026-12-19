@@ -130,15 +130,36 @@ seat_show_device() {
     fi
 }
 
+# Bind reuse to this checkout, simulator, production inputs and actual executable.
+seat_release_digest() {
+    shasum -a 256 "$DERIVED/Build/Products/Release-iphonesimulator/SeatSwarm.app/SeatSwarm"
+}
+
+seat_concert_receipt() {
+    cat "$LOGS/source.json"
+    printf '%s\n' "$SIM_ID"
+    seat_release_digest
+}
+
 seat_install() {
-    local config="$1" app
-    app="$DERIVED/Build/Products/$config-iphonesimulator/SeatSwarm.app"
+    local config="$1"
+    shift
+    if [[ ${1:-} == --profile ]]; then
+        # Concert and live OST alone use incremental Swift at Release -O.
+        set -- SWIFT_COMPILATION_MODE=singlefile
+    fi
+    if [[ $config == Release ]]; then rm -f "$DERIVED/concert.receipt"; fi
     echo "Building SeatSwarm ($config)…"
     local info="app/Info.plist"
     if [[ -n "${SEAT_CAPTURE_INFO:-}" ]]; then info="$SEAT_CAPTURE_INFO"; fi
     seat_limit 510 xcrun xcodebuild -quiet -project "$ROOT/SeatSwarm.xcodeproj" -scheme SeatSwarm \
         -configuration "$config" -destination-timeout 150 -sdk iphonesimulator -destination "platform=iOS Simulator,id=$SIM_ID" \
-        -derivedDataPath "$DERIVED" "INFOPLIST_FILE=$info" build 2>&1 | tee "$LOGS/$config-build.log"
+        -derivedDataPath "$DERIVED" "INFOPLIST_FILE=$info" "$@" build 2>&1 | tee "$LOGS/$config-build.log" || return 1
+    seat_install_product "$config"
+}
+
+seat_install_product() {
+    local app="$DERIVED/Build/Products/$1-iphonesimulator/SeatSwarm.app"
     if [[ ! -x "$app/SeatSwarm" ]]; then
         echo "Missing app executable at $app/SeatSwarm" >&2
         return 1

@@ -25,7 +25,7 @@ python3 -Bu docs/evidence/ost-v2-install/swarm/study.py
 
 ## Release simulator
 
-The [live comparison](live.sh) runs each candidate through the same six campaign stages and a solver-verified bus Rush wave with seed 227. The disposable Release app drives the normal audio queue and scene clock. The simulator also generates its own ambient events, calls and actual comfort fractions. Offline measurements cannot certify queue wait, stale cues, frame timing, duck recovery, Core Audio diagnostics or listening quality.
+The [live comparison](live.sh) runs each candidate through the same six campaign stages and a solver-verified bus Rush wave with seed 227. The Release simulator app drives the normal audio queue and scene clock. A reuses the Concert binary. B and C each rebuild their control player incrementally in the same job’s DerivedData. The simulator also generates its own ambient events, calls and actual comfort fractions. Offline measurements cannot certify queue wait, stale cues, frame timing, duck recovery, Core Audio diagnostics or listening quality.
 
 ```sh
 bash docs/evidence/ost-v2-install/swarm/live.sh .ios-build/ost-swarm

@@ -10,7 +10,7 @@ import zipfile
 # The pinned G3 simulator job unpacks its staging archive under this older name.
 import os
 NAME = ("SeatSwarm_build10" if os.environ.get("GITHUB_WORKFLOW") == "Ride verification"
-        else "SeatSwarm_build12")
+        else "SeatSwarm_build14")
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "SHA256SUMS"
 OUTPUT = ROOT / "dist"

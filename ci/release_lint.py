@@ -1,4 +1,4 @@
-"""Build 12 policy, including negative controls for the release-only checks."""
+"""Build 14 policy, including negative controls for the release-only checks."""
 import ast
 from pathlib import Path
 import re
@@ -349,6 +349,27 @@ def pending_ownership(source=None):
            'Missing verified unfinished receipt or ownership recheck')
 
 
+def live_attribution(source=None):
+    code = (ROOT/'ci/ost_runtime.py').read_text() if source is None else source
+    expect(all(s in code for s in ('INV-203 frame {row.index} tick {row.tick}', 'row.app:.6f',
+                                   'row.wall:.6f', 'row.named.items()', 'frame_work.grade(samples)')),
+           'Live CPU failures need a frame, tick, wall, CPU and named spans')
+
+
+def live_reuse(source=None):
+    code = (ROOT/'ci/ost_rush.sh').read_text() if source is None else source
+    expect(all(s in code for s in ('seat_concert_receipt', 'seat_install_product Release',
+                                  'seat_install Release --profile', 'rush bus cafe theater wedding ferry concert'))
+           and 'mktemp' not in code and 'xcodebuild clean' not in code, 'Expected Concert build reuse')
+
+
+def full_gallery(required=None):
+    names = evidence.REQUIRED if required is None else required
+    screens = ('opening menu map settings bus cafe theater wedding ferry concert '
+               'transition lanternNight quietRideHome rush remix postcard').split()
+    expect(names == {'Release-' + name + '.jpg' for name in screens}, 'Expected 16 Release screens')
+
+
 def negative_controls():
     workflow=(ROOT/'.github/workflows/clarity.yml').read_text()
     for fn,arg in [
@@ -362,6 +383,9 @@ def negative_controls():
         (typed_haptics,dict(cl.CODE,**{'flow/Haptics.swift':cl.CODE['flow/Haptics.swift'].replace('enabled, !replay','enabled')})),
         (approved_audio,(ROOT/'tests/regressions/ClaritySpans.py').read_text().replace('p99 > 50','p99 > 90')),
         (winning_cues,cl.SWIFT['app/Audio/BusAudio.swift'].replace('landing?.preempt(old)', 'false')),
+        (live_attribution,(ROOT/'ci/ost_runtime.py').read_text().replace('row.index', '0')),
+        (live_reuse,(ROOT/'ci/ost_rush.sh').read_text()+'\nxcodebuild clean\n'),
+        (full_gallery,evidence.REQUIRED - {'Release-remix.jpg'}),
         (pending_ownership,cl.CODE['app/PassStore.swift'].replace('self.published(event)', 'true')),
         (concurrency,workflow.replace('cancel-in-progress:','cancel-disabled:')),
         (settlement,cl.CODE['app/PassStore.swift'].replace('.verified(let receipt)', '.unverified(let receipt)')),
@@ -387,7 +411,8 @@ if __name__=='__main__':
     checks.update({13:typed_haptics,14:generated_boards,15:play_boundaries,16:approved_audio})
     checks.update({17:ost_approval.identity, 18:ost_approval.bundle_hygiene,
                    19:ost_approval.metadata_hygiene, 20:playback_unchanged,
-                   21:winning_cues, 22:pending_ownership})
+                   21:winning_cues, 22:pending_ownership,
+                   23:live_attribution, 24:live_reuse, 25:full_gallery})
     for i,fn in sorted(checks.items()):
         try:
             fn()

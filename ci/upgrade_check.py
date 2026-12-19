@@ -40,7 +40,7 @@ def main():
     args=parser.parse_args()
     OUT.mkdir(exist_ok=True,parents=True)
     statuses={}
-    print('Build 12 upgrade',os.environ.get('GITHUB_SHA','local tree'),flush=True)
+    print('Build 14 upgrade',os.environ.get('GITHUB_SHA','local tree'),flush=True)
     failed=False
     if not args.source:
         # Run the portable inventory before the Swift tools emit reports and replay seeds.

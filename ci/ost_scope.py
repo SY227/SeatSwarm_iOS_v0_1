@@ -38,6 +38,23 @@ docs/Captures/manifest.json
 """.split()) | set(scope.FIXES) | {'docs/Captures/' + n for n in evidence.REQUIRED}
 
 
+# D100–103. All other files, including both soundtrack banks, the manifest,
+# StoreKit tests and the listening sheet, must match bc90cbd byte for byte.
+BUILD14 = set("""
+CHANGELOG.md README.md SeatSwarm.xcodeproj/project.pbxproj
+tools/make_project.py tools/package.py ci/release_identity.py ci/check-package.py
+ci/README.md ci/build10_scope.py ci/release_lint.py ci/ost_scope.py ci/ost_install.py
+ci/ost_runtime.py ci/ost_rush.sh ci/performance.sh ci/xcode-common.sh
+ci/upgrade_check.py ci/unlock_acceptance.py ci/mac-qa.sh ci/store-capture.sh ci/unlock-gallery.sh
+ci/evidence.py tests/regressions/RushCPU.py tests/regressions/RushCPU.json
+tests/regressions/RushFrame.py tests/regressions/OSTReuse.py tests/regressions/Gallery14.py
+docs/decisions.md docs/invariants.md docs/Captures/manifest.json docs/Captures/README.md
+docs/evidence/build14/build12.sha256 docs/evidence/build14/README.md
+docs/evidence/ost-v2-install/swarm/live.sh docs/evidence/ost-v2-install/swarm/summary.py
+docs/evidence/ost-v2-install/swarm/README.md
+""".split()) | set(scope.FIXES14) | {'docs/Captures/' + n for n in evidence.REQUIRED}
+
+
 def index(path):
     rows = {}
     for line in path.read_text().splitlines():
@@ -78,11 +95,15 @@ def check():
     extra = actual - current.keys()
     if missing or extra:
         raise ValueError('Missing or unindexed ' + str(sorted(missing | extra)))
+    parent = scope.build12()
+    unreviewed = (parent.keys() - actual) | {n for n in actual - BUILD14 if parent.get(n) != current[n]}
+    if unreviewed:
+        raise ValueError('Outside Build 14 scope ' + str(sorted(unreviewed)))
     base = scope.build11()
-    unexpected = (base.keys() - actual) | {n for n in actual - RELEASE_FIXES if base.get(n) != current[n]}
+    unexpected = (base.keys() - actual) | {n for n in actual - RELEASE_FIXES - BUILD14 if base.get(n) != current[n]}
     if unexpected:
         raise ValueError('Outside Build 12 scope ' + str(sorted(unexpected)))
-    allowed = REVIEW | RELEASE_FIXES | scope.approval()['reviewed_sha256'].keys()
+    allowed = REVIEW | RELEASE_FIXES | BUILD14 | scope.approval()['reviewed_sha256'].keys()
     changed = {n for n in actual if old.get(n) != current[n]}
     for name in sorted(changed - allowed):
         if not name.startswith('docs/evidence/ost-v2-install/'):

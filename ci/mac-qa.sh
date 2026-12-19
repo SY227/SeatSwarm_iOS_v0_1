@@ -132,7 +132,7 @@ seat_replay_series() {
     done
 }
 
-screens=(opening menu map settings bus cafe theater wedding ferry concert busZ1 busZ2 cafeZ1 cafeZ2 theaterZ1 theaterZ2 weddingZ1 weddingZ2 ferryZ1 ferryZ2 concertZ1 concertZ2 pause result transition lanternNight quietRideHome)
+screens=(opening menu map settings bus cafe theater wedding ferry concert busZ1 busZ2 cafeZ1 cafeZ2 theaterZ1 theaterZ2 weddingZ1 weddingZ2 ferryZ1 ferryZ2 concertZ1 concertZ2 pause result transition lanternNight quietRideHome rush remix postcard)
 for config in Release Debug; do
     if [[ "$config" == Release && "${SEAT_FRAMES_ONLY:-}" == 1 ]]; then continue; fi
     seat_install "$config"
@@ -169,7 +169,7 @@ for config in Release Debug; do
         seat_wait_ready "$name"
         seat_capture "$LOGS/$config-$name.png"
         case "$name" in
-            bus|cafe|theater|wedding|ferry|concert)
+            bus|cafe|theater|wedding|ferry|concert|rush|remix|postcard)
                 seat_limit 30 python3 "$ROOT/ci/check-capture.py" "$LOGS/$config-$name".*
                 ;;
         esac

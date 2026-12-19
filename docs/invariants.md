@@ -217,3 +217,12 @@ D78 changes the **simulator** verdict for INV-160/161. The simulator preserves w
 | INV-200 | Pending approval keeps stop 9 locked. One verified unfinished purchase has one acknowledgement owner, even when sources overlap. | RL-22, [N2](../ci/settlement_mutations.py), UG-3 and RG-3 |
 | INV-201 | A newly attached scene completes its first presentation before its simulation clock runs. Every measured interval remains subject to the 16.7 ms p95 and 33 ms peak CPU limits. | [Entry](../tests/regressions/StagePresentation.py), [N3](../tests/regressions/Build12Traces.py), RG-4 |
 | INV-202 | Version 0.9.0 (12) changes only reviewed release paths relative to 295a69e. The original bank, installed audio, manifest, purchase settings, tuning and device records stay pinned. | [Scope](../ci/ost_scope.py), identity, INV-196 and INV-197 |
+
+## Build 14 · Release verification
+
+| ID | Required observation | Check |
+| --- | --- | --- |
+| INV-203 | Rush and every live route keep all frame samples. CPU p95 ≤ 16.7 ms, peak ≤ 33 ms and zero app stalls. Failures identify frame, tick, wall time, CPU and named spans. | N4 and RG-4 |
+| INV-204 | Reuse the Concert product for A and its build cache for B and C. Require seven complete routes per preset and 21 distinct traces on the same revision with the expected player hashes. | N5 and RG-4 |
+| INV-205 | The versioned gallery contains 16 distinct Release JPEGs, including Rush, Remix and postcard. | N6 and G3 |
+| INV-206 | All four configurations are 0.9.0 (14). The audio, manifest, rollback bank, bundle, Full Journey product and price match bc90cbd. | Identity and scope checks |

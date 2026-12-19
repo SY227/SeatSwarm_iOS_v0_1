@@ -8,6 +8,9 @@ private enum TourStop: String, CaseIterable {
     case busZ1, busZ2, cafeZ1, cafeZ2, theaterZ1, theaterZ2
     case weddingZ1, weddingZ2, ferryZ1, ferryZ2, concertZ1, concertZ2
     case pause, result, transition, lanternNight, quietRideHome
+    #if targetEnvironment(simulator)
+        case rush, remix, postcard
+    #endif
 
     var zoom: CGFloat {
         if rawValue.hasSuffix("Z1") { return 1.55 }
@@ -15,7 +18,14 @@ private enum TourStop: String, CaseIterable {
         return 1
     }
     var venue: Venue? {
-        Venue(rawValue: String(rawValue.prefix { $0 != "Z" }))
+        mode?.venue ?? Venue(rawValue: String(rawValue.prefix { $0 != "Z" }))
+    }
+    var mode: CommuterChoice? {
+        #if targetEnvironment(simulator)
+            if self == .rush { return .rush(.bus, seed: RushSeed(227), index: 1) }
+            if self == .remix { return .remix(.wedding) }
+        #endif
+        return nil
     }
 }
 
@@ -58,6 +68,11 @@ extension RideController {
                 let args = ProcessInfo.processInfo.arguments
                 if let n = args.firstIndex(of: "-qaStudy"), n + 1 < args.count {
                     runNativeStudy(args[n + 1], in: documents)
+                    return
+                }
+                if let n = args.firstIndex(of: "-qaOST") {
+                    guard n + 1 < args.count else { return failTour("Missing OST route", documents) }
+                    profileSoundtrack(args[n + 1], at: documents)
                     return
                 }
             #endif
@@ -140,7 +155,8 @@ extension RideController {
                     return failTour("No active stage in warm-up audit", documents)
                 }
                 for rider in stage.cast {
-                    game.selectFromList(rider)
+                    // The inventory walk clears the selection before the next frame.
+                    game.selectFromList(rider, presentImmediately: true)
                     game.qaFrame(nil)
                 }
                 try await Task.sleep(nanoseconds: 100_000_000)
@@ -213,6 +229,26 @@ extension RideController {
             presentPage(.transition(cafe.id))
         case .lanternNight: presentPage(.ending(.lanternNight))
         case .quietRideHome: presentPage(.ending(.quietRideHome))
+        #if targetEnvironment(simulator)
+            case .rush, .remix:
+                guard let route = stop.mode?.verified(in: stages) else {
+                    return failTour("No verified route for " + stop.rawValue, documents)
+                }
+                presentTourRoute(route)
+                guard game.isolated, game.bus.stage.fingerprint == route.stage.fingerprint else {
+                    return failTour("Wrong route at " + stop.rawValue, documents)
+                }
+                game.cabin.capture(zoom: 1)
+                // Use the same in-memory mastery preview as the RG-2 mode audit.
+                if case .remix = route { completionTicket.mastery = [.par, .ripple, .remix] }
+            case .postcard:
+                // Show the café keepsakes on the next crossing. The first crossing stays unchanged.
+                guard let theater = stages.first(where: { $0.venue == .theater }),
+                    let bytes = try? PropertyListEncoder().encode(["stamps": StoryBook().goals(in: .cafe)]),
+                    let book = try? PropertyListDecoder().decode(StoryBook.self, from: bytes)
+                else { return failTour("Missing café postcard", documents) }
+                presentPage(.transition(theater.id), tourBook: book)
+        #endif
         case .pause:
             presentPage(.stage(stages[0].id))
             openPause()
@@ -246,11 +282,24 @@ extension RideController {
         if (stop == .pause || stop == .result) && !canvas.isPaused {
             return failTour("INV-59 playing behind modal " + stop.rawValue, documents)
         }
+        #if targetEnvironment(simulator)
+            if stop == .postcard {
+                guard let page = canvas.scene as? Postcard else {
+                    return failTour("Wrong postcard scene", documents)
+                }
+                for item in Keepsake.allCases {
+                    guard let pin = page.tourPin(item),
+                        pin.isAccessibilityElement, pin.accessibilityLabel == item.postcard(in: .cafe),
+                        !pin.isHidden, pin.alpha > 0
+                    else { return failTour("Missing café keepsake " + item.rawValue, documents) }
+                }
+            }
+        #endif
         if let venue = stop.venue {
             guard canvas.scene === game, game.bus.stage.venue == venue else {
                 return failTour("Wrong scene at " + stop.rawValue, documents)
             }
-            if game.bus.tick == 0 || (stop == .concert && game.frameSamples.count < 2) {
+            if game.bus.tick == 0 || ((stop == .concert || stop.mode != nil) && game.frameSamples.count < 2) {
                 guard attempts < 120 else {
                     return failTour("No rendered frames at " + stop.rawValue, documents)
                 }
@@ -269,7 +318,22 @@ extension RideController {
             if stop.zoom == 1 && !game.cabin.verifyGeometry(bus: game.bus) {
                 return failTour("Geometry failed at " + stop.rawValue, documents)
             }
-            if stop.zoom == 1 {
+            if let mode = stop.mode {
+                canvas.layoutIfNeeded()
+                guard note.superview === canvas, completionTicket.superview === canvas,
+                    !completionTicket.isHidden, !note.isHidden
+                else { return failTour("Missing mode controls at " + stop.rawValue, documents) }
+                switch mode {
+                case .rush:
+                    guard let clock = game.rushClock, clock.remainingTicks > 0,
+                        completionTicket.rushClock == clock
+                    else { return failTour("Missing Rush gauge", documents) }
+                case .remix:
+                    guard game.bus.stage.remix == .wedding, completionTicket.rushClock == nil,
+                        completionTicket.mastery == [.par, .ripple, .remix]
+                    else { return failTour("Missing Remix stamps", documents) }
+                }
+            } else if stop.zoom == 1 {
                 do {
                     try frameAudit.recordGallery(self, at: documents)
                 } catch { return failTour(error.localizedDescription, documents) }

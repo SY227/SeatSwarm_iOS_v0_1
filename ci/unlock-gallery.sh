@@ -15,7 +15,7 @@ documents="$data/Documents"
 mkdir -p "$documents"
 rm -f "$documents/TourReady.txt" "$documents/TourAck.txt"
 seat_launch -qaTour
-for name in opening menu map settings bus cafe theater wedding ferry concert busZ1 busZ2 cafeZ1 cafeZ2 theaterZ1 theaterZ2 weddingZ1 weddingZ2 ferryZ1 ferryZ2 concertZ1 concertZ2 pause result transition lanternNight quietRideHome; do
+for name in opening menu map settings bus cafe theater wedding ferry concert busZ1 busZ2 cafeZ1 cafeZ2 theaterZ1 theaterZ2 weddingZ1 weddingZ2 ferryZ1 ferryZ2 concertZ1 concertZ2 pause result transition lanternNight quietRideHome rush remix postcard; do
     limit=$((SECONDS + 240))
     until [[ -s "$documents/TourReady.txt" && "$(cat "$documents/TourReady.txt")" == "$name" ]]; do
         if (( SECONDS > limit )); then echo "Timeout awaiting $name"; exit 1; fi

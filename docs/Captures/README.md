@@ -42,9 +42,25 @@ Release captures from the simulator tour. The tour temporarily completes the bus
 
 ![Lantern concert](Release-concert.jpg)
 
+## Rush · Countryside bus
+
+![First Rush wave with its time gauge on the ticket](Release-rush.jpg)
+
+## Venue Remix · Toast Table
+
+The wedding puzzle uses the same three-stamp ticket preview as the frame audit.
+
+![Toast Table with the par, ripple and Remix stamps](Release-remix.jpg)
+
 ## First crossing
 
 ![First crossing](Release-transition.jpg)
+
+## Café postcard
+
+The tour previews all three café keepsakes on the way to the theater.
+
+![Café postcard with Dog’s lantern tag, Bunny and Cat’s ribbon and Duckling’s paper boat](Release-postcard.jpg)
 
 ## Lantern Night
 

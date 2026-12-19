@@ -79,6 +79,14 @@ class LosingTrial(ValueError):
 def grade(timing, samples, variant):
     summary = frame_work.grade(samples)
     print(f'INV-173 app p95 {summary.p95:.3f} ms, peak {summary.peak:.3f} ms')
+    if summary.peak > 33 or summary.p95 > 16.7:
+        # Spans nest. Report the largest individual durations without summing them.
+        for row in samples:
+            if row.app > 33 or (summary.p95 > 16.7 and row.app >= summary.p95):
+                top = sorted(row.named.items(), key=lambda pair: -pair[1])[:6]
+                spans = ', '.join(f'{name} {ms:.6f} ms' for name, ms in top)
+                print(f'INV-203 frame {row.index} tick {row.tick} app {row.app:.6f} ms '
+                      f'wall {row.wall:.6f} ms · {spans}')
     metrics.spans.main_work(timing, False, samples)
     # Reject missing or malformed inputs for *all* presets. Only measured
     # wait and CPU overruns of a nonshipping trial have a separate verdict.
@@ -132,7 +140,8 @@ def capture():
     out = Path(tempfile.mkdtemp(prefix='ost-runtime-', dir=BUILD))
     print('Fresh profiles', out, flush=True)
     LATEST.unlink(missing_ok=True)
-    for case in ('performance','stress'):
+    # Finish on Concert so this standalone run also reuses A.
+    for case in ('stress','performance'):
         for _ in range(3):
             existing = set(BUILD.glob(case+'-*'))
             subprocess.run(['make',case], cwd=ROOT, check=True, env=dict(os.environ, STRESS_SECONDS='300'))
