@@ -3,8 +3,8 @@ import UIKit
 
 /// The digits and lanterns describe the same committed riders. A hover only appends a forecast.
 final class CompletionTicket: UIView, AXCustomContentProvider {
-    /// UIKit retains the paper in the parent backing store. Only the
-    /// lanterns, punches and stamp need fresh ink during a move.
+    /// UIKit retains the paper in the parent backing store. The receipt,
+    /// gauge and stamps have their own transparent ink.
     private final class Ink: UIView {
         weak var ticket: CompletionTicket?
         var receiptOnly = false
@@ -23,6 +23,7 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
 
     private let ink = Ink(frame: .zero)
     private let strip = Ink(frame: .zero)
+    private let lanterns = Species.allCases.map { _ in (dim: Lantern(false), lit: Lantern(true)) }
     private let regular = Stationery.font(27, .heavy)
     private let condensed = UIFont(name: "AvenirNextCondensed-Bold", size: 22) ?? Stationery.font(22, .heavy)
     private let arrow = NSAttributedString(
@@ -88,6 +89,10 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
             layer.isAccessibilityElement = false
             addSubview(layer)
         }
+        for pair in lanterns {
+            addSubview(pair.dim)
+            addSubview(pair.lit)
+        }
         heading.text = "Happy now"
         heading.font = Stationery.font(11.5, .bold)
         heading.textColor = Stationery.toast
@@ -134,6 +139,7 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         let started = !lights.isEmpty && !wasStamped
         current = reading.happy
         preview = reading.preview
+        if changedLights { showLanterns(reading.pips) }
         lights = reading.pips
         if changedCount { accessibilityLabel = "\(current) of \(lights.count) riders happy" }
         if changedPreview || changedCount {
@@ -148,6 +154,18 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         if changedMoves || changedLights { ink.setNeedsDisplay() }
         if changed && !reduced { Stationery.squash(count, beat: 0.09, follow: false) }
         if started && stamped && superview != nil { onStamp?() }
+    }
+
+    /// Switch only the riders whose status changed. Both faces of each
+    /// lantern stay in the same position until the cast or ticket resizes.
+    private func showLanterns(_ next: [Bool]) {
+        let resized = lights.count != next.count
+        if resized { setNeedsLayout() }
+        for (i, pair) in lanterns.enumerated() {
+            guard resized || (i < next.count && lights[i] != next[i]) else { continue }
+            pair.dim.isHidden = i >= next.count || next[i]
+            pair.lit.isHidden = i >= next.count || !next[i]
+        }
     }
 
     private func updateSpoken() {
@@ -182,6 +200,10 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         guard !Art.playing, total > 0, !count.bounds.isEmpty else { return }
         let span = ClarityTiming.begin("Entry ticket counts")
         defer { span.end() }
+        for pair in lanterns.prefix(total) {
+            pair.dim.layer.displayIfNeeded()
+            pair.lit.layer.displayIfNeeded()
+        }
         for number in 0...total {
             let previous = committed[number]
             let label = previous?.label ?? UILabel()
@@ -275,6 +297,15 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         strip.isHidden = !mastery.isEmpty || rushClock != nil
         let compact = bounds.height < 99 || bounds.width < 96
         heading.isHidden = compact
+        if !lights.isEmpty {
+            let pitch = min(13, (bounds.width - 17) / CGFloat(lights.count))
+            let first = (bounds.width + 6) / 2 - pitch * CGFloat(lights.count - 1) / 2
+            for (i, pair) in lanterns.prefix(lights.count).enumerated() {
+                let point = CGPoint(x: first + CGFloat(i) * pitch, y: compact ? 41 : 54)
+                pair.dim.center = point
+                pair.lit.center = point
+            }
+        }
         moves.isHidden = bounds.height < 85 || !mastery.isEmpty || rushClock != nil
         moves.frame = CGRect(x: 11, y: bounds.height - 42, width: bounds.width - 16, height: 15)
         heading.frame = CGRect(x: 11, y: 5, width: bounds.width - (stamped ? 31 : 16), height: 15)
@@ -327,11 +358,6 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         }
         if stamped { stamp(at: CGPoint(x: w - 12, y: 13)) }
         guard !lights.isEmpty else { return }
-        let pitch = min(13, (w - 17) / CGFloat(lights.count))
-        let first = (w + 6) / 2 - pitch * CGFloat(lights.count - 1) / 2
-        for (i, lit) in lights.enumerated() {
-            lantern(at: CGPoint(x: first + CGFloat(i) * pitch, y: center), lit: lit)
-        }
         let foot = CGRect(x: 12, y: center + 10, width: w - 19, height: h - center - 18)
         if let rushClock {
             gauge(rushClock, in: foot)
@@ -397,7 +423,28 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         }
     }
 
-    private func lantern(at point: CGPoint, lit: Bool) {
+    private final class Lantern: UIView {
+        let lit: Bool
+
+        init(_ lit: Bool) {
+            self.lit = lit
+            super.init(frame: CGRect(x: 0, y: 0, width: 16, height: 16))
+            isOpaque = false
+            isHidden = true
+            isUserInteractionEnabled = false
+            isAccessibilityElement = false
+            setNeedsDisplay()
+        }
+        required init?(coder: NSCoder) { nil }
+
+        override func draw(_ rect: CGRect) {
+            let span = ClarityTiming.begin("Ticket ink")
+            defer { span.end() }
+            CompletionTicket.lantern(at: CGPoint(x: bounds.midX, y: bounds.midY), lit: lit)
+        }
+    }
+
+    private static func lantern(at point: CGPoint, lit: Bool) {
         let rim = lit ? Stationery.toast : Stationery.ink.withAlphaComponent(0.46)
         let base = CGRect(x: point.x - 4, y: point.y - 4.5, width: 8, height: 9)
         if lit {

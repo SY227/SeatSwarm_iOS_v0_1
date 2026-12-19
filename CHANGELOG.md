@@ -1,5 +1,9 @@
 # Change history
 
+## 0.9.0 · Build 15 · December 18, 2026
+
+The ticket now switches only the lanterns that change. The rider list moves the rows affected by a change of scenery. Full Journey checks whether a verified direct purchase remains unfinished after StoreKit returns and reconciles it under the same owner. This never starts another purchase.
+
 ## 0.9.0 · Build 14 · December 18, 2026
 
 Rush now avoids drawing a rider detail panel that closes before the next frame. Simulator soundtrack checks reuse the Concert build and log slow frames with their named spans. The Release gallery adds Rush, Remix and a postcard. Preset A, audio assets and Full Journey settings remain unchanged.

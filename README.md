@@ -1,8 +1,8 @@
 # Seat Swarm
 
-**Release candidate** · iOS 0.9.0 · Build 14
+**Release candidate** · iOS 0.9.0 · Build 15
 
-The [Build 14 verification notes](docs/evidence/build14/README.md) cover Rush selection, simulator build reuse and the 16-image Release gallery. All 22 OST v2 edits remain installed with preset A. [Review the measurements and rollback procedure](docs/Verification-OST-v2-install.md) and use the [blank listening sheet](docs/ost/integration/listening.csv) for the iPhone pass. Older audition and integration reports describe the pre-installation build.
+The [Build 15 verification notes](docs/evidence/build15/README.md) cover Concert rendering, StoreKit settlement and the 16-image Release gallery. All 22 OST v2 edits remain installed with preset A. [Review the measurements and rollback procedure](docs/Verification-OST-v2-install.md) and use the [blank listening sheet](docs/ost/integration/listening.csv) for the iPhone pass. Older audition and integration reports describe the pre-installation build.
 
 ![The countryside bus in the iPhone simulator](docs/Captures/Release-bus.jpg)
 
@@ -14,12 +14,12 @@ The first eight journey stops are free. Full Journey is one non-consumable purch
 
 ## Start on a Mac
 
-Install full Xcode and open it once to finish setup, including an iOS Simulator runtime. This project supports iOS 16 and later. Download `SeatSwarm_build14.zip` to Downloads. Paste this block into Terminal at a normal shell prompt. Press Control-C first if zsh is waiting at `dquote>`.
+Install full Xcode and open it once to finish setup, including an iOS Simulator runtime. This project supports iOS 16 and later. Download `SeatSwarm_build15.zip` to Downloads. Paste this block into Terminal at a normal shell prompt. Press Control-C first if zsh is waiting at `dquote>`.
 
 ```bash
-dest="$(mktemp -d "$HOME/Desktop/SeatSwarm-Build14.XXXXXX")" &&
-ditto -x -k "$HOME/Downloads/SeatSwarm_build14.zip" "$dest" &&
-cd "$dest/SeatSwarm_build14" &&
+dest="$(mktemp -d "$HOME/Desktop/SeatSwarm-Build15.XXXXXX")" &&
+ditto -x -k "$HOME/Downloads/SeatSwarm_build15.zip" "$dest" &&
+cd "$dest/SeatSwarm_build15" &&
 shasum -a 256 --quiet -c SHA256SUMS &&
 make run-store
 ```
@@ -40,7 +40,7 @@ phone="$(xcrun simctl list devices booted | sed -nE 's/.*iPhone.*\(([A-F0-9-]{36
 test -n "$phone" && open "devices://device/open?id=$phone"
 ```
 
-## Build 14 verification
+## Build 15 verification
 
 Run `make ost-install-check` with Python 3, NumPy, FFmpeg and ffprobe. The command checks the installed music, the rest of the sound inventory, rollback, release identity and gallery. Native profiles require Xcode. Use `make upgrade-check` for the complete suite.
 
@@ -156,7 +156,7 @@ From the project directory use Make, Python 3.9 or later and Swift 6.0.3 for the
 | `make run-sim` | Build and start the game in the iOS Simulator. |
 | `make ios-qa` | Build Debug and Release, check the live scene and replay, capture 30 screens per build, and sample concert frame intervals and measure clearances on iPhone and an SE-sized viewport. For the tablet matrix run `SEAT_FRAMES_ONLY=1 SIMULATOR_DEVICE="iPad Pro 13-inch" make ios-qa`. See `.ios-build/qa-*/`. |
 | `make store-captures` | Record an isolated tutorial exchange and a venue tour at native resolution. Select a device with `SIMULATOR_DEVICE`. Captures go in `.ios-build/showcase-*/`. |
-| `make zip` | Write and recheck `dist/SeatSwarm_build14.zip` and `.zip.sha256`. Git checkouts include tracked paths. Extracted copies use the embedded file list. |
+| `make zip` | Write and recheck `dist/SeatSwarm_build15.zip` and `.zip.sha256`. Git checkouts include tracked paths. Extracted copies use the embedded file list. |
 
 Direct portable equivalents follow. Adding `--strict` makes the swarm return a failure status for an unmet acceptance threshold.
 

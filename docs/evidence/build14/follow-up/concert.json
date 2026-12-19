@@ -1,0 +1,422 @@
+[
+  {
+    "commit": "c54d38460a666d38d38af1ba11f25300602916e8",
+    "input": "performance-20261219-010456-bjz5lq/",
+    "stamps": [
+      {
+        "frame": 1016.7500000000002,
+        "tick": 11759
+      },
+      {
+        "frame": 1016.7666666666669,
+        "tick": 11760
+      }
+    ],
+    "work": {
+      "clock": "SKScene.update",
+      "frames": [
+        {
+          "appMS": 6.106417,
+          "index": 11679,
+          "spans": [
+            {
+              "endMS": 0.075792,
+              "name": "Session dispatch",
+              "startMS": 0.036625,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 0.135917,
+              "name": "Snapshot handoff",
+              "startMS": 0.086708,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 0.143083,
+              "name": "audio",
+              "startMS": 0.085292,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 0.576583,
+              "name": "Peek binding",
+              "startMS": 0.310875,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 1.037292,
+              "name": "Peek order",
+              "startMS": 0.599292,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 1.0425,
+              "name": "list",
+              "startMS": 0.234625,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 1.04575,
+              "name": "Rule note",
+              "startMS": 0.208917,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 1.730875,
+              "name": "Ticket",
+              "startMS": 1.047083,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 1.777542,
+              "name": "hint",
+              "startMS": 1.75275,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 1.985833,
+              "name": "sign",
+              "startMS": 1.910417,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 1.996208,
+              "name": "Frame update",
+              "startMS": 0,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 2.027292,
+              "name": "Evaluate actions",
+              "startMS": 1.996208,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 2.032333,
+              "name": "Physics and constraints",
+              "startMS": 2.027292,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 2.032333,
+              "name": "SKView render preparation",
+              "startMS": 1.996208,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 3.37525,
+              "name": "Ticket ink",
+              "startMS": 2.724542,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 6.106417,
+              "name": "Main between callbacks",
+              "startMS": 2.032333,
+              "thread": "main",
+              "tick": 11759
+            }
+          ],
+          "tick": 11759,
+          "wallMS": 16.66666666665151
+        }
+      ],
+      "workClock": "CLOCK_THREAD_CPUTIME_ID"
+    }
+  },
+  {
+    "commit": "c54d38460a666d38d38af1ba11f25300602916e8",
+    "input": "performance-20261219-014518-pAvAs3/",
+    "stamps": [
+      {
+        "frame": 709.3833333333334,
+        "tick": 11759
+      },
+      {
+        "frame": 709.4000000000002,
+        "tick": 11760
+      }
+    ],
+    "work": {
+      "clock": "SKScene.update",
+      "frames": [
+        {
+          "appMS": 7.328417,
+          "index": 11664,
+          "spans": [
+            {
+              "endMS": 0.082625,
+              "name": "Session dispatch",
+              "startMS": 0.052417,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 0.135625,
+              "name": "Snapshot handoff",
+              "startMS": 0.096542,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 0.140333,
+              "name": "audio",
+              "startMS": 0.095833,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 0.585042,
+              "name": "Peek binding",
+              "startMS": 0.267917,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 1.231667,
+              "name": "Peek order",
+              "startMS": 0.600167,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 1.255625,
+              "name": "list",
+              "startMS": 0.21,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 1.259042,
+              "name": "Rule note",
+              "startMS": 0.197542,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 2.284333,
+              "name": "Ticket",
+              "startMS": 1.260708,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 2.362667,
+              "name": "hint",
+              "startMS": 2.319958,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 2.613583,
+              "name": "sign",
+              "startMS": 2.521042,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 2.623125,
+              "name": "Frame update",
+              "startMS": 0,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 2.650667,
+              "name": "Evaluate actions",
+              "startMS": 2.623125,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 2.654667,
+              "name": "Physics and constraints",
+              "startMS": 2.650667,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 2.654667,
+              "name": "SKView render preparation",
+              "startMS": 2.623125,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 5.048833,
+              "name": "Ticket ink",
+              "startMS": 3.845,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 7.328417,
+              "name": "Main between callbacks",
+              "startMS": 2.654667,
+              "thread": "main",
+              "tick": 11759
+            }
+          ],
+          "tick": 11759,
+          "wallMS": 16.666666666765195
+        }
+      ],
+      "workClock": "CLOCK_THREAD_CPUTIME_ID"
+    }
+  },
+  {
+    "commit": "c54d38460a666d38d38af1ba11f25300602916e8",
+    "input": "performance-20261219-013623-POFTEq/",
+    "stamps": [
+      {
+        "frame": 1041.166666666667,
+        "tick": 11759
+      },
+      {
+        "frame": 1041.214490666667,
+        "tick": 11760
+      }
+    ],
+    "work": {
+      "clock": "SKScene.update",
+      "frames": [
+        {
+          "appMS": 34.789167,
+          "index": 11424,
+          "spans": [
+            {
+              "endMS": 0.045542,
+              "name": "Session dispatch",
+              "startMS": 0.024708,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 0.08725,
+              "name": "Snapshot handoff",
+              "startMS": 0.052292,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 0.090958,
+              "name": "audio",
+              "startMS": 0.051542,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 0.939333,
+              "name": "Peek binding",
+              "startMS": 0.266375,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 7.15125,
+              "name": "Peek order",
+              "startMS": 0.949875,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 7.177833,
+              "name": "list",
+              "startMS": 0.142458,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 7.183417,
+              "name": "Rule note",
+              "startMS": 0.13225,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 15.447292,
+              "name": "Ticket",
+              "startMS": 7.186542,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 15.706083,
+              "name": "hint",
+              "startMS": 15.579042,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 16.2615,
+              "name": "sign",
+              "startMS": 16.059958,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 16.297292,
+              "name": "Frame update",
+              "startMS": 0,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 16.321,
+              "name": "Evaluate actions",
+              "startMS": 16.297292,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 16.327792,
+              "name": "Physics and constraints",
+              "startMS": 16.321,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 16.327792,
+              "name": "SKView render preparation",
+              "startMS": 16.297292,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 32.972583,
+              "name": "Ticket ink",
+              "startMS": 19.103375,
+              "thread": "main",
+              "tick": 11759
+            },
+            {
+              "endMS": 34.789167,
+              "name": "Main between callbacks",
+              "startMS": 16.327792,
+              "thread": "main",
+              "tick": 11759
+            }
+          ],
+          "tick": 11759,
+          "wallMS": 47.82399999999143
+        }
+      ],
+      "workClock": "CLOCK_THREAD_CPUTIME_ID"
+    }
+  }
+]

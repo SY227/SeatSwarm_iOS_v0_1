@@ -790,8 +790,11 @@ final class RideNote: UIView {
             binding.end()
             let order = ClarityTiming.begin("Peek order")
             if !visibleCells.elementsEqual(ordered, by: { $0 === $1 }) {
-                for old in visibleCells where !ordered.contains(where: { $0 === old }) {
-                    old.isHidden = true
+                // A landmark changes wishes, but only a new room can remove riders.
+                if newRoom {
+                    for old in visibleCells where !ordered.contains(where: { $0 === old }) {
+                        old.isHidden = true
+                    }
                 }
                 if needsLayout || toolsChanged || newRoom || !moveRows(ordered) {
                     needsLayout = true
@@ -808,13 +811,14 @@ final class RideNote: UIView {
     /// Reordering an unchanged set of equal-height buttons cannot alter
     /// the paper, the controls, the viewport or its current scroll offset.
     private func moveRows(_ ordered: [PeekButton]) -> Bool {
-        guard let first = ordered.first, first.bounds.height >= 44,
+        guard let size = ordered.first?.bounds.size, size.height >= 44,
             ordered.count == visibleCells.count,
-            ordered.allSatisfy({ $0.bounds.size == first.bounds.size })
+            ordered.dropFirst().allSatisfy({ $0.bounds.size == size })
         else { return false }
-        for (index, cell) in ordered.enumerated() {
-            let y = CGFloat(index) * first.bounds.height
-            if cell.frame.origin.y != y { cell.frame.origin.y = y }
+        // arrangePeek places every row at x = 0. Use the previous order
+        // to identify displaced buttons without round-tripping UIKit frames.
+        for (index, cell) in ordered.enumerated() where visibleCells[index] !== cell {
+            cell.center = CGPoint(x: size.width / 2, y: CGFloat(index) * size.height + size.height / 2)
         }
         return true
     }

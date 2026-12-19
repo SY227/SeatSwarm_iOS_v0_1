@@ -61,6 +61,7 @@ import Foundation
                 operations = nil
             }
         #endif
+        private var checkout: Task<Product.PurchaseResult, Error>?
         private var product: Product?
         private var activeReceipt: UInt64?
         private var revoked = Set<UInt64>()
@@ -154,7 +155,43 @@ import Foundation
                 return
             }
             guard let receipt = item else { return }
-            let owner = Task { await receipt.finish() }
+            // The updates stream can own this key before purchase() returns.
+            // Join that exact checkout without ever issuing a second purchase.
+            let inFlight = checkout
+            let owner = Task {
+                func acknowledge(_ receipt: Transaction) async { await receipt.finish() }
+                await acknowledge(receipt)
+                guard receipt.revocationDate == nil else { return }
+                if !sale {
+                    guard let inFlight, case .success(.verified(let paid)) = try? await inFlight.value,
+                        key.matches(paid), paid.revocationDate == nil
+                    else { return }
+                }
+                // A returned finish is not proof of queue removal. Reconcile
+                // only a continuously outstanding, verified direct purchase.
+                // One missing, replaced or revoked receipt ends the check.
+                var latest = receipt
+                for delay in Self.publicationDelays {
+                    if delay > 0 { try? await Task.sleep(nanoseconds: delay * 1_000_000) }
+                    guard !Task.isCancelled, let pending = await Self.queued(key),
+                        pending.revocationDate == nil
+                    else { return }
+                    latest = pending
+                }
+                #if DEBUG
+                    if Self.operations != nil {
+                        print(
+                            "Outstanding after finish", latest.id, latest.purchaseDate.timeIntervalSince1970)
+                    }
+                #endif
+                await acknowledge(latest)
+                #if DEBUG
+                    if Self.operations != nil {
+                        let pending = await Self.queued(key)
+                        print("Queue after reconciliation", key.id, pending == nil ? "clear" : "outstanding")
+                    }
+                #endif
+            }
             Self.finishes[key] = owner
             await owner.value
             #if DEBUG
@@ -285,7 +322,10 @@ import Foundation
                     guard !entitlement.grantsAccess else { return }
                     let pass = try await loadProduct()
                     guard !entitlement.grantsAccess else { return }
-                    switch try await purchase(pass) {
+                    let order = Task { try await purchase(pass) }
+                    checkout = order
+                    defer { checkout = nil }
+                    switch try await order.value {
                     case .success(let result):
                         guard case .verified(let receipt) = result, receipt.productID == Self.productID,
                             receipt.productType == .nonConsumable
