@@ -95,6 +95,20 @@ FOLLOW_UP = {
 }
 
 
+# Pin the end-of-ride changes separately from the Build 15 checkout fix.
+END_FRAME = {
+    'app/Render/Story/RideNote.swift': 'c3327ab7ebc3fab349cd21d177e10b698b83be39a386aa7ddb36039def5d0a10',
+    'app/Render/Gameplay/Cabin.swift': '553de5f1ba8d71b882015c4fff7d170929d1dfc6f33e12a3b109d552ce917897',
+}
+
+
+def build15():
+    path = ROOT/'docs/evidence/build16/build15.sha256'
+    if digest(path) != 'f00548f5c18c2118a9f833861bade079bbc274a5123c84e1ec12167571990294':
+        raise ValueError('Untrusted a375aff manifest')
+    return {n:v for v,n in (line.split('  ',1) for line in path.read_text().splitlines())}
+
+
 def build14():
     path = ROOT/'docs/evidence/build14/follow-up/build14.sha256'
     if digest(path) != '9109a52756150c2ffd0d9e3f6a62c3f0a65c95eeeabf346e6f44c4fe6d623911':
@@ -140,6 +154,11 @@ def check(live=None):
         if delta.pop(name, None) != value or name not in prior:
             raise ValueError('D93 unapproved sound change ' + name)
     # Check each new digest before reconstructing the exact old review.
+    previous = build15()
+    for name, approved in END_FRAME.items():
+        if delta.get(name) != approved or previous[name] == approved:
+            raise ValueError('Unreviewed Build 16 source change ' + name)
+        delta[name] = previous[name]
     shipped = build14()
     for name, approved in FOLLOW_UP.items():
         if delta.get(name) != approved or shipped[name] == approved:
@@ -155,12 +174,12 @@ def check(live=None):
         if delta.get(name) != approved or parent[name] == approved:
             raise ValueError('Unreviewed Build 12 source change ' + name)
         delta[name] = parent[name]
-    # Project only the four Build 15 numbers back to Build 10 for the old receipt.
+    # Project only the four Build 16 numbers back to Build 10 for the old receipt.
     project = 'SeatSwarm.xcodeproj/project.pbxproj'
     data = (ROOT/project).read_bytes()
-    current = b'CURRENT_PROJECT_VERSION = "15";'
+    current = b'CURRENT_PROJECT_VERSION = "16";'
     if data.count(current) != 4 or delta.get(project) != hashlib.sha256(data).hexdigest():
-        raise ValueError('Expected four Build 15 configurations')
+        raise ValueError('Expected four Build 16 configurations')
     delta[project] = hashlib.sha256(data.replace(current, b'CURRENT_PROJECT_VERSION = "10";')).hexdigest()
     if digest(PROOF/'approved.json') != '9c64520e2712b1deb1264ad2312b3f4c2b37009d61f0a5212e7618d6b4f13aa5':
         raise ValueError('Build 10 review changed')
@@ -184,7 +203,7 @@ def check(live=None):
             # The generator adds only reviewed sources to the app target.
             subprocess.run([sys.executable,'-B','tools/make_project.py','--check'],cwd=ROOT,check=True)
             settings = lambda text: [line.strip() for line in text.splitlines() if 'buildSettings =' in line]
-            expected = old.read_text().replace('CURRENT_PROJECT_VERSION = "9";','CURRENT_PROJECT_VERSION = "15";')
+            expected = old.read_text().replace('CURRENT_PROJECT_VERSION = "9";','CURRENT_PROJECT_VERSION = "16";')
             if not settings(expected) or settings(expected) != settings((ROOT/n).read_text()):
                 raise ValueError('D82 project configuration drift')
         if n=='tuning/default.json':

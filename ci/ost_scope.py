@@ -67,6 +67,17 @@ tests/regressions/ConcertTicket.py tests/regressions/SettlementQueue.py
 """.split()) | set(scope.FOLLOW_UP) | {'docs/Captures/' + n for n in evidence.REQUIRED}
 
 
+BUILD16 = set("""
+CHANGELOG.md README.md SeatSwarm.xcodeproj/project.pbxproj
+tools/make_project.py tools/package.py ci/release_identity.py ci/check-package.py
+ci/build10_scope.py ci/ost_scope.py ci/ost_install.py ci/release_lint.py
+ci/upgrade_check.py ci/unlock_acceptance.py docs/Captures/manifest.json
+docs/decisions.md docs/evidence/build16/README.md docs/evidence/build16/build15.sha256
+tests/regressions/ConcertFooter.py tests/regressions/ConcertFooter.json
+tests/regressions/ConcertBurst.py
+""".split()) | set(scope.END_FRAME) | {'docs/Captures/' + n for n in evidence.REQUIRED}
+
+
 def index(path):
     rows = {}
     for line in path.read_text().splitlines():
@@ -107,19 +118,23 @@ def check():
     extra = actual - current.keys()
     if missing or extra:
         raise ValueError('Missing or unindexed ' + str(sorted(missing | extra)))
+    previous = scope.build15()
+    unexpected = (previous.keys() - actual) | {n for n in actual - BUILD16 if previous.get(n) != current[n]}
+    if unexpected:
+        raise ValueError('Outside Build 16 scope ' + str(sorted(unexpected)))
     shipped = scope.build14()
-    extra = (shipped.keys() - actual) | {n for n in actual - FOLLOW_UP if shipped.get(n) != current[n]}
+    extra = (shipped.keys() - actual) | {n for n in actual - FOLLOW_UP - BUILD16 if shipped.get(n) != current[n]}
     if extra:
         raise ValueError('Outside follow-up scope ' + str(sorted(extra)))
     parent = scope.build12()
-    unreviewed = (parent.keys() - actual) | {n for n in actual - BUILD14 - FOLLOW_UP if parent.get(n) != current[n]}
+    unreviewed = (parent.keys() - actual) | {n for n in actual - BUILD14 - FOLLOW_UP - BUILD16 if parent.get(n) != current[n]}
     if unreviewed:
         raise ValueError('Outside Build 14 scope ' + str(sorted(unreviewed)))
     base = scope.build11()
-    unexpected = (base.keys() - actual) | {n for n in actual - RELEASE_FIXES - BUILD14 - FOLLOW_UP if base.get(n) != current[n]}
+    unexpected = (base.keys() - actual) | {n for n in actual - RELEASE_FIXES - BUILD14 - FOLLOW_UP - BUILD16 if base.get(n) != current[n]}
     if unexpected:
         raise ValueError('Outside Build 12 scope ' + str(sorted(unexpected)))
-    allowed = REVIEW | RELEASE_FIXES | BUILD14 | FOLLOW_UP | scope.approval()['reviewed_sha256'].keys()
+    allowed = REVIEW | RELEASE_FIXES | BUILD14 | FOLLOW_UP | BUILD16 | scope.approval()['reviewed_sha256'].keys()
     changed = {n for n in actual if old.get(n) != current[n]}
     for name in sorted(changed - allowed):
         if not name.startswith('docs/evidence/ost-v2-install/'):

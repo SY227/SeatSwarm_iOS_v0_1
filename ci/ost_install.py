@@ -48,6 +48,7 @@ def main():
         PY+['tests/regressions/RushCPU.py'], PY+['tests/regressions/RushFrame.py'],
         PY+['tests/regressions/OSTReuse.py'], PY+['tests/regressions/Gallery14.py'],
         PY+['tests/regressions/ConcertChange.py'], PY+['tests/regressions/ConcertOrder.py'],
+        PY+['tests/regressions/ConcertFooter.py'], PY+['tests/regressions/ConcertBurst.py'],
         PY+['tests/regressions/ConcertTicket.py'], PY+['tests/regressions/SettlementQueue.py'])
     run('assets INV-189', PY+['ci/ost_approval.py','assets'])
     missing = [name for name in ('ffmpeg','ffprobe') if not shutil.which(name)]

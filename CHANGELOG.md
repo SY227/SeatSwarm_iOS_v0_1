@@ -1,5 +1,9 @@
 # Change history
 
+## 0.9.0 · Build 16 · December 18, 2026
+
+The rider note prepares the full-width Hint button before Undo disappears. At the end of a ride it switches to that layout and preserves the order VoiceOver reads. Existing purchase settings and soundtrack files are unchanged.
+
 ## 0.9.0 · Build 15 · December 18, 2026
 
 The ticket now switches only the lanterns that change. The rider list moves the rows affected by a change of scenery. Full Journey checks whether a verified direct purchase remains unfinished after StoreKit returns and reconciles it under the same owner. This never starts another purchase.

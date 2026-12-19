@@ -65,6 +65,21 @@ final class Cabin {
             .fadeOut(withDuration: 2.0 / 60),
         ])
     }
+    private let celebrationMotion = Cabin.burstMotion(count: 14, distance: 249)
+    private let smallBurstMotion = Cabin.burstMotion(count: 7, distance: 118)
+    private static func burstMotion(count: Int, distance: CGFloat) -> [SKAction] {
+        (0..<count).map { n in
+            let angle = CGFloat(n) * 2.4
+            let travel = SKAction.moveBy(
+                x: cos(angle) * distance, y: sin(angle) * distance * 0.72 + 85, duration: 0.85)
+            travel.timingMode = .easeOut
+            return .sequence([
+                .group([
+                    travel, .sequence([.scale(to: 1, duration: 0.18), .fadeOut(withDuration: 0.67)]),
+                ])
+            ])
+        }
+    }
     private struct Spark {
         let point: CGPoint
         let index: Int
@@ -317,9 +332,8 @@ final class Cabin {
     }
 
     func burst(at point: CGPoint, celebrate: Bool) {
-        for n in 0..<(celebrate ? 14 : 7) {
-            let angle = CGFloat(n) * 2.4
-            let dist: CGFloat = celebrate ? 249 : 118
+        let motion = celebrate ? celebrationMotion : smallBurstMotion
+        for n in motion.indices {
             let love = celebrate && n.isMultiple(of: 3)
             let color = love ? Art.coral : (n.isMultiple(of: 2) ? Art.cream : Art.gold)
             sparks[nextFleck] = nil
@@ -332,15 +346,7 @@ final class Cabin {
             fleck.alpha = 1
             fleck.position = point
             fleck.setScale(0.2)
-            let travel = SKAction.moveBy(
-                x: cos(angle) * dist, y: sin(angle) * dist * 0.72 + 85, duration: 0.85)
-            travel.timingMode = .easeOut
-            fleck.run(
-                .sequence([
-                    .group([
-                        travel, .sequence([.scale(to: 1, duration: 0.18), .fadeOut(withDuration: 0.67)]),
-                    ])
-                ]))
+            fleck.run(motion[n])
         }
     }
     func draw(_ bus: State, lift: Lift?, focus: Species?, time: CGFloat, idle: Int, reduced: Bool) {

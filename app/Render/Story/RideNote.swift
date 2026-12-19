@@ -703,21 +703,31 @@ final class RideNote: UIView {
         }
     }
 
+    private lazy var hintOrder: [Any] = [narration, peekScroll, singleHint]
     private var toolsChanged = false
 
     func setTools(hints: Bool, canUndo: Bool) {
         guard hintButton.isHidden == hints || undoButton.isHidden == canUndo else { return }
+        let visibility = ClarityTiming.begin("Note footer visibility")
         let pair = hints && canUndo
         if usingPair != pair {
-            hintButton.isHidden = true
-            undoButton.isHidden = true
+            if !hintButton.isHidden { hintButton.isHidden = true }
+            if !undoButton.isHidden { undoButton.isHidden = true }
             usingPair = pair
         }
-        hintButton.isHidden = !hints
-        undoButton.isHidden = !canUndo
+        if hintButton.isHidden == hints { hintButton.isHidden = !hints }
+        if undoButton.isHidden == canUndo { undoButton.isHidden = !canUndo }
+        visibility.end()
         // An occupied footer keeps exactly 46 points when Undo appears
         // or disappears. The rider list and its scroll offset stay put.
         if let bar = peekBar, hints || canUndo, !toolsChanged {
+            if hints && !canUndo {
+                // The paired layout already positioned the single Hint in this bar.
+                let speech = ClarityTiming.begin("Note footer speech")
+                accessibilityElements = hintOrder
+                speech.end()
+                return
+            }
             let buttons = [undoButton, hintButton].filter { !$0.isHidden }
             tools(buttons, width: bar.width, y: bar.y, size: bar.size)
             accessibilityElements = [narration as Any, peekScroll as Any] + buttons.map { $0 as Any }
@@ -880,10 +890,22 @@ final class RideNote: UIView {
             }
         } else {
             tools(buttons, width: body, y: y, size: size)
-            if !buttons.isEmpty { peekBar = (body, y, size) }
+            if !buttons.isEmpty {
+                // Keep the full-width Hint ready when Undo expires. A change to
+                // type size, lesson or sheet invalidates this bar in reflow().
+                if hintButton !== singleHint || singleHint.isHidden {
+                    tools([singleHint], width: body, y: y, size: size)
+                    singleHint.layoutIfNeeded()
+                }
+                peekBar = (body, y, size)
+            }
         }
         narration.accessibilityFrameInContainerSpace = peekTitle.frame
-        accessibilityElements = [narration as Any, peekScroll as Any] + buttons.map { $0 as Any }
+        if buttons.count == 1 && buttons.first === singleHint {
+            accessibilityElements = hintOrder
+        } else {
+            accessibilityElements = [narration as Any, peekScroll as Any] + buttons.map { $0 as Any }
+        }
     }
 
     func update(_ next: RuleReadout, reduced: Bool, room: State, dragging: Bool = false) {
