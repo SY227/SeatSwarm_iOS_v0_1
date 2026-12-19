@@ -689,7 +689,8 @@ Read paths from app/Assets/Sound/. Start each venue’s bed, lead and joy togeth
 
 Score entry points / 配樂起點
 TRIGGER / 觸發  |  FILES / 檔案  |  PLAY / 起點
-Title, map and menu settings 標題、地圖與主選單設定  |  Drive/opening.m4a  |  Loop · 0:00
+Opening postcard 開場明信片  |  Drive/opening.m4a  |  Loop · 0:00
+Menu, map and settings 主選單、地圖與設定  |  Drive/base-bus.m4a  |  Loop · 0:00
 01–08 Countryside bus 鄉間巴士・第 1 小節  |  Drive/{base,color}-bus.m4a  |  Loop · 0:00
 09–16 Harborside café 海港咖啡館・第 5 小節  |  Drive/{base,color}-cafe.m4a  |  Loop · 0:08
 17–24 Movie theater 電影院・第 17 小節  |  Drive/{base,color}-theater.m4a  |  Loop · 0:32
