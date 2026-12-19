@@ -1,71 +1,71 @@
 {
   "version": "0.9.0",
-  "build": "14",
-  "commit": "12a1ca279667bce4865122dfc4059ca0bb0ebf81",
+  "build": "15",
+  "commit": "513b3399bb89d965668cd28c4ceb2b6ddbb5edfd",
   "captures": {
     "Release-bus.jpg": {
-      "sha256": "00ef3429a01d19f78aa077d660b8c57120c25de298e32fa19efca6fc431bc0b3",
-      "buildSHA256": "5fbfaf45dd1eddcd49895fe13e2fabc20f0793f416e155f660f1f8f5f3612254"
+      "sha256": "20d54bbf60b5812754bd27281f75c6083187d134fbde0469ffd87fadb3132346",
+      "buildSHA256": "2ea9fe7bb6fddfcdfbc0ba22d11b6b501c4ff59d14e8b65a517b31a4b1a2d6ad"
     },
     "Release-cafe.jpg": {
-      "sha256": "48ab326c5d1c3b3df72c0c4187d87ed33f44c69dbb0f6c130174fc25f9e062f4",
-      "buildSHA256": "5fbfaf45dd1eddcd49895fe13e2fabc20f0793f416e155f660f1f8f5f3612254"
+      "sha256": "946d0a016dff170fcedede7e31992b3db722c55d6aad0973c1e4f105774a11be",
+      "buildSHA256": "2ea9fe7bb6fddfcdfbc0ba22d11b6b501c4ff59d14e8b65a517b31a4b1a2d6ad"
     },
     "Release-concert.jpg": {
-      "sha256": "ec62cc9d6f89a7e2ca9521ec6be8d3d88b1db61dba4cca378919332d9caa8072",
-      "buildSHA256": "5fbfaf45dd1eddcd49895fe13e2fabc20f0793f416e155f660f1f8f5f3612254"
+      "sha256": "744e3e7cf9005902ef958d9423542ac07d1625b519aedab6ed3497ad54da40e5",
+      "buildSHA256": "2ea9fe7bb6fddfcdfbc0ba22d11b6b501c4ff59d14e8b65a517b31a4b1a2d6ad"
     },
     "Release-ferry.jpg": {
-      "sha256": "97b48f1eadc620f7def8d78439b73e5b094bc0689164ef97613a78767314d5b5",
-      "buildSHA256": "5fbfaf45dd1eddcd49895fe13e2fabc20f0793f416e155f660f1f8f5f3612254"
+      "sha256": "72d7da9504b69559288c43fe6252255ceb49680e7e8549eb1afae489980a23f2",
+      "buildSHA256": "2ea9fe7bb6fddfcdfbc0ba22d11b6b501c4ff59d14e8b65a517b31a4b1a2d6ad"
     },
     "Release-lanternNight.jpg": {
       "sha256": "11c397da5e75e13738d28703402d2a04de5d06f3c586ccdedffc70d68f152272",
-      "buildSHA256": "5fbfaf45dd1eddcd49895fe13e2fabc20f0793f416e155f660f1f8f5f3612254"
+      "buildSHA256": "2ea9fe7bb6fddfcdfbc0ba22d11b6b501c4ff59d14e8b65a517b31a4b1a2d6ad"
     },
     "Release-map.jpg": {
       "sha256": "465afd06d4bdcabdca6d989e235ff55a3fc184233215911ce05a2a801608c9b1",
-      "buildSHA256": "5fbfaf45dd1eddcd49895fe13e2fabc20f0793f416e155f660f1f8f5f3612254"
+      "buildSHA256": "2ea9fe7bb6fddfcdfbc0ba22d11b6b501c4ff59d14e8b65a517b31a4b1a2d6ad"
     },
     "Release-menu.jpg": {
       "sha256": "e7d9deec5ba877cc2a3eb44808c14b3dce1eb177032a7acf2949f4f214c0d89a",
-      "buildSHA256": "5fbfaf45dd1eddcd49895fe13e2fabc20f0793f416e155f660f1f8f5f3612254"
+      "buildSHA256": "2ea9fe7bb6fddfcdfbc0ba22d11b6b501c4ff59d14e8b65a517b31a4b1a2d6ad"
     },
     "Release-opening.jpg": {
       "sha256": "5777a7f65ff0237b04a45ed51091ee5b7dc7691483daa7a31da141a62c10a760",
-      "buildSHA256": "5fbfaf45dd1eddcd49895fe13e2fabc20f0793f416e155f660f1f8f5f3612254"
+      "buildSHA256": "2ea9fe7bb6fddfcdfbc0ba22d11b6b501c4ff59d14e8b65a517b31a4b1a2d6ad"
     },
     "Release-postcard.jpg": {
       "sha256": "414a1bb362aa0e6231d30ab36d923ade440602603d9b1cae482f504989eb86c6",
-      "buildSHA256": "5fbfaf45dd1eddcd49895fe13e2fabc20f0793f416e155f660f1f8f5f3612254"
+      "buildSHA256": "2ea9fe7bb6fddfcdfbc0ba22d11b6b501c4ff59d14e8b65a517b31a4b1a2d6ad"
     },
     "Release-quietRideHome.jpg": {
       "sha256": "0c7dc52a7daa8bebe5679022a76e653c74b162120980ce0100f055a9c9c30fe7",
-      "buildSHA256": "5fbfaf45dd1eddcd49895fe13e2fabc20f0793f416e155f660f1f8f5f3612254"
+      "buildSHA256": "2ea9fe7bb6fddfcdfbc0ba22d11b6b501c4ff59d14e8b65a517b31a4b1a2d6ad"
     },
     "Release-remix.jpg": {
-      "sha256": "69efedc8757bc7c38b14fb424224c2e9f45108a2139b2f71f1c716e21cc137f9",
-      "buildSHA256": "5fbfaf45dd1eddcd49895fe13e2fabc20f0793f416e155f660f1f8f5f3612254"
+      "sha256": "377a0b46e29e4d4b5657f01c4ad53075fd133b662833e5c9aa88d0371606351c",
+      "buildSHA256": "2ea9fe7bb6fddfcdfbc0ba22d11b6b501c4ff59d14e8b65a517b31a4b1a2d6ad"
     },
     "Release-rush.jpg": {
-      "sha256": "8addeea40ce18c2c554ea5956671713585a25e6bcf10d3eaa7c70bfde9a90010",
-      "buildSHA256": "5fbfaf45dd1eddcd49895fe13e2fabc20f0793f416e155f660f1f8f5f3612254"
+      "sha256": "314137e7ed469dc2b603a01d9a30f130e54f56b6b529843207d3d2d9605c7843",
+      "buildSHA256": "2ea9fe7bb6fddfcdfbc0ba22d11b6b501c4ff59d14e8b65a517b31a4b1a2d6ad"
     },
     "Release-settings.jpg": {
       "sha256": "073ac1e0054874d2eabe8a1d1d00e82cfc0fc4fb59eb0150330fa6761ae27913",
-      "buildSHA256": "5fbfaf45dd1eddcd49895fe13e2fabc20f0793f416e155f660f1f8f5f3612254"
+      "buildSHA256": "2ea9fe7bb6fddfcdfbc0ba22d11b6b501c4ff59d14e8b65a517b31a4b1a2d6ad"
     },
     "Release-theater.jpg": {
-      "sha256": "aea291ea76d610e1e9d3ba96296399500b1cdc76ae0a5cfa39b55aec59f338da",
-      "buildSHA256": "5fbfaf45dd1eddcd49895fe13e2fabc20f0793f416e155f660f1f8f5f3612254"
+      "sha256": "dc74402628718139d8c79198f67b6069bc7c6a1d38802e65b58393c2b7821463",
+      "buildSHA256": "2ea9fe7bb6fddfcdfbc0ba22d11b6b501c4ff59d14e8b65a517b31a4b1a2d6ad"
     },
     "Release-transition.jpg": {
       "sha256": "7af955974cd7c11d7b75aa048174769f63857c25d18ccbc7ac715676cdbba194",
-      "buildSHA256": "5fbfaf45dd1eddcd49895fe13e2fabc20f0793f416e155f660f1f8f5f3612254"
+      "buildSHA256": "2ea9fe7bb6fddfcdfbc0ba22d11b6b501c4ff59d14e8b65a517b31a4b1a2d6ad"
     },
     "Release-wedding.jpg": {
-      "sha256": "f602259ff4329e202a81ee59001c5838607764495fc4d5e2ff82358dc6515560",
-      "buildSHA256": "5fbfaf45dd1eddcd49895fe13e2fabc20f0793f416e155f660f1f8f5f3612254"
+      "sha256": "42f3c435e27b8f238b603f4c74d8a74b548575da91d2032f7c2b6f4d3ddb51c7",
+      "buildSHA256": "2ea9fe7bb6fddfcdfbc0ba22d11b6b501c4ff59d14e8b65a517b31a4b1a2d6ad"
     }
   }
 }
