@@ -53,6 +53,7 @@ def main():
         PY+['tests/regressions/ConcertChange.py'], PY+['tests/regressions/ConcertOrder.py'],
         PY+['tests/regressions/ConcertFooter.py'], PY+['tests/regressions/ConcertBurst.py'],
         PY+['tests/regressions/ConcertTicket.py'], PY+['tests/regressions/SettlementQueue.py'])
+    run('routing INV-207', PY+['tools/ost/routing.py'], PY+['tools/ost/plaintext.py','--check'])
     run('assets INV-189', PY+['ci/ost_approval.py','assets'])
     missing = [name for name in ('ffmpeg','ffprobe') if not shutil.which(name)]
     if subprocess.call(PY+['-c','import numpy'], stderr=subprocess.DEVNULL):

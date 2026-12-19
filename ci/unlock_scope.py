@@ -58,6 +58,7 @@ METER = 'tools/audio/drive_check.py'
 # The archived score book describes its own input routes. Check today's map
 # separately and replay the book with the exact files that produced its pages.
 ROUTING = {
+    'docs/ost/SeatSwarm_Suno_Prompts.txt': 'd46224995267a1485e1aff7c75adb581c85691726fb488941bae933952682afc',
     'tools/ost/routing.py': '1c606a1825f342d4cc317a433fd76afdcea578a555e42f55475f9c3c05e4a2a6',
     'tools/ost/routes.json': '9334cc581250d249ed56bfdc753dd0cbf6aa1a6fc9b031efb321203b98b0f2e5',
     'docs/ost/routing.csv': '690e168ad4d301a50c808d8db42cb26d670c302a000dbd65d4f01e6fb5e18d30',
