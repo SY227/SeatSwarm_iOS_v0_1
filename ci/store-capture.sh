@@ -67,7 +67,7 @@ test -s "$movie"
 # The seven stops use full resolution. Complete handshakes for the other frames.
 rm -f "$documents/TourReady.txt" "$documents/TourAck.txt"
 seat_launch -qaTour
-for shot in opening menu map settings bus cafe theater wedding ferry concert busZ1 busZ2 cafeZ1 cafeZ2 theaterZ1 theaterZ2 weddingZ1 weddingZ2 ferryZ1 ferryZ2 concertZ1 concertZ2 pause result transition lanternNight quietRideHome rush remix postcard; do
+for shot in opening menu map settings bus cafe theater wedding ferry concert busZ1 busZ2 cafeZ1 cafeZ2 theaterZ1 theaterZ2 weddingZ1 weddingZ2 ferryZ1 ferryZ2 concertZ1 concertZ2 pause result transition lanternNight quietRideHome rush remix postcard guideStill guideDrag guideLanded arriving viewLandmark wrongSide viewSunlight viewWater happy resetConfirm freshMenu; do
     wait_marker "$shot"
     case "$shot" in
         bus|cafe|theater|wedding|ferry|concert|lanternNight|map)

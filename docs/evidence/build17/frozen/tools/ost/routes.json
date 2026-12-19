@@ -1,0 +1,492 @@
+[
+  {
+    "title": "Score entry points",
+    "zh": "配樂起點",
+    "rows": [
+      {
+        "key": "title",
+        "en": "Title, map and menu settings",
+        "zh": "標題、地圖與主選單設定",
+        "files": "Drive/opening.m4a",
+        "play": "Loop · 0:00",
+        "paths": [
+          "Drive/opening.m4a"
+        ],
+        "detail": "Also under the opening postcard. An ending carries over into its return menu. Opening the sticker album and earning stickers add no sound.",
+        "detail_zh": "開場明信片也以此曲伴奏。結局曲會延續到返回的選單。打開貼紙簿或獲得貼紙都沒有專屬音效。"
+      },
+      {
+        "key": "stage-bus",
+        "en": "01–08  Countryside bus",
+        "zh": "鄉間巴士・第 1 小節",
+        "files": "Drive/{base,color}-bus.m4a",
+        "play": "Loop · 0:00",
+        "paths": [
+          "Drive/base-bus.m4a",
+          "Drive/color-bus.m4a"
+        ],
+        "detail": "Start on bar 1 for a first visit. Resume at the stored offset on return. Daily Seat uses this pair when the stage is set here.",
+        "detail_zh": "初次進入從第 1 小節開始，重訪從記錄位置接續。每日座位抽到此場景也沿用這一對音軌。"
+      },
+      {
+        "key": "stage-cafe",
+        "en": "09–16  Harborside café",
+        "zh": "海港咖啡館・第 5 小節",
+        "files": "Drive/{base,color}-cafe.m4a",
+        "play": "Loop · 0:08",
+        "paths": [
+          "Drive/base-cafe.m4a",
+          "Drive/color-cafe.m4a"
+        ],
+        "detail": "Start on bar 5 for a first visit. Resume at the stored offset on return. Daily Seat uses this pair when the stage is set here.",
+        "detail_zh": "初次進入從第 5 小節開始，重訪從記錄位置接續。每日座位抽到此場景也沿用這一對音軌。"
+      },
+      {
+        "key": "stage-theater",
+        "en": "17–24  Movie theater",
+        "zh": "電影院・第 17 小節",
+        "files": "Drive/{base,color}-theater.m4a",
+        "play": "Loop · 0:32",
+        "paths": [
+          "Drive/base-theater.m4a",
+          "Drive/color-theater.m4a"
+        ],
+        "detail": "Start on bar 17 for a first visit. Resume at the stored offset on return. Daily Seat uses this pair when the stage is set here.",
+        "detail_zh": "初次進入從第 17 小節開始，重訪從記錄位置接續。每日座位抽到此場景也沿用這一對音軌。"
+      },
+      {
+        "key": "stage-wedding",
+        "en": "25–32  Garden wedding",
+        "zh": "花園婚禮・第 25 小節",
+        "files": "Drive/{base,color}-wedding.m4a",
+        "play": "Loop · 0:48",
+        "paths": [
+          "Drive/base-wedding.m4a",
+          "Drive/color-wedding.m4a"
+        ],
+        "detail": "Start on bar 25 for a first visit. Resume at the stored offset on return. Daily Seat uses this pair when the stage is set here.",
+        "detail_zh": "初次進入從第 25 小節開始，重訪從記錄位置接續。每日座位抽到此場景也沿用這一對音軌。"
+      },
+      {
+        "key": "stage-ferry",
+        "en": "33–40  Evening ferry",
+        "zh": "暮色渡輪・第 33 小節",
+        "files": "Drive/{base,color}-ferry.m4a",
+        "play": "Loop · 1:04",
+        "paths": [
+          "Drive/base-ferry.m4a",
+          "Drive/color-ferry.m4a"
+        ],
+        "detail": "Start on bar 33 for a first visit. Resume at the stored offset on return. Daily Seat uses this pair when the stage is set here.",
+        "detail_zh": "初次進入從第 33 小節開始，重訪從記錄位置接續。每日座位抽到此場景也沿用這一對音軌。"
+      },
+      {
+        "key": "stage-concert",
+        "en": "41–48  Lantern concert",
+        "zh": "燈會音樂會・第 13 小節",
+        "files": "Drive/{base,color}-concert.m4a",
+        "play": "Loop · 0:24",
+        "paths": [
+          "Drive/base-concert.m4a",
+          "Drive/color-concert.m4a"
+        ],
+        "detail": "Start on bar 13 for a first visit. Resume at the stored offset on return. Daily Seat uses this pair when the stage is set here.",
+        "detail_zh": "初次進入從第 13 小節開始，重訪從記錄位置接續。每日座位抽到此場景也沿用這一對音軌。"
+      }
+    ]
+  },
+  {
+    "title": "Postcards and screens",
+    "zh": "明信片與畫面",
+    "rows": [
+      {
+        "key": "sting",
+        "en": "Arrival / all riders settled",
+        "zh": "到站／全員坐好",
+        "files": "Drive/sting-{venue}.m4a",
+        "play": "Once · 0 / 2.80 s",
+        "paths": [
+          "Drive/sting-bus.m4a",
+          "Drive/sting-cafe.m4a",
+          "Drive/sting-theater.m4a",
+          "Drive/sting-wedding.m4a",
+          "Drive/sting-ferry.m4a",
+          "Drive/sting-concert.m4a"
+        ],
+        "detail": "Opening uses the bus sting. A crossing uses the next venue. With completion on, settlement plays only the last 1.2 seconds.",
+        "detail_zh": "開場用巴士短句，轉場則取下一站。開啟完成效果時，全員坐好只播最後 1.2 秒。"
+      },
+      {
+        "key": "joy",
+        "en": "Share of comfortable riders",
+        "zh": "滿意乘客比例",
+        "files": "Drive/joy.m4a",
+        "play": "Loop · in sync",
+        "paths": [
+          "Drive/joy.m4a"
+        ],
+        "detail": "Starts at the venue music playhead. Its gain follows the share of seated riders who are comfortable.",
+        "detail_zh": "與場景音樂從同一位置進入，音量隨已入座乘客中的滿意比例改變。"
+      },
+      {
+        "key": "lanternNight",
+        "en": "100–144 lanterns → menu",
+        "zh": "燈火之夜，延續至選單",
+        "files": "Drive/lanternNight.m4a",
+        "play": "Loop · 0:00",
+        "paths": [
+          "Drive/lanternNight.m4a"
+        ]
+      },
+      {
+        "key": "quietRideHome",
+        "en": "0–99 lanterns → menu",
+        "zh": "靜靜回家，延續至選單",
+        "files": "Drive/quietRideHome.m4a",
+        "play": "Loop · 0:00",
+        "paths": [
+          "Drive/quietRideHome.m4a"
+        ]
+      },
+      {
+        "key": "daily",
+        "en": "Daily Seat reuses its venue",
+        "zh": "每日座位沿用當日場景配樂",
+        "files": "Same venue mix",
+        "play": "Loop · venue",
+        "paths": []
+      },
+      {
+        "key": "album",
+        "en": "Sticker album and awards",
+        "zh": "貼紙簿與獲得貼紙",
+        "files": "No added sound",
+        "play": "Silent · —",
+        "paths": []
+      },
+      {
+        "key": "overlays",
+        "en": "Result continues, pause stops",
+        "zh": "結算續播，暫停則靜音",
+        "files": "Current venue mix",
+        "play": "Resume · saved",
+        "paths": []
+      }
+    ]
+  },
+  {
+    "title": "Surroundings and calls",
+    "zh": "環境與叫聲",
+    "rows": [
+      {
+        "key": "air",
+        "en": "Ambience by venue",
+        "zh": "各場景的環境聲",
+        "files": "air-{venue}.m4a",
+        "play": "Loop · 0:00",
+        "paths": [
+          "air-bus.m4a",
+          "air-cafe.m4a",
+          "air-theater.m4a",
+          "air-wedding.m4a",
+          "air-ferry.m4a",
+          "air-concert.m4a"
+        ],
+        "detail": "A 20-second bed cycles independently of the music bookmark. It follows the effects switch and ducks with music.",
+        "detail_zh": "環境聲每 20 秒循環，位置獨立於音樂進度。由音效開關控制，隨音樂一起降低音量。"
+      },
+      {
+        "key": "view",
+        "en": "View forecast",
+        "zh": "視野變化預告",
+        "files": "Drive/cue-{landmark,tunnel,glare}.m4a",
+        "play": "Once · 0:00",
+        "paths": [
+          "Drive/cue-landmark.m4a",
+          "Drive/cue-tunnel.m4a",
+          "Drive/cue-glare.m4a"
+        ],
+        "detail": "Play when this upcoming cue first appears or changes. A pending stop signal takes priority over scenery.",
+        "detail_zh": "預告首次出現或切換時播放。站內事件預告優先於景物變化。",
+        "labels": [
+          "landmark",
+          "tunnel",
+          "glare"
+        ],
+        "labels_zh": [
+          "地標",
+          "隧道",
+          "強光"
+        ]
+      },
+      {
+        "key": "noise",
+        "en": "Noise forecast",
+        "zh": "噪音變化預告",
+        "files": "Drive/cue-{band,construction,horn}.m4a",
+        "play": "Once · 0:00",
+        "paths": [
+          "Drive/cue-band.m4a",
+          "Drive/cue-construction.m4a",
+          "Drive/cue-horn.m4a"
+        ],
+        "detail": "Play when this upcoming cue first appears or changes. A pending stop signal takes priority over scenery.",
+        "detail_zh": "預告首次出現或切換時播放。站內事件預告優先於景物變化。",
+        "labels": [
+          "band",
+          "construction",
+          "horn"
+        ],
+        "labels_zh": [
+          "樂隊",
+          "施工",
+          "喇叭"
+        ]
+      },
+      {
+        "key": "smell",
+        "en": "Smell forecast",
+        "zh": "氣味變化預告",
+        "files": "Drive/cue-{bakery,fishmarket,flowers}.m4a",
+        "play": "Once · 0:00",
+        "paths": [
+          "Drive/cue-bakery.m4a",
+          "Drive/cue-fishmarket.m4a",
+          "Drive/cue-flowers.m4a"
+        ],
+        "detail": "Play when this upcoming cue first appears or changes. A pending stop signal takes priority over scenery.",
+        "detail_zh": "預告首次出現或切換時播放。站內事件預告優先於景物變化。",
+        "labels": [
+          "bakery",
+          "fishmarket",
+          "flowers"
+        ],
+        "labels_zh": [
+          "麵包店",
+          "魚市",
+          "花香"
+        ]
+      },
+      {
+        "key": "calls",
+        "en": "Rider mood or postcard",
+        "zh": "乘客心情或明信片演出",
+        "files": "Drive/{rider}.calls",
+        "play": "Once · clip start",
+        "paths": [
+          "Drive/cat.calls",
+          "Drive/owl.calls",
+          "Drive/parrot.calls",
+          "Drive/skunk.calls",
+          "Drive/bunny.calls",
+          "Drive/duckling.calls",
+          "Drive/parentDuck.calls",
+          "Drive/dog.calls"
+        ],
+        "detail": "Choose a clip for a satisfied landing, a concern or a postcard. Rotate four takes per mood. Leave 20 seconds per rider and eight seconds across the room.",
+        "detail_zh": "換位後滿意、心願未滿或明信片演出時，按心情輪用四段錄音。同一位乘客間隔 20 秒，全場間隔 8 秒。",
+        "labels": [
+          "Cat",
+          "Owl",
+          "Parrot",
+          "Skunk",
+          "Bunny",
+          "Duckling",
+          "Mum",
+          "Dog"
+        ],
+        "labels_zh": [
+          "小貓",
+          "貓頭鷹",
+          "鸚鵡",
+          "臭鼬",
+          "小兔",
+          "小鴨",
+          "媽媽",
+          "小狗"
+        ]
+      },
+      {
+        "key": "fallback",
+        "en": "Call unavailable or unreadable",
+        "zh": "叫聲缺失或無法解碼",
+        "files": "{rider}.wav",
+        "play": "Once · 0:00",
+        "paths": [
+          "cat.wav",
+          "owl.wav",
+          "parrot.wav",
+          "skunk.wav",
+          "bunny.wav",
+          "duckling.wav",
+          "parentDuck.wav",
+          "dog.wav"
+        ],
+        "detail": "Use this rider’s WAV only when the requested bank clip cannot be played.",
+        "detail_zh": "指定錄音缺失或無法解碼時，才用同一位乘客的 WAV。",
+        "labels": [
+          "Cat",
+          "Owl",
+          "Parrot",
+          "Skunk",
+          "Bunny",
+          "Duckling",
+          "Mum",
+          "Dog"
+        ],
+        "labels_zh": [
+          "小貓",
+          "貓頭鷹",
+          "鸚鵡",
+          "臭鼬",
+          "小兔",
+          "小鴨",
+          "媽媽",
+          "小狗"
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Moves and reactions",
+    "zh": "操作與反應",
+    "rows": [
+      {
+        "key": "moves",
+        "en": "Lift / land",
+        "zh": "提起／落座",
+        "files": "lift.wav · land.wav",
+        "play": "Once · 0:00",
+        "paths": [
+          "lift.wav",
+          "land.wav"
+        ],
+        "labels": [
+          "drag or content inspection",
+          "committed drop, control selection or blanket catch"
+        ],
+        "labels_zh": [
+          "拖曳或查看滿意乘客",
+          "換位生效、選取操作或接住毯子"
+        ]
+      },
+      {
+        "key": "events",
+        "en": "Transit / undo or cancel",
+        "zh": "上下車／復原或取消",
+        "files": "door.wav · breeze.wav",
+        "play": "Once · 0:00",
+        "paths": [
+          "door.wav",
+          "breeze.wav"
+        ],
+        "labels": [
+          "transit warning, boarding, departure or finish",
+          "undo, canceled or outside drop, warning, ferry or quiet ending"
+        ],
+        "labels_zh": [
+          "上下車提示、上車、離席或結束",
+          "復原、取消、放在座位外、預告、渡輪或歸途結局"
+        ]
+      },
+      {
+        "key": "ticket",
+        "en": "Completion ticket fills",
+        "zh": "完成票集滿",
+        "files": "stamp.wav",
+        "play": "Once · 0:00",
+        "paths": [
+          "stamp.wav"
+        ],
+        "detail": "A visible ticket changes from incomplete to complete. Sticker collection is silent.",
+        "detail_zh": "畫面上的完成票由未集滿變成集滿時播放。獲得貼紙本身無聲。"
+      },
+      {
+        "key": "signs",
+        "en": "Single sign / chord on standby",
+        "zh": "單音提示／和弦備用",
+        "files": "ruleTick.wav · ruleChord.wav",
+        "play": "Once · 0:00",
+        "paths": [
+          "ruleTick.wav",
+          "ruleChord.wav"
+        ],
+        "labels": [
+          "a non-chain commit with feedback enabled",
+          "loaded for a count of three or more, no such request in live play"
+        ],
+        "labels_zh": [
+          "啟用回饋且未觸發連鎖的換位",
+          "預載供三個以上提示使用，現行遊戲未發出此要求"
+        ]
+      },
+      {
+        "key": "happy",
+        "en": "All happy or festival postcard",
+        "zh": "全員滿意或燈會明信片",
+        "files": "happy.wav",
+        "play": "Once · 0:00",
+        "paths": [
+          "happy.wav"
+        ],
+        "detail": "Also answers Parrot on the concert crossing.",
+        "detail_zh": "也用於前往音樂會的明信片，回應鸚鵡。"
+      },
+      {
+        "key": "frown",
+        "en": "A move worsens seating",
+        "zh": "換位使乘客更不滿意",
+        "files": "Six/hmm.wav",
+        "play": "Once · 0:00",
+        "paths": [
+          "Six/hmm.wav"
+        ]
+      },
+      {
+        "key": "chains",
+        "en": "2–8 riders turn happy",
+        "zh": "同時有 2 至 8 位轉為滿意",
+        "files": "Six/chain2.wav … chain8.wav",
+        "play": "Once · 0:00",
+        "paths": [
+          "Six/chain2.wav",
+          "Six/chain3.wav",
+          "Six/chain4.wav",
+          "Six/chain5.wav",
+          "Six/chain6.wav",
+          "Six/chain7.wav",
+          "Six/chain8.wav"
+        ],
+        "labels": [
+          "2 newly happy",
+          "3 newly happy",
+          "4 newly happy",
+          "5 newly happy",
+          "6 newly happy",
+          "7 newly happy",
+          "8 newly happy"
+        ],
+        "labels_zh": [
+          "2 位轉為滿意",
+          "3 位轉為滿意",
+          "4 位轉為滿意",
+          "5 位轉為滿意",
+          "6 位轉為滿意",
+          "7 位轉為滿意",
+          "8 位轉為滿意"
+        ]
+      },
+      {
+        "key": "archive",
+        "en": "Legacy masters, no runtime cue",
+        "zh": "早期母帶，遊戲中不播放",
+        "files": "journey.wav · sunshine.wav",
+        "play": "Unused · —",
+        "paths": [
+          "journey.wav",
+          "sunshine.wav"
+        ]
+      }
+    ]
+  }
+]

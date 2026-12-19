@@ -69,3 +69,27 @@ The tour previews all three café keepsakes on the way to the theater.
 ## Quiet Ride Home
 
 ![Quiet Ride Home](Release-quietRideHome.jpg)
+
+## Build 17 playtest
+
+![Stop 1 with Reduce Motion](Release-guideStill.jpg)
+
+![The drag from Duckling to the seat beside Mum](Release-guideDrag.jpg)
+
+![A successful first move](Release-guideLanded.jpg)
+
+![The arrival ticket](Release-arriving.jpg)
+
+![Stop 4 at the landmark](Release-viewLandmark.jpg)
+
+![A window on the wrong side](Release-wrongSide.jpg)
+
+![Stop 4 in sunlight](Release-viewSunlight.jpg)
+
+![Stop 4 at the water](Release-viewWater.jpg)
+
+![Everyone happy before a change](Release-happy.jpg)
+
+![Reset confirmation with the safe choice first](Release-resetConfirm.jpg)
+
+![A fresh journey](Release-freshMenu.jpg)

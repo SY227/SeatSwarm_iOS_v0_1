@@ -95,6 +95,22 @@ public struct Journey {
         return id > 0 && id <= current
     }
 
+    /// A retained checkpoint may refer to a stop no longer offered by this catalog.
+    public func resumeStop(paused: Int?) -> Int? {
+        guard hasSave else { return nil }
+        if let paused, unlocked(paused) { return paused }
+        return current
+    }
+
+    public mutating func resetProgress() {
+        scores.removeAll()
+        awards?.removeAll()
+        hasSave = false
+        lastAward = 0
+        firstHappyTick = nil
+        screen = .menu
+    }
+
     private var firstHappyTick: Int?
 
     /// A transient observation belongs to one stop, including on replay.

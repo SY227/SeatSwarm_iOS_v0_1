@@ -289,3 +289,29 @@ A minimized runtime changes by retaining Boolean access flags. Its [preflight](e
 ## Build 16 · December 18, 2026 · Final Concert transition
 
 [Frame 14193](evidence/build16/README.md) exceeded the CPU limit when the ride ended. Prepare the full-width Hint before Undo disappears, preserve VoiceOver order and reuse the celebration actions. Keep all 17,671 historical samples in the original artifact. Retain the original limits, the gameplay clock and the StoreKit implementation verified on both required runtimes in Build 15.
+
+## Build 17 · Reduce repeated frame work
+
+The [baseline](evidence/build17/slow-frames-before.md) includes nine Concert and nine Stress profiles. Across 160,888 Concert intervals the controller entered the note, list and ticket on every frame. Only 108 intervals bound new rows. We compare the visible state before touching those controls. A deferred scroll refresh, room change or drag completion can still force a refresh. Entry prepares counts, text, controls and reusable textures. Idle layers update their geometry when the placement, seats, motion or camera changes. Rendering, timeline samples and both clocks keep running. Time between callbacks remains charged to the app.
+
+The profile receipt authenticates the installed binary before grading. Concert and soundtrack verdicts remain independent, and each failure is blocking. The complete 33 ms maximum, 16.7 ms p95 and all 21 distinct trials remain required. The summary job writes the measured report into its checkout and uploads it even on failure.
+
+### D104 · Preserve preferences and ownership on a confirmed restart
+
+Continue prefers an unlocked paused stop. Keep my progress is the safe confirmation choice. Start over first records an atomic, checksummed journal entry so launch can complete a reset interrupted between writes. Restart returns to Play on the menu. No purchase operation is invoked. The setting that hides the album stays unchanged.
+
+### D105 · Teach one real move
+
+The first ride follows the current seats. Moving Duckling next to Mum earns the success message. Legal alternatives remain available. With Hints off the path stays off. Reduce Motion replaces travelling marks with a stationary trail and ghost. Spoken actions still use real seats. Undo and replay restore guidance.
+
+### D106 · Show progress without changing the clock
+
+The top ticket announces happiness, distinguishes an upcoming change and fills with actual settling. A broken stretch drains the fill. The last two seconds of an approaching side change use the existing timeline. The result button names the next destination when space permits. Settling still takes four seconds on the tutorial or five elsewhere, followed by the same 0.32 second hold.
+
+### D107 · Show the side a wish needs
+
+View-side windows follow the current scenery. Gold rims identify valid seats and a crossed window explains the wrong side. The Dog note depends on a genuine sightline rule and seats with a front row. The current campaign has eight theater and eight concert stops with this property. The bus has none.
+
+### D108 · Share the bus music bed
+
+Menu, map and settings share the base-bus loop. The synchronized stems enter over 0.38 seconds on boarding. The opening still pairs opening with sting-bus, and both ending themes carry into the first return to the menu. This revises routing only. All 162 audio files, both banks, the manifest and D93 remain unchanged. Simon retains the on-device listening decision.

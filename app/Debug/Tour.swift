@@ -10,6 +10,9 @@ private enum TourStop: String, CaseIterable {
     case pause, result, transition, lanternNight, quietRideHome
     #if targetEnvironment(simulator)
         case rush, remix, postcard
+        case guideStill, guideDrag, guideLanded, arriving
+        case viewLandmark, wrongSide, viewSunlight, viewWater, happy
+        case resetConfirm, freshMenu
     #endif
 
     var zoom: CGFloat {
@@ -230,6 +233,17 @@ extension RideController {
         case .lanternNight: presentPage(.ending(.lanternNight))
         case .quietRideHome: presentPage(.ending(.quietRideHome))
         #if targetEnvironment(simulator)
+            case .guideStill, .guideDrag, .guideLanded, .arriving,
+                .viewLandmark, .wrongSide, .viewSunlight, .viewWater, .happy:
+                playtestStop(stop, documents)
+                return
+            case .resetConfirm:
+                tourArrival = false
+                guard qaSavedMenu(confirm: true) else {
+                    return failTour("Reset confirmation unavailable", documents)
+                }
+            case .freshMenu:
+                qaFreshMenu()
             case .rush, .remix:
                 guard let route = stop.mode?.verified(in: stages) else {
                     return failTour("No verified route for " + stop.rawValue, documents)
@@ -275,6 +289,78 @@ extension RideController {
         }
     }
 
+    #if targetEnvironment(simulator)
+        // Only the isolated screenshot tour drives inputs. All moves go through
+        // the ordinary session and every scenery change runs its full timeline.
+        private func playtestStop(_ stop: TourStop, _ documents: URL) {
+            guard stages.count >= 4 else { return failTour("Missing bus stops", documents) }
+            tourArrival = true
+            switch stop {
+            case .guideStill, .guideDrag: presentPage(.stage(stages[0].id))
+            case .viewLandmark, .viewSunlight, .viewWater, .happy: presentPage(.stage(stages[3].id))
+            default: break
+            }
+            afterProfileEntry(rendered: true) { [weak self] in
+                guard let self, self.tour, self.game.isolated else { return }
+                let game = self.game
+                switch stop {
+                case .guideStill:
+                    game.preferences.reduced = true
+                    game.qaFrame(nil)
+                case .guideDrag:
+                    let goal = SeatID(0)
+                    game.qaFrame(
+                        Lift(rider: .duckling, position: game.cabin.head(goal).adding(72, -88), target: goal))
+                case .guideLanded:
+                    guard let move = Move(.duckling, to: SeatID(0), in: game.bus.seating) else {
+                        return self.failTour("No legal tutorial move", documents)
+                    }
+                    game.qaFrame(nil, solution: [move])
+                case .arriving: break
+                case .viewLandmark, .viewSunlight, .viewWater:
+                    let tick = stop == .viewLandmark ? 0 : (stop == .viewSunlight ? 1800 : 3600)
+                    game.tourAdvance(to: tick)
+                    game.selectFromList(.cat, presentImmediately: true)
+                case .wrongSide:
+                    let wrong = SeatID(3)
+                    game.qaFrame(
+                        Lift(rider: .cat, position: game.cabin.head(wrong).adding(-58, 36), target: wrong))
+                case .happy:
+                    guard let solution = Solver.path(game.bus, depth: 4) else {
+                        return self.failTour("No early Sparrow Crossing solution", documents)
+                    }
+                    game.qaFrame(nil, solution: solution)
+                default: return self.failTour("Unexpected playtest scene", documents)
+                }
+                let delay = stop == .guideLanded ? 0.35 : (stop == .arriving ? 1.15 : 0.78)
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+                    self?.markTourStop(stop, documents, attempts: 0)
+                }
+            }
+        }
+
+        private func playtestVisible(_ stop: TourStop) -> Bool {
+            switch stop {
+            case .guideStill, .guideDrag:
+                return game.bus.stage.isTutorial && game.cabin.firstGuide.isShowing
+                    && (stop == .guideStill ? game.guide.step == .guide : game.guide.step == .dragging)
+            case .guideLanded:
+                return game.guide.step == .landed && game.bus.happy
+            case .arriving:
+                return !arrival.isHidden && arrival.isArriving && arrival.progress > 0
+            case .viewLandmark, .viewSunlight, .viewWater, .wrongSide:
+                let phase = stop == .viewSunlight ? 1 : (stop == .viewWater ? 2 : 0)
+                let windows = phase == 1 ? [3, 7, 11] : [0, 4, 8]
+                return game.bus.stage.fingerprint == stages[3].fingerprint && game.bus.phase == phase
+                    && game.cabin.viewSeats == Set(windows.map { SeatID($0) })
+                    && (stop != .wrongSide || game.cabin.wrongViewSeat == SeatID(3))
+            case .happy:
+                return game.bus.happy && !hurry.isHidden && !arrival.isHidden && !arrival.isArriving
+            default: return true
+            }
+        }
+    #endif
+
     private func markTourStop(_ stop: TourStop, _ documents: URL, attempts: Int) {
         guard let canvas = viewIfLoaded as? SKView, canvas.scene != nil, !canvas.bounds.isEmpty else {
             return failTour("Missing layout at " + stop.rawValue, documents)
@@ -283,6 +369,9 @@ extension RideController {
             return failTour("INV-59 playing behind modal " + stop.rawValue, documents)
         }
         #if targetEnvironment(simulator)
+            guard playtestVisible(stop) else {
+                return failTour("Missing playtest evidence at " + stop.rawValue, documents)
+            }
             if stop == .postcard {
                 guard let page = canvas.scene as? Postcard else {
                     return failTour("Wrong postcard scene", documents)
@@ -339,6 +428,11 @@ extension RideController {
                 } catch { return failTour(error.localizedDescription, documents) }
             }
             if stop == .bus {
+                if game.bus.stage.isTutorial && game.preferences.hints && BuildOptions.lessons {
+                    guard let first = game.guide.firstVisibleTick, first <= Ride.hz,
+                        game.cabin.firstGuide.isShowing
+                    else { return failTour("Missing first ride path", documents) }
+                }
                 guard RuleArt.badgesReadable() else {
                     return failTour("INV-55 badge rendering", documents)
                 }
@@ -376,7 +470,13 @@ extension RideController {
     // views. A fake overlay with a copied identifier still fails this walk.
     func noHUD(in host: UIView, textIn: UIView? = nil) -> Bool {
         if host.isHidden || host.alpha == 0 { return true }
-        let region = (host === note || host === completionTicket || host === banner) ? host : textIn
+        let margin = host === arrival || host === hurry
+        if margin {
+            let safe = view.bounds.inset(by: view.safeAreaInsets)
+            let plan = PlayWindow(safe: safe, tablet: traitCollection.userInterfaceIdiom == .pad)
+            guard plan.top.contains(host.frame) else { return false }
+        }
+        let region = (host === note || host === completionTicket || host === banner || margin) ? host : textIn
         if let label = host as? UILabel {
             guard let region else { return false }
             let text = label.attributedText?.string ?? label.text ?? ""

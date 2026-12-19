@@ -41,6 +41,7 @@ final class RideSession {
         (state, rules) = point
         return true
     }
+    var settledTicks: Int { rules.settledTicks }
     var firstHappyTick: Int? { rules.firstHappyTick }
     var finished: Bool {
         if let rushClock { return state.happy || rushClock.expired || state.ended }
@@ -124,7 +125,7 @@ final class RideSession {
 }
 
 extension RideSession {
-    private static var snapshotURL: URL {
+    static var snapshotURL: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("PausedRide.json")
     }

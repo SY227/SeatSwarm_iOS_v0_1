@@ -7,6 +7,9 @@ exec 3>&2
 seat_setup performance
 python3 -B "$ROOT/ci/profile_source.py" "$LOGS"
 seat_install Release --profile
+# This receipt proves build identity only. Grade the Concert and the soundtrack
+# independently so an over-budget frame cannot suppress seven valid trials.
+seat_concert_receipt > "$DERIVED/concert.receipt"
 data="$(seat_limit 60 xcrun simctl get_app_container "$SIM_ID" "$BUNDLE_ID" data)"
 documents="$data/Documents"
 rm -f "$documents/FrameWork.json" "$documents/ClarityTiming.json" "$documents/Performance.json" "$documents/TourReady.txt"
@@ -29,7 +32,6 @@ while (( SECONDS < deadline )); do
             if [[ -s "$documents/Prewarm.json" ]]; then
                 cp "$documents/Prewarm.json" "$LOGS/"
                 python3 "$ROOT/tests/regressions/ClaritySpans.py" "$LOGS/Prewarm.json" || rc=1
-                if (( rc == 0 )); then seat_concert_receipt > "$DERIVED/concert.receipt"; fi
                 exit "$rc"
             fi
             if [[ -s "$documents/TourReady.txt" ]]; then cat "$documents/TourReady.txt"; exit 1; fi

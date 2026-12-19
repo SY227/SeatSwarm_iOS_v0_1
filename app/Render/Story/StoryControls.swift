@@ -14,6 +14,7 @@ final class StoryControls: UIView {
         }
     }
     var select: ((FlowEvent) -> Void)?
+    var requestReset: (() -> Void)?
     var unlock: (() -> Void)? { didSet { refreshStore() } }
     var restore: (() -> Void)? { didSet { refreshStore() } }
     var unlocked = false { didSet { refreshStore() } }
@@ -23,6 +24,7 @@ final class StoryControls: UIView {
     }
     private let page: AppScreen
     private let journey: Journey
+    private let resumeStop: Int?
     private let stages: [StageDefinition]
     private var options: Preferences
     private var selected: Venue
@@ -40,9 +42,13 @@ final class StoryControls: UIView {
     private var safe: CGRect { bounds.inset(by: safeAreaInsets) }
     private var unit: CGFloat { min(1.55, max(0.8, min(bounds.width / 844, safe.height / 370))) }
 
-    init(frame: CGRect, page: AppScreen, journey: Journey, stages: [StageDefinition], focus: Int?) {
+    init(
+        frame: CGRect, page: AppScreen, journey: Journey, stages: [StageDefinition], focus: Int?,
+        pausedStop: Int? = nil
+    ) {
         self.page = page
         self.journey = journey
+        resumeStop = journey.resumeStop(paused: pausedStop)
         self.stages = stages
         self.options = journey.preferences
         let id = focus ?? journey.current
@@ -143,35 +149,65 @@ final class StoryControls: UIView {
         addSubview(key)
         return key
     }
+    override func traitCollectionDidChange(_ previous: UITraitCollection?) {
+        super.traitCollectionDidChange(previous)
+        if page == .menu
+            && previous?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory
+        {
+            previousSize = .zero
+            setNeedsLayout()
+        }
+    }
+
     private func menu() {
         let u = unit
-        let center = max(safe.minX + 141 * u, bounds.width * 0.252)
-        let width = min(bounds.width * 0.39, 350 * u)
-        let mid = safe.midY
+        let width = min(safe.width - 16, max(274 * u, min(bounds.width * 0.43, 345 * u)))
+        let center = min(safe.midX, max(safe.minX + width / 2, bounds.width * 0.252))
         let x = center - width * 0.5
+        let height = max(44, 51 * u)
+        let gap = 9 * u
+        let count: CGFloat = resumeStop == nil ? 2 : 3
+        let group = count * height + (count - 1) * gap
+        let y = min(safe.midY - 4 * u, safe.maxY - group - 8 * u)
+        let titleTop = max(safe.minY + 3, y - 134 * u)
+        let titleHeight = min(85 * u, y - titleTop - 38 * u)
         fade(
             bounds, [night.withAlphaComponent(0.48), night.withAlphaComponent(0.08), .clear], horizontal: true
         )
         label(
-            "Seat Swarm", CGRect(x: x, y: mid - 138 * u, width: width, height: 85 * u), 70 * u, .black, honey,
+            "Seat Swarm", CGRect(x: x, y: titleTop, width: width, height: titleHeight), 70 * u, .black, honey,
             serif: true)
         label(
             "The Long Way to the Lantern Festival",
-            CGRect(x: x, y: mid - 50 * u, width: width, height: 26 * u), 15 * u, .medium, cream)
-        let buttonWidth = min(width - 10 * u, 237 * u)
-        let height = max(44, 51 * u)
-        let hasSave = journey.hasSave
-        let y = mid - 4 * u
-        _ = button(
-            CGRect(x: center - buttonWidth / 2, y: y, width: buttonWidth, height: height),
-            "Play", "play.fill", honey, night, 20 * u
-        ) { [weak self] in
-            self?.select?(hasSave ? .resume : .begin)
+            CGRect(x: x, y: y - 39 * u, width: width, height: 26 * u), 15 * u, .medium, cream)
+        let buttonWidth = min(width - 6 * u, (resumeStop == nil ? 237 : 285) * u)
+        let row = CGRect(x: center - buttonWidth / 2, y: y, width: buttonWidth, height: height)
+        func size(_ title: String, _ base: CGFloat) -> CGFloat {
+            let requested = UIFontMetrics(forTextStyle: .headline).scaledValue(
+                for: base * u, compatibleWith: traitCollection)
+            let unitWidth = (title as NSString).size(withAttributes: [.font: font(20, .bold)]).width / 20
+            // Reserve the symbol, inset and padding, even with accessibility sizes.
+            return min(requested, height * 0.51, (buttonWidth - 29 * u) / (unitWidth + 1.3))
         }
-        _ = button(
-            CGRect(x: center - buttonWidth / 2, y: y + height + 11 * u, width: buttonWidth, height: height),
-            "Journey map", "map.fill", night.withAlphaComponent(0.87), cream, 18 * u
+        let play = resumeStop.map { "Continue · Stop \($0)" } ?? "Play"
+        let primary = button(row, play, "play.fill", honey, night, size(play, 20)) { [weak self] in
+            guard let self else { return }
+            self.select?(self.resumeStop == nil ? .begin : .resume)
+        }
+        primary.accessibilityIdentifier = "journey.play"
+        if resumeStop != nil {
+            let start = "Start from Beginning"
+            let reset = button(
+                row.offsetBy(dx: 0, dy: height + gap), start, "arrow.counterclockwise",
+                night.withAlphaComponent(0.91), cream, size(start, 18)
+            ) { [weak self] in self?.requestReset?() }
+            reset.accessibilityIdentifier = "journey.beginning"
+        }
+        let map = button(
+            row.offsetBy(dx: 0, dy: (count - 1) * (height + gap)),
+            "Journey map", "map.fill", night.withAlphaComponent(0.87), cream, size("Journey map", 18)
         ) { [weak self] in self?.select?(.journey) }
+        map.accessibilityIdentifier = "journey.map"
         let diameter = max(44, 46 * u)
         if let daily {
             _ = button(
@@ -488,3 +524,43 @@ final class StoryControls: UIView {
         }
     }
 }
+
+#if targetEnvironment(simulator)
+    extension StoryControls {
+        /// Run the real menu layout for the current device and a compact landscape phone.
+        func verifySavedMenu() -> Bool {
+            func fits(_ page: StoryControls) -> Bool {
+                let keys = page.subviews.compactMap { $0 as? UIButton }
+                let titles = keys.compactMap { $0.configuration?.title }
+                guard let stop = page.resumeStop,
+                    titles.prefix(3).elementsEqual([
+                        "Continue · Stop \(stop)", "Start from Beginning", "Journey map",
+                    ])
+                else { return false }
+                for (i, key) in keys.enumerated() {
+                    guard key.frame.width >= 44, key.frame.height >= 44,
+                        page.safe.contains(key.frame),
+                        !keys.prefix(i).contains(where: { $0.frame.intersects(key.frame) })
+                    else { return false }
+                }
+                return true
+            }
+            let host = UIViewController()
+            let child = UIViewController()
+            host.addChild(child)
+            let traits = UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge)
+            host.setOverrideTraitCollection(traits, forChild: child)
+            let compact = StoryControls(
+                frame: CGRect(x: 0, y: 0, width: 667, height: 375),
+                page: .menu, journey: journey, stages: stages, focus: nil, pausedStop: resumeStop)
+            child.view = compact
+            host.view.addSubview(compact)
+            child.didMove(toParent: host)
+            compact.daily = {}
+            compact.commuter = {}
+            compact.setNeedsLayout()
+            compact.layoutIfNeeded()
+            return fits(self) && fits(compact)
+        }
+    }
+#endif

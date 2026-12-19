@@ -1,4 +1,4 @@
-"""Build 16 policy, including negative controls for the release-only checks."""
+"""Build 17 policy, including negative controls for the release-only checks."""
 import ast
 from pathlib import Path
 import re
@@ -309,7 +309,7 @@ def approved_audio(source=None):
 
 def playback_unchanged():
     for file, expected in {
-        'BusAudio.swift': '7dc212b2a1eeb53889caa9f7ddf60e4ab7d3e7ea3723bee48796d0251d7af6e1',
+        'BusAudio.swift': '890b06148efb89f6ebf8b23f91a5cda5e7bbf52ee1035b905b68efc4e9259071',
         'AudioPolicy.swift': '577ad002eaf5ba1b46e3cd430931aa5feea42a3ed0a79b6ac4a20423351c506c',
     }.items():
         expect(build10_scope.digest(ROOT/'app/Audio'/file) == expected, 'D95 playback drift ' + file)
@@ -366,8 +366,8 @@ def live_reuse(source=None):
 def full_gallery(required=None):
     names = evidence.REQUIRED if required is None else required
     screens = ('opening menu map settings bus cafe theater wedding ferry concert '
-               'transition lanternNight quietRideHome rush remix postcard').split()
-    expect(names == {'Release-' + name + '.jpg' for name in screens}, 'Expected 16 Release screens')
+               'transition lanternNight quietRideHome rush remix postcard guideStill guideDrag guideLanded arriving viewLandmark wrongSide viewSunlight viewWater happy resetConfirm freshMenu').split()
+    expect(names == {'Release-' + name + '.jpg' for name in screens}, 'Expected 27 Release screens')
 
 
 def negative_controls():

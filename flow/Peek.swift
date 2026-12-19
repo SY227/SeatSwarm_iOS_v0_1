@@ -65,7 +65,7 @@ extension RuleGlyph {
         case .quiet: return "Quiet seat"
         case .likesNoise: return "Near music"
         case .window: return "Window seat"
-        case .openView: return "Open view"
+        case .openView: return "View-side window"
         case .sightline:
             switch venue {
             case .theater: return "See screen"

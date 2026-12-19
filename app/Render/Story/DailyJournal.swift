@@ -4,7 +4,7 @@ import os
 /// The album persists independently of the journey, paid entitlement and room checkpoint.
 /// Store a description of the moment so rendering a postcard never stalls a move.
 private extension StickerAlbum {
-    static let key = "seatSwarm.album.v1"
+    static let key = JourneyReset.album
     static func read() -> Self {
         guard let bytes = UserDefaults.standard.data(forKey: key),
             let book = try? PropertyListDecoder().decode(Self.self, from: bytes)
@@ -62,6 +62,14 @@ final class DailyJournal {
     private lazy var album = StickerAlbum.read()
     private var previous: State?
     private var selected = ""
+
+    func resetProgress() {
+        album = StickerAlbum()
+        previous = nil
+        selected = ""
+        puzzle = nil
+        dailyStamps.removeAll()
+    }
 
     func observe(_ room: State) {
         guard albumEnabled else { return }

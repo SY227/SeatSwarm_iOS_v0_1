@@ -28,6 +28,8 @@ final class VenueLayers {
     private var cueSince: Int?
     private var launchTime: CGFloat?
     private var introTravel: CGFloat = 0
+    private var lastStreet: (width: CGFloat, ride: CGFloat, drift: CGFloat)?
+    private var litSeats: Seating?
     private var venue: Venue { stage.venue }
     private var moving: Bool { venue == .bus || venue == .ferry }
 
@@ -198,6 +200,7 @@ final class VenueLayers {
             beam.colorBlendFactor = 1
             add(beam, depth: -7)
             lines.append((seat, beam))
+            litSeats = nil
         }
         add(node, depth: -5)
         for tag in seat.tags {
@@ -240,21 +243,27 @@ final class VenueLayers {
         let drift = moving ? route.horizon : 0
         horizon.color = venue == .concert || venue == .theater ? .darkGray : .lightGray
         front.alpha = opacity
-        let distance = ride * 154
-        for (i, tile) in tiles.enumerated() {
-            let offset = CGFloat(i - 4) * 960 - distance.truncatingRemainder(dividingBy: 960)
-            tile.position = CGPoint(x: center + offset, y: Art.planCenter.y)
-            tile.isHidden = abs(offset) > width / 2 + 600
-        }
-        for (i, sprite) in middle.enumerated() {
-            let u = CGFloat(i - 3) * 963 - (ride * 52).truncatingRemainder(dividingBy: 963)
-            sprite.position = CGPoint(x: center + u + 330 + drift, y: 1278 + CGFloat(i % 2) * 35)
-            sprite.isHidden = abs(u + 330) > width / 2 + 315
-        }
-        for (i, plant) in foreground.enumerated() {
-            let offset = CGFloat(i - 3) * 1410 + 893 - (distance * 1.25).truncatingRemainder(dividingBy: 1410)
-            plant.position = CGPoint(x: center + offset, y: -147 - CGFloat(i % 2) * 45)
-            plant.isHidden = abs(offset) > width / 2 + 245
+        // Fixed rooms keep these layers still after the entrance. Camera zoom
+        // changes culling even when the street itself has not moved.
+        if lastStreet?.width != width || lastStreet?.ride != ride || lastStreet?.drift != drift {
+            lastStreet = (width, ride, drift)
+            let distance = ride * 154
+            for (i, tile) in tiles.enumerated() {
+                let offset = CGFloat(i - 4) * 960 - distance.truncatingRemainder(dividingBy: 960)
+                tile.position = CGPoint(x: center + offset, y: Art.planCenter.y)
+                tile.isHidden = abs(offset) > width / 2 + 600
+            }
+            for (i, sprite) in middle.enumerated() {
+                let u = CGFloat(i - 3) * 963 - (ride * 52).truncatingRemainder(dividingBy: 963)
+                sprite.position = CGPoint(x: center + u + 330 + drift, y: 1278 + CGFloat(i % 2) * 35)
+                sprite.isHidden = abs(u + 330) > width / 2 + 315
+            }
+            for (i, plant) in foreground.enumerated() {
+                let offset =
+                    CGFloat(i - 3) * 1410 + 893 - (distance * 1.25).truncatingRemainder(dividingBy: 1410)
+                plant.position = CGPoint(x: center + offset, y: -147 - CGFloat(i % 2) * 45)
+                plant.isHidden = abs(offset) > width / 2 + 245
+            }
         }
         for (i, walker) in walkers.enumerated() {
             let x = (t * 62 + 312 + CGFloat(i) * 2331).truncatingRemainder(dividingBy: 4830) - 2415
@@ -288,19 +297,36 @@ final class VenueLayers {
     private func illuminate(_ bus: State, t: CGFloat, reduced: Bool) {
         let lit = bus.litWindow.map { $0 == 0 ? Side.left : .right } ?? bus.exterior.side
         let dark = bus.exterior.scenery == .wall || bus.exterior.scenery == .tunnel
+        let preview = ArrivalFeedback.nextView(bus)
         for (side, ray) in shafts {
             let bright = lit == .both || lit == side
-            ray.isHidden = venue == .theater || venue == .concert || (dark && lit == side)
-            ray.alpha = bright ? (bus.litWindow == nil ? 0.19 : 0.44) : 0.017
-            ray.zRotation = sin(t * 0.45) * 0.058
+            if let preview, preview.side == side || preview.side == .both || preview.side == .front {
+                // The future windows pulse in place. Current wish badges
+                // and valid seat rims change only on the real scenery tick.
+                let remaining = CGFloat(preview.at - bus.tick) / CGFloat(Ride.hz)
+                ray.isHidden = false
+                ray.alpha = reduced ? 0.48 : 0.43 + 0.27 * cos(remaining * 3 * .pi)
+                ray.zRotation = 0
+            } else {
+                let hidden = venue == .theater || venue == .concert || (dark && lit == side)
+                if ray.isHidden != hidden { ray.isHidden = hidden }
+                guard !hidden else { continue }
+                ray.alpha = bright ? (bus.litWindow == nil ? 0.19 : 0.44) : 0.017
+                ray.zRotation = sin(t * 0.45) * 0.058
+            }
         }
-        for (seat, beam) in lines {
-            let tall = seat.front.flatMap { bus.seating.occupant(SeatID($0)) }
-            let blocked =
-                tall == .dog || (tall == .parentDuck && stage.twists.contains("tall"))
-                || seat.tags.contains("pillar")
-            beam.color = blocked ? Art.coral : Art.cream
-            beam.alpha = blocked ? 0.48 : 0.085
+        // Seat tags and twists belong to this room. Only a change to the
+        // occupants can alter which sightlines are blocked.
+        if !lines.isEmpty && litSeats != bus.seating {
+            litSeats = bus.seating
+            for (seat, beam) in lines {
+                let tall = seat.front.flatMap { bus.seating.occupant(SeatID($0)) }
+                let blocked =
+                    tall == .dog || (tall == .parentDuck && stage.twists.contains("tall"))
+                    || seat.tags.contains("pillar")
+                beam.color = blocked ? Art.coral : Art.cream
+                beam.alpha = blocked ? 0.48 : 0.085
+            }
         }
         if !doors.isEmpty {
             var open: CGFloat = 0

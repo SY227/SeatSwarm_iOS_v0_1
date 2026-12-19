@@ -55,7 +55,15 @@ def before(name):
 # Entry shims for direct workflow calls. Both the live scripts and the exact
 # originals, with just the entry shim removed, must match their reviewed hashes.
 METER = 'tools/audio/drive_check.py'
+# The archived score book describes its own input routes. Check today's map
+# separately and replay the book with the exact files that produced its pages.
+ROUTING = {
+    'tools/ost/routing.py': '1c606a1825f342d4cc317a433fd76afdcea578a555e42f55475f9c3c05e4a2a6',
+    'tools/ost/routes.json': '9334cc581250d249ed56bfdc753dd0cbf6aa1a6fc9b031efb321203b98b0f2e5',
+    'docs/ost/routing.csv': '690e168ad4d301a50c808d8db42cb26d670c302a000dbd65d4f01e6fb5e18d30',
+}
 ENTRY = {
+    **ROUTING,
     METER: '6dbf203b885be92ac3f55c6d16eed2b5ce1fe5dffe4ed07f78d1ee96fa667435',
     'tools/ost/check_release.py': '4448fb9762d1f5c9c5e6fedb71300c0c45994c406ab23fc2493fcb0d74e285ce',
     'tools/ost/integrate.py': '04cab5eac04da81a20a0089cfd1d11fdeec077a5a4d18b0a4db7df3014046bc1',
@@ -78,6 +86,10 @@ def historical_bytes(name):
         require(sheet.endswith(test), 'stale LT-11 manifest or unexpected listening decision')
         return sheet[:-len(test)] + test.replace(new, old)
     require(digest(ROOT / name) == ENTRY[name], 'unreviewed OST entry ' + name)
+    if name in ROUTING:
+        frozen = ROOT/'docs/evidence/build17/frozen'/name
+        require(digest(frozen) == original()[name], 'original routing drift ' + name)
+        return frozen.read_bytes()
     if name == METER:
         # D94 fixes the live duration clock. Reproduce the exact earlier gate for v1.
         return (build10_scope.INSTALL/'drive-check-v1.py.txt').read_bytes()

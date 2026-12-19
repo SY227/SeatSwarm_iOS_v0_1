@@ -156,6 +156,8 @@ def copy_limits():
                     old = ROOT / 'docs/evidence/release/frozen' / name
                 if not old.exists():
                     old = build10_scope.PROOF / 'frozen' / name
+                if not old.exists():
+                    old = ROOT/'docs/evidence/build17/frozen'/name
                 require(file_digest(old) == pinned[name], 'missing original ' + name)
             previous = set(QUOTED.findall(COMMENT.sub('', old.read_text(encoding='utf8'))))
         for value in QUOTED.findall(text):

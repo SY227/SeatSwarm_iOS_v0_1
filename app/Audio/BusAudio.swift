@@ -428,7 +428,7 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
         case .transition:
             select(nil, name: "sting-" + (next ?? .bus).rawValue)
         default:
-            select(nil, name: "opening")
+            select(nil, name: "base-bus")
         }
     }
 
@@ -446,18 +446,30 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
 
     private var stems: [AVAudioPlayer] { [base, color, joy, ambience].compactMap { $0 } }
 
+    // The menu shares the bus clock. Its lead, joy and air start muted on
+    // that same downbeat, ready to fade in without a seek on boarding.
+    private var scoreVenue: Venue? { theme == "base-bus" ? .bus : venue }
+
     private func select(_ next: Venue?, name: String) {
         guard name != theme || next != venue else { return }
-        if let venue, let base { playheads[venue.rawValue] = (base.currentTime, variation) }
+        let sameBed = name == theme
+        if !sameBed, let venue = scoreVenue, let base {
+            playheads[venue.rawValue] = (base.currentTime, variation)
+        }
         venue = next
         theme = name
         accent(.calm)
         _ = mixer.settle(false)
         share = 0
+        clearCues()
+        if sameBed {
+            skipCadence()
+            if audible { mix(fade: 0.38) }
+            return
+        }
         variation = 0
         lastBeat = 0
         finishFade()
-        clearCues()
         if audible {
             retiring = stems
             for previous in retiring {
@@ -494,7 +506,7 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
         if base == nil {
             base = load(theme == "firstBus" ? "opening" : theme)
             if theme == "firstBus" { color = load("sting-bus") }
-            if let venue {
+            if let venue = scoreVenue {
                 color = load("color-" + venue.rawValue)
                 if BuildOptions.completion {
                     cadence = load("sting-" + venue.rawValue)
@@ -716,13 +728,15 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
         let span = ClarityTiming.begin("Stem mix")
         defer { span.end() }
         // A change of room colour or comfort cannot extend an in-flight duck.
+        let bedOnly = venue == nil && theme == "base-bus"
         let attack = TimeInterval(VoiceAllocator.attackMilliseconds) / 1000
         let fade = mixer.attenuation < 0 ? min(fade, attack) : fade
         let underlay = pow(Float(10), Float(mixer.attenuation) / 20)
         let music: Float = musicEnabled ? underlay : 0
         let gain: Float = theme == "firstBus" ? 0.18 : Self.leadLevels[variation]
         let levels = StemMix(
-            mood: phrase.mood, lead: color == nil ? nil : gain, comfort: joy == nil ? nil : share,
+            mood: phrase.mood, lead: bedOnly || color == nil ? nil : gain,
+            comfort: bedOnly || joy == nil ? nil : share,
             music: music)
         switch phrase.mood {
         case .calm: ClarityTiming.count("mixCalm")
@@ -739,7 +753,7 @@ private final class AudioPlayback: NSObject, AVAudioPlayerDelegate {
         }
         color?.setVolume(levels.color, fadeDuration: fade)
         joy?.setVolume(levels.joy, fadeDuration: fade)
-        ambience?.setVolume(effectsEnabled ? underlay : 0, fadeDuration: fade)
+        ambience?.setVolume(effectsEnabled && !bedOnly ? underlay : 0, fadeDuration: fade)
         let callActive = mixer.active.contains { Self.passengers.contains($0.name) }
         for cue in mixer.active where cue.name.hasPrefix("chain") {
             voices[cue.name]?.setVolume(callActive ? 0.38 : 0.8, fadeDuration: min(attack, fade))

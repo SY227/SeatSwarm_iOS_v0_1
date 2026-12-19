@@ -9,7 +9,14 @@ def check(code):
     update = code.split('func update(_ reading:', 1)[1].split('private func typeset', 1)[0]
     assert 'ink.setNeedsDisplay()' in update and '\n        setNeedsDisplay()' not in update, \
         'A ticket change still repaints the static paper'
-    assert 'if changedMoves || changedLights { ink.setNeedsDisplay() }' in update
+    # The receipt and each lantern have their own ink. Only a stamp transition
+    # or a newly visible/empty cast can change the ticket overlay here.
+    body = update.split('private func showLanterns',1)[0]
+    assert body.count('ink.setNeedsDisplay()') == 1
+    assert 'if wasStamped != stamped || emptyChanged { ink.setNeedsDisplay() }' in body
+    assert 'let emptyChanged = lights.isEmpty != reading.pips.isEmpty' in body
+    assert 'if changedMoves {' in body and 'strip.setNeedsDisplay()' in body
+    assert 'if changedLights { showLanterns(reading.pips) }' in body
     assert 'if wasStamped != stamped { setNeedsLayout() }' in update
     assert 'if changedCount || changedPreview { typeset() }' in update
     assert 'count.attributedText = formatted' in code and 'if key == displayed { return }' in code
@@ -29,7 +36,8 @@ def check(code):
 
 
 check(source)
-for removed in ['changedMoves || changedLights', 'if key == displayed { return }', 'if counts.count >= 100',
+for removed in ['if wasStamped != stamped || emptyChanged', 'lights.isEmpty != reading.pips.isEmpty',
+                'strip.setNeedsDisplay()', 'if changedLights { showLanterns(reading.pips) }', 'if key == displayed { return }', 'if counts.count >= 100',
                 'projection: projection, width: bounds.width', 'addSubview(count)', 'receipt.punched(',
                 'if !Art.playing', 'onStamp?()']:
     try:
@@ -37,4 +45,10 @@ for removed in ['changedMoves || changedLights', 'if key == displayed { return }
     except AssertionError:
         continue
     raise AssertionError('Undetected ticket mutation ' + removed)
-print('INV-173 ticket PASS · separate paper and ink, bounded counts, speech and eight controls')
+try:
+    check(source.replace('let changedMoves =', 'ink.setNeedsDisplay()\n        let changedMoves ='))
+except AssertionError:
+    pass
+else:
+    raise AssertionError('Redundant ink invalidation survived')
+print('INV-173 ticket PASS · separate paper, receipt, lantern and stamp ink, bounded counts and speech')

@@ -1,8 +1,8 @@
 # Seat Swarm
 
-**Release candidate** · iOS 0.9.0 · Build 16
+**Release candidate** · iOS 0.9.0 · Build 17
 
-The [Build 16 verification notes](docs/evidence/build16/README.md) cover the final Concert frame, StoreKit regression checks and the 16-image Release gallery. All 22 OST v2 edits remain installed with preset A. [Review the measurements and rollback procedure](docs/Verification-OST-v2-install.md) and use the [blank listening sheet](docs/ost/integration/listening.csv) for the iPhone pass. Older audition and integration reports describe the pre-installation build.
+The [Build 17 verification notes](docs/evidence/build17/README.md) cover idle rendering, the five playtest changes and the 27-image Release gallery. All 22 OST v2 edits remain installed with preset A. [Review the measurements and rollback procedure](docs/Verification-OST-v2-install.md) and use the [blank listening sheet](docs/ost/integration/listening.csv) for the iPhone pass. Older audition and integration reports describe the pre-installation build.
 
 ![The countryside bus in the iPhone simulator](docs/Captures/Release-bus.jpg)
 
@@ -12,14 +12,16 @@ There are six venues and 48 stops. Each room ends when the last change has passe
 
 The first eight journey stops are free. Full Journey is one non-consumable purchase for the remaining 40 stops. The U.S. target price is $5.99. The app displays the StoreKit price for the current storefront. The album, Daily Seat and archive are free. The [Build 10 device pass](docs/evidence/build10/device-pass.csv), [sandbox purchase sheet](docs/evidence/build10/purchase-pass.csv) and [submission checklist](docs/AppStoreConnect-day-one-unlock.md) are for Simon.
 
+A saved trip offers **Continue** and **Start from Beginning**. Confirming a reset clears stops, lanterns, stickers, postcards, Daily Seat history, Rush records and the paused ride. Your purchase, album visibility and other settings stay. The menu then offers Play. With Hints on, follow the paw from Duckling to the seat beside Mum. Gold window rims show which side faces the current view. Once everyone is happy, the arrival ticket shows whether another change is coming.
+
 ## Start on a Mac
 
-Install full Xcode and open it once to finish setup, including an iOS Simulator runtime. This project supports iOS 16 and later. Download `SeatSwarm_build16.zip` to Downloads. Paste this block into Terminal at a normal shell prompt. Press Control-C first if zsh is waiting at `dquote>`.
+Install full Xcode and open it once to finish setup, including an iOS Simulator runtime. This project supports iOS 16 and later. Download `SeatSwarm_build17.zip` to Downloads. Paste this block into Terminal at a normal shell prompt. Press Control-C first if zsh is waiting at `dquote>`.
 
 ```bash
-dest="$(mktemp -d "$HOME/Desktop/SeatSwarm-Build16.XXXXXX")" &&
-ditto -x -k "$HOME/Downloads/SeatSwarm_build16.zip" "$dest" &&
-cd "$dest/SeatSwarm_build16" &&
+dest="$(mktemp -d "$HOME/Desktop/SeatSwarm-Build17.XXXXXX")" &&
+ditto -x -k "$HOME/Downloads/SeatSwarm_build17.zip" "$dest" &&
+cd "$dest/SeatSwarm_build17" &&
 shasum -a 256 --quiet -c SHA256SUMS &&
 make run-store
 ```
@@ -40,7 +42,7 @@ phone="$(xcrun simctl list devices booted | sed -nE 's/.*iPhone.*\(([A-F0-9-]{36
 test -n "$phone" && open "devices://device/open?id=$phone"
 ```
 
-## Build 16 verification
+## Build 17 verification
 
 Run `make ost-install-check` with Python 3, NumPy, FFmpeg and ffprobe. The command checks the installed music, the rest of the sound inventory, rollback, release identity and gallery. Native profiles require Xcode. Use `make upgrade-check` for the complete suite.
 
@@ -154,9 +156,9 @@ From the project directory use Make, Python 3.9 or later and Swift 6.0.3 for the
 | `make nightly` | Run deep checks, mutation tests, the 10,000-session classic swarm and the stage swarm. |
 | `make run-store` | Show the Debug purchase boundary. Use LocalStore for the test storefront. |
 | `make run-sim` | Build and start the game in the iOS Simulator. |
-| `make ios-qa` | Build Debug and Release, check the live scene and replay, capture 30 screens per build, and sample concert frame intervals and measure clearances on iPhone and an SE-sized viewport. For the tablet matrix run `SEAT_FRAMES_ONLY=1 SIMULATOR_DEVICE="iPad Pro 13-inch" make ios-qa`. See `.ios-build/qa-*/`. |
+| `make ios-qa` | Build Debug and Release, check the live scene and replay, capture 41 screens per build, and sample concert frame intervals and measure clearances on iPhone and an SE-sized viewport. For the tablet matrix run `SEAT_FRAMES_ONLY=1 SIMULATOR_DEVICE="iPad Pro 13-inch" make ios-qa`. See `.ios-build/qa-*/`. |
 | `make store-captures` | Record an isolated tutorial exchange and a venue tour at native resolution. Select a device with `SIMULATOR_DEVICE`. Captures go in `.ios-build/showcase-*/`. |
-| `make zip` | Write and recheck `dist/SeatSwarm_build16.zip` and `.zip.sha256`. Git checkouts include tracked paths. Extracted copies use the embedded file list. |
+| `make zip` | Write and recheck `dist/SeatSwarm_build17.zip` and `.zip.sha256`. Git checkouts include tracked paths. Extracted copies use the embedded file list. |
 
 Direct portable equivalents follow. Adding `--strict` makes the swarm return a failure status for an unmet acceptance threshold.
 

@@ -215,6 +215,9 @@ final class SeatAccess {
                 item.accessibilityHint =
                     rider == nil ? nil : "Choose Move to seat, then choose a destination."
             }
+            if scene.guide.visible && scene.guide.target == id {
+                item.accessibilityHint = GuidedRide.seatHint + " " + (item.accessibilityHint ?? "")
+            }
             guard let rider else {
                 empty.append(item)
                 continue
@@ -225,8 +228,7 @@ final class SeatAccess {
                 let sign = signs[id.raw]
                 sign.accessibilityFrameInContainerSpace = frame
                 sign.accessibilityTraits = .staticText
-                let wishes = RuleReadout(bus, selected: rider).lines.filter(\.need).map(\.spoken)
-                sign.accessibilityLabel = rider.riderName + " sign. " + wishes.joined(separator: " ")
+                sign.accessibilityLabel = RuleReadout(bus, selected: rider).spokenSign
                 order.append(sign)
                 route.append(sign)
             }
@@ -237,7 +239,7 @@ final class SeatAccess {
         order.append(contentsOf: markers)
         if let note { order.append(note) }
         if let ticket { order.append(ticket) }
-        order.append(contentsOf: controls.filter { $0 is RideTicket })
+        order.append(contentsOf: controls.filter { $0 is RideTicket || $0 is ArrivalTicket })
         let ids = order.map { ObjectIdentifier($0) }
         if ids != included || canvas.accessibilityElements == nil {
             included = ids
@@ -264,6 +266,12 @@ final class SeatAccess {
             func invoke(_ seat: SeatID, selected: Species?) -> Bool {
                 access.assemble(scene, in: canvas, selected: selected)
                 let control = access.elements[seat.raw]
+                if scene.bus.stage.isTutorial && scene.preferences.hints && BuildOptions.lessons {
+                    guard let shown = scene.guide.firstVisibleTick, shown <= Ride.hz,
+                        scene.cabin.firstGuide.isShowing, let goal = scene.guide.target,
+                        access.elements[goal.raw].accessibilityHint?.hasPrefix(GuidedRide.seatHint) == true
+                    else { return false }
+                }
                 guard !access.route.isEmpty, canvas.accessibilityCustomRotors?.count == 1,
                     access.route.allSatisfy({ !($0.accessibilityLabel ?? "").isEmpty }),
                     let action = control.accessibilityCustomActions?.first, action.name == "Move to seat…"

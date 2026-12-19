@@ -5,6 +5,9 @@ import UIKit
 /// Every node is installed once. The hint is a description, never an input event.
 final class RiderFeel {
     static var pages: [SKTexture] { [ring, solid, tether, paw, paired, apart] }
+    static var guidePaw: SKTexture { paw }
+    static var guideRing: SKTexture { ring }
+    static var guideDot: SKTexture { solid }
 
     private enum Mood {
         case delighted, content, uneasy, upset
@@ -123,6 +126,17 @@ final class RiderFeel {
         concernSeat = nil
     }
 
+    private func setHidden(_ hidden: Bool, on node: SKSpriteNode) {
+        if node.isHidden != hidden { node.isHidden = hidden }
+    }
+
+    // Resolve the visible prefix once, including when a trail shrinks or disappears.
+    private func showHint(trail: Int, destination: Bool) {
+        for i in tracks.indices { setHidden(i >= trail, on: tracks[i]) }
+        setHidden(!destination, on: target)
+        setHidden(!destination, on: ghost)
+    }
+
     func draw(
         _ bus: State, cabin: Cabin, preview: State?, lift: Lift?, focus: Species?, idle: Int, time: CGFloat,
         reduced: Bool
@@ -141,7 +155,7 @@ final class RiderFeel {
             let index = p.who.rawValue
             let seat = seats[index]
             guard let id = bus.seating.seat(of: p.who), !p.body.isHidden else {
-                seat.isHidden = true
+                setHidden(true, on: seat)
                 continue
             }
             let mood = Mood(room, p.who)
@@ -150,32 +164,33 @@ final class RiderFeel {
             let troubled = mood == .upset || mood == .uneasy
             let emphasis = hint?.from == id.raw ? accent : 0
             let selected = focus == p.who || cabin.peekRider == index
-            seat.isHidden = moving
+            setHidden(moving, on: seat)
             seat.position = cabin.feet(id).adding(0, 26)
-            seat.texture = selected || troubled ? Self.ring : Self.solid
+            let texture = selected || troubled ? Self.ring : Self.solid
+            if seat.texture !== texture { seat.texture = texture }
             seat.color = selected ? Art.cream : (troubled ? Self.violet : Art.gold)
             seat.alpha = selected ? 1 : (troubled ? 0.60 + pulse * 0.24 : 0.53)
             seat.setScale(selected ? 1.12 : 0.88 + pulse * 0.035 + emphasis * 0.18)
         }
         tether(room, cabin: cabin, show: lift == nil && bus.swaps.isEmpty, pulse: pulse)
-        for track in tracks { track.isHidden = true }
-        target.isHidden = true
-        ghost.isHidden = true
         guard let hint, hint.level >= 2, bus.graph.contains(SeatID(hint.from)),
             bus.graph.contains(SeatID(hint.to)), let who = bus.seating.occupant(SeatID(hint.from))
-        else { return }
+        else {
+            showHint(trail: 0, destination: false)
+            return
+        }
         let from = cabin.head(SeatID(hint.from))
         let to = cabin.feet(SeatID(hint.to))
         let end = to.adding(0, 20)
         let length = from.distance(to: end)
         let count = min(tracks.count, max(2, Int(length / 75)))
+        showHint(trail: count, destination: hint.level >= 3)
         let phase = (t * 0.66).truncatingRemainder(dividingBy: 1)
         for i in 0..<count {
             let paw = tracks[i]
             let f = CGFloat(i + 1) / CGFloat(count + 1)
             let angle = atan2(end.y - from.y + 90 * .pi * cos(f * .pi), end.x - from.x)
             let step: CGFloat = i.isMultiple(of: 2) ? 10 : -10
-            paw.isHidden = false
             paw.position = from.mixed(end, f).adding(
                 -sin(angle) * step, sin(f * .pi) * 90 + cos(angle) * step)
             paw.zRotation = angle - .pi / 2
@@ -184,12 +199,11 @@ final class RiderFeel {
             paw.setScale(0.77 + beat * 0.40)
         }
         if hint.level >= 3 {
-            target.isHidden = false
             target.alpha = 0.62 + 0.24 * pulse
             target.position = to
-            ghost.isHidden = false
             let rider = cabin.passenger(who)
-            ghost.texture = rider.smiles.texture
+            let texture = rider.smiles.texture
+            if ghost.texture !== texture { ghost.texture = texture }
             let size = rider.height * 0.82
             ghost.size = CGSize(width: size, height: size)
             ghost.position = to.adding(0, size * 0.46 + 12 * pulse)
@@ -216,13 +230,15 @@ final class RiderFeel {
     }
 
     private func tether(_ room: State, cabin: Cabin, show: Bool, pulse: CGFloat) {
-        thread.isHidden = true
-        join.isHidden = true
         guard show, cabin.peekRider == nil,
             let first = room.seating.seat(of: .duckling), let second = room.seating.seat(of: .parentDuck),
             room.rules(.duckling).contains(where: { $0.preference == .near(.parentDuck) })
                 || room.rules(.parentDuck).contains(where: { $0.preference == .near(.duckling) })
-        else { return }
+        else {
+            setHidden(true, on: thread)
+            setHidden(true, on: join)
+            return
+        }
         let close = room.satisfied(.near(.parentDuck), for: .duckling)
         let a = cabin.head(first)
         let b = cabin.head(second)
@@ -232,13 +248,14 @@ final class RiderFeel {
         thread.size = CGSize(width: distance, height: 14)
         thread.zRotation = atan2(b.y - a.y, b.x - a.x)
         thread.alpha = close ? 0.87 : 0.52 + 0.22 * pulse
-        thread.isHidden = false
+        setHidden(false, on: thread)
         // A long line can cross another animal. Keep the knot behind its face.
         join.zPosition = distance > 415 ? 8.5 : 33
-        join.texture = close ? Self.paired : Self.apart
+        let texture = close ? Self.paired : Self.apart
+        if join.texture !== texture { join.texture = texture }
         join.position = center
         join.setScale(0.93 + pulse * 0.15)
-        join.isHidden = false
+        setHidden(false, on: join)
     }
 }
 

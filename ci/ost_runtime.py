@@ -21,9 +21,9 @@ LATEST = BUILD / 'ost-runtime-latest'
 RUSH = BUILD / 'ost-swarm/A/rush'
 VENUES = 'bus cafe theater wedding ferry concert'.split()
 PLAYER = {
-    'A': '7dc212b2a1eeb53889caa9f7ddf60e4ab7d3e7ea3723bee48796d0251d7af6e1',
-    'B': 'b6e561493f0467aa5881b8a3c81a0d6d772c83af6d5e9502a03c990bb39d20ca',
-    'C': '8415802c6676d2417c60fe55275331bfe0ba3765d9aee05a3982194ca48e48cc',
+    'A': '890b06148efb89f6ebf8b23f91a5cda5e7bbf52ee1035b905b68efc4e9259071',
+    'B': '5f0dc350f7ddb9b7ac85b13526301ff7e7b01d0a3338e863b391969f19a34f64',
+    'C': '15941cac22343afafec806d966b6e3689d82005d7441b629b7a2adb93931c8f7',
 }
 
 

@@ -97,6 +97,7 @@ final class Prewarm {
         }
         pages += RiderSigns.prewarm(glyphs)
         pages += NeighbourRing.pages
+        pages += ViewHighlights.pages
         pages += RiderFeel.pages
         pages += Keepsake.allCases.map(Self.keepsake)
         pages.append(KeepsakeArt.rail)

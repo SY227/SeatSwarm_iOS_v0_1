@@ -4,16 +4,28 @@
     "zh": "配樂起點",
     "rows": [
       {
-        "key": "title",
-        "en": "Title, map and menu settings",
-        "zh": "標題、地圖與主選單設定",
+        "key": "opening",
+        "en": "Opening postcard",
+        "zh": "開場明信片",
         "files": "Drive/opening.m4a",
         "play": "Loop · 0:00",
         "paths": [
           "Drive/opening.m4a"
         ],
-        "detail": "Also under the opening postcard. An ending carries over into its return menu. Opening the sticker album and earning stickers add no sound.",
-        "detail_zh": "開場明信片也以此曲伴奏。結局曲會延續到返回的選單。打開貼紙簿或獲得貼紙都沒有專屬音效。"
+        "detail": "The firstBus mix adds the bus sting once.",
+        "detail_zh": "firstBus 在開場曲上疊播一次巴士短句。"
+      },
+      {
+        "key": "menu",
+        "en": "Menu, map and settings",
+        "zh": "主選單、地圖與設定",
+        "files": "Drive/base-bus.m4a",
+        "play": "Loop · 0:00",
+        "paths": [
+          "Drive/base-bus.m4a"
+        ],
+        "detail": "The same bed continues into stops 01–08. An ending carries into its return menu. The album and stickers add no sound.",
+        "detail_zh": "同一伴奏延續至第 01–08 站。結局曲會延續到返回的選單。貼紙簿與貼紙沒有專屬音效。"
       },
       {
         "key": "stage-bus",
@@ -21,12 +33,14 @@
         "zh": "鄉間巴士・第 1 小節",
         "files": "Drive/{base,color}-bus.m4a",
         "play": "Loop · 0:00",
+        "references": [
+          "Drive/base-bus.m4a"
+        ],
         "paths": [
-          "Drive/base-bus.m4a",
           "Drive/color-bus.m4a"
         ],
-        "detail": "Start on bar 1 for a first visit. Resume at the stored offset on return. Daily Seat uses this pair when the stage is set here.",
-        "detail_zh": "初次進入從第 1 小節開始，重訪從記錄位置接續。每日座位抽到此場景也沿用這一對音軌。"
+        "detail": "The lead joins base-bus on its current beat. Without a running bed, start at bar 1 or the bookmark. Daily Seat uses the same pair.",
+        "detail_zh": "主奏跟隨巴士伴奏當前節拍淡入。伴奏未播放時由第 1 小節或記錄位置開始。每日座位也沿用這一對音軌。"
       },
       {
         "key": "stage-cafe",

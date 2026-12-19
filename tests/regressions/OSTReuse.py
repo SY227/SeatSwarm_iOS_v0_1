@@ -92,7 +92,14 @@ def builds(folder):
 
     for index, variant in enumerate('ABC', 1):
         (folder/'builds').write_text('')
-        run('ci/performance.sh')
+        # A valid executable remains reusable even when its measured run fails.
+        grading = folder/'ci/performance.py'
+        if variant == 'C':
+            grading.write_text("raise SystemExit('INV-173 recorded failure')\n")
+            run('ci/performance.sh', failure='INV-173 recorded failure')
+            grading.write_text('')
+        else:
+            run('ci/performance.sh')
         concert, = (folder/'builds').read_text().splitlines()
         if f'-derivedDataPath {folder}/.ios-build/DerivedData ' not in concert:
             raise AssertionError('Unexpected Concert cache')
@@ -130,6 +137,8 @@ def builds(folder):
     run(SWARM/'live.sh', 'bad', '2', failure='FAIL live comparison B')
     if (folder/PLAYER).read_bytes() != (ROOT/PLAYER).read_bytes():
         raise AssertionError('Failed build left control player in checkout')
+    if (folder/'.ios-build/DerivedData/concert.receipt').exists():
+        raise AssertionError('Failed build left a stale Concert receipt')
 
 
 def trials(folder):

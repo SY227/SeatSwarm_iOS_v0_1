@@ -133,6 +133,12 @@ def grade(samples):
                    len(pauses), max(pauses, default=0))
 
 
+def top_spans(sample):
+    """Rank individual CPU spans. Parent and child durations overlap."""
+    top = sorted(sample.named.items(), key=lambda pair: -pair[1])[:6]
+    return ', '.join(f'{name} {ms:.6f} ms' for name, ms in top)
+
+
 def check(stamps, work, output=None):
     samples = validate(stamps, work)
     if output is not None:
@@ -146,5 +152,9 @@ def check(stamps, work, output=None):
     print(f'INV-161 {stats.pauses} host pauses, longest {stats.longest:.3f} ms, '
           f'{stats.stalls} app stalls')
     print(f'INV-173 app p95 {stats.p95:.3f} ms, peak {stats.peak:.3f} ms')
+    for row in samples:
+        if row.classification == 'app stall':
+            print(f'INV-203 frame {row.index} tick {row.tick} app {row.app:.6f} ms '
+                  f'wall {row.wall:.6f} ms · {top_spans(row)}')
     stats.require_budget()
     return samples

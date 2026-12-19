@@ -56,8 +56,10 @@ final class RideScene: SKScene {
         guard awaitingAdvance, rushClock == nil else { return [] }
         return MasteryStamp.earned(in: bus, finished: true, undos: undos, earnedRipple: session.earnedRipple)
     }
+    var settledTicks: Int { session.settledTicks }
     var firstHappyTick: Int? { session.firstHappyTick }
     private var lesson = GlyphLesson()
+    private(set) var guide = GuidedRide()
     private var introduce = true
     private var noteConcern: Species?
     private(set) var demoCount = 0
@@ -224,6 +226,7 @@ final class RideScene: SKScene {
         previewDrag = false
         haptics.reset()
         introduce = true
+        guide = GuidedRide()
         demoCount = 0
         noteConcern = nil
         cabin.clearDemonstration()
@@ -362,8 +365,10 @@ final class RideScene: SKScene {
         }
         cabin.signs.mode = preferences.signs
         cabin.signs.reading = reading
+        if bus.stage.isTutorial { updateGuide() }
         cabin.hint = nil
         if playback == nil && finger == nil && !cabin.isEstablishing && !finished,
+            guide.step == .off || manualHint != nil,
             let hint = session.hint(
                 idle: bus.tick - lastInteraction, enabled: preferences.hints, requested: manualHint != nil)?
                 .showing(manualHint, idle: bus.tick - lastInteraction, tutorial: bus.stage.isTutorial),
@@ -386,6 +391,24 @@ final class RideScene: SKScene {
         }
 
     }
+    private func updateGuide() {
+        let old = guide.step
+        guide.observe(
+            bus, enabled: preferences.hints && playback == nil && BuildOptions.lessons,
+            entering: entryHeld || cabin.isEstablishing || (bus.tick == 0 && session.undos == 0),
+            lifted: hand?.rider, over: hand?.target,
+            waiting: !pending.isEmpty || (hand != nil && hand?.rider != .duckling),
+            relaxed: preferences.relax)
+        cabin.firstGuide.show(guide, in: cabin, time: runningTime, reduced: reduced)
+        guard old != guide.step else { return }
+        if guide.step == .guide && cabin.firstGuide.isShowing { demoCount += 1 }
+        nextSpokenTick = 0
+        if UIAccessibility.isVoiceOverRunning, let prompt = guide.announcement {
+            let line = guide.step == .landed ? prompt + " Arriving…" : prompt
+            UIAccessibility.post(notification: .announcement, argument: line)
+        }
+    }
+
     private func introduceGlyphs() {
         if introduce {
             lesson.begin(bus)
@@ -394,7 +417,9 @@ final class RideScene: SKScene {
                 cabin.signs.accent(item.rider, worse: false, delay: 0, duration: 0.60, reduced: reduced)
             }
         }
-        guard !lesson.pending.isEmpty, finger == nil, hand == nil, bus.swaps.isEmpty else { return }
+        guard !bus.stage.isTutorial, !lesson.pending.isEmpty, finger == nil, hand == nil,
+            bus.swaps.isEmpty
+        else { return }
         let idle = bus.tick - lastInteraction
         let elapsed = preferences.relax ? idle * 10 / 7 : idle
         for item in lesson.demonstrations(idle: elapsed) {
@@ -788,6 +813,7 @@ final class RideScene: SKScene {
             cancelTouch(keepSelection: true)
             pending.removeAll()
             if session.undo(&commands) {
+                guide = GuidedRide()
                 signTrace.removeAll { $0.tick > bus.tick }
                 endTime = nil
                 lastInteraction = bus.tick
@@ -853,6 +879,13 @@ final class RideScene: SKScene {
     #endif
 
     var qaDragging: Bool { isolated && hand?.target != nil }
+    #if targetEnvironment(simulator)
+        func tourAdvance(to tick: Int) {
+            guard isolated, profileClock == nil, tick <= bus.stage.duration else { return }
+            while bus.tick < tick && !bus.ended { session.dispatch([]) }
+        }
+    #endif
+
     func qaFrame(_ lift: Lift?, solution: [Move] = []) {
         guard isolated else { return }
         hand = lift

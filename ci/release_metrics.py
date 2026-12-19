@@ -131,6 +131,31 @@ class Report:
         self.failed = {key: [] for key in LABELS}
         self.missing = {key: [] for key in LABELS}
         self.seen = set()
+        self.profiles = []
+
+    def record(self, kind, run, samples, summary):
+        slow = [sample for sample in samples if sample.app > 15]
+        self.profiles.append((kind, run, len(samples), summary, slow))
+
+    def slow_frames(self):
+        lines = ['## Main-thread frames over 15 ms', '',
+                 f'Profile revision `{self.revision or "unverified"}`. '
+                 f'{len(self.profiles)} of 6 long captures have valid CPU timelines.',
+                 'The reporting threshold does not change the 16.7 ms p95 or 33 ms peak limits. '
+                 'Span durations overlap and must not be summed.', '',
+                 '| Profile | Capture | Intervals | CPU p95 ms | Peak ms | Over 15 ms | Stalls |',
+                 '| --- | --- | ---: | ---: | ---: | ---: | ---: |']
+        for kind, run, count, stats, slow in self.profiles:
+            lines.append(f'| {kind} | {printable(run)} | {count} | {stats.p95:.6f} | '
+                         f'{stats.peak:.6f} | {len(slow)} | {stats.stalls} |')
+        lines.extend(['', '| Profile | Capture | Frame | Tick | CPU ms | Wall ms | Top spans |',
+                      '| --- | --- | ---: | ---: | ---: | ---: | --- |'])
+        for kind, run, _, _, slow in self.profiles:
+            for sample in slow:
+                lines.append(f'| {kind} | {printable(run)} | {sample.index} | {sample.tick} | '
+                             f'{sample.app:.6f} | {sample.wall:.6f} | '
+                             f'{printable(frame_work.top_spans(sample))} |')
+        return '\n'.join(lines) + '\n'
 
     def check(self, key, run, fn, *args):
         try:
@@ -201,6 +226,7 @@ class Report:
                 self.check(164, run, stress.pair_layouts, raw, times)
         if samples:
             summary = frame_work.grade(samples)
+            self.record('Concert' if concert else 'Stress', run, samples, summary)
             values[11:] = [summary.p95, summary.peak, summary.stalls, summary.pauses, summary.longest]
             for key in (160, 173):
                 self.check(key, run, summary.require_budget)
@@ -272,4 +298,12 @@ class Report:
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path, help='Directory containing only this revision’s RG-4 captures')
-    sys.exit(Report(parser.parse_args().folder).summarize())
+    parser.add_argument('--slow-frames', type=Path, help='Write the full over-15 ms CPU table as Markdown')
+    args = parser.parse_args()
+    report = Report(args.folder)
+    status = report.summarize()
+    if args.slow_frames:
+        table = report.slow_frames()
+        args.slow_frames.write_text(table, encoding='utf-8')
+        print('\n' + table)
+    sys.exit(status)

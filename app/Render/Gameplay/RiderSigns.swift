@@ -183,6 +183,7 @@ final class RiderBubble {
     private let accentLight = SKSpriteNode(texture: Art.light)
     private var accentWindow: (start: CGFloat, duration: CGFloat, worse: Bool, reduced: Bool)?
     private var lastDraw: CGFloat = 0
+    private var lineCount: Int?
     // A folded corner with a plus indicates more wishes in the paper note.
     // Keep the in-world mark free of floating numerals.
     fileprivate static let overflow = Art.make(CGSize(width: 32, height: 48)) { c in
@@ -213,6 +214,7 @@ final class RiderBubble {
     }
     func reset() {
         node.isHidden = true
+        lineCount = nil
         accentWindow = nil
         node.zRotation = 0
         accentLight.alpha = 0
@@ -238,13 +240,18 @@ final class RiderBubble {
                 if t >= 1 { accentWindow = nil }
             }
         }
-        more.isHidden = lines.count <= 2
-        for (i, cell) in cells.enumerated() {
-            cell.node.isHidden = !lines.indices.contains(i)
-            guard !cell.node.isHidden else { continue }
-            let offset: CGFloat = lines.count <= 1 ? 0 : (i == 0 ? -12 : 12)
-            cell.node.position.x = offset - (more.isHidden ? 0 : 4)
-            cell.show(lines[i], time: time, reduced: reduced, grace: grace)
+        if lineCount != lines.count {
+            lineCount = lines.count
+            more.isHidden = lines.count <= 2
+            for (i, cell) in cells.enumerated() {
+                cell.node.isHidden = !lines.indices.contains(i)
+                guard lines.indices.contains(i) else { continue }
+                let offset: CGFloat = lines.count <= 1 ? 0 : (i == 0 ? -12 : 12)
+                cell.node.position.x = offset - (lines.count > 2 ? 4 : 0)
+            }
+        }
+        for i in cells.indices where lines.indices.contains(i) {
+            cells[i].show(lines[i], time: time, reduced: reduced, grace: grace)
         }
     }
 }
@@ -266,6 +273,7 @@ private final class WishCell {
     private var shown: RuleLine?
     private var priorGrace = false
     private var changedAt: CGFloat?
+    private var settledReduced: Bool?
 
     init() {
         halo.size = CGSize(width: 40, height: 33)
@@ -286,6 +294,7 @@ private final class WishCell {
     func reset() {
         shown = nil
         changedAt = nil
+        settledReduced = nil
     }
 
     private static func outline(_ style: Style) -> SKTexture {
@@ -341,13 +350,20 @@ private final class WishCell {
             rim.texture = outline
             badge.texture = mark
             changedAt = shown == nil || line.preview ? nil : time
+            settledReduced = nil
             shown = line
         }
         let met = line.status == .satisfied
         let age = changedAt.map { max(0, time - $0) } ?? 1
-        halo.alpha = met ? 0.88 * max(0, 1 - age / 0.30) : 0
+        // Only an unresolved wish keeps moving once the halo and badge settle.
+        let settled = age >= 0.30 && settledReduced == reduced
         let wobble = line.status == .violated && !line.preview && !reduced && !tentative
-        node.zRotation = wobble ? sin(4 * .pi * time) * .pi / 120 : 0
+        if wobble || !settled {
+            node.zRotation = wobble ? sin(4 * .pi * time) * .pi / 120 : 0
+        }
+        guard !settled else { return }
+        settledReduced = age >= 0.30 ? reduced : nil
+        halo.alpha = met ? 0.88 * max(0, 1 - age / 0.30) : 0
         // Update the semantic mark immediately. The squash and follow-through
         // are visual only and do not delay the newly committed answer.
         let squash = reduced ? 0 : 0.26 * sin(min(1, age / 0.08) * .pi)

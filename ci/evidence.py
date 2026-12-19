@@ -15,7 +15,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 INPUTS = ('app', 'core', 'stageio', 'flow', 'SeatSwarm.xcodeproj', 'content', 'tuning')
 SCREENS = ('bus cafe theater wedding ferry concert opening menu map settings '
-           'transition lanternNight quietRideHome rush remix postcard').split()
+           'transition lanternNight quietRideHome rush remix postcard guideStill guideDrag guideLanded arriving viewLandmark wrongSide viewSunlight viewWater happy resetConfirm freshMenu').split()
 REQUIRED = {f'Release-{screen}.jpg' for screen in SCREENS}
 SKIP = {'.DS_Store', '__pycache__', 'xcuserdata', 'project.xcworkspace'}
 

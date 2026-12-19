@@ -1,6 +1,6 @@
 import UIKit
 
-/// These symbol-only controls share the top margin with the arrival card.
+/// These ticket controls share the top margin with the arrival card.
 final class RideTicket: UIControl {
     init(_ name: String, symbol: String, id: String) {
         super.init(frame: .zero)
@@ -19,6 +19,15 @@ final class RideTicket: UIControl {
         icon.contentMode = .center
         icon.frame = CGRect(x: 1, y: 0, width: 46, height: 48)
         addSubview(icon)
+        if id == "journey.fast" {
+            let caption = UILabel(frame: CGRect(x: 47, y: 0, width: 80, height: 48))
+            caption.text = "Hold to hurry"
+            caption.font = .systemFont(ofSize: 13, weight: .bold)
+            caption.adjustsFontSizeToFitWidth = true
+            caption.textAlignment = .center
+            caption.textColor = RideCard.ink
+            addSubview(caption)
+        }
         layer.shadowRadius = 4
         layer.shadowOpacity = 0.24
         layer.shadowOffset = CGSize(width: 0, height: 3)
@@ -140,7 +149,9 @@ final class RideCard: UIView {
         label.numberOfLines = detail && !banner ? 2 : 1
         stack.addArrangedSubview(label)
     }
-    func action(_ text: String, _ sym: String, primary: Bool = false, work: @escaping () -> Void) {
+    @discardableResult
+    func action(_ text: String, _ sym: String, primary: Bool = false, work: @escaping () -> Void) -> UIButton
+    {
         let button = UIButton(type: .system)
         var style = UIButton.Configuration.filled()
         style.title = text
@@ -153,6 +164,33 @@ final class RideCard: UIView {
         button.heightAnchor.constraint(equalToConstant: 44).isActive = true
         button.addAction(UIAction { _ in work() }, for: .touchUpInside)
         stack.addArrangedSubview(button)
+        return button
+    }
+
+    func inviteNext(_ button: UIButton, destination: String?, reduced: Bool) {
+        if let destination, var style = button.configuration,
+            !traitCollection.preferredContentSizeCategory.isAccessibilityCategory,
+            (destination as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: 14)]).width
+                <= min(230, bounds.width - 160)
+        {
+            style.subtitle = destination
+            style.titleAlignment = .center
+            style.titlePadding = 0
+            style.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 8)
+            button.configuration = style
+        }
+        button.configurationUpdateHandler = { control in
+            control.alpha = control.isHighlighted ? 0.72 : 1
+        }
+        guard !reduced && !UIAccessibility.isReduceMotionEnabled else { return }
+        let pulse = CABasicAnimation(keyPath: "transform.scale")
+        pulse.fromValue = 1
+        pulse.toValue = 1.024
+        pulse.duration = 1.1
+        pulse.autoreverses = true
+        pulse.repeatCount = .infinity
+        pulse.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        button.layer.add(pulse, forKey: "nextStop")
     }
     func goal(_ title: String) {
         line(title, size: 20)

@@ -10,9 +10,20 @@ import os
     static let red = UIColor(red: 0.78, green: 0.21, blue: 0.14, alpha: 1)
     static let paper = UIColor(red: 1, green: 0.977, blue: 0.9, alpha: 1)
 
+    private struct FontKey: Hashable {
+        let size, weight: CGFloat
+    }
+    private static var fonts = [FontKey: UIFont]()
+
     static func font(_ size: CGFloat, _ weight: UIFont.Weight) -> UIFont {
+        let key = FontKey(size: size, weight: weight.rawValue)
+        if let face = fonts[key] { return face }
         let face = UIFont.systemFont(ofSize: size, weight: weight)
-        return UIFont(descriptor: face.fontDescriptor.withDesign(.rounded) ?? face.fontDescriptor, size: size)
+        let rounded = UIFont(
+            descriptor: face.fontDescriptor.withDesign(.rounded) ?? face.fontDescriptor, size: size)
+        if fonts.count >= 96 { fonts.removeAll(keepingCapacity: true) }
+        fonts[key] = rounded
+        return rounded
     }
 
     static func fill(_ shape: UIBezierPath, _ color: UIColor, rim: UIColor? = nil, width: CGFloat = 1) {
@@ -119,20 +130,22 @@ private final class WishRow: UIView {
         check.backgroundColor = .clear
         copy.numberOfLines = 0
         copy.textColor = Stationery.ink
+        isAccessibilityElement = true
+        accessibilityTraits = .staticText
         rule.backgroundColor = Stationery.toast.withAlphaComponent(0.22)
         for item in [icon, check, copy, rule] { addSubview(item) }
     }
     required init?(coder: NSCoder) { nil }
 
     func configure(_ line: RuleLine, animated: Bool) {
+        guard check.line != line else { return }
         if check.line?.glyph != line.glyph { icon.image = RuleArt.preparedIcon(line.glyph) }
         let changed = check.line?.status != line.status
         check.line = line
-        copy.textColor = Stationery.ink
-        copy.text = line.displayText
-        accessibilityLabel = line.spoken
-        isAccessibilityElement = true
-        accessibilityTraits = .staticText
+        showLoss(false)
+        if copy.text != line.displayText { copy.text = line.displayText }
+        let spoken = line.spoken
+        if accessibilityLabel != spoken { accessibilityLabel = spoken }
         if animated && changed { Stationery.squash(check, beat: 0.08, follow: line.status == .satisfied) }
     }
 
@@ -143,7 +156,8 @@ private final class WishRow: UIView {
 
     func showLoss(_ on: Bool) {
         guard !on || check.line?.status == .violated else { return }
-        copy.textColor = on ? Stationery.red : Stationery.ink
+        let tint = on ? Stationery.red : Stationery.ink
+        if copy.textColor != tint { copy.textColor = tint }
     }
 
     /// Large text gets the full column under the shape and portrait.
@@ -523,6 +537,13 @@ final class RideNote: UIView {
     override class var layerClass: AnyClass { NoteSurface.self }
 
     private var peek = PeekList()
+    // A pending reorder can outlive the last simulation change. Only check the
+    // scroll view while a change is pending, including tracking without a drag.
+    private var waitingForScroll = false
+    private var scrolling: Bool {
+        peekScroll.isTracking || peekScroll.isDragging || peekScroll.isDecelerating
+    }
+    var needsPeekRefresh: Bool { waitingForScroll && !scrolling }
     private var narrow = false
     private var listedStage: UInt64?
     private let peekLog = OSLog(subsystem: "ai.foxforgestudio.seats", category: .pointsOfInterest)
@@ -641,7 +662,7 @@ final class RideNote: UIView {
         narration.accessibilityTraits = .staticText
         addSubview(sheet)
         peekTitle.text = "Make everyone happy"
-        peekTitle.numberOfLines = 2
+        peekTitle.numberOfLines = 0
         peekTitle.textAlignment = .center
         peekTitle.textColor = Stationery.paper
         peekTitle.backgroundColor = Stationery.teal
@@ -749,9 +770,8 @@ final class RideNote: UIView {
         let span = ClarityTiming.begin("list")
         defer { span.end() }
         let newRoom = listedStage != room.stage.fingerprint
-        let changed = peek.refresh(
-            room, reading: next,
-            dragging: dragging || peekScroll.isDragging || peekScroll.isDecelerating || peekScroll.isTracking)
+        waitingForScroll = !newRoom && scrolling
+        let changed = peek.refresh(room, reading: next, dragging: dragging || waitingForScroll)
         guard
             changed || reading?.selected != nil || reading?.instruction != next.instruction
                 || reading?.cue != next.cue || sheet.isHidden == false
@@ -761,7 +781,9 @@ final class RideNote: UIView {
         if newRoom { peekScroll.contentOffset = .zero }
         listedStage = room.stage.fingerprint
         let opening = peekScroll.isHidden
-        let lessonChanged = reading?.instruction != next.instruction
+        let praised = next.cue == GuidedRide.praise
+        let lessonChanged =
+            reading?.instruction != next.instruction || (reading?.cue == GuidedRide.praise) != praised
         if opening {
             sheet.isHidden = true
             peekScroll.isHidden = false
@@ -770,9 +792,16 @@ final class RideNote: UIView {
             narration.accessibilityHint = "Scroll through the riders. Choose one to see all their wishes."
         }
         if opening || lessonChanged || newRoom || reading?.cue != next.cue {
-            peekInstruction.isHidden = next.instruction == nil
-            narration.accessibilityLabel =
-                "Make everyone happy. " + next.name + ". " + (next.instruction ?? "") + " " + (next.cue ?? "")
+            let hidden = next.instruction == nil
+            if peekInstruction.isHidden != hidden { peekInstruction.isHidden = hidden }
+            let title = praised ? GuidedRide.praise : "Make everyone happy"
+            if peekTitle.text != title { peekTitle.text = title }
+            let label =
+                praised
+                ? title
+                : "Make everyone happy. " + next.name + ". " + (next.instruction ?? "") + " "
+                    + (next.cue ?? "")
+            if narration.accessibilityLabel != label { narration.accessibilityLabel = label }
         }
         reading = next
         var needsLayout = opening || lessonChanged
@@ -838,7 +867,9 @@ final class RideNote: UIView {
         let buttons = [undoButton, hintButton].filter { !$0.isHidden }
         let lesson = reading.instruction != nil
         let foot: CGFloat = buttons.isEmpty && !lesson ? 0 : 46
-        let small = body < 100
+        // Keep “View-side window” on one line at regular phone sizes.
+        // Dynamic Type and tablet layouts retain their larger requested face.
+        let small = body < 100 || (size <= 13 && body < 130)
         if peekFonts?.name.pointSize != size || peekFonts?.narrow != small {
             peekFonts = (
                 Stationery.font(size, .bold), Stationery.font(max(11, size - (small ? 2 : 1)), .medium),
@@ -847,7 +878,9 @@ final class RideNote: UIView {
             peekTitle.font = Stationery.font(small ? 11 : 12, .bold)
         }
         guard let fonts = peekFonts else { return }
-        let headerHeight: CGFloat = 32
+        let headerHeight: CGFloat =
+            reading.cue == GuidedRide.praise
+            ? max(32, ceil(peekTitle.sizeThatFits(CGSize(width: body, height: 120)).height) + 4) : 32
         var row: CGFloat = 44
         for cell in visibleCells {
             row = max(row, cell.measure(width: body, nameFont: fonts.name, wishFont: fonts.wish))
@@ -883,7 +916,7 @@ final class RideNote: UIView {
             let available = body - rail
             peekInstruction.frame = CGRect(x: 5 + rail, y: y, width: available, height: 44)
             peekInstruction.font = Stationery.font(11, .semibold)
-            peekInstruction.text = reading.instruction
+            peekInstruction.text = reading.instruction.map { $0 + "." }
             let limit = CGSize(width: available, height: 6000)
             if peekInstruction.sizeThatFits(limit).height > 44 {
                 peekInstruction.text = available >= 68 ? "Drag Duckling beside Mum" : "Drag Duckling by Mum"
@@ -916,11 +949,11 @@ final class RideNote: UIView {
             refreshPeek(next, room: room, dragging: dragging)
             return
         }
+        waitingForScroll = false
         if !peekScroll.isHidden {
             peekScroll.isHidden = true
             peekTitle.isHidden = true
             peekInstruction.isHidden = true
-            sheet.isHidden = false
             narration.accessibilityTraits = .staticText
             narration.accessibilityHint = nil
         }
@@ -944,13 +977,14 @@ final class RideNote: UIView {
                 if page.superview == nil { insertSubview(page, at: 0) }
             }
             if sheet !== page {
-                sheet.isHidden = true
+                if !sheet.isHidden { sheet.isHidden = true }
                 sheet = page
             }
-            sheet.isHidden = false
-            sheet.contentOffset = .zero
+            if sheet.isHidden { sheet.isHidden = false }
+            if sheet.contentOffset != .zero { sheet.contentOffset = .zero }
         }
-        narration.accessibilityLabel = (next.instruction.map { $0 + ". " } ?? "") + next.spoken
+        let spoken = (next.instruction.map { $0 + ". " } ?? "") + next.spoken
+        if narration.accessibilityLabel != spoken { narration.accessibilityLabel = spoken }
         if sheet.bound != next {
             if name.text != next.name { name.text = next.name }
             if role.text != next.role { role.text = next.role }

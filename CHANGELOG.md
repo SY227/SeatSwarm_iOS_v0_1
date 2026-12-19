@@ -1,5 +1,9 @@
 # Change history
 
+## 0.9.0 · Build 17 · December 18, 2026
+
+Continue a saved trip or start over while keeping purchases and settings. Follow Duckling’s first move, see which windows face the view, and watch the arrival indicator after solving a stop. The bus music now carries through the menu, map and settings. The game skips unchanged note and ticket updates during play.
+
 ## 0.9.0 · Build 16 · December 18, 2026
 
 The rider note prepares the full-width Hint button before Undo disappears. At the end of a ride it switches to that layout and preserves the order VoiceOver reads. Existing purchase settings and soundtrack files are unchanged.

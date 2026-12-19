@@ -102,6 +102,48 @@ END_FRAME = {
 }
 
 
+# Audit the playtest delta before replaying every historic approval.
+# Changes to inputs outside these exact files remain outside this review.
+PLAYTEST = {
+    'SeatSwarm.xcodeproj/project.pbxproj': 'efa9c92d335ac143e96898d5ccf4a7d664a14cf523baeeeb09d21dd75a3851e1',
+    'app/Audio/BusAudio.swift': '890b06148efb89f6ebf8b23f91a5cda5e7bbf52ee1035b905b68efc4e9259071',
+    'app/Debug/Tour.swift': '6afcc8cc5a9f78b932aec263f185f1b47da2a4e525fe6899f4ea1529627adb9f',
+    'app/Input/SeatAccess.swift': 'a8c5f3c51364476c23f654789332fa2a2b3a47c506acc74aa3f61df996c12680',
+    'app/JourneyReset.swift': '94ebe6610739292896e890d0a60e65f2412ef63ce6e5bf3075fe14f71aea2333',
+    'app/Render/Gameplay/Cabin.swift': 'ea1dd0938279e47809ffe0e9725553063b9918f92e9accda8dd6bd692e6a2836',
+    'app/Render/Gameplay/FirstRideGuide.swift': '1306c0be4eb859402d3dd817908dbdc76e01f021a09027bfc2cf5a2b98d64d53',
+    'app/Render/Gameplay/Prewarm.swift': 'aac667d2e8e399d8e3f98fb52a38244c63691b29dc1f1672aa62ceb643f25031',
+    'app/Render/Gameplay/RideScene.swift': 'df2b3971996396f59c0b7728c999f3b0d76d60188e5007d1205d399cb3625905',
+    'app/Render/Gameplay/RiderFeel.swift': '38b21eded4e1ca5e032625128c566099c8f87dbf3557b54b8426c7444f9f75cc',
+    'app/Render/Gameplay/RiderSigns.swift': '72cf877a83054fff6d894acb449893ab75a8487433426f4526586b23e3fb590a',
+    'app/Render/Gameplay/VenueLayers.swift': '741fc1dbad7ebc07238c3690fab0d4424761dadec9a3bd622c0e3658a18cac83',
+    'app/Render/Gameplay/ViewHighlights.swift': 'c942fdbd8e41f12e924264d13e3ec2211900fd518bb2844d2d96075cf245e37b',
+    'app/Render/Story/ArrivalTicket.swift': '1e166e3e23bfc370973f9a50f626ee0f8ecec9a20c93111f6362cde91b914a22',
+    'app/Render/Story/CompletionTicket.swift': '07f6683627bf5ce4407df812018289f69aeb13ee748802ca8cf82c38a152d904',
+    'app/Render/Story/DailyJournal.swift': '63c2c233b2c057a008a956ce1bd238be05ece4716e5feb439e268eb7dc43a3fa',
+    'app/Render/Story/RideCards.swift': '39d5b1c1c4ec0529431ba40d2892491293cb93c17c4b93845f090ac49138ef49',
+    'app/Render/Story/RideNote.swift': 'cced7b6c5824cdbb497ed4b9894376095b00c158f3900a49702f2fdac976cc4f',
+    'app/Render/Story/StoryControls.swift': '89a2e8755fef42046b2f52abad7207ea6b7460da0b78948283b6d5a011c69f4b',
+    'app/Render/Story/StoryLedger.swift': '49f2fdafa9cc99f592d9cd4542972678255a89a5ec4572d036ff4b16c2695fa7',
+    'app/RideController.swift': 'f70ce1732d5b98d57f5c78bcffa06262896080fdfead59e68056e76e301f7616',
+    'app/RideSession.swift': 'c43e74c5dbeaa8271f62b2e086b174144284ed885b0b8131191c71eb9e8a0f34',
+    'flow/ArrivalFeedback.swift': 'e4aa9cd3adc190ff0a3eb8817c4c300b7fbf40ebfe640f0949fd0ddeee022e72',
+    'flow/GuidedRide.swift': 'b56aab790e65dcd8767a3839071e024ef3cc873f7835310a0d804c89a96a2ff0',
+    'flow/Journey.swift': '068be0c234a594d8e1a15571d0ae7e90da0b661fe7044ab1bff670a8c93b1144',
+    'flow/Peek.swift': '6e3746d4dd1b4ca9f6fa7d42b0ad51c07a6fcb692f74bcd7790ccd2b4955a6fd',
+    'flow/ReadingChanges.swift': '61464e2d80b6718bbd47d420e0ba161da3033ce7bd42c5b31cbb757fdfcfae78',
+    'flow/RuleReadout.swift': 'e3a0058d6e2428d5d2af74732a02554101ee04812460f62a27fa43c6d7722d61',
+    'flow/ViewWindows.swift': 'fb03befd9050c1f38f1ee61dbea6001624d75252cf0cf8e18893bcdf94c0d971',
+}
+
+
+def build16():
+    path = ROOT/'docs/evidence/build17/build16.sha256'
+    if digest(path) != '6e3abb7b6fdb05f83ed16241d9865c5b6747ff1d77c0ac00dde954bc03aded6b':
+        raise ValueError('Untrusted 543fb87 manifest')
+    return {n:v for v,n in (line.split('  ',1) for line in path.read_text().splitlines())}
+
+
 def build15():
     path = ROOT/'docs/evidence/build16/build15.sha256'
     if digest(path) != 'f00548f5c18c2118a9f833861bade079bbc274a5123c84e1ec12167571990294':
@@ -145,6 +187,15 @@ def check(live=None):
         live = {n: digest(ROOT / n) for n in names}
     def watched(n):
         return n.startswith(PREFIXES) or n in OST
+    live = dict(live)
+    reference = build16()
+    for name, approved in PLAYTEST.items():
+        if live.get(name) != approved or reference.get(name) == approved:
+            raise ValueError('Unreviewed Build 17 input ' + name)
+        if name in reference:
+            live[name] = reference[name]
+        else:
+            del live[name]
     missing = {n for n in prior if watched(n)} - live.keys()
     delta = {n:v for n,v in live.items() if watched(n) and prior.get(n)!=v}
     music = approval()['reviewed_sha256']
@@ -176,7 +227,9 @@ def check(live=None):
         delta[name] = parent[name]
     # Project only the four Build 16 numbers back to Build 10 for the old receipt.
     project = 'SeatSwarm.xcodeproj/project.pbxproj'
-    data = (ROOT/project).read_bytes()
+    data = (ROOT/'docs/evidence/build17/frozen'/project).read_bytes()
+    if (ROOT/project).read_bytes().count(b'CURRENT_PROJECT_VERSION = "17";') != 4:
+        raise ValueError('Expected four Build 17 configurations')
     current = b'CURRENT_PROJECT_VERSION = "16";'
     if data.count(current) != 4 or delta.get(project) != hashlib.sha256(data).hexdigest():
         raise ValueError('Expected four Build 16 configurations')
@@ -203,7 +256,7 @@ def check(live=None):
             # The generator adds only reviewed sources to the app target.
             subprocess.run([sys.executable,'-B','tools/make_project.py','--check'],cwd=ROOT,check=True)
             settings = lambda text: [line.strip() for line in text.splitlines() if 'buildSettings =' in line]
-            expected = old.read_text().replace('CURRENT_PROJECT_VERSION = "9";','CURRENT_PROJECT_VERSION = "16";')
+            expected = old.read_text().replace('CURRENT_PROJECT_VERSION = "9";','CURRENT_PROJECT_VERSION = "17";')
             if not settings(expected) or settings(expected) != settings((ROOT/n).read_text()):
                 raise ValueError('D82 project configuration drift')
         if n=='tuning/default.json':
@@ -216,4 +269,4 @@ def check(live=None):
                 raise ValueError('D84/D85/D89 tuning drift')
             subprocess.run([sys.executable,'-B','tools/bake.py','--check'],cwd=ROOT,check=True)
     from unlock_scope import historical_changes
-    return {**{n:prior.get(n) for n in delta.keys() | music.keys()}, **historical_changes(prior)}
+    return {**{n:prior.get(n) for n in delta.keys() | music.keys() | PLAYTEST.keys()}, **historical_changes(prior)}

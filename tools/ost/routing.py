@@ -90,6 +90,12 @@ def audit_runtime(audio):
                    'playheads[venue.rawValue]', 'player ?? load(name, "wav", "Assets/Sound")',
                    'loop.numberOfLoops = sting ? 0 : -1', 'case .menu where EndingKind']:
         require(marker in audio, f'Check changed runtime audio contract near {marker}')
+    playback = audio.split('private final class AudioPlayback:')[1]
+    story = playback.split('func story(')[1].split('func enter(')[0]
+    require(re.search(r'case \.opening:\s*select\(nil, name: "firstBus"\)', story)
+            and re.search(r'default:\s*select\(nil, name: "base-bus"\)', story)
+            and 'game.sound.story(page, next: destination)' in controller,
+            'INV-207 requires the opening postcard and menu to use separate music')
     require(not re.search(r'"(?:journey|sunshine)(?:\.wav)?"', audio),
             'Check legacy WAV playback claims')
 
@@ -100,6 +106,8 @@ def audit(groups):
     rows = [row for group in groups for row in group['rows']]
     by = {r['key']:r for r in rows}
     require(len(rows) == len(by), 'Duplicate event group')
+    require(by['opening']['paths'] == ['Drive/opening.m4a'] and
+            by['menu']['paths'] == ['Drive/base-bus.m4a'], 'INV-207 opening or menu route changed')
     found = [p for row in rows for p in row['paths']]
     installed = {p.relative_to(SOUND).as_posix() for p in SOUND.rglob('*')
                  if p.is_file() and p.relative_to(SOUND).as_posix() != 'Drive/manifest.json'}
@@ -114,8 +122,11 @@ def audit(groups):
     for r in rows:
         key = r['key']
         require(r['en'] and r['zh'] and ' · ' in r['play'], f'Missing bilingual trigger or entry for {key}')
+        # One CSV owner per asset. The bus reuses the already-playing menu bed.
+        reuse = by['menu']['paths'] if key == 'stage-bus' else []
+        require(r.get('references', []) == reuse, f'Unexpected shared stem in {key}')
         if key not in shared:
-            require(r['paths'] and expand(r['files'], venues, riders) == r['paths'],
+            require(r['paths'] and expand(r['files'], venues, riders) == reuse + r['paths'],
                     f'Printed abbreviation disagrees with CSV for {key}')
         if 'labels' in r:
             require(len(r['labels']) == len(r['labels_zh']) == len(r['paths']), f'Incomplete labels in {key}')
@@ -128,7 +139,8 @@ def audit(groups):
         sec = n*2
         require(stops == list(range(i*8+1, i*8+9)) and row['en'].startswith(f'{stops[0]:02}–{stops[-1]:02}')
                 and row['play'] == f'Loop · {sec//60}:{sec%60:02}' and f'第 {n+1} 小節' in row['zh']
-                and row['paths'] == [f'Drive/{stem}-{venue}.m4a' for stem in ('base','color')],
+                and row.get('references', []) + row['paths'] ==
+                [f'Drive/{stem}-{venue}.m4a' for stem in ('base','color')],
                 f'Stage, asset or entry mismatch for {venue}')
     require(by['sting']['play'] == 'Once · 0 / 2.80 s', 'Check sting and completion offsets')
     require(by['joy']['play'] == 'Loop · in sync', 'Check comfort-layer clock')

@@ -6,7 +6,7 @@ import UIKit
 /// presentation can be skipped. Replaying a postcard has no write path.
 @MainActor
 enum StoryLedger {
-    private static let key = "seatSwarm.stories.v1"
+    private static let key = JourneyReset.stories
     static private(set) var book: StoryBook = {
         guard let bytes = UserDefaults.standard.data(forKey: key),
             let saved = try? PropertyListDecoder().decode(StoryBook.self, from: bytes)
@@ -18,6 +18,11 @@ enum StoryLedger {
     static var carried: [Keepsake] { BuildOptions.story ? book.keepsakes : [] }
 
     private static var last: (UInt64, UInt64, Int, Int, Int?, Int?)?
+
+    static func resetProgress() {
+        book = StoryBook()
+        last = nil
+    }
 
     static func observe(_ room: State) -> [Species] {
         guard BuildOptions.story, (1...48).contains(room.stage.id),

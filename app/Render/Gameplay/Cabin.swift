@@ -14,6 +14,12 @@ final class Cabin {
     let sky = SKNode()
     let signs = RiderSigns()
     let ring = NeighbourRing()
+    private let viewHighlights = ViewHighlights()
+    #if targetEnvironment(simulator)
+        var viewSeats: Set<SeatID> { viewHighlights.viewSeats }
+        var wrongViewSeat: SeatID? { viewHighlights.wrongSeat }
+    #endif
+    let firstGuide = FirstRideGuide()
     #if DEBUG || targetEnvironment(simulator)
         func auditRingHits(_ room: State) -> Bool { ring.audit(room, cabin: self) }
     #endif
@@ -149,6 +155,7 @@ final class Cabin {
         world = VenueLayers(in: scenery, exterior: backdrop, stage: bus.stage)
         if BuildOptions.surprises { storyArt.prepare(bus.stage, in: self) }
         ring.prepare(bus.graph.count)
+        if bus.stage.isTutorial { firstGuide.prepare(in: root) }
         pitch = CGFloat(bus.stage.layout?.pitch ?? 236)
         if let entry = bus.stage.layout?.doors.first {
             door = CGPoint(
@@ -172,6 +179,7 @@ final class Cabin {
             CGPoint(x: CGFloat(seat.x), y: Art.planSize.height - CGFloat(seat.y))
         }
         cushions = centers.map { $0.adding(0, -112) }
+        viewHighlights.prepare(bus, cabin: self)
         for slot in bus.venueLayout.slots {
             let seat = slot.id
             let point = head(seat).adding(0, -74)
@@ -202,6 +210,8 @@ final class Cabin {
         feel.reset()
         signs.reset()
         ring.reset()
+        viewHighlights.reset()
+        firstGuide.hide()
         clearFlecks()
         for puppet in passengers { puppet.reset() }
     }
@@ -376,6 +386,7 @@ final class Cabin {
         let chosen = lift?.rider ?? focus
         let hover = lift?.target
         ring.follow(bus, in: self, focus: chosen, hover: hover, time: time, reduced: reduced)
+        viewHighlights.draw(bus, focus: chosen, hover: hover, time: time, reduced: reduced)
         var preview: State?
         if let who = chosen, let hover { preview = bus.projected(who, to: hover) }
         if preview == nil && !bus.swaps.isEmpty {
@@ -542,7 +553,7 @@ final class Cabin {
                 y: max(0, min(Art.planSize.height - height * vertical, foot.y)))
             let direct = !shown || reduced || hand || swap != nil || pose != .still
             p.body.position = direct ? clamped : p.body.position.mixed(clamped, 0.35)
-            p.body.alpha = 1
+            p.body.alpha = firstGuide.dragging && who != .duckling && who != .parentDuck ? 0.68 : 1
             p.body.zPosition = depth
             p.body.zRotation = reduced ? 0 : rotation
             p.height = height
@@ -604,10 +615,9 @@ final class Puppet {
     }
     func tint(_ light: WindowLight) {
         let intensity = max(0, 1 - abs(light.source - body.position.y) / Art.planSize.height)
-        for sprite in [smiles, frowns] {
-            sprite.color = light.tint
-            sprite.colorBlendFactor = light.strength * (0.35 + 0.65 * intensity)
-        }
+        // RiderFeel.posture supplies the frown's shade and blend in this same draw.
+        smiles.color = light.tint
+        smiles.colorBlendFactor = light.strength * (0.35 + 0.65 * intensity)
     }
     func reset() { exit = nil; arrival = nil; content = nil }
     func pose(content now: Bool, instant: Bool) {

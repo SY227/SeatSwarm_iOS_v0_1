@@ -29,6 +29,7 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
     private let arrow = NSAttributedString(
         string: " → ", attributes: [.font: Stationery.font(14, .black), .foregroundColor: Stationery.teal])
     private var counts = [CountKey: NSAttributedString]()
+    private var preparedCast: (total: Int, width: CGFloat)?
     private var displayed: CountKey?
     var onStamp: (() -> Void)?
     private let heading = UILabel()
@@ -115,10 +116,15 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         let tablet = traitCollection.userInterfaceIdiom == .pad && lane.width >= 150
         let w = min(tablet ? 150 : 112, lane.width)
         let h = min(tablet ? 116 : 108, lane.height)
-        moves.text = w >= 135 ? "Moves · dots = par" : "Dots = par"
-        moves.font = Stationery.font(tablet ? 14 : 11.5, .bold)
-        heading.font = Stationery.font(tablet ? 14 : 11.5, .bold)
-        frame = CGRect(x: lane.maxX - w, y: lane.maxY - h, width: w, height: h)
+        let title = w >= 135 ? "Moves · dots = par" : "Dots = par"
+        if moves.text != title { moves.text = title }
+        let size: CGFloat = tablet ? 14 : 11.5
+        if moves.font.pointSize != size {
+            moves.font = Stationery.font(size, .bold)
+            heading.font = moves.font
+        }
+        let box = CGRect(x: lane.maxX - w, y: lane.maxY - h, width: w, height: h)
+        if frame != box { frame = box }
         if !Art.playing && w > 0 && h > 0 { layer.displayIfNeeded() }
     }
 
@@ -127,22 +133,25 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         let changedMoves = receipt != standing
         let changedLights = lights != reading.pips
         let changedPreview = preview != reading.preview
-        let changedCount = current != reading.happy || lights.count != reading.pips.count || displayed == nil
+        let changedTotal = lights.count != reading.pips.count
+        let changedCount = current != reading.happy || changedTotal || displayed == nil
         guard changedMoves || changedLights || changedPreview || changedCount else { return }
         if changedMoves {
+            let newMoves = receipt?.moves != standing.moves
             receipt = standing
             strip.setNeedsDisplay()
-            updateSpoken()
+            if newMoves { updateSpoken() }
         }
         let changed = !lights.isEmpty && current != reading.happy
         let wasStamped = stamped
+        let emptyChanged = lights.isEmpty != reading.pips.isEmpty
         let started = !lights.isEmpty && !wasStamped
         current = reading.happy
         preview = reading.preview
         if changedLights { showLanterns(reading.pips) }
         lights = reading.pips
         if changedCount { accessibilityLabel = "\(current) of \(lights.count) riders happy" }
-        if changedPreview || changedCount {
+        if changedPreview || (changedTotal && reading.previewHappy != nil) {
             switch preview {
             case .none: accessibilityValue = nil
             case .exact(let number): accessibilityValue = "Preview. \(number) of \(lights.count) riders happy"
@@ -151,7 +160,8 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         }
         if changedCount || changedPreview { typeset() }
         if wasStamped != stamped { setNeedsLayout() }
-        if changedMoves || changedLights { ink.setNeedsDisplay() }
+        // Lanterns and the move receipt already have independent surfaces.
+        if wasStamped != stamped || emptyChanged { ink.setNeedsDisplay() }
         if changed && !reduced { Stationery.squash(count, beat: 0.09, follow: false) }
         if started && stamped && superview != nil { onStamp?() }
     }
@@ -163,8 +173,10 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         if resized { setNeedsLayout() }
         for (i, pair) in lanterns.enumerated() {
             guard resized || (i < next.count && lights[i] != next[i]) else { continue }
-            pair.dim.isHidden = i >= next.count || next[i]
-            pair.lit.isHidden = i >= next.count || !next[i]
+            let hideDim = i >= next.count || next[i]
+            let hideLit = i >= next.count || !next[i]
+            if pair.dim.isHidden != hideDim { pair.dim.isHidden = hideDim }
+            if pair.lit.isHidden != hideLit { pair.lit.isHidden = hideLit }
         }
     }
 
@@ -173,15 +185,17 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         let entry = AXCustomContent(label: "Moves", value: receipt.spoken)
         entry.importance = .high
         var entries = [entry]
+        let hint: String
         if let time = Self.timeHint(rushClock) {
             let prefix = rushClock?.granted == true ? "Ripple grace added. " : ""
             let clock = AXCustomContent(label: "Wave", value: prefix + time)
             clock.importance = .high
             entries.append(clock)
-            accessibilityHint = "Make riders happy before the gauge empties."
+            hint = "Make riders happy before the gauge empties."
         } else {
-            accessibilityHint = "Dotted outlines show par. Lanterns reward time to all happy."
+            hint = "Dotted outlines show par. Lanterns reward time to all happy."
         }
+        if accessibilityHint != hint { accessibilityHint = hint }
         if !mastery.isEmpty {
             entries.append(AXCustomContent(label: "Stamps", value: Self.stampLabel(mastery)))
         }
@@ -203,6 +217,27 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         for pair in lanterns.prefix(total) {
             pair.dim.layer.displayIfNeeded()
             pair.lit.layer.displayIfNeeded()
+        }
+        // Eight riders have at most 90 distinct previews. Measure and kern
+        // those strings here, before a finger first crosses another seat.
+        let width = bounds.width
+        if preparedCast?.total != total || preparedCast?.width != width {
+            counts.removeAll(keepingCapacity: true)
+            for happy in 0...total {
+                for target in -1...total {
+                    let projection = target < 0 ? "~" : "\(target)/\(total)"
+                    let key = CountKey(happy: happy, total: total, projection: projection, width: width)
+                    _ = formattedCount(key)
+                }
+            }
+            preparedCast = (total, width)
+        }
+        if forecast !== count {
+            let key = CountKey(happy: current, total: total, projection: "~", width: width)
+            forecast.attributedText = formattedCount(key)
+            forecast.frame = count.frame
+            forecast.layoutIfNeeded()
+            forecast.layer.displayIfNeeded()
         }
         for number in 0...total {
             let previous = committed[number]
@@ -259,12 +294,15 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         } else {
             showCount(forecast)
         }
-        if let hit = counts[key] {
-            count.attributedText = hit
-            return
-        }
+        let formatted = formattedCount(key)
+        count.attributedText = formatted
+    }
+
+    private func formattedCount(_ key: CountKey) -> NSAttributedString {
+        if let hit = counts[key] { return hit }
+        let projection = key.projection
         let face = projection == nil ? regular : condensed
-        let digits = self.digits(current, of: lights.count, font: face)
+        let digits = self.digits(key.happy, of: key.total, font: face)
         if let projection {
             digits.append(arrow)
             digits.append(
@@ -274,7 +312,7 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
                         .font: condensed, .strokeColor: Stationery.teal, .strokeWidth: 4.6,
                         .foregroundColor: Stationery.teal,
                     ]))
-            let overflow = digits.size().width - max(71, bounds.width - 15)
+            let overflow = digits.size().width - max(71, key.width - 15)
             if overflow > 0 {
                 digits.addAttribute(
                     .kern, value: -overflow / CGFloat(digits.length) - 0.1,
@@ -282,10 +320,10 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
             }
         }
         let formatted = NSAttributedString(attributedString: digits)
-        // Eight riders have nine committed counts and eleven possible forecasts.
+        // Cap all retained values even across size changes and rider arrivals.
         if counts.count >= 100 { counts.removeAll(keepingCapacity: true) }
         counts[key] = formatted
-        count.attributedText = formatted
+        return formatted
     }
 
     override func layoutSubviews() {
@@ -294,22 +332,27 @@ final class CompletionTicket: UIView, AXCustomContentProvider {
         super.layoutSubviews()
         if ink.frame != bounds { ink.frame = bounds }
         if strip.frame != bounds { strip.frame = bounds }
-        strip.isHidden = !mastery.isEmpty || rushClock != nil
+        let hideStrip = !mastery.isEmpty || rushClock != nil
+        if strip.isHidden != hideStrip { strip.isHidden = hideStrip }
         let compact = bounds.height < 99 || bounds.width < 96
-        heading.isHidden = compact
+        if heading.isHidden != compact { heading.isHidden = compact }
         if !lights.isEmpty {
             let pitch = min(13, (bounds.width - 17) / CGFloat(lights.count))
             let first = (bounds.width + 6) / 2 - pitch * CGFloat(lights.count - 1) / 2
             for (i, pair) in lanterns.prefix(lights.count).enumerated() {
                 let point = CGPoint(x: first + CGFloat(i) * pitch, y: compact ? 41 : 54)
-                pair.dim.center = point
-                pair.lit.center = point
+                if pair.dim.center != point { pair.dim.center = point }
+                if pair.lit.center != point { pair.lit.center = point }
             }
         }
-        moves.isHidden = bounds.height < 85 || !mastery.isEmpty || rushClock != nil
-        moves.frame = CGRect(x: 11, y: bounds.height - 42, width: bounds.width - 16, height: 15)
-        heading.frame = CGRect(x: 11, y: 5, width: bounds.width - (stamped ? 31 : 16), height: 15)
-        count.frame = CGRect(x: 11, y: compact ? 3 : 17, width: bounds.width - 15, height: 33)
+        let hideMoves = bounds.height < 85 || hideStrip
+        if moves.isHidden != hideMoves { moves.isHidden = hideMoves }
+        let moveBox = CGRect(x: 11, y: bounds.height - 42, width: bounds.width - 16, height: 15)
+        let titleBox = CGRect(x: 11, y: 5, width: bounds.width - (stamped ? 31 : 16), height: 15)
+        let countBox = CGRect(x: 11, y: compact ? 3 : 17, width: bounds.width - 15, height: 33)
+        if moves.frame != moveBox { moves.frame = moveBox }
+        if heading.frame != titleBox { heading.frame = titleBox }
+        if count.frame != countBox { count.frame = countBox }
         if bounds.width != textWidth { typeset() }
     }
 

@@ -109,7 +109,7 @@ public enum RuleGlyph: Hashable {
         case .quiet: return "Wants quiet"
         case .likesNoise: return "Loves the music"
         case .window: return "Window seat, please"
-        case .openView: return "Wants an open view"
+        case .openView: return "Wants the window facing the view"
         case .sightline:
             switch venue {
             case .theater: return "Needs to see the screen"
@@ -169,6 +169,19 @@ public struct RuleReadout: Equatable {
     public var spoken: String {
         let header = role.isEmpty || role == name ? name : name + ", " + role
         return header + ". " + (cue.map { $0 + ". " } ?? "") + lines.map(\.spoken).joined(separator: " ")
+    }
+
+    /// A side-dependent wish needs its context on the sign itself. The
+    /// detailed note and seat still announce individual verdicts and previews.
+    var spokenSign: String {
+        let required = lines.filter(\.need)
+        if let cue, let wish = required.first(where: { $0.glyph == .openView }) {
+            let header = role.isEmpty || role == name ? name : name + ", " + role
+            let context = header + ". " + wish.displayText + ". " + cue + "."
+            let other = required.filter { $0.glyph != .openView }.map(\.spoken)
+            return ([context] + other).joined(separator: " ")
+        }
+        return name + " sign. " + required.map(\.spoken).joined(separator: " ")
     }
 
     public func signs(for who: Species, mode: SignMode) -> [RuleLine] {
@@ -326,14 +339,21 @@ public struct RuleReadout: Equatable {
                                 + " (bonus)"))
                 }
             }
-            cue = caption
+            if ViewWindows.preference(in: room, for: who) != nil {
+                caption = ViewWindows.caption(room.exterior)
+            } else if who == .dog && ViewWindows.dogBlocksViews(in: stage) {
+                caption = ViewWindows.dogNote
+            }
+            cue = GuidedRide.solved(room) ? GuidedRide.praise : caption
             lines = note
         } else {
             name = "Today at " + world.venue
             role = ""
             var checklist = world.checklist(room)
             let visit = StoryVisit(stage, enabled: visits)
-            if let visit, visit.warning(at: room.tick) {
+            if GuidedRide.solved(room) {
+                cue = GuidedRide.praise
+            } else if let visit, visit.warning(at: room.tick) {
                 cue = visit.rider.riderName + " will bring a new wish"
             } else if let visit, room.tick >= visit.returnTick && room.tick < visit.returnTick + 6 * Ride.hz {
                 let glyph = RuleGlyph(visit.wish)
@@ -387,7 +407,7 @@ private struct Today {
             } else if wants(.quiet) {
                 (twist, glyph) = ("Find a quiet spot for Owl", .quiet)
             } else if wants(.openView) {
-                (twist, glyph) = ("Give Cat an open view", .openView)
+                (twist, glyph) = ("Seat Cat by the view-side windows", .openView)
             } else if wants(.window) {
                 (twist, glyph) = ("Find the window seats", .window)
             } else if let (first, second) = avoidPair() {

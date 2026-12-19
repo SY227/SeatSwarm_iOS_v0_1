@@ -19,7 +19,7 @@ def rejects(check, reason):
     raise AssertionError(f'N6 accepted {reason}')
 
 
-additions = ('rush', 'remix', 'postcard')
+additions = ('rush remix postcard guideStill guideDrag guideLanded arriving viewLandmark wrongSide viewSunlight viewWater happy resetConfirm freshMenu').split()
 screens = ('opening menu map settings bus cafe theater wedding ferry concert '
            'transition lanternNight quietRideHome').split() + list(additions)
 names = {f'Release-{screen}.jpg' for screen in screens}
@@ -63,4 +63,4 @@ with tempfile.TemporaryDirectory() as tmp:
         image.write_bytes(original)
         check()
         print(f'N6 rejected missing and duplicate {image.name}')
-print('INV-205 PASS · 16 Release screens and all tour acknowledgements')
+print('INV-205 PASS · 27 Release screens and all tour acknowledgements')

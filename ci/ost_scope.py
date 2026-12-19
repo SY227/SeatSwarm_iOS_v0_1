@@ -78,6 +78,63 @@ tests/regressions/ConcertBurst.py
 """.split()) | set(scope.END_FRAME) | {'docs/Captures/' + n for n in evidence.REQUIRED}
 
 
+BUILD17 = set("""
+.github/workflows/clarity.yml
+CHANGELOG.md
+README.md
+ci/build10_scope.py
+ci/check-package.py
+ci/clarity_lint.py
+ci/evidence.py
+ci/frame_work.py
+ci/mac-qa.sh
+ci/ost_install.py
+ci/ost_runtime.py
+ci/ost_scope.py
+ci/performance.sh
+ci/release_identity.py
+ci/release_lint.py
+ci/release_metrics.py
+ci/store-capture.sh
+ci/unlock-gallery.sh
+ci/unlock_acceptance.py
+ci/unlock_scope.py
+ci/upgrade_check.py
+docs/Captures/README.md
+docs/decisions.md
+docs/evidence/build17/README.md
+docs/evidence/build17/build16.sha256
+docs/evidence/build17/frozen/SeatSwarm.xcodeproj/project.pbxproj
+docs/evidence/build17/frozen/docs/ost/routing.csv
+docs/evidence/build17/frozen/tools/ost/routes.json
+docs/evidence/build17/frozen/tools/ost/routing.py
+docs/evidence/build17/slow-frames-after.md
+docs/evidence/build17/slow-frames-before.md
+docs/invariants.md
+docs/ost/routing.csv
+tests/regressions/ArrivalFeedback.py
+tests/regressions/ArrivalFeedbackTests.swift
+tests/regressions/ConcertVisibility.py
+tests/regressions/Gallery14.py
+tests/regressions/GuidedRideTests.swift
+tests/regressions/HUDReuse.py
+tests/regressions/IdleConcert.json
+tests/regressions/JourneyResetTests.swift
+tests/regressions/JourneyStorage.py
+tests/regressions/MenuMusic.py
+tests/regressions/OSTReuse.py
+tests/regressions/ReadingBoundary.py
+tests/regressions/ReadingChangesTests.swift
+tests/regressions/TicketRedraw.py
+tests/regressions/ViewWindowsTests.swift
+tools/make_project.py
+tools/ost/routes.json
+tools/ost/routing.py
+tools/package.py
+docs/Captures/manifest.json
+""".split()) | set(scope.PLAYTEST) | {'docs/Captures/' + n for n in evidence.REQUIRED}
+
+
 def index(path):
     rows = {}
     for line in path.read_text().splitlines():
@@ -118,23 +175,27 @@ def check():
     extra = actual - current.keys()
     if missing or extra:
         raise ValueError('Missing or unindexed ' + str(sorted(missing | extra)))
+    shipped16 = scope.build16()
+    unexpected = (shipped16.keys() - actual) | {n for n in actual - BUILD17 if shipped16.get(n) != current[n]}
+    if unexpected:
+        raise ValueError('Outside Build 17 scope ' + str(sorted(unexpected)))
     previous = scope.build15()
-    unexpected = (previous.keys() - actual) | {n for n in actual - BUILD16 if previous.get(n) != current[n]}
+    unexpected = (previous.keys() - actual) | {n for n in actual - BUILD16 - BUILD17 if previous.get(n) != current[n]}
     if unexpected:
         raise ValueError('Outside Build 16 scope ' + str(sorted(unexpected)))
     shipped = scope.build14()
-    extra = (shipped.keys() - actual) | {n for n in actual - FOLLOW_UP - BUILD16 if shipped.get(n) != current[n]}
+    extra = (shipped.keys() - actual) | {n for n in actual - FOLLOW_UP - BUILD16 - BUILD17 if shipped.get(n) != current[n]}
     if extra:
         raise ValueError('Outside follow-up scope ' + str(sorted(extra)))
     parent = scope.build12()
-    unreviewed = (parent.keys() - actual) | {n for n in actual - BUILD14 - FOLLOW_UP - BUILD16 if parent.get(n) != current[n]}
+    unreviewed = (parent.keys() - actual) | {n for n in actual - BUILD14 - FOLLOW_UP - BUILD16 - BUILD17 if parent.get(n) != current[n]}
     if unreviewed:
         raise ValueError('Outside Build 14 scope ' + str(sorted(unreviewed)))
     base = scope.build11()
-    unexpected = (base.keys() - actual) | {n for n in actual - RELEASE_FIXES - BUILD14 - FOLLOW_UP - BUILD16 if base.get(n) != current[n]}
+    unexpected = (base.keys() - actual) | {n for n in actual - RELEASE_FIXES - BUILD14 - FOLLOW_UP - BUILD16 - BUILD17 if base.get(n) != current[n]}
     if unexpected:
         raise ValueError('Outside Build 12 scope ' + str(sorted(unexpected)))
-    allowed = REVIEW | RELEASE_FIXES | BUILD14 | FOLLOW_UP | BUILD16 | scope.approval()['reviewed_sha256'].keys()
+    allowed = REVIEW | RELEASE_FIXES | BUILD14 | FOLLOW_UP | BUILD16 | BUILD17 | scope.approval()['reviewed_sha256'].keys()
     changed = {n for n in actual if old.get(n) != current[n]}
     for name in sorted(changed - allowed):
         if not name.startswith('docs/evidence/ost-v2-install/'):

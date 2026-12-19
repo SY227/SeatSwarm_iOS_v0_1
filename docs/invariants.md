@@ -226,3 +226,16 @@ D78 changes the **simulator** verdict for INV-160/161. The simulator preserves w
 | INV-204 | Reuse the Concert product for A and its build cache for B and C. Require seven complete routes per preset and 21 distinct traces on the same revision with the expected player hashes. | N5 and RG-4 |
 | INV-205 | The versioned gallery contains 16 distinct Release JPEGs, including Rush, Remix and postcard. | N6 and G3 |
 | INV-206 | All four configurations are 0.9.0 (14). The audio, manifest, rollback bank, bundle, Full Journey product and price match bc90cbd. | Identity and scope checks |
+
+## Build 17
+
+| ID | Required observation | Checks |
+| --- | --- | --- |
+| INV-207 | The bus bed continues between menu, map, settings and bus play. The opening and ending behavior is preserved. | MenuMusic, routing audit, Drive inventory and RG-4 |
+| INV-208 | For every view wish, the highlighted windows and side copy agree with the current segment and evaluator. | ViewWindowsTests, Stop 4 captures |
+| INV-209 | Dog guidance appears only where a rider behind the Dog can lose a sightline. | ViewWindowsTests across 48 stops |
+| INV-210 | Announce a happy stretch once, show upcoming side changes, hurry and true settlement, preserve timing. | ArrivalFeedbackTests, ArrivalFeedback and simulator tour |
+| INV-211 | Cancel changes nothing. Confirm clears progress, preserves preferences and ownership, and can finish on relaunch. | JourneyResetTests, JourneyStorage, StoreKit and simulator menu |
+| INV-212 | Stop 1 guidance appears within one second, follows a real drag, returns after retry or undo, and has static and spoken forms. | GuidedRideTests, SeatAccess, first-ride simulator tour |
+
+INV-205 now checks all 27 Release images, including every prior image. INV-173 still charges every sample. Independent RG-4 reporting lists all intervals over 15 ms without changing the 33 ms maximum.

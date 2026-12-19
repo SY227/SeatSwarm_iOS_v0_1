@@ -47,6 +47,9 @@ def main():
         PY+['tests/regressions/StagePresentation.py'], PY+['tests/regressions/WinningLanding.py'],
         PY+['tests/regressions/RushCPU.py'], PY+['tests/regressions/RushFrame.py'],
         PY+['tests/regressions/OSTReuse.py'], PY+['tests/regressions/Gallery14.py'],
+        PY+['tests/regressions/ConcertVisibility.py'], PY+['tests/regressions/ReadingBoundary.py'],
+        PY+['tests/regressions/HUDReuse.py'], PY+['tests/regressions/JourneyStorage.py'],
+        PY+['tests/regressions/MenuMusic.py'], PY+['tests/regressions/ArrivalFeedback.py'],
         PY+['tests/regressions/ConcertChange.py'], PY+['tests/regressions/ConcertOrder.py'],
         PY+['tests/regressions/ConcertFooter.py'], PY+['tests/regressions/ConcertBurst.py'],
         PY+['tests/regressions/ConcertTicket.py'], PY+['tests/regressions/SettlementQueue.py'])

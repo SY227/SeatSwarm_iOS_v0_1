@@ -1,0 +1,178 @@
+{
+  "artifact": "proof16-release-profile-performance-3.zip",
+  "path": "performance-20261219-052445-BNi9nR/FrameWork.json",
+  "source": {
+    "commit": "543fb87b7264f5a3423b478f6f23f0a023a96908",
+    "inputs": "b87c115d7e4b3fe8456a02e76f876d41e9f60fe9658ab29c619a720bb029c491"
+  },
+  "peak": {
+    "index": 17266,
+    "tick": 3012,
+    "elapsed": 290.95000000000005,
+    "wall": 39.63791666660654,
+    "app": 36.438542,
+    "named": {
+      "Session dispatch": 0.498583,
+      "audio": 0.0010000000000000009,
+      "list": 1.78075,
+      "Rule note": 2.016042,
+      "Ticket": 0.006625000000000103,
+      "hint": 0.010250000000000092,
+      "sign": 1.2556250000000002,
+      "Frame update": 11.816375,
+      "Evaluate actions": 0.16570899999999966,
+      "Physics and constraints": 0.026875000000000426,
+      "SKView render preparation": 0.1925840000000001,
+      "Main between callbacks": 24.429582999999997
+    }
+  },
+  "stats": {
+    "p95": 2.340166,
+    "peak": 36.438542,
+    "stalls": 1,
+    "pauses": 36,
+    "longest": 335.1756666666006
+  },
+  "stamps": [
+    {
+      "tick": 3012,
+      "frame": 1191.2666666666669
+    },
+    {
+      "tick": 3013,
+      "frame": 1191.3063045833335
+    }
+  ],
+  "work": {
+    "workClock": "CLOCK_THREAD_CPUTIME_ID",
+    "clock": "SKScene.update",
+    "frames": [
+      {
+        "index": 17266,
+        "tick": 3012,
+        "spans": [
+          {
+            "endMS": 0.555292,
+            "tick": 3012,
+            "thread": "main",
+            "startMS": 0.056709,
+            "name": "Session dispatch"
+          },
+          {
+            "endMS": 0.568375,
+            "tick": 3012,
+            "thread": "main",
+            "startMS": 0.567375,
+            "name": "audio"
+          },
+          {
+            "endMS": 2.636292,
+            "tick": 3012,
+            "thread": "main",
+            "startMS": 0.855542,
+            "name": "list"
+          },
+          {
+            "endMS": 2.828209,
+            "tick": 3012,
+            "thread": "main",
+            "startMS": 0.812167,
+            "name": "Rule note"
+          },
+          {
+            "endMS": 2.85875,
+            "tick": 3012,
+            "thread": "main",
+            "startMS": 2.852125,
+            "name": "Ticket"
+          },
+          {
+            "endMS": 2.89475,
+            "tick": 3012,
+            "thread": "main",
+            "startMS": 2.8845,
+            "name": "hint"
+          },
+          {
+            "endMS": 10.995834,
+            "tick": 3012,
+            "thread": "main",
+            "startMS": 9.740209,
+            "name": "sign"
+          },
+          {
+            "endMS": 11.816375,
+            "tick": 3012,
+            "thread": "main",
+            "startMS": 0,
+            "name": "Frame update"
+          },
+          {
+            "endMS": 11.982084,
+            "tick": 3012,
+            "thread": "main",
+            "startMS": 11.816375,
+            "name": "Evaluate actions"
+          },
+          {
+            "endMS": 12.008959,
+            "tick": 3012,
+            "thread": "main",
+            "startMS": 11.982084,
+            "name": "Physics and constraints"
+          },
+          {
+            "name": "SKView render preparation",
+            "thread": "main",
+            "startMS": 11.816375,
+            "endMS": 12.008959,
+            "tick": 3012
+          },
+          {
+            "name": "Main between callbacks",
+            "thread": "main",
+            "startMS": 12.008959,
+            "endMS": 36.438542,
+            "tick": 3012
+          }
+        ],
+        "wallMS": 39.63791666660654,
+        "appMS": 36.438542
+      }
+    ]
+  },
+  "overlap": [
+    {
+      "end": 1191.2667015000002,
+      "ms": 11.179166666579476,
+      "name": "Frame update",
+      "start": 1191.2555223333336,
+      "thread": "main",
+      "tick": 3012
+    },
+    {
+      "end": 1191.3092573750002,
+      "ms": 2.3967916665696976,
+      "name": "list",
+      "start": 1191.3068605833337,
+      "thread": "main",
+      "tick": 3013
+    },
+    {
+      "end": 1191.3093697500003,
+      "ms": 3.8569583334719937,
+      "name": "Rule note",
+      "start": 1191.3055127916668,
+      "thread": "main",
+      "tick": 3013
+    },
+    {
+      "end": 1191.3135171250003,
+      "ms": 9.613583333475617,
+      "name": "Frame update",
+      "start": 1191.3039035416668,
+      "thread": "main",
+      "tick": 3013
+    }
+  ]
+}
